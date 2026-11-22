@@ -21,7 +21,9 @@ final class PortalNavigationTest extends TestCase
         $this->actingAs(User::factory()->create())
             ->get('/')
             ->assertOk()
-            ->assertSee('La escuela avanza cuando su gestión está conectada.');
+            ->assertSee('un solo portal')
+            ->assertSee('Matricular no Regular')
+            ->assertDontSee('Web Institucional');
     }
 
     public function test_quality_workspace_requires_authentication(): void
@@ -65,9 +67,8 @@ final class PortalNavigationTest extends TestCase
 
         $this->actingAs($user)->get('/dashboard')
             ->assertOk()
-            ->assertSee('Elige dónde trabajar')
-            ->assertSee('Gestión de Calidad')
-            ->assertSee('11 disponibles')
+            ->assertSee('Hola,')
+            ->assertSee('no tiene un rol asignado')
             ->assertDontSee('Web Institucional');
 
         $this->actingAs($user)->get('/calidad/home')

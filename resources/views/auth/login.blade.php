@@ -1,7 +1,7 @@
 <x-guest-layout>
     <div class="auth-heading">
         <h1>Bienvenido de nuevo.</h1>
-        <p>Usa las credenciales asignadas a tu rol institucional.</p>
+        <p>Ingresa con tu correo institucional para continuar.</p>
     </div>
 
     <x-auth-session-status class="auth-status" :status="session('status')" />
@@ -20,7 +20,7 @@
             <label for="email">Correo institucional</label>
             <div class="auth-input-wrap">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>
-                <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username" inputmode="email" placeholder="nombre@portal.local" @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
+                <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username" inputmode="email" placeholder="nombre@unitru.edu.pe" @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
             </div>
             @error('email')<p id="email-error" class="auth-field-error">{{ $message }}</p>@enderror
         </div>
@@ -46,16 +46,16 @@
         <div class="auth-options">
             <label for="remember_me">
                 <input id="remember_me" type="checkbox" name="remember" value="1">
-                <span>Recordar mi sesión</span>
+                <span>Mantener mi sesión iniciada</span>
             </label>
         </div>
 
         <button class="auth-submit" type="submit" x-bind:disabled="submitting">
             <span x-show="!submitting">Ingresar al portal</span>
-            <span x-cloak x-show="submitting" class="auth-submit-loading"><i aria-hidden="true"></i>Validando acceso…</span>
+            <span x-cloak x-show="submitting" class="auth-submit-loading"><i aria-hidden="true"></i>Verificando tu cuenta…</span>
             <svg x-show="!submitting" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
         </button>
     </form>
 
-    <p class="auth-help">¿Necesitas acceso? Contacta a la administración de tu escuela.</p>
+    <p class="auth-help">¿Necesitas ayuda? Escribe a {{ config('portal.contact.support') }}.</p>
 </x-guest-layout>

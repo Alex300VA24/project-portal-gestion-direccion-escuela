@@ -1,4 +1,5 @@
 @import './portal.css';
+@import './site.css';
 
 @tailwind base;
 @tailwind components;
