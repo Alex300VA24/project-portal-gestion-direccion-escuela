@@ -847,7 +847,7 @@ SELECT pg_temp.gh_assert(
         SELECT count(*) FROM information_schema.tables
         WHERE table_schema IN (
             'pre_matricula', 'bienestar', 'investigacion_formativa',
-            'seguimiento_estudiante', 'web_institucional', 'calidad',
+            'seguimiento_estudiante', 'calidad',
             'cotecu', 'gestion_practicas', 'tesis_proyecto_tesis',
             'gestion_matriculas', 'seguimiento_egresado'
         )

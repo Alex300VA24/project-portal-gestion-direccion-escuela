@@ -21,7 +21,7 @@ Ejemplo con el módulo `Bienestar` (slug `bienestar`, esquema `bienestar`):
 | Otro módulo (`app/Modules/*`, sus vistas, su esquema) | | **No** |
 | `app/Shared/**` | | Solo con acuerdo del equipo |
 | `core`, `seguridad`, `comun` | | Leer sí; modificar solo vía `app/Shared/Database/Migrations` con acuerdo |
-| `config/modules.php`, `routes/web.php`, `routes/api.php` | | No (ya incluyen los 12 módulos) |
+| `config/modules.php`, `routes/web.php`, `routes/api.php` | | No (ya incluyen los 11 módulos) |
 
 Reglas fijas:
 

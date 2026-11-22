@@ -11,12 +11,17 @@ final class PortalNavigationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_public_institutional_landing_is_available(): void
+    public function test_landing_requires_authentication(): void
     {
-        $this->get('/web-institucional')
+        $this->get('/')->assertRedirect('/login');
+    }
+
+    public function test_landing_is_shown_to_authenticated_users(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->get('/')
             ->assertOk()
-            ->assertSee('Portal Gestión Dirección')
-            ->assertSee('Iniciar sesión');
+            ->assertSee('La escuela avanza cuando su gestión está conectada.');
     }
 
     public function test_quality_workspace_requires_authentication(): void
@@ -67,10 +72,22 @@ final class PortalNavigationTest extends TestCase
 
         $this->actingAs($user)->get('/calidad/home')
             ->assertOk()
-            ->assertSee('Estado de la calidad');
+            ->assertSee('Sistema de Gestión de Calidad y Acreditación — Ingeniería Informática UNT');
 
+        // La ruta anterior redirige a Calidad UNT; cada marco tiene su propio mapa.
         $this->actingAs($user)->get('/calidad/mapa-procesos')
-            ->assertOk()
-            ->assertSee('Mapa de procesos');
+            ->assertRedirect('/calidad/mapa-procesos/unt');
+
+        foreach (['unt', 'icacit', 'sineace'] as $marco) {
+            $this->actingAs($user)->get("/calidad/mapa-procesos/{$marco}")
+                ->assertOk()
+                ->assertSee('Mapa de procesos');
+        }
+
+        foreach (['unt', 'icacit', 'sineace', 'extras'] as $marco) {
+            $this->actingAs($user)->get("/calidad/indicadores/{$marco}")
+                ->assertOk()
+                ->assertSee('Indicadores');
+        }
     }
 }

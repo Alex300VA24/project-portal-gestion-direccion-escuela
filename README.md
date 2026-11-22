@@ -1,6 +1,6 @@
 # Portal Gestión Dirección
 
-Aplicación Laravel 13 organizada como monolito modular de 12 módulos. Usa PostgreSQL 17, un esquema por módulo más `core`, `seguridad` y `comun`, Laravel Breeze y `spatie/laravel-permission`.
+Aplicación Laravel 13 organizada como monolito modular de 11 módulos. Usa PostgreSQL 17, un esquema por módulo más `core`, `seguridad` y `comun`, Laravel Breeze y `spatie/laravel-permission`.
 
 ## Documentación
 

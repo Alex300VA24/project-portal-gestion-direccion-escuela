@@ -17,7 +17,6 @@ BEGIN
             ('bienestar', 18),
             ('investigacion_formativa', 11),
             ('seguimiento_estudiante', 23),
-            ('web_institucional', 13),
             ('seguimiento_egresado', 40),
             ('core', 22),
             ('seguridad', 10),
@@ -92,7 +91,7 @@ BEGIN
     END IF;
 
     IF EXISTS (SELECT 1 FROM seguridad.modulo_sistema WHERE codigo = 'web_institucional') THEN
-        RAISE EXCEPTION 'Web institucional es una superficie pública, no un módulo';
+        RAISE EXCEPTION 'Web institucional fue eliminado del sistema';
     END IF;
 
     -- Los 3 esquemas generales no dependen de módulos.

@@ -38,7 +38,6 @@ try {
 
     $migrationPaths = @(
         'app/Modules/SeguimientoEgresado/Database/Migrations',
-        'app/Modules/WebInstitucional/Database/Migrations',
         'app/Modules/SeguimientoEstudiante/Database/Migrations',
         'app/Modules/InvestigacionFormativa/Database/Migrations',
         'app/Modules/Bienestar/Database/Migrations',

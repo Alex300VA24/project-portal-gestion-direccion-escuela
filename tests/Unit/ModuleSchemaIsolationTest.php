@@ -13,7 +13,6 @@ use App\Modules\PreMatricula\Models\Registro as PreMatriculaRegistro;
 use App\Modules\SeguimientoEgresado\Models\Registro as SeguimientoEgresadoRegistro;
 use App\Modules\SeguimientoEstudiante\Models\Registro as SeguimientoEstudianteRegistro;
 use App\Modules\TesisProyectoTesis\Models\Registro as TesisProyectoTesisRegistro;
-use App\Modules\WebInstitucional\Models\Registro as WebInstitucionalRegistro;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -47,7 +46,6 @@ final class ModuleSchemaIsolationTest extends TestCase
             'bienestar' => [BienestarRegistro::class, 'bienestar.registros'],
             'investigacion_formativa' => [InvestigacionFormativaRegistro::class, 'investigacion_formativa.registros'],
             'seguimiento_estudiante' => [SeguimientoEstudianteRegistro::class, 'seguimiento_estudiante.registros'],
-            'web_institucional' => [WebInstitucionalRegistro::class, 'web_institucional.registros'],
             'calidad' => [CalidadRegistro::class, 'calidad.indicador'],
             'gestion_horarios' => [GestionHorariosRegistro::class, 'gestion_horarios.horario'],
             'cotecu' => [CotecuRegistro::class, 'cotecu.planes_curriculares'],

@@ -13,16 +13,12 @@ final class ModularDatabaseStructureTest extends TestCase
         'cotecu' => 10,
         'gestion_horarios' => 15,
         'gestion_practicas' => 11,
-        'calidad' => 12,
+        'calidad' => 24, // 12 originales + 12 de marcos, trazabilidad y auditoría
         'tesis' => 22,
         'bienestar' => 18,
         'investigacion_formativa' => 11,
         'seguimiento_estudiante' => 23,
         'seguimiento_egresado' => 40,
-    ];
-
-    private const PUBLIC_SURFACE_COUNTS = [
-        'web_institucional' => 13,
     ];
 
     private const SHARED_COUNTS = [
@@ -64,16 +60,9 @@ final class ModularDatabaseStructureTest extends TestCase
         }
     }
 
-    public function test_public_surfaces_have_the_expected_table_counts(): void
+    public function test_web_institucional_schema_was_removed(): void
     {
-        foreach (self::PUBLIC_SURFACE_COUNTS as $schema => $expected) {
-            $actual = DB::table('information_schema.tables')
-                ->where('table_schema', $schema)
-                ->where('table_type', 'BASE TABLE')
-                ->count();
-
-            $this->assertSame($expected, $actual, "Conteo incorrecto en {$schema}");
-        }
+        $this->assertFalse(DB::table('information_schema.schemata')->where('schema_name', 'web_institucional')->exists());
     }
 
     public function test_module_catalog_lists_the_eleven_modules(): void

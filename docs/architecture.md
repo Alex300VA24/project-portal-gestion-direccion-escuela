@@ -2,7 +2,7 @@
 
 ## 1. Visión general
 
-Portal Gestión Dirección usa Laravel 13 como monolito modular. La aplicación se despliega como una sola unidad, pero separa el dominio en 12 módulos dentro de `app/Modules`.
+Portal Gestión Dirección usa Laravel 13 como monolito modular. La aplicación se despliega como una sola unidad, pero separa el dominio en 11 módulos dentro de `app/Modules`.
 
 Cada módulo encapsula sus controladores, validaciones, modelos, servicios, políticas, rutas, vistas y migraciones. El código transversal vive en `app/Shared`. PostgreSQL usa un esquema independiente por módulo, `core` y `seguridad` para el dominio compartido, y `public` para infraestructura de Laravel.
 
@@ -66,7 +66,7 @@ Petición
   -> respuesta Blade o JSON
 ```
 
-`routes/web.php` y `routes/api.php` actúan como puntos de entrada. Ambos cargan de forma explícita los archivos de rutas de los 12 módulos. Laravel aplica automáticamente el prefijo `/api` a las rutas registradas por `routes/api.php`.
+`routes/web.php` y `routes/api.php` actúan como puntos de entrada. Ambos cargan de forma explícita los archivos de rutas de los 11 módulos. Laravel aplica automáticamente el prefijo `/api` a las rutas registradas por `routes/api.php`.
 
 Los alias `role`, `permission` y `role_or_permission` se registran en `bootstrap/app.php`. No se usa `App\Http\Kernel`.
 
@@ -80,7 +80,6 @@ Los alias `role`, `permission` y `role_or_permission` se registran en `bootstrap
 | Bienestar | `bienestar` | `bienestar` |
 | Investigación Formativa | `investigacion-formativa` | `investigacion_formativa` |
 | Seguimiento al Estudiante | `seguimiento-estudiante` | `seguimiento_estudiante` |
-| Web Institucional | `web-institucional` | `web_institucional` |
 | Calidad | `calidad` | `calidad` |
 | Gestión de Horarios | `gestion-horarios` | `gestion_horarios` |
 | COTECU | `cotecu` | `cotecu` |

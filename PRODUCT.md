@@ -16,7 +16,7 @@ Centraliza el acceso a módulos de gestión académica e institucional. El módu
 
 ## Operating Context
 
-El acceso público empieza en la web institucional, que funciona como superficie de comunicación y entrada, no como módulo. Tras autenticarse, cada persona elige un módulo desde el portal. Calidad usa rutas propias bajo `/calidad`.
+El acceso empieza en el inicio de sesión (`/` redirige a `/login` si no hay sesión). Tras autenticarse, `/` muestra la landing del portal y cada persona elige un módulo desde ahí. Calidad usa rutas propias bajo `/calidad`.
 
 ## Capabilities and Constraints
 
@@ -25,7 +25,7 @@ El acceso público empieza en la web institucional, que funciona como superficie
 - Calidad debe leer las tablas existentes en `calidad`, `core`, `seguridad` y `comun`.
 - No se migran las tablas ni los datos de `projectCalidad`.
 - El diseño de `projectCalidad` es la referencia visual y funcional.
-- Rutas principales: `/web-institucional`, `/calidad/home` y `/calidad/mapa-procesos`.
+- Rutas principales: `/login`, `/calidad/home` y `/calidad/mapa-procesos`.
 
 ## Brand Commitments
 

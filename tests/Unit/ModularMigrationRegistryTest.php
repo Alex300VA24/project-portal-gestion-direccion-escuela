@@ -26,14 +26,6 @@ final class ModularMigrationRegistryTest extends TestCase
         ], $registry->targets('all'));
     }
 
-    public function test_all_migrates_the_public_surface_without_counting_it_as_a_module(): void
-    {
-        $registry = app(ModularMigrationRegistry::class);
-
-        $this->assertNotContains('web-institucional', $registry->targets('all'));
-        $this->assertContains('superficie:web-institucional', array_column($registry->groups('all'), 'label'));
-    }
-
     public function test_single_module_keeps_dependency_groups_first(): void
     {
         $groups = app(ModularMigrationRegistry::class)->groups('calidad');

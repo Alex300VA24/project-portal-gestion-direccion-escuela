@@ -1,0 +1,685 @@
+{
+  "_meta": {
+    "origen": "Matriz_Acreditacion_Ingenieria_Informatica_UNT_ICACIT_SINEACE.xlsx (matriz de trabajo preliminar)",
+    "fecha_investigacion": "2026-11-16",
+    "advertencia": "Semilla auxiliar. No es normativa oficial certificada. Las correspondencias son hipótesis de diseño pendientes de aprobación humana.",
+    "leer_primero": {
+      "Alcance": "Ingeniería Informática, Universidad Nacional de Trujillo",
+      "Fecha de investigación": "2026-11-16",
+      "Modelo ICACIT": "Ingeniería 2027 y adendas 2026; confirmar comité/criterio específico",
+      "Modelo SINEACE": "CONEAU segunda edición, resolución 000059-2026",
+      "Indicadores UNT": "29 filas identificadas en las páginas 7–9 del compendio aportado",
+      "Importante": "Los códigos E1-E10 son identificadores de estándar; no representan 53 criterios cargados",
+      "Cobertura": "Correspondencias propuestas; no equivalen a cumplimiento de acreditación",
+      "SINEACE - límite": "No se pudo inspeccionar íntegramente el anexo 2026; faltan 53 criterios, 52 evidencias y 29 fichas oficiales con sus textos",
+      "ICACIT - límite": "El cuestionario completo 2027 y los requisitos del programa deben verificarse con el coordinador",
+      "Fuente UNT": "Archivo proporcionado: Compendio de Funciones, Procedimientos e Indicadores",
+      "Fuente ICACIT": "https://icacit.org.pe/posgrado/ingenieria.html",
+      "Adendas ICACIT": "https://icacit.org.pe/adendas-a-los-documentos-de-acreditacion-icacit-pregrado-del-ciclo-de-evaluacion-2027/",
+      "Fuente SINEACE": "https://www.gob.pe/institucion/sineace/normas-legales/7903888-000059-2026-sineace-cosusineace-p",
+      "Sitio escuela": "https://inf.unitru.edu.pe/"
+    }
+  },
+  "indicadores_unt": [
+    {
+      "Código institucional": "I-M01.01-DPA-004",
+      "Nombre": "Sílabos visados antes del inicio del semestre",
+      "Área": "Currículo",
+      "ICACIT asociado": "C5",
+      "SINEACE asociado": "E2,E3",
+      "Relación / observación": "Apoyo contextual o parcial; validar evidencia y metodología."
+    },
+    {
+      "Código institucional": "M01.01.02.02-FI-001",
+      "Nombre": "Tasa de retención por programa",
+      "Área": "Matrícula",
+      "ICACIT asociado": "C1",
+      "SINEACE asociado": "E7,E8",
+      "Relación / observación": "Apoyo contextual o parcial; validar evidencia y metodología."
+    },
+    {
+      "Código institucional": "M01.01.02.02-FI-002",
+      "Nombre": "Estudiantes que repiten experiencia curricular",
+      "Área": "Matrícula",
+      "ICACIT asociado": "C1",
+      "SINEACE asociado": "E3,E7",
+      "Relación / observación": "Apoyo contextual o parcial; validar evidencia y metodología."
+    },
+    {
+      "Código institucional": "M01.01.03.01-FI-007",
+      "Nombre": "Cumplimiento de ejecución de PPP",
+      "Área": "Currículo",
+      "ICACIT asociado": "C1,C5",
+      "SINEACE asociado": "E2,E3",
+      "Relación / observación": "Apoyo contextual o parcial; validar evidencia y metodología."
+    },
+    {
+      "Código institucional": "M01.03.02.02/PG-I1",
+      "Nombre": "Estudiantes desaprobados por experiencia curricular",
+      "Área": "Evaluación",
+      "ICACIT asociado": "C1,C3",
+      "SINEACE asociado": "E3",
+      "Relación / observación": "Apoyo contextual o parcial; validar evidencia y metodología."
+    },
+    {
+      "Código institucional": "M01.03.02.02/PG-I2",
+      "Nombre": "Estudiantes desaprobados dos o más veces",
+      "Área": "Evaluación",
+      "ICACIT asociado": "C1",
+      "SINEACE asociado": "E3,E7",
+      "Relación / observación": "Apoyo contextual o parcial; validar evidencia y metodología."
+    },
+    {
+      "Código institucional": "M01.03.02.02/PG-I3",
+      "Nombre": "Nivel de logro de competencias del perfil de egreso",
+      "Área": "Evaluación",
+      "ICACIT asociado": "C3,C4",
+      "SINEACE asociado": "E3,E10",
+      "Relación / observación": "Apoyo contextual o parcial; validar evidencia y metodología."
+    },
+    {
+      "Código institucional": "M01.03.02.04/PG-I1",
+      "Nombre": "Experiencias curriculares con investigación formativa",
+      "Área": "Investigación formativa",
+      "ICACIT asociado": "C3,C5",
+      "SINEACE asociado": "E2,E3",
+      "Relación / observación": "Apoyo contextual o parcial; validar evidencia y metodología."
+    },
+    {
+      "Código institucional": "M01.03.02.04/PG-I2",
+      "Nombre": "Satisfacción con investigación formativa",
+      "Área": "Investigación formativa",
+      "ICACIT asociado": "C4,C5",
+      "SINEACE asociado": "E3,E9",
+      "Relación / observación": "Apoyo contextual o parcial; validar evidencia y metodología."
+    },
+    {
+      "Código institucional": "M01.03.02.04/PG-I3",
+      "Nombre": "Logro de competencias investigativas del egreso",
+      "Área": "Investigación formativa",
+      "ICACIT asociado": "C3,C5",
+      "SINEACE asociado": "E3",
+      "Relación / observación": "Apoyo contextual o parcial; validar evidencia y metodología."
+    },
+    {
+      "Código institucional": "M01.04/PG-I1",
+      "Nombre": "Ingresantes que cumplen el perfil de ingreso",
+      "Área": "Acompañamiento",
+      "ICACIT asociado": "C1",
+      "SINEACE asociado": "E3,E7",
+      "Relación / observación": "Apoyo contextual o parcial; validar evidencia y metodología."
+    },
+    {
+      "Código institucional": "M01.04/PG-I2",
+      "Nombre": "Logro de competencias generales",
+      "Área": "Acompañamiento",
+      "ICACIT asociado": "C3",
+      "SINEACE asociado": "E3",
+      "Relación / observación": "Apoyo contextual o parcial; validar evidencia y metodología."
+    },
+    {
+      "Código institucional": "M01.04/PG-I3",
+      "Nombre": "Logro de competencias específicas",
+      "Área": "Acompañamiento",
+      "ICACIT asociado": "C3",
+      "SINEACE asociado": "E3",
+      "Relación / observación": "Apoyo contextual o parcial; validar evidencia y metodología."
+    },
+    {
+      "Código institucional": "M01.04/PG-I4",
+      "Nombre": "Deserción por cohorte",
+      "Área": "Acompañamiento",
+      "ICACIT asociado": "C1",
+      "SINEACE asociado": "E7,E8",
+      "Relación / observación": "Apoyo contextual o parcial; validar evidencia y metodología."
+    },
+    {
+      "Código institucional": "M01.04/PG-I5",
+      "Nombre": "Desaprobados por cohorte y experiencia curricular",
+      "Área": "Acompañamiento",
+      "ICACIT asociado": "C1",
+      "SINEACE asociado": "E3,E7",
+      "Relación / observación": "Apoyo contextual o parcial; validar evidencia y metodología."
+    },
+    {
+      "Código institucional": "M01.04/PG-I6",
+      "Nombre": "Finalización de estudios en tiempo esperado",
+      "Área": "Acompañamiento",
+      "ICACIT asociado": "C1",
+      "SINEACE asociado": "E3,E8",
+      "Relación / observación": "Apoyo contextual o parcial; validar evidencia y metodología."
+    },
+    {
+      "Código institucional": "M01.04/PG-I7",
+      "Nombre": "Logro de objetivos de tutoría",
+      "Área": "Tutoría",
+      "ICACIT asociado": "C1",
+      "SINEACE asociado": "E7",
+      "Relación / observación": "Apoyo contextual o parcial; validar evidencia y metodología."
+    },
+    {
+      "Código institucional": "M01.04/PG-I8",
+      "Nombre": "Satisfacción con tutoría y consejería",
+      "Área": "Tutoría",
+      "ICACIT asociado": "C1",
+      "SINEACE asociado": "E7",
+      "Relación / observación": "Apoyo contextual o parcial; validar evidencia y metodología."
+    },
+    {
+      "Código institucional": "M01.01.04.01-FI-001",
+      "Nombre": "Certificados suscritos dentro de plazo",
+      "Área": "Certificación",
+      "ICACIT asociado": "C1",
+      "SINEACE asociado": "E8",
+      "Relación / observación": "Apoyo contextual o parcial; validar evidencia y metodología."
+    },
+    {
+      "Código institucional": "M01.01.04.02-FI-001",
+      "Nombre": "Egresados dentro del plazo curricular",
+      "Área": "Graduación",
+      "ICACIT asociado": "C1",
+      "SINEACE asociado": "E3,E8",
+      "Relación / observación": "Apoyo contextual o parcial; validar evidencia y metodología."
+    },
+    {
+      "Código institucional": "M01.01.04.02-FI-002",
+      "Nombre": "Graduados dentro del año posterior al egreso",
+      "Área": "Graduación",
+      "ICACIT asociado": "C1",
+      "SINEACE asociado": "E8",
+      "Relación / observación": "Apoyo contextual o parcial; validar evidencia y metodología."
+    },
+    {
+      "Código institucional": "M01.03.04/PG-I1",
+      "Nombre": "Egresados titulados por cohorte",
+      "Área": "Titulación",
+      "ICACIT asociado": "C1",
+      "SINEACE asociado": "E8",
+      "Relación / observación": "Apoyo contextual o parcial; validar evidencia y metodología."
+    },
+    {
+      "Código institucional": "M01.03.04/PG-I2",
+      "Nombre": "Titulados dentro de 12 meses",
+      "Área": "Titulación",
+      "ICACIT asociado": "C1",
+      "SINEACE asociado": "E8",
+      "Relación / observación": "Apoyo contextual o parcial; validar evidencia y metodología."
+    },
+    {
+      "Código institucional": "M01.05/PG-I1",
+      "Nombre": "Egresados de la carrera por promoción",
+      "Área": "Egresados",
+      "ICACIT asociado": "C2",
+      "SINEACE asociado": "E8,E9",
+      "Relación / observación": "Apoyo contextual o parcial; validar evidencia y metodología."
+    },
+    {
+      "Código institucional": "M01.05/PG-I2",
+      "Nombre": "Empleabilidad de egresados en su carrera",
+      "Área": "Egresados",
+      "ICACIT asociado": "C2",
+      "SINEACE asociado": "E9",
+      "Relación / observación": "Apoyo contextual o parcial; validar evidencia y metodología."
+    },
+    {
+      "Código institucional": "M01.05/PG-I3",
+      "Nombre": "Cumplimiento de objetivos educacionales",
+      "Área": "Egresados",
+      "ICACIT asociado": "C2,C4",
+      "SINEACE asociado": "E9,E10",
+      "Relación / observación": "Apoyo contextual o parcial; validar evidencia y metodología."
+    },
+    {
+      "Código institucional": "M01.05/PG-I4",
+      "Nombre": "Satisfacción de egresados",
+      "Área": "Egresados",
+      "ICACIT asociado": "C2,C4",
+      "SINEACE asociado": "E9",
+      "Relación / observación": "Apoyo contextual o parcial; validar evidencia y metodología."
+    },
+    {
+      "Código institucional": "M01.05/PG-I5",
+      "Nombre": "Satisfacción de empleadores",
+      "Área": "Egresados",
+      "ICACIT asociado": "C2,C4",
+      "SINEACE asociado": "E9",
+      "Relación / observación": "Apoyo contextual o parcial; validar evidencia y metodología."
+    },
+    {
+      "Código institucional": "M01.05/PG-I6",
+      "Nombre": "Mejoras curriculares derivadas de seguimiento a egresados",
+      "Área": "Egresados",
+      "ICACIT asociado": "C4,C5",
+      "SINEACE asociado": "E2,E9,E10",
+      "Relación / observación": "Apoyo contextual o parcial; validar evidencia y metodología."
+    }
+  ],
+  "icacit_criterios": [
+    {
+      "Código": "C1",
+      "Criterio": "Estudiantes",
+      "Requisito resumido": "Evaluación y progreso; consejería; nivelación; admisión/traslado; convalidaciones; PPP; graduación; movilidad",
+      "UNT reutilizable": "M01.01.02.02-FI-001; M01.04/PG-I4; M01.04/PG-I7",
+      "Evidencias por recopilar": "Reglamentos; expedientes; informes de seguimiento; evaluaciones; convenios",
+      "Cobertura estimada": "Parcial"
+    },
+    {
+      "Código": "C2",
+      "Criterio": "Objetivos Educacionales del Programa",
+      "Requisito resumido": "Definición pública y participativa; evaluación; revisión periódica; egresados; inserción laboral",
+      "UNT reutilizable": "M01.05/PG-I2; M01.05/PG-I3; M01.05/PG-I4; M01.05/PG-I5",
+      "Evidencias por recopilar": "Objetivos; encuestas; actas; resultados de medición; cambios",
+      "Cobertura estimada": "Parcial"
+    },
+    {
+      "Código": "C3",
+      "Criterio": "Atributos del Graduado",
+      "Requisito resumido": "Definición, instrumentos, evaluación de AG-I01 a AG-I11",
+      "UNT reutilizable": "M01.03.02.02/PG-I3; M01.04/PG-I2; M01.04/PG-I3",
+      "Evidencias por recopilar": "Matrices curso-atributo, rúbricas, muestras de trabajos, análisis por atributo",
+      "Cobertura estimada": "Parcial"
+    },
+    {
+      "Código": "C4",
+      "Criterio": "Mejora Continua",
+      "Requisito resumido": "Sistema de calidad; mediciones periódicas; decisiones y eficacia de planes de mejora",
+      "UNT reutilizable": "M01.05/PG-I6; M01.05/PG-I3",
+      "Evidencias por recopilar": "Planes, actas, evaluaciones de eficacia y seguimiento",
+      "Cobertura estimada": "Parcial"
+    },
+    {
+      "Código": "C5",
+      "Criterio": "Plan de Estudios",
+      "Requisito resumido": "Coherencia; P-I01 a P-I04; proyecto final; criterios disciplinares aplicables",
+      "UNT reutilizable": "I-M01.01-DPA-004; M01.01.03.01-FI-007",
+      "Evidencias por recopilar": "Malla, sílabos, matriz de contenidos, proyecto final y muestras",
+      "Cobertura estimada": "Parcial"
+    },
+    {
+      "Código": "C6",
+      "Criterio": "Cuerpo de Profesores",
+      "Requisito resumido": "Cualificación, suficiencia, autonomía, capacitación, movilidad",
+      "UNT reutilizable": "Indicadores de ejecución curricular (contextual)",
+      "Evidencias por recopilar": "CV, grados, cargas, evaluaciones, formación y convenios",
+      "Cobertura estimada": "Brecha"
+    },
+    {
+      "Código": "C7",
+      "Criterio": "Instalaciones",
+      "Requisito resumido": "Aulas, laboratorios, equipos, herramientas y seguridad",
+      "UNT reutilizable": "Ninguno directo",
+      "Evidencias por recopilar": "Inventario, capacidad, acceso, mantenimiento, protocolos",
+      "Cobertura estimada": "Brecha"
+    },
+    {
+      "Código": "C8",
+      "Criterio": "Apoyo Institucional",
+      "Requisito resumido": "Autoridades, recursos financieros, humanos y sostenibilidad",
+      "UNT reutilizable": "Ninguno directo",
+      "Evidencias por recopilar": "Presupuesto, cuadros de personal, asignaciones, plan de inversión",
+      "Cobertura estimada": "Brecha"
+    },
+    {
+      "Código": "C9",
+      "Criterio": "Criterios del Programa",
+      "Requisito resumido": "Aplicación depende de disciplina y clasificación formal ICACIT",
+      "UNT reutilizable": "Competencias y ejecución curricular (contextual)",
+      "Evidencias por recopilar": "Determinación de criterios del programa con ICACIT y verificación curricular",
+      "Cobertura estimada": "Por confirmar"
+    }
+  ],
+  "icacit_atributos": [
+    {
+      "Código": "AG-I01",
+      "Atributo oficial 2027": "El Profesional y el Mundo",
+      "Evaluación sugerida": "Rúbrica directa por curso, cohorte y periodo; definir umbral aprobado",
+      "Evidencia": "Muestras de entregables + rúbrica + análisis",
+      "Condición": "Pendiente de medición"
+    },
+    {
+      "Código": "AG-I02",
+      "Atributo oficial 2027": "Ética",
+      "Evaluación sugerida": "Rúbrica directa por curso, cohorte y periodo; definir umbral aprobado",
+      "Evidencia": "Muestras de entregables + rúbrica + análisis",
+      "Condición": "Pendiente de medición"
+    },
+    {
+      "Código": "AG-I03",
+      "Atributo oficial 2027": "Trabajo Individual y en Equipo",
+      "Evaluación sugerida": "Rúbrica directa por curso, cohorte y periodo; definir umbral aprobado",
+      "Evidencia": "Muestras de entregables + rúbrica + análisis",
+      "Condición": "Pendiente de medición"
+    },
+    {
+      "Código": "AG-I04",
+      "Atributo oficial 2027": "Comunicación",
+      "Evaluación sugerida": "Rúbrica directa por curso, cohorte y periodo; definir umbral aprobado",
+      "Evidencia": "Muestras de entregables + rúbrica + análisis",
+      "Condición": "Pendiente de medición"
+    },
+    {
+      "Código": "AG-I05",
+      "Atributo oficial 2027": "Gestión de Proyectos",
+      "Evaluación sugerida": "Rúbrica directa por curso, cohorte y periodo; definir umbral aprobado",
+      "Evidencia": "Muestras de entregables + rúbrica + análisis",
+      "Condición": "Pendiente de medición"
+    },
+    {
+      "Código": "AG-I06",
+      "Atributo oficial 2027": "Aprendizaje a lo largo de la vida",
+      "Evaluación sugerida": "Rúbrica directa por curso, cohorte y periodo; definir umbral aprobado",
+      "Evidencia": "Muestras de entregables + rúbrica + análisis",
+      "Condición": "Pendiente de medición"
+    },
+    {
+      "Código": "AG-I07",
+      "Atributo oficial 2027": "Conocimientos de Ingeniería",
+      "Evaluación sugerida": "Rúbrica directa por curso, cohorte y periodo; definir umbral aprobado",
+      "Evidencia": "Muestras de entregables + rúbrica + análisis",
+      "Condición": "Pendiente de medición"
+    },
+    {
+      "Código": "AG-I08",
+      "Atributo oficial 2027": "Análisis de Problemas",
+      "Evaluación sugerida": "Rúbrica directa por curso, cohorte y periodo; definir umbral aprobado",
+      "Evidencia": "Muestras de entregables + rúbrica + análisis",
+      "Condición": "Pendiente de medición"
+    },
+    {
+      "Código": "AG-I09",
+      "Atributo oficial 2027": "Diseño y Desarrollo de Soluciones",
+      "Evaluación sugerida": "Rúbrica directa por curso, cohorte y periodo; definir umbral aprobado",
+      "Evidencia": "Muestras de entregables + rúbrica + análisis",
+      "Condición": "Pendiente de medición"
+    },
+    {
+      "Código": "AG-I10",
+      "Atributo oficial 2027": "Indagación",
+      "Evaluación sugerida": "Rúbrica directa por curso, cohorte y periodo; definir umbral aprobado",
+      "Evidencia": "Muestras de entregables + rúbrica + análisis",
+      "Condición": "Pendiente de medición"
+    },
+    {
+      "Código": "AG-I11",
+      "Atributo oficial 2027": "Uso de Herramientas",
+      "Evaluación sugerida": "Rúbrica directa por curso, cohorte y periodo; definir umbral aprobado",
+      "Evidencia": "Muestras de entregables + rúbrica + análisis",
+      "Condición": "Pendiente de medición"
+    }
+  ],
+  "icacit_curriculo": [
+    {
+      "Código": "P-I01",
+      "Exigencia ICACIT 2027": "Un año de matemáticas y ciencias básicas",
+      "Verificación pendiente": "Revisar distribución de créditos/carga en plan vigente"
+    },
+    {
+      "Código": "P-I02",
+      "Exigencia ICACIT 2027": "Un año y medio de tópicos de ingeniería",
+      "Verificación pendiente": "Clasificar sílabos y carga según criterios ICACIT"
+    },
+    {
+      "Código": "P-I03",
+      "Exigencia ICACIT 2027": "Componente de educación general",
+      "Verificación pendiente": "Verificar coherencia con objetivos educacionales"
+    },
+    {
+      "Código": "P-I04",
+      "Exigencia ICACIT 2027": "Proyecto final de ingeniería con restricciones realistas",
+      "Verificación pendiente": "Verificar sílabo, proyecto, rúbricas y muestras"
+    }
+  ],
+  "sineace_estandares": [
+    {
+      "Código": "E1",
+      "Nombre oficial del estándar": "Gestión del programa de estudios",
+      "Área principal": "Organización, dirección y planificación",
+      "UNT reutilizable": "M01.05/PG-I3",
+      "Evidencia sugerida": "Plan estratégico/operativo, estructura, informes de metas",
+      "Cobertura estimada": "Parcial",
+      "Nivel de precisión": "Resumen por estándar; falta desglose oficial de criterios/evidencias/indicadores 2026"
+    },
+    {
+      "Código": "E2",
+      "Nombre oficial del estándar": "Currículo",
+      "Área principal": "Diseño y pertinencia curricular",
+      "UNT reutilizable": "I-M01.01-DPA-004; M01.01.03.01-FI-007; M01.05/PG-I6",
+      "Evidencia sugerida": "Plan curricular, matriz perfil-curso, consultas",
+      "Cobertura estimada": "Parcial",
+      "Nivel de precisión": "Resumen por estándar; falta desglose oficial de criterios/evidencias/indicadores 2026"
+    },
+    {
+      "Código": "E3",
+      "Nombre oficial del estándar": "Evaluación de la enseñanza, del aprendizaje y del logro del perfil de egreso",
+      "Área principal": "Evaluación de resultados formativos",
+      "UNT reutilizable": "M01.03.02.02/PG-I3; M01.04/PG-I2; M01.04/PG-I3",
+      "Evidencia sugerida": "Rúbricas, actas y resultados por competencia",
+      "Cobertura estimada": "Parcial",
+      "Nivel de precisión": "Resumen por estándar; falta desglose oficial de criterios/evidencias/indicadores 2026"
+    },
+    {
+      "Código": "E4",
+      "Nombre oficial del estándar": "Plana docente",
+      "Área principal": "Cualificación, gestión y desarrollo docente",
+      "UNT reutilizable": "Ninguno directo",
+      "Evidencia sugerida": "CV, grados, capacitación, evaluación y suficiencia",
+      "Cobertura estimada": "Brecha",
+      "Nivel de precisión": "Resumen por estándar; falta desglose oficial de criterios/evidencias/indicadores 2026"
+    },
+    {
+      "Código": "E5",
+      "Nombre oficial del estándar": "Recursos para la enseñanza-aprendizaje",
+      "Área principal": "Infraestructura y recursos de aprendizaje",
+      "UNT reutilizable": "Ninguno directo",
+      "Evidencia sugerida": "Laboratorios, inventarios, licencias, mantenimientos",
+      "Cobertura estimada": "Brecha",
+      "Nivel de precisión": "Resumen por estándar; falta desglose oficial de criterios/evidencias/indicadores 2026"
+    },
+    {
+      "Código": "E6",
+      "Nombre oficial del estándar": "Responsabilidad social universitaria",
+      "Área principal": "Actividades y resultados de RSU",
+      "UNT reutilizable": "Ninguno directo",
+      "Evidencia sugerida": "Política, actividades, proyectos, evaluación de impacto",
+      "Cobertura estimada": "Brecha",
+      "Nivel de precisión": "Resumen por estándar; falta desglose oficial de criterios/evidencias/indicadores 2026"
+    },
+    {
+      "Código": "E7",
+      "Nombre oficial del estándar": "Bienestar y servicios de apoyo al estudiante",
+      "Área principal": "Bienestar, tutoría y apoyos",
+      "UNT reutilizable": "M01.04/PG-I4; M01.04/PG-I7; M01.04/PG-I8",
+      "Evidencia sugerida": "Registro de servicios, acceso, satisfacción",
+      "Cobertura estimada": "Parcial",
+      "Nivel de precisión": "Resumen por estándar; falta desglose oficial de criterios/evidencias/indicadores 2026"
+    },
+    {
+      "Código": "E8",
+      "Nombre oficial del estándar": "Gestión de la información",
+      "Área principal": "Recopilación y uso de información institucional",
+      "UNT reutilizable": "M01.05/PG-I1; M01.04/PG-I6",
+      "Evidencia sugerida": "Trazabilidad de datos, repositorio, gestión documental",
+      "Cobertura estimada": "Parcial",
+      "Nivel de precisión": "Resumen por estándar; falta desglose oficial de criterios/evidencias/indicadores 2026"
+    },
+    {
+      "Código": "E9",
+      "Nombre oficial del estándar": "Supervisión y revisión del programa de estudios",
+      "Área principal": "Seguimiento, revisión y actualización",
+      "UNT reutilizable": "M01.05/PG-I2; M01.05/PG-I6",
+      "Evidencia sugerida": "Actas de revisión, acciones y evaluaciones",
+      "Cobertura estimada": "Parcial",
+      "Nivel de precisión": "Resumen por estándar; falta desglose oficial de criterios/evidencias/indicadores 2026"
+    },
+    {
+      "Código": "E10",
+      "Nombre oficial del estándar": "Gestión de la calidad",
+      "Área principal": "Aseguramiento y mejora continua",
+      "UNT reutilizable": "M01.05/PG-I3; M01.05/PG-I6",
+      "Evidencia sugerida": "Sistema de calidad, auditorías, acciones y eficacia",
+      "Cobertura estimada": "Parcial",
+      "Nivel de precisión": "Resumen por estándar; falta desglose oficial de criterios/evidencias/indicadores 2026"
+    }
+  ],
+  "indicadores_extra": [
+    {
+      "Código interno": "EXT-01",
+      "Indicador propuesto": "Logro por atributo del graduado",
+      "Fórmula propuesta": "N.º estudiantes con nivel esperado / N.º estudiantes evaluados * 100",
+      "ICACIT": "C3,C4",
+      "SINEACE": "E3,E10",
+      "Evidencia": "Rúbricas por AG-I01 a AG-I11",
+      "Advertencia": "Propuesta, no fórmula oficial"
+    },
+    {
+      "Código interno": "EXT-02",
+      "Indicador propuesto": "Cierre de acciones de mejora",
+      "Fórmula propuesta": "Acciones concluidas / acciones programadas * 100",
+      "ICACIT": "C4",
+      "SINEACE": "E9,E10",
+      "Evidencia": "Actas, planes, evidencias",
+      "Advertencia": "Propuesta"
+    },
+    {
+      "Código interno": "EXT-03",
+      "Indicador propuesto": "Eficacia de acciones correctivas",
+      "Fórmula propuesta": "Acciones eficaces / acciones verificadas * 100",
+      "ICACIT": "C4",
+      "SINEACE": "E10",
+      "Evidencia": "Evaluación de eficacia",
+      "Advertencia": "Propuesta"
+    },
+    {
+      "Código interno": "EXT-04",
+      "Indicador propuesto": "Cobertura de capacitación docente",
+      "Fórmula propuesta": "Docentes capacitados / docentes del programa * 100",
+      "ICACIT": "C6",
+      "SINEACE": "E4",
+      "Evidencia": "Constancias, actas",
+      "Advertencia": "Propuesta"
+    },
+    {
+      "Código interno": "EXT-05",
+      "Indicador propuesto": "Adecuación de laboratorios",
+      "Fórmula propuesta": "Laboratorios conformes / laboratorios evaluados * 100",
+      "ICACIT": "C7",
+      "SINEACE": "E5",
+      "Evidencia": "Inspecciones, inventario",
+      "Advertencia": "Propuesta"
+    },
+    {
+      "Código interno": "EXT-06",
+      "Indicador propuesto": "Mantenimiento ejecutado",
+      "Fórmula propuesta": "Mantenimientos completados / programados * 100",
+      "ICACIT": "C7",
+      "SINEACE": "E5",
+      "Evidencia": "Ordenes y reportes",
+      "Advertencia": "Propuesta"
+    },
+    {
+      "Código interno": "EXT-07",
+      "Indicador propuesto": "Participación de grupos de interés",
+      "Fórmula propuesta": "Participantes / convocados * 100",
+      "ICACIT": "C2",
+      "SINEACE": "E1,E9",
+      "Evidencia": "Actas, encuestas",
+      "Advertencia": "Propuesta"
+    },
+    {
+      "Código interno": "EXT-08",
+      "Indicador propuesto": "Cobertura de requisitos curriculares",
+      "Fórmula propuesta": "Requisitos verificados / requisitos aplicables * 100",
+      "ICACIT": "C5,C9",
+      "SINEACE": "E2",
+      "Evidencia": "Mapeo y validación curricular",
+      "Advertencia": "Propuesta"
+    },
+    {
+      "Código interno": "EXT-09",
+      "Indicador propuesto": "Ejecución presupuestal",
+      "Fórmula propuesta": "Presupuesto ejecutado / programado * 100",
+      "ICACIT": "C8",
+      "SINEACE": "E1,E5",
+      "Evidencia": "Presupuesto e informes",
+      "Advertencia": "Propuesta"
+    },
+    {
+      "Código interno": "EXT-10",
+      "Indicador propuesto": "Movilidad de estudiantes",
+      "Fórmula propuesta": "Estudiantes con movilidad / elegibles * 100",
+      "ICACIT": "C1",
+      "SINEACE": "E3",
+      "Evidencia": "Convenios, resoluciones",
+      "Advertencia": "Propuesta"
+    },
+    {
+      "Código interno": "EXT-11",
+      "Indicador propuesto": "Evidencias verificadas",
+      "Fórmula propuesta": "Evidencias aprobadas / exigibles * 100",
+      "ICACIT": "C4",
+      "SINEACE": "E10",
+      "Evidencia": "Validaciones, versiones",
+      "Advertencia": "Propuesta"
+    },
+    {
+      "Código interno": "EXT-12",
+      "Indicador propuesto": "Logro de objetivos educacionales",
+      "Fórmula propuesta": "Objetivos con nivel satisfactorio / evaluados * 100",
+      "ICACIT": "C2",
+      "SINEACE": "E9",
+      "Evidencia": "Encuestas y decisiones",
+      "Advertencia": "Propuesta"
+    }
+  ],
+  "brechas": [
+    {
+      "ID": "CRIT-SIN-2026",
+      "Elemento": "53 criterios",
+      "Acción concreta": "No transcritos del anexo actualizado; cargar texto y código oficial",
+      "Prioridad": "Alta",
+      "Marco": "SINEACE 2026"
+    },
+    {
+      "ID": "EVI-SIN-2026",
+      "Elemento": "52 evidencias",
+      "Acción concreta": "No transcritas del anexo actualizado; cargar especificación oficial",
+      "Prioridad": "Alta",
+      "Marco": "SINEACE 2026"
+    },
+    {
+      "ID": "IND-SIN-2026",
+      "Elemento": "29 indicadores",
+      "Acción concreta": "No reproducidos sin fichas técnicas del anexo; cargar definición, fórmula y valores de referencia",
+      "Prioridad": "Alta",
+      "Marco": "SINEACE 2026"
+    },
+    {
+      "ID": "AUTO-ICACIT-2027",
+      "Elemento": "Cuestionario de autoestudio Ingeniería",
+      "Acción concreta": "Incorporar requisitos obligatorios del cuestionario 2027 y adendas",
+      "Prioridad": "Alta",
+      "Marco": "ICACIT"
+    },
+    {
+      "ID": "DISC-ICACIT",
+      "Elemento": "Criterio específico disciplina",
+      "Acción concreta": "Confirmar asignación oficial a Ingeniería Informática UNT",
+      "Prioridad": "Alta",
+      "Marco": "ICACIT"
+    },
+    {
+      "ID": "INST-UNT",
+      "Elemento": "Indicadores institucionales",
+      "Acción concreta": "Validar 29 códigos y fórmulas oficiales con fuentes UNT",
+      "Prioridad": "Media",
+      "Marco": "UNT"
+    },
+    {
+      "ID": "STATUS-ICACIT",
+      "Elemento": "Acreditación vigente de la escuela",
+      "Acción concreta": "No inferirla de la frase 'Con Modelo ICACIT'; validar con resolución/certificado oficial",
+      "Prioridad": "Alta",
+      "Marco": "ICACIT/UNT"
+    }
+  ]
+}

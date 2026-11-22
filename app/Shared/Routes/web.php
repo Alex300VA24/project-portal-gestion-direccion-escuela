@@ -3,7 +3,9 @@
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'modules.web-institucional.index');
+Route::view('/', 'landing.index')
+    ->middleware('auth')
+    ->name('landing');
 
 Route::view('/dashboard', 'dashboard')
     ->middleware(['auth', 'verified'])

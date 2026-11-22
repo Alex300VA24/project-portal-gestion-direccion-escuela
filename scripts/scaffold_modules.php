@@ -9,7 +9,6 @@ $modules = [
     ['class' => 'Bienestar', 'entity' => 'Bienestar', 'slug' => 'bienestar', 'schema' => 'bienestar', 'name' => 'Bienestar'],
     ['class' => 'InvestigacionFormativa', 'entity' => 'InvestigacionFormativa', 'slug' => 'investigacion-formativa', 'schema' => 'investigacion_formativa', 'name' => 'Investigación Formativa'],
     ['class' => 'SeguimientoEstudiante', 'entity' => 'SeguimientoEstudiante', 'slug' => 'seguimiento-estudiante', 'schema' => 'seguimiento_estudiante', 'name' => 'Seguimiento al Estudiante'],
-    ['class' => 'WebInstitucional', 'entity' => 'WebInstitucional', 'slug' => 'web-institucional', 'schema' => 'web_institucional', 'name' => 'Web Institucional'],
     ['class' => 'Calidad', 'entity' => 'Calidad', 'slug' => 'calidad', 'schema' => 'calidad', 'name' => 'Calidad'],
     ['class' => 'GestionHorarios', 'entity' => 'Horario', 'slug' => 'gestion-horarios', 'schema' => 'gestion_horarios', 'name' => 'Gestión de Horarios'],
     ['class' => 'Cotecu', 'entity' => 'Cotecu', 'slug' => 'cotecu', 'schema' => 'cotecu', 'name' => 'COTECU'],

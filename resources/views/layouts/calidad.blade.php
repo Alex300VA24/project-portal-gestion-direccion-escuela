@@ -23,17 +23,33 @@
                 <img class="quality-brand-mark" src="{{ asset('img/logo-informatica.png') }}" alt="">
                 <span><strong>Calidad</strong><small>Portal Gestión Dirección</small></span>
             </a>
+            @php
+                $navItems = [
+                    ['calidad.home', 'calidad.home', 'Inicio', '<path d="m3 11 9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>'],
+                    ['calidad.process-map', 'calidad.process-map*', 'Mapa de procesos', '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M10 6.5h4M17.5 10v4M10 17.5h4M6.5 10v4"/>'],
+                    ['calidad.indicators', ['calidad.indicators*', 'calidad.measurements*'], 'Indicadores', '<path d="M4 19V9m5 10V5m5 14v-8m5 8V7"/><path d="m4 8 5-3 5 5 5-4"/>'],
+                ];
+                $accreditationItems = [
+                    ['calidad.requirements', 'calidad.requirements*', 'Requisitos', '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9"/>'],
+                    ['calidad.evidences', 'calidad.evidences*', 'Evidencias', '<path d="M21 11.5 12.5 20a5 5 0 0 1-7-7L14 4.5a3.5 3.5 0 0 1 5 5L10.5 18a2 2 0 0 1-3-3L15 7.5"/>'],
+                    ['calidad.gaps', 'calidad.gaps', 'Brechas', '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/>'],
+                    ['calidad.improvements', 'calidad.improvements', 'Mejora continua', '<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/>'],
+                ];
+            @endphp
             <nav class="quality-nav">
-                <a href="{{ route('calidad.home') }}" @class(['quality-nav-link', 'is-active' => request()->routeIs('calidad.home')]) @if(request()->routeIs('calidad.home')) aria-current="page" @endif>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Inicio</span>
-                </a>
-                <a href="{{ route('calidad.process-map') }}" @class(['quality-nav-link', 'is-active' => request()->routeIs('calidad.process-map')]) @if(request()->routeIs('calidad.process-map')) aria-current="page" @endif>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M10 6.5h4M17.5 10v4M10 17.5h4M6.5 10v4"/></svg><span>Mapa de procesos</span>
-                </a>
-                <a href="{{ route('calidad.indicators') }}" @class(['quality-nav-link', 'is-active' => request()->routeIs('calidad.indicators')]) @if(request()->routeIs('calidad.indicators')) aria-current="page" @endif>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9m5 10V5m5 14v-8m5 8V7"/><path d="m4 8 5-3 5 5 5-4"/></svg><span>Indicadores</span>
-                </a>
-                <a href="{{ route('calidad.documents') }}" @class(['quality-nav-link', 'is-active' => request()->routeIs('calidad.documents')]) @if(request()->routeIs('calidad.documents')) aria-current="page" @endif>
+                @foreach ($navItems as [$route, $pattern, $text, $icon])
+                    <a href="{{ route($route) }}" @class(['quality-nav-link', 'is-active' => request()->routeIs($pattern)]) @if (request()->routeIs($pattern)) aria-current="page" @endif>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">{!! $icon !!}</svg><span>{{ $text }}</span>
+                    </a>
+                @endforeach
+                <p class="quality-nav-heading">Acreditación</p>
+                @foreach ($accreditationItems as [$route, $pattern, $text, $icon])
+                    <a href="{{ route($route) }}" @class(['quality-nav-link', 'is-active' => request()->routeIs($pattern)]) @if (request()->routeIs($pattern)) aria-current="page" @endif>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">{!! $icon !!}</svg><span>{{ $text }}</span>
+                    </a>
+                @endforeach
+                <p class="quality-nav-heading">Repositorio</p>
+                <a href="{{ route('calidad.documents') }}" @class(['quality-nav-link', 'is-active' => request()->routeIs('calidad.documents')]) @if (request()->routeIs('calidad.documents')) aria-current="page" @endif>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l4 4v16H6z"/><path d="M14 2v5h5M9 12h6M9 16h6"/></svg><span>Documentos</span>
                 </a>
             </nav>
@@ -76,6 +92,12 @@
                         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 17h.01"/></svg>
                         <div><strong>La estructura de Calidad aún no está disponible.</strong><span>La interfaz mostrará datos cuando PostgreSQL tenga las tablas modulares.</span></div>
                     </div>
+                @endif
+                @if (session('status'))
+                    <div class="quality-flash is-success" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><span>{{ session('status') }}</span></div>
+                @endif
+                @if ($errors->any())
+                    <div class="quality-flash is-danger" role="alert"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg><div><strong>No se pudo guardar.</strong><ul>@foreach ($errors->all() as $message)<li>{{ $message }}</li>@endforeach</ul></div></div>
                 @endif
                 @yield('content')
             </main>
