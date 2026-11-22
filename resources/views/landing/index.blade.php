@@ -184,7 +184,7 @@
             <div><h3>Escuela</h3><ul><li>Ingeniería Informática</li><li>{{ config('portal.institution') }}</li></ul></div>
             <div><h3>Contacto</h3><ul><li>{{ $contact['email'] }}</li><li>{{ $contact['phone'] }}</li><li>{{ $contact['location'] }}</li><li>{{ $contact['support'] }}</li></ul></div>
         </div>
-        <div class="legal"><span>© {{ now()->year }} {{ config('portal.institution') }}. Todos los derechos reservados.</span><span>Portal EII</span></div>
+        <div class="legal"><span>© {{ now()->year }} {{ config('portal.institution') }}. Todos los derechos reservados.</span><span>{{ config('portal.name') }}</span></div>
     </footer>
 </div>
 @endsection

@@ -20,14 +20,11 @@ final class PortalNavigationTest extends TestCase
             ->assertDontSee('/gestion-matriculas', false);
     }
 
-    public function test_landing_is_shown_to_authenticated_users(): void
+    public function test_authenticated_users_are_redirected_from_landing_to_dashboard(): void
     {
         $this->actingAs(User::factory()->create())
             ->get('/')
-            ->assertOk()
-            ->assertSee('un solo portal')
-            ->assertSee('Matricular no Regular')
-            ->assertDontSee('Web Institucional');
+            ->assertRedirect(route('dashboard'));
     }
 
     public function test_quality_workspace_requires_authentication(): void

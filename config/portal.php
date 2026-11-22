@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'name' => 'Portal EII',
+    'name' => 'Portal de Gestión de Escuela',
     'institution' => 'Universidad Nacional de Trujillo',
 
     // Imágenes opcionales. Con null se usa la marca «EII» y la mancha navy con entramado.
