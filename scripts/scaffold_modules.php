@@ -14,7 +14,7 @@ $modules = [
     ['class' => 'Cotecu', 'entity' => 'Cotecu', 'slug' => 'cotecu', 'schema' => 'cotecu', 'name' => 'COTECU'],
     ['class' => 'GestionPracticas', 'entity' => 'Practica', 'slug' => 'gestion-practicas', 'schema' => 'gestion_practicas', 'name' => 'Gestión de Prácticas'],
     ['class' => 'TesisProyectoTesis', 'entity' => 'Tesis', 'slug' => 'tesis-proyecto-tesis', 'schema' => 'tesis_proyecto_tesis', 'name' => 'Tesis y Proyecto de Tesis'],
-    ['class' => 'GestionMatriculas', 'entity' => 'Matricula', 'slug' => 'gestion-matriculas', 'schema' => 'gestion_matriculas', 'name' => 'Gestión de Matrículas'],
+    ['class' => 'GestionMatriculas', 'entity' => 'Matricula', 'slug' => 'gestion-matriculas', 'schema' => 'gestion_matriculas', 'name' => 'Matricular no Regular'],
     ['class' => 'SeguimientoEgresado', 'entity' => 'SeguimientoEgresado', 'slug' => 'seguimiento-egresado', 'schema' => 'seguimiento_egresado', 'name' => 'Seguimiento al Egresado'],
 ];
 

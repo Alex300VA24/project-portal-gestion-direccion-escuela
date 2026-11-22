@@ -23,6 +23,6 @@ return [
     'cotecu' => $module('COTECU', 'cotecu', 'Cotecu', true),
     'gestion-practicas' => $module('Gestión de Prácticas', 'gestion_practicas', 'GestionPracticas', true),
     'tesis-proyecto-tesis' => $module('Tesis y Proyecto de Tesis', 'tesis', 'TesisProyectoTesis', true),
-    'gestion-matriculas' => $module('Gestión de Matrículas', 'gestion_matriculas', 'GestionMatriculas', true),
+    'gestion-matriculas' => $module('Matricular no Regular', 'gestion_matriculas', 'GestionMatriculas', true),
     'seguimiento-egresado' => $module('Seguimiento al Egresado', 'seguimiento_egresado', 'SeguimientoEgresado', true),
 ];

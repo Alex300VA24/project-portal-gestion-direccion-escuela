@@ -19,7 +19,7 @@ PostgreSQL 17 con un único catálogo (`portal_gestion_direccion`) dividido en e
 | Módulo | `cotecu` | 10 | COTECU |
 | Módulo | `gestion_practicas` | 11 | Gestión de Prácticas |
 | Módulo | `tesis` | 22 | Tesis y Proyecto de Tesis |
-| Módulo | `gestion_matriculas` | 9 | Gestión de Matrículas (más la vista `v_historial_academico`) |
+| Módulo | `gestion_matriculas` | 9 | Matricular no Regular (más la vista `v_historial_academico`) |
 | Módulo | `seguimiento_egresado` | 40 | Seguimiento al Egresado |
 
 `config/modules.php` es el inventario oficial de módulos y esquemas. La tabla `seguridad.modulo_sistema` se siembra con los 11 módulos.

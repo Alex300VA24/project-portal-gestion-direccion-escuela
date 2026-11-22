@@ -9,7 +9,7 @@ use Illuminate\Http\RedirectResponse;
 
 final class MatriculaController extends ModuleController
 {
-    protected const MODULE = 'Gestión de Matrículas';
+    protected const MODULE = 'Matricular no Regular';
 
     protected const SCHEMA = 'gestion_matriculas';
 
