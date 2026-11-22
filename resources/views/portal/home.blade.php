@@ -16,6 +16,15 @@
 @endphp
 
 @section('body')
+<span class="blob blob-navy" style="width:760px;height:760px;right:-200px;top:-260px"></span>
+<span class="blob blob-mint" style="width:560px;height:560px;left:-180px;bottom:-240px;animation-delay:-9s"></span>
+<x-portal.redes-layer color="rgba(23,34,77,.08)" mask="radial-gradient(ellipse 70% 50% at 70% 0%, #000, transparent 75%)" style="position:absolute;height:720px" />
+<div class="landing-topbar">
+    <div class="landing-wrap">
+        <span>Ciudad Universitaria · Trujillo, Perú · {{ config('portal.contact.email') }}</span>
+        <nav aria-label="Ayuda"><a href="{{ route('landing') }}">Ver página de inicio</a></nav>
+    </div>
+</div>
 <div x-data="portalHome(@js($config))" class="portal-wrap">
     <a class="skip-link" href="#modulos-lista">Saltar a mis módulos</a>
 

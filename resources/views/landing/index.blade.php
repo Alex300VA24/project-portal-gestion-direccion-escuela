@@ -6,7 +6,8 @@
     $modules = config('portal.modules');
     $areas = config('portal.areas');
     $contact = config('portal.contact');
-    $enter = route('dashboard');
+    $enter = auth()->check() ? route('dashboard') : route('login');
+    $enterLabel = auth()->check() ? 'Ir al portal' : 'Iniciar sesión';
     $areaCounts = collect($modules)->countBy('area');
     $arrow = 'M5 12h14M13 6l6 6-6 6';
     $lock = 'M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM8 11V8a4 4 0 0 1 8 0v3';
@@ -32,7 +33,7 @@
             <nav class="landing-nav" aria-label="Secciones">
                 <a href="#portal">El portal</a><a href="#modulos">Módulos</a><a href="#acceso">Cómo funciona</a><a href="#contacto">Contacto</a>
             </nav>
-            <x-portal.btn variant="green" :href="$enter" class="btn-pill"><i><x-portal.module-icon :d="$arrow" :size="17" /></i>Ir al portal</x-portal.btn>
+            <x-portal.btn variant="green" :href="$enter" class="btn-pill"><i><x-portal.module-icon :d="$arrow" :size="17" /></i>{{ $enterLabel }}</x-portal.btn>
         </div>
     </header>
 
@@ -47,7 +48,7 @@
                     <h1 id="hero-title" class="rise">Los sistemas de la escuela, en <span class="hl">un solo portal</span>.</h1>
                     <p class="rise" style="--d:80ms">Un solo acceso para coordinar procesos académicos, calidad, seguimiento y servicios de la Dirección de Escuela de Ingeniería Informática.</p>
                     <div class="landing-actions rise" style="--d:160ms">
-                        <x-portal.btn variant="green" :href="$enter">Entrar al portal <x-portal.module-icon :d="$arrow" :size="19" /></x-portal.btn>
+                        <x-portal.btn variant="green" :href="$enter">{{ $enterLabel }} <x-portal.module-icon :d="$arrow" :size="19" /></x-portal.btn>
                         <a class="play-link" href="#acceso"><i><x-portal.module-icon d="M8 5l11 7-11 7z" :size="22" /></i><span><strong>Cómo funciona</strong><small>Mira el recorrido en 3 pasos</small></span></a>
                     </div>
                     <p class="landing-note rise" style="--d:240ms"><x-portal.module-icon :d="$lock" :size="17" />El acceso respeta los permisos asignados a cada rol.</p>
@@ -87,7 +88,6 @@
                                 <div class="landing-panel" role="tabpanel" id="panel-{{ $i }}" aria-labelledby="tab-{{ $i }}" :class="{ 'is-active': tab === {{ $i }} }" :aria-hidden="tab !== {{ $i }}">
                                     <p>{{ $profile['desc'] }}</p>
                                     <div class="chips">@foreach ($profile['modules'] as $code)<span>{{ $modules[$code]['name'] }}</span>@endforeach</div>
-                                    <a class="enter" href="{{ $enter }}" :tabindex="tab === {{ $i }} ? 0 : -1">Entrar como {{ \Illuminate\Support\Str::lower($profile['label']) }} <x-portal.module-icon :d="$arrow" :size="18" /></a>
                                 </div>
                             @endforeach
                         </div>
@@ -102,7 +102,7 @@
                 <span class="glow"></span><span class="circles"></span>
                 <div class="landing-band-head">
                     <h2 id="modulos-title">Once sistemas, <span class="hl-mint">un solo portal</span>.</h2>
-                    <x-portal.btn variant="mint" :href="$enter">Ir al portal <x-portal.module-icon :d="$arrow" :size="19" /></x-portal.btn>
+                    <x-portal.btn variant="mint" :href="$enter">{{ $enterLabel }} <x-portal.module-icon :d="$arrow" :size="19" /></x-portal.btn>
                 </div>
                 <div class="landing-filters" role="group" aria-label="Filtrar por área">
                     <button type="button" :aria-pressed="area === 'todas'" @click="area = 'todas'">Todas <b>{{ count($modules) }}</b></button>
@@ -113,19 +113,18 @@
             </div>
             <div class="landing-grid">
                 @foreach ($modules as $code => $m)
-                    <a class="landing-mod-card" href="{{ $enter }}" :class="{ 'is-dim': area !== 'todas' && area !== '{{ $m['area'] }}' }">
+                    <div class="landing-mod-card" :class="{ 'is-dim': area !== 'todas' && area !== '{{ $m['area'] }}' }">
                         <span class="landing-mod-badge"><x-portal.module-icon :d="$m['icon']" :size="30" /></span>
                         <span class="code">{{ $code }}</span>
                         <h3>{{ $m['name'] }}</h3>
                         <p>{{ $m['desc'] }}</p>
-                        <span class="go">Ingresar <x-portal.module-icon :d="$arrow" :size="16" /></span>
-                    </a>
+                    </div>
                 @endforeach
                 <div class="landing-mod-card is-cta">
                     <x-portal.redes-layer color="rgba(255,255,255,.12)" />
                     <h3>Tus módulos dependen de tu rol</h3>
-                    <p>Ingresa y verás solo lo que tienes habilitado.</p>
-                    <x-portal.btn variant="white" :href="$enter">Ir al portal</x-portal.btn>
+                    <p>Inicia sesión y verás solo lo que tu rol tiene habilitado.</p>
+                    <x-portal.btn variant="white" :href="$enter">{{ $enterLabel }}</x-portal.btn>
                 </div>
             </div>
         </section>
@@ -170,7 +169,7 @@
                 <span class="glow"></span>
                 <h2 id="final-title">Tu acceso a la escuela empieza aquí.</h2>
                 <div class="row">
-                    <x-portal.btn variant="white" :href="$enter">Ir al portal <x-portal.module-icon :d="$arrow" :size="19" /></x-portal.btn>
+                    <x-portal.btn variant="white" :href="$enter">{{ $enterLabel }} <x-portal.module-icon :d="$arrow" :size="19" /></x-portal.btn>
                     <a class="help" href="#contacto">¿Problemas para ingresar?</a>
                 </div>
             </div>

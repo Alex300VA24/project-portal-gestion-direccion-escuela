@@ -11,9 +11,13 @@ final class PortalNavigationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_landing_requires_authentication(): void
+    public function test_landing_is_public_and_offers_login(): void
     {
-        $this->get('/')->assertRedirect('/login');
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Iniciar sesión')
+            ->assertSee(route('login'), false)
+            ->assertDontSee('/gestion-matriculas', false);
     }
 
     public function test_landing_is_shown_to_authenticated_users(): void

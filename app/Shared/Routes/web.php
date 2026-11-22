@@ -5,7 +5,6 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'landing.index')
-    ->middleware('auth')
     ->name('landing');
 
 Route::middleware(['auth', 'verified'])->group(function () {

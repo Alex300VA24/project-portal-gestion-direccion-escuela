@@ -6,7 +6,7 @@ return [
 
     // Imágenes opcionales. Con null se usa la marca «EII» y la mancha navy con entramado.
     'images' => [
-        'escudo' => null,
+        'escudo' => 'img/logo-informatica.png',
         'escuela' => null,
         'usuario_por_defecto' => null,
     ],
