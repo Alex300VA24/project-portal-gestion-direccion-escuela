@@ -56,7 +56,7 @@ return [
     // Clave = nombre real del rol (Spatie). El primer módulo es el «módulo principal».
     'roles' => [
         'director_escuela' => ['label' => 'Director de Escuela', 'modules' => ['CAL', 'PMA', 'BIE', 'INV', 'SES', 'HOR', 'COT', 'PRA', 'TES', 'MAT', 'EGR']],
-        'profesor' => ['label' => 'Docente', 'modules' => ['SES', 'INV', 'TES', 'HOR', 'CAL']],
+        'profesor' => ['label' => 'Docente', 'modules' => ['SES', 'INV', 'TES', 'HOR', 'CAL', 'COT']],
         'alumno' => ['label' => 'Estudiante', 'modules' => ['MAT', 'PMA', 'TES', 'PRA', 'BIE']],
         // TODO: rol existente en el sistema que el prototipo no definía; confirmar sus módulos.
         'secretaria' => ['label' => 'Secretaría', 'modules' => ['PMA', 'MAT', 'HOR', 'COT']],
