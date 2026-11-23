@@ -17,7 +17,7 @@ BEGIN
             ('bienestar', 18),
             ('investigacion_formativa', 27),
             ('seguimiento_estudiante', 38),
-            ('seguimiento_egresado', 40),
+            ('seguimiento_egresado', 45),
             ('core', 22),
             ('seguridad', 10),
             ('comun', 7)

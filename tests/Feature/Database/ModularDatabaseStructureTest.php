@@ -18,7 +18,7 @@ final class ModularDatabaseStructureTest extends TestCase
         'bienestar' => 18,
         'investigacion_formativa' => 27,
         'seguimiento_estudiante' => 38,
-        'seguimiento_egresado' => 40,
+        'seguimiento_egresado' => 45,
     ];
 
     private const SHARED_COUNTS = [
