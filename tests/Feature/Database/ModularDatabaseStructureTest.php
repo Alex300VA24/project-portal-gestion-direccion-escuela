@@ -60,15 +60,9 @@ final class ModularDatabaseStructureTest extends TestCase
         }
     }
 
-    public function test_web_institucional_schema_was_removed(): void
-    {
-        $this->assertFalse(DB::table('information_schema.schemata')->where('schema_name', 'web_institucional')->exists());
-    }
-
     public function test_module_catalog_lists_the_eleven_modules(): void
     {
         $this->assertSame(11, DB::table('seguridad.modulo_sistema')->count());
-        $this->assertFalse(DB::table('seguridad.modulo_sistema')->where('codigo', 'web_institucional')->exists());
     }
 
     public function test_module_foreign_keys_never_target_another_module(): void

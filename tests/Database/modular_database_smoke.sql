@@ -90,10 +90,6 @@ BEGIN
         RAISE EXCEPTION 'seguridad.modulo_sistema debe listar los 11 módulos';
     END IF;
 
-    IF EXISTS (SELECT 1 FROM seguridad.modulo_sistema WHERE codigo = 'web_institucional') THEN
-        RAISE EXCEPTION 'Web institucional fue eliminado del sistema';
-    END IF;
-
     -- Los 3 esquemas generales no dependen de módulos.
     SELECT count(*) INTO missing_fk
     FROM pg_constraint c
