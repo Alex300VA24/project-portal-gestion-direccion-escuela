@@ -16,7 +16,7 @@ final class ModularDatabaseStructureTest extends TestCase
         'calidad' => 24, // 12 originales + 12 de marcos, trazabilidad y auditoría
         'tesis' => 22,
         'bienestar' => 18,
-        'investigacion_formativa' => 11,
+        'investigacion_formativa' => 27,
         'seguimiento_estudiante' => 38,
         'seguimiento_egresado' => 40,
     ];

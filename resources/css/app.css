@@ -1,5 +1,6 @@
 @import './portal.css';
 @import './site.css';
+@import './investigacion-formativa.css';
 
 @tailwind base;
 @tailwind components;
