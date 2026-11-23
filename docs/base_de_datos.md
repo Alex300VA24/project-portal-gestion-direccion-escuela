@@ -16,7 +16,7 @@ PostgreSQL 17 con un único catálogo (`portal_gestion_direccion`) dividido en e
 | Módulo | `seguimiento_estudiante` | 23 | Seguimiento al Estudiante |
 | Módulo | `calidad` | 12 | Calidad |
 | Módulo | `gestion_horarios` | 15 | Gestión de Horarios |
-| Módulo | `cotecu` | 10 | COTECU |
+| Módulo | `cotecu` | 11 | COTECU |
 | Módulo | `gestion_practicas` | 11 | Gestión de Prácticas |
 | Módulo | `tesis` | 22 | Tesis y Proyecto de Tesis |
 | Módulo | `gestion_matriculas` | 9 | Matricular no Regular (más la vista `v_historial_academico`) |
@@ -53,7 +53,7 @@ PostgreSQL 17 con un único catálogo (`portal_gestion_direccion`) dividido en e
 | `seguimiento_estudiante` | alerta_sat, atencion, atencion_compromiso, atencion_derivacion, atencion_evidencia, atencion_motivo, brecha_ingreso, dimension_brecha, motivo_atencion, nivelacion_asistencia, nivelacion_calificacion, nivelacion_criterio_evaluacion, nivelacion_grupo, nivelacion_material, nivelacion_participante, nivelacion_sesion, parametro_sat, perfil_ingreso, programa_nivelacion, situacion_academica, solicitud_estudiante, tipo_atencion, tutor_asignacion |
 | `calidad` | accion_mejora, comite_calidad_miembro, dimension_acreditacion, estandar, evidencia, indicador, indicador_estandar, medicion_indicador, meta_indicador, modelo_acreditacion, plan_mejora, proceso |
 | `gestion_horarios` | actividad_academica, ambiente_bloqueo, apertura_repeticion, asignacion_docente, bloque_horario, conflicto_horario, declaracion_disponibilidad, detalle_horario, detalle_restriccion, disponibilidad_docente, horario, horario_revision, oferta_curso, restriccion, validacion_horario |
-| `cotecu` | lista_cotejo_items, lista_cotejo_silabos_items, listas_cotejo, listas_cotejo_silabos, planes_curriculares, resultados_items, resultados_silabos_items, revisiones_plan_curricular, revisiones_silabo, silabos |
+| `cotecu` | documentos_oficiales, lista_cotejo_items, lista_cotejo_silabos_items, listas_cotejo, listas_cotejo_silabos, planes_curriculares, resultados_items, resultados_silabos_items, revisiones_plan_curricular, revisiones_silabo, silabos |
 | `gestion_practicas` | convocatoria, criterio_evaluacion, documento_practica, empresa_usuario, evaluacion, evaluacion_criterio, observacion_convocatoria, observacion_practica, postulacion, practica, seguimiento |
 | `tesis` | acta, actividad_cronograma, asesor_proyecto, colaborador, criterio_rubrica, detalle_evaluacion, entrega, historial_estado, jurado_proyecto, observacion, partida_presupuesto, proyecto_estudiante, proyecto_tesis, recurso, reporte_similitud, resolucion, resultado_jurado, revision, rubrica, solicitud, sustentacion, tipo_solicitud |
 | `gestion_matriculas` | acta_notas, asistencia, componente_evaluacion, cronograma_matricula, limite_creditos, matricula, matricula_detalle, nota, reserva_matricula |
