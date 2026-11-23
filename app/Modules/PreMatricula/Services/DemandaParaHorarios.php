@@ -2,7 +2,6 @@
 
 namespace App\Modules\PreMatricula\Services;
 
-use App\Modules\GestionHorarios\Contracts\ProveedorDemandaAcademica;
 use App\Modules\PreMatricula\Models\RevisionSolicitud;
 use App\Modules\PreMatricula\Models\SolicitudPrematricula;
 use Carbon\CarbonImmutable;
@@ -12,7 +11,8 @@ use Illuminate\Support\Facades\DB;
  * Puente Prematrícula -> Gestión de Horarios.
  *
  * Prematrícula es dueña de sus datos y expone la demanda con el contrato que Horarios declaró
- * (ProveedorDemandaAcademica); Horarios no lee el esquema prematricula.
+ * (ProveedorDemandaAcademica); Horarios no lee el esquema prematricula. Este módulo no importa clases de
+ * Horarios: el enlace entre ambos vive en app/Shared/Services/Integraciones.
  *
  * Reglas de la captura:
  *  - Solo cuentan solicitudes ENVIADAS, en su revisión vigente de envío. Los borradores no son demanda.
@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\DB;
  *    se repite si no hubo cambios, lo que mantiene la idempotencia de Horarios.
  *  - No es matrícula: es una estimación de demanda.
  */
-final class DemandaParaHorarios implements ProveedorDemandaAcademica
+final class DemandaParaHorarios
 {
     public const FUENTE = 'prematricula.revision_curso';
 

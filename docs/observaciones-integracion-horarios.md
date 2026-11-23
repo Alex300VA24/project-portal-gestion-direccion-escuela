@@ -9,12 +9,12 @@ Estado de la integración: el PR #8 se fusionó sin conflictos de texto. Sin los
 
 - **Contrato de demanda con Prematrícula.** Horarios declara `ProveedorDemandaAcademica` pero ningún PR lo implementa.
   Se agregó `App\Modules\PreMatricula\Services\DemandaParaHorarios` (lado Prematrícula, que es dueño de sus datos) y
-  `DemandaHorariosServiceProvider`, que enlaza ese proveedor y `IdentidadCursoPlan` en el contenedor.
+  `AppSharedServicesIntegracionesDemandaPrematriculaParaHorarios` y `AppProvidersIntegracionHorariosServiceProvider`, que enlazan el contrato y `IdentidadCursoPlan`. Está en Shared porque un módulo no puede importar a otro (`ModuleStructureTest`).
   Horarios no lee el esquema `prematricula`: lo consume por interfaz.
 - **Reglas de la captura:** solo solicitudes `ENVIADA` en su revisión vigente de envío (los borradores no cuentan);
   filtro por escuela mediante `core.plan_estudios`; `completa` solo si el período tiene ventanas y ninguna sigue abierta;
   `version` = fecha del último envío (epoch), estable si no hubo cambios; preferencias de turno acotadas al total.
-- **Prueba:** `tests/Unit/PreMatricula/DemandaParaHorariosTest.php` valida la forma de la captura contra `InstantaneaDemanda`.
+- **Prueba:** `tests/Unit/Integraciones/DemandaPrematriculaHorariosTest.php` valida la forma de la captura contra `InstantaneaDemanda`.
 
 ## Lo que falta en el PR #8 (no resuelto aquí)
 

@@ -1,19 +1,19 @@
 <?php
 
-namespace App\Modules\PreMatricula\Providers;
+namespace App\Providers;
 
 use App\Modules\GestionHorarios\Contracts\IdentidadCursoPlan;
 use App\Modules\GestionHorarios\Contracts\ProveedorDemandaAcademica;
 use App\Modules\GestionHorarios\Demand\IdentidadCursoPlanInstitucional;
-use App\Modules\PreMatricula\Services\DemandaParaHorarios;
+use App\Shared\Services\Integraciones\DemandaPrematriculaParaHorarios;
 use Illuminate\Support\ServiceProvider;
 
-/** Conecta la demanda de Prematrícula con el contrato de Gestión de Horarios. */
-final class DemandaHorariosServiceProvider extends ServiceProvider
+/** Conecta Gestión de Horarios con sus fuentes: la demanda viene de Prematrícula. */
+final class IntegracionHorariosServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(ProveedorDemandaAcademica::class, DemandaParaHorarios::class);
+        $this->app->bind(ProveedorDemandaAcademica::class, DemandaPrematriculaParaHorarios::class);
         $this->app->bind(IdentidadCursoPlan::class, IdentidadCursoPlanInstitucional::class);
     }
 }

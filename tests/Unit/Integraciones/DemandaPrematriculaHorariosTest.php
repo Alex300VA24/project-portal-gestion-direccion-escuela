@@ -7,7 +7,7 @@ use App\Modules\PreMatricula\Services\DemandaParaHorarios;
 use Carbon\CarbonImmutable;
 use PHPUnit\Framework\TestCase;
 
-final class DemandaParaHorariosTest extends TestCase
+final class DemandaPrematriculaHorariosTest extends TestCase
 {
     private function ahora(): CarbonImmutable
     {
