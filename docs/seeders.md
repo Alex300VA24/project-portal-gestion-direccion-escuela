@@ -33,6 +33,7 @@ docker compose exec -T app php artisan db:seed --class=PortalSeeder --force
 | 2 | `CotecuPermissionsSeeder`, `CotecuDemoSeeder` | Permisos de COTECU, períodos, facultad, escuela, plan 2020, 17 cursos, sílabos y listas de cotejo |
 | 3 | Calidad, Prácticas, Investigación (permisos), Tesis y Seguimiento al Egresado | Los seeders que cada módulo ya traía |
 | 4 | `PortalBaseSeeder` | Base académica común y fija la identidad de las cuentas base |
+| 4b | `InvestigacionCuentasBaseSeeder`, `GestionPracticasCuentasBaseSeeder` | Vincula las cuentas base con Investigación Formativa (identidad y escuela) y les da rol en Gestión de Prácticas |
 | 5 | Seguimiento al Estudiante, Pre Matrícula, Matricular no Regular, Gestión de Horarios, Bienestar | Un seeder por módulo, que solo lee la base del paso 4 |
 
 El paso 3 va antes del 4 a propósito. Los seeders de Tesis y Prácticas crean sus propias personas, reasignan las cuentas base y dejan el período 2026-II «En curso». `PortalBaseSeeder` corre después y restablece la identidad de las cuatro cuentas base (personas `70000001` a `70000004`) y el estado y las fechas de los períodos. Así todos los módulos ven al mismo director, secretaria, profesor y alumno.
@@ -82,6 +83,7 @@ Los seeders que ya existían (Calidad, Prácticas, Tesis, Seguimiento al Egresad
 ## 6. Límites conocidos
 
 - **Gestión de Horarios** solo recibe datos de las tablas que crean las migraciones presentes. Faltan `oferta_seccion`, `demanda_instantanea` y otras, y la generación con el motor CP-SAT no está configurada (ver `docs/observaciones-integracion-horarios.md`). Con rol de director, `/gestion-horarios/administracion/horarios` responde 403 porque el módulo exige proveedores institucionales de escuela y de identidad que no existen todavía; es el cierre por defecto que describe su documentación, no un fallo del seeder.
+- **Investigación Formativa** y **Gestión de Prácticas** exigen vínculos propios además del rol institucional. Investigación pide `identidad_usuario` y alcance de escuela; Prácticas pide un rol `practicas_*` (el director es `practicas_administrador`, el profesor `practicas_supervisor` y el alumno `practicas_estudiante`). Sin ellos el módulo responde 403. La secretaría no tiene rol en Prácticas. Investigación no trae cursos ni secciones demo en `PortalSeeder`; sus pantallas abren, pero vacías.
 - **Tesis** reasigna las cuentas base a personas propias. Tras `PortalSeeder`, `alumno@portal.local` ya no es el estudiante de la demo de Tesis; esa demo la llevan `alumno2@` y `alumno3@`, y `profesor@` deja de ser el docente `DOC-105`.
 - `DatosPruebaSeeder` de Seguimiento al Egresado no era idempotente (insertaba los planes sin clave natural) y falló en la segunda ejecución. Ahora se omite si los datos ya existen.
 - Las fechas de la ventana de prematrícula son relativas a la fecha de ejecución. Si pasan 25 días, vuelve a ejecutar `PreMatriculaSeeder` para abrirla de nuevo.
