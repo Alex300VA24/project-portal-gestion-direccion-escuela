@@ -13,7 +13,7 @@
         $periodId = $activePeriod?->id_periodo;
     @endphp
     <div class="quality-page" x-data="{ query: '' }">
-        <header class="quality-page-heading"><div><h1>Documentos</h1><p>Consulta sílabos visados, documentos institucionales y evidencias del sistema de calidad.</p></div></header>
+        <header class="quality-page-heading"><div><h1>Documentos</h1><p>Sílabos, documentos institucionales y de calidad.</p></div></header>
 
         <nav class="quality-doctabs" aria-label="Tipo de documento">
             @foreach ($tabs as $key => [$label, $hint])
@@ -65,7 +65,7 @@
                         </div>
                     </li>
                 @empty
-                    <li class="quality-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l4 4v16H6z"/><path d="M14 2v5h5"/></svg><h2>No hay documentos para mostrar</h2><p>Los documentos se leen desde la base de datos del portal y aparecerán aquí cuando estén registrados.</p></li>
+                    <li class="quality-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l4 4v16H6z"/><path d="M14 2v5h5"/></svg><h2>Sin documentos</h2></li>
                 @endforelse
             </ul>
         </section>

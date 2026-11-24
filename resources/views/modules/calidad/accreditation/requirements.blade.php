@@ -8,11 +8,21 @@
 @section('content')
     <div class="quality-page">
         <header class="quality-page-heading">
-            <div><h1>Requisitos de acreditación</h1><p>Criterios, atributos y estándares de ICACIT y SINEACE con su estado de alineamiento. Abra un requisito para vincular indicadores y evidencias o evaluarlo.</p></div>
+            <div><h1>Requisitos de acreditación</h1><p>Criterios, atributos y estándares ICACIT y SINEACE.</p></div>
             @include('modules.calidad.partials.period-form')
         </header>
 
-        <div class="quality-notice is-warning" role="note"><strong>Catálogos preliminares.</strong><span>Provienen de la matriz de trabajo. Los criterios, evidencias e indicadores oficiales de SINEACE 2026 y el cuestionario ICACIT 2027 aún no están cargados.</span></div>
+        <div class="q-hint" role="note"><x-calidad.icon name="warning" /><span>Catálogos preliminares.</span><x-calidad.detail title="Catálogos preliminares" eyebrow="Requisitos" label="Más info"><p>Provienen de la matriz de trabajo. Los criterios, evidencias e indicadores oficiales de SINEACE 2026 y el cuestionario ICACIT 2027 aún no están cargados.</p></x-calidad.detail></div>
+
+        <section class="q-charts" aria-label="Estadísticas de requisitos">
+            @foreach ($sections as $key => $nodes)
+                @php $stateSegs = $nodes->groupBy('state')->map->count()->map(fn ($n, $k) => [Labels::nodeState($k)[0], $n, Labels::nodeState($k)[1]])->values()->all(); @endphp
+                <article class="q-chart-card">
+                    <header><span class="q-tile"><x-calidad.icon name="award" /></span><h2>{{ Labels::marco($key)['label'] }}</h2></header>
+                    <x-calidad.donut :segments="$stateSegs" :center="$nodes->count()" caption="Estado de requisitos" />
+                </article>
+            @endforeach
+        </section>
 
         <form method="GET" class="quality-map-tools" role="search" aria-label="Filtros de requisitos">
             <input type="hidden" name="periodo" value="{{ $period?->id_periodo }}">
@@ -25,20 +35,20 @@
 
         @foreach ($sections as $key => $nodes)
             <section class="quality-panel" aria-labelledby="sec-{{ $key }}">
-                <header class="quality-panel-heading"><div><h2 id="sec-{{ $key }}">{{ Labels::marco($key)['label'] }}</h2><p>{{ $nodes->count() }} requisitos</p></div><a href="{{ route('calidad.process-map.show', ['marco' => Labels::marco($key)['slug'], 'periodo' => $period?->id_periodo]) }}">Ver mapa</a></header>
+                <header class="quality-panel-heading"><div class="q-group-title"><span class="q-tile"><x-calidad.icon name="shield" /></span><div><h2 id="sec-{{ $key }}">{{ Labels::marco($key)['label'] }}</h2><p>{{ $nodes->count() }} requisitos</p></div></div><a href="{{ route('calidad.process-map.show', ['marco' => Labels::marco($key)['slug'], 'periodo' => $period?->id_periodo]) }}">Ver mapa</a></header>
                 <div class="quality-table-wrap">
                     <table class="quality-table">
-                        <thead><tr><th scope="col">Requisito</th><th scope="col">Vínculos</th><th scope="col">Con medición</th><th scope="col">Evidencias aprobadas</th><th scope="col">Estado</th><th scope="col">Evaluación humana</th></tr></thead>
+                        <thead><tr><th scope="col">Requisito</th><th scope="col" title="Vínculos"><x-calidad.icon name="link" /><span class="sr-only">Vínculos</span></th><th scope="col" title="Con medición"><x-calidad.icon name="indicator" /><span class="sr-only">Con medición</span></th><th scope="col" title="Evidencias aprobadas"><x-calidad.icon name="evidence" /><span class="sr-only">Evidencias aprobadas</span></th><th scope="col">Estado</th><th scope="col">Evaluación</th></tr></thead>
                         <tbody>
                             @forelse ($nodes as $node)
                                 <tr>
-                                    <th scope="row"><span class="quality-code">{{ $node['code'] }}</span><a href="{{ route('calidad.requirements.show', ['requisito' => $node['id'], 'periodo' => $period?->id_periodo]) }}">{{ $node['name'] }}</a><small>{{ Labels::requirementType($node['type']) }} · {{ Labels::verification($node['verification'])[0] }}</small></th>
+                                    <th scope="row"><span class="quality-code">{{ $node['code'] }}</span><a href="{{ route('calidad.requirements.show', ['requisito' => $node['id'], 'periodo' => $period?->id_periodo]) }}">{{ $node['name'] }}</a><small>{{ Labels::requirementType($node['type']) }}</small></th>
                                     <td>{{ $node['links'] }}</td><td>{{ $node['measured'] }}</td><td>{{ $node['evidences'] }}</td>
                                     <td>@include('modules.calidad.partials.status', ['pair' => Labels::nodeState($node['state'])])</td>
                                     <td>@include('modules.calidad.partials.status', ['pair' => Labels::evaluation($node['evaluation'])])</td>
                                 </tr>
                             @empty
-                                <tr><td colspan="6"><div class="quality-empty"><h3>Sin requisitos</h3><p>{{ $databaseReady ? 'Ningún requisito coincide con los filtros.' : 'Ejecute php artisan module:migrate calidad.' }}</p></div></td></tr>
+                                <tr><td colspan="6"><div class="quality-empty"><x-calidad.icon name="shield" style="width:40px;height:40px" /><h3>Sin requisitos</h3></div></td></tr>
                             @endforelse
                         </tbody>
                     </table>

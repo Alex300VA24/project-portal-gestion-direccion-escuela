@@ -153,5 +153,13 @@
         window.portalToggleTheme = () => { const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = next; localStorage.setItem('portal-theme', next); };
     </script>
 @livewireScriptConfig
+    <script>
+        document.addEventListener('click', (e) => {
+            const open = e.target.closest('[data-detail-open]');
+            if (open) { document.getElementById(open.dataset.detailOpen)?.showModal(); return; }
+            if (e.target.closest('[data-detail-close]')) { e.target.closest('dialog')?.close(); return; }
+            if (e.target instanceof HTMLDialogElement && e.target.classList.contains('q-detail')) { e.target.close(); }
+        });
+    </script>
 </body>
 </html>

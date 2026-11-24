@@ -10,32 +10,66 @@
         $isExtra = $marco === 'EXTRA';
         $slug = Labels::marco($marco)['slug'];
         $kpis = [
-            ['Indicadores', $total, 'neutral'],
-            ['Con resultado', $rows->whereNotNull('value')->count(), 'success'],
-            ['Sin resultado', $rows->whereNull('value')->count(), 'warning'],
-            ['Fórmula verificada', $rows->where('validation', 'verificado')->count(), 'success'],
-            ['Con meta definida', $rows->whereNotNull('target')->count(), 'neutral'],
+            ['Indicadores', $total, 'neutral', 'indicator'],
+            ['Con resultado', $rows->whereNotNull('value')->count(), 'success', 'check'],
+            ['Sin resultado', $rows->whereNull('value')->count(), 'warning', 'clock'],
+            ['Fórmula verificada', $rows->where('validation', 'verificado')->count(), 'success', 'formula'],
+            ['Con meta', $rows->whereNotNull('target')->count(), 'neutral', 'target'],
         ];
     @endphp
     <div class="quality-page">
         <header class="quality-page-heading">
-            <div><h1>Indicadores</h1><p>{{ $isExtra ? 'Mediciones complementarias propuestas internamente. No son indicadores oficiales de ICACIT ni de SINEACE.' : 'Indicadores institucionales del compendio de la Dirección de Escuela, con el resultado del periodo seleccionado.' }}</p></div>
+            <div><h1>Indicadores</h1><p>{{ $isExtra ? 'Mediciones complementarias propuestas internamente.' : 'Resultado del periodo por indicador del compendio.' }}</p></div>
             @include('modules.calidad.partials.period-form')
         </header>
 
         @include('modules.calidad.partials.frame-tabs', ['route' => 'calidad.indicators.framework', 'withExtras' => true])
 
-        @if ($isExtra)
-            <div class="quality-notice is-warning" role="note"><strong>Propuesto, no oficial.</strong><span>Cada medición lleva su ficha y la advertencia de la matriz. El umbral, la muestra y las rúbricas deben validarse localmente antes de usarla como evidencia. Una medición puede apoyar varios requisitos, pero no convierte un requisito en conforme.</span></div>
-        @else
-            <div class="quality-notice is-warning" role="note"><strong>Fórmulas y metas pendientes de la ficha oficial.</strong><span>El compendio muestra las fórmulas cortadas y solo cuatro metas. Se conserva el texto visible, nunca se completa. Un resultado calculado depende de la definición de sus variables; mientras esa ficha no esté validada, el dato se marca «sin validar».</span></div>
-        @endif
+        <div class="q-hint" role="note">
+            <x-calidad.icon name="warning" />
+            <span>{{ $isExtra ? 'Propuesto, no oficial.' : 'Fórmulas y metas pendientes de la ficha oficial.' }}</span>
+            <x-calidad.detail :title="$isExtra ? 'Propuesto, no oficial' : 'Fórmulas y metas pendientes'" eyebrow="Indicadores" label="Más info">
+                @if ($isExtra)
+                    <p>No son indicadores oficiales de ICACIT ni de SINEACE. Cada medición lleva su ficha y la advertencia de la matriz. El umbral, la muestra y las rúbricas deben validarse localmente antes de usarla como evidencia. Una medición puede apoyar varios requisitos, pero no convierte un requisito en conforme.</p>
+                @else
+                    <p>El compendio muestra las fórmulas cortadas y solo cuatro metas. Se conserva el texto visible, nunca se completa. Un resultado calculado depende de la definición de sus variables; mientras esa ficha no esté validada, el dato se marca «sin validar».</p>
+                @endif
+            </x-calidad.detail>
+        </div>
 
         @include('modules.calidad.partials.catalog-status', ['info' => $frameworkInfo])
 
-        <section class="quality-kpis quality-kpis-static" aria-label="Resumen de indicadores">
-            @foreach ($kpis as [$kpiLabel, $count, $tone])<div class="is-{{ $tone }}"><span>{{ $count }}</span><strong>{{ $kpiLabel }}</strong></div>@endforeach
-        </section>
+        <ul class="q-flow-icons" aria-label="Resumen de indicadores">
+            @foreach ($kpis as [$kpiLabel, $count, $tone, $kpiIcon])<li><span class="q-tile is-{{ $tone }}"><x-calidad.icon :name="$kpiIcon" /></span><div><b>{{ $count }}</b><span>{{ $kpiLabel }}</span></div></li>@endforeach
+        </ul>
+
+        @if ($rows->isNotEmpty())
+            @php
+                $byState = $rows->groupBy('data_state')->map->count();
+                $stateTones = ['validado' => 'success', 'sin_validar' => 'warning', 'observado' => 'warning', 'no_calculable' => 'danger', 'pendiente_definicion' => 'neutral', 'sin_datos' => 'neutral'];
+                $stateSegs = collect($stateTones)->map(fn ($tone, $key) => [Labels::dataState($key)[0], (int) $byState->get($key, 0), $tone])->filter(fn ($s) => $s[1] > 0)->values()->all();
+                $reached = $rows->where('target_state', 'meta_alcanzada')->count();
+                $withTarget = $rows->whereNotNull('target')->count();
+                $byProcess = $rows->whereNotNull('process_code')->groupBy('process_code')->map->count()->sortDesc()->take(6);
+            @endphp
+            <section class="q-charts" aria-label="Estadísticas de indicadores">
+                <article class="q-chart-card">
+                    <header><span class="q-tile"><x-calidad.icon name="check" /></span><h2>Estado del dato</h2>
+                        <x-calidad.detail title="Estado del dato" eyebrow="Estadística" label="Detalle" compact><p>Un dato «sin validar» fue registrado pero aún no revisado por la persona responsable. Un resultado validado no equivale a cumplimiento del requisito.</p></x-calidad.detail></header>
+                    <x-calidad.donut :segments="$stateSegs" :center="$total" caption="Indicadores" />
+                </article>
+                <article class="q-chart-card">
+                    <header><span class="q-tile is-neutral"><x-calidad.icon name="formula" /></span><h2>Definición</h2></header>
+                    <x-calidad.bars :items="[['Fórmula verificada', $rows->where('validation', 'verificado')->count(), 'success', $rows->count()], ['Con resultado', $rows->whereNotNull('value')->count(), 'info', $rows->count()], ['Con meta', $withTarget, 'warning', $rows->count()], ['Meta lograda', $reached, 'success', $rows->count()]]" />
+                </article>
+                @if ($byProcess->isNotEmpty())
+                    <article class="q-chart-card">
+                        <header><span class="q-tile"><x-calidad.icon name="process" /></span><h2>Por proceso</h2></header>
+                        <x-calidad.bars :items="$byProcess->map(fn ($n, $code) => [$code, $n, 'info'])->values()->all()" />
+                    </article>
+                @endif
+            </section>
+        @endif
 
         <section class="quality-indicator-panel">
             <form method="GET" class="quality-filter-form" role="search" aria-label="Filtros de indicadores">
@@ -54,35 +88,45 @@
                 <a class="quality-reset" href="{{ route('calidad.indicators.framework', ['marco' => $slug, 'periodo' => $period?->id_periodo]) }}">Limpiar filtros</a>
             </form>
 
-            <div class="quality-table-wrap">
-                <table class="quality-table quality-indicator-list">
-                    <caption class="sr-only">Indicadores de {{ Labels::marco($marco)['label'] }}</caption>
-                    <thead><tr><th scope="col">Indicador</th><th scope="col">Resultado</th><th scope="col">Meta</th><th scope="col">Estado del dato</th><th scope="col">Definición</th><th scope="col">Frecuencia</th></tr></thead>
-                    <tbody>
-                        @forelse ($rows as $row)
-                            <tr>
-                                <th scope="row">
-                                    <span class="quality-code">{{ $row['code'] }}</span>
-                                    <a href="{{ route('calidad.indicators.show', ['indicador' => $row['id'], 'periodo' => $period?->id_periodo]) }}">{{ $row['name'] }}</a>
-                                    <small>@if ($row['process_code']){{ $row['process_code'] }} · {{ $row['process_name'] }}@else Origen: {{ $isExtra ? 'propuesta interna' : 'UNT' }}@endif</small>
-                                </th>
-                                <td>
-                                    @if ($row['value'] === null)<span class="quality-muted">Sin resultado</span>@else<strong>{{ number_format($row['value'], 2) }}</strong> {{ $row['unit'] }}<small>{{ $row['cohort'] ? 'Cohorte '.$row['cohort'].' · ' : '' }}{{ $row['measurements'] }} medición(es)</small>@endif
-                                </td>
-                                <td>
-                                    @if ($row['target'] === null)<span class="quality-muted">Sin meta validada</span>@else{{ $row['target_operator'] }} {{ number_format($row['target'], 0) }} {{ $row['unit'] }}@endif
-                                    @include('modules.calidad.partials.status', ['pair' => Labels::target($row['target_state'])])
-                                </td>
-                                <td>@include('modules.calidad.partials.status', ['pair' => Labels::dataState($row['data_state'])])</td>
-                                <td>@include('modules.calidad.partials.status', ['pair' => Labels::verification($row['validation'])])<small>{{ Labels::calculation($row['calculation']) }}</small></td>
-                                <td>{{ $row['frequency'] ?? 'Por definir' }}</td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="6"><div class="quality-empty"><h2>No hay indicadores para mostrar</h2><p>{{ $total === 0 ? 'Ejecute php artisan module:migrate calidad para cargar el catálogo.' : 'Ningún indicador coincide con los filtros.' }}</p></div></td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+            @if ($rows->isEmpty())
+                <div class="quality-empty"><x-calidad.icon name="indicator" style="width:40px;height:40px" /><h2>No hay indicadores para mostrar</h2><p>{{ $total === 0 ? 'Ejecute php artisan module:migrate calidad para cargar el catálogo.' : 'Ningún indicador coincide con los filtros.' }}</p></div>
+            @else
+                <div class="q-cards">
+                    @foreach ($rows as $row)
+                        @php
+                            $url = route('calidad.indicators.show', ['indicador' => $row['id'], 'periodo' => $period?->id_periodo]);
+                            $dataTone = Labels::dataState($row['data_state'])[1];
+                            $targetPair = Labels::target($row['target_state']);
+                        @endphp
+                        <article class="q-card">
+                            <div class="q-card-head">
+                                <span class="q-tile is-{{ in_array($dataTone, ['success', 'warning', 'danger']) ? $dataTone : 'neutral' }}"><x-calidad.icon :name="$row['value'] === null ? 'clock' : 'indicator'" /></span>
+                                <div><span class="quality-code">{{ $row['code'] }}</span><h3><a href="{{ $url }}">{{ $row['name'] }}</a></h3></div>
+                            </div>
+                            <div class="q-big">
+                                @if ($row['value'] === null)<small>Sin resultado en el periodo</small>@else<b>{{ number_format($row['value'], 2) }}</b><small>{{ $row['unit'] }}</small>@endif
+                            </div>
+                            <div class="quality-node-states">
+                                @include('modules.calidad.partials.status', ['pair' => Labels::dataState($row['data_state'])])
+                                @if ($row['target'] !== null)@include('modules.calidad.partials.status', ['pair' => $targetPair])@endif
+                            </div>
+                            <div class="q-card-foot">
+                                <a href="{{ $url }}">Abrir<x-calidad.icon name="chevron" /></a>
+                                <x-calidad.detail :title="$row['name']" :eyebrow="$row['code']" label="Ver ficha" compact>
+                                    <dl>
+                                        <div><dt>Proceso</dt><dd>{{ $row['process_code'] ? $row['process_code'].' · '.$row['process_name'] : 'Origen: '.($isExtra ? 'propuesta interna' : 'UNT') }}</dd></div>
+                                        <div><dt>Resultado</dt><dd>@if ($row['value'] === null)Sin resultado @else{{ number_format($row['value'], 2) }} {{ $row['unit'] }}@if ($row['cohort']) · Cohorte {{ $row['cohort'] }}@endif · {{ $row['measurements'] }} medición(es)@endif</dd></div>
+                                        <div><dt>Meta</dt><dd>@if ($row['target'] === null)Sin meta validada @else{{ $row['target_operator'] }} {{ number_format($row['target'], 0) }} {{ $row['unit'] }} · {{ $targetPair[0] }}@endif</dd></div>
+                                        <div><dt>Estado del dato</dt><dd>{{ Labels::dataState($row['data_state'])[0] }}</dd></div>
+                                        <div><dt>Definición</dt><dd>{{ Labels::verification($row['validation'])[0] }} · {{ Labels::calculation($row['calculation']) }}</dd></div>
+                                        <div><dt>Frecuencia</dt><dd>{{ $row['frequency'] ?? 'Por definir' }}</dd></div>
+                                    </dl>
+                                </x-calidad.detail>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            @endif
         </section>
     </div>
 @endsection
