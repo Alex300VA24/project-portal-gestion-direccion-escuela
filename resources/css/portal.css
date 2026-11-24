@@ -82,6 +82,7 @@ html[data-theme="dark"] .portal-module-body { --module-ink: #eef2f7; --module-mu
 .portal-app-mobile-inner { display: grid; padding-block: 10px 16px; }
 .portal-app-mobile-inner a, .portal-app-mobile-inner button { display: flex; width: 100%; min-height: 44px; align-items: center; padding: 0 12px; color: var(--module-ink); background: transparent; border: 0; border-radius: 10px; font-weight: 700; }
 .portal-app-mobile-inner :is(a, button):hover { background: var(--module-surface-alt); }
+.portal-app-mobile-inner [aria-current="page"] { color: #fff; background: var(--portal-navy); }
 .portal-app-heading { background: color-mix(in srgb, var(--module-surface) 88%, transparent); border-bottom: 1px solid var(--module-border); }
 .portal-app-heading .portal-app-container { padding-block: 24px; }
 .portal-app-heading h1, .portal-app-heading h2 { margin: 0; color: var(--module-ink); font-size: clamp(1.75rem, 3vw, 2.35rem); line-height: 1.1; letter-spacing: -.025em; text-wrap: balance; }

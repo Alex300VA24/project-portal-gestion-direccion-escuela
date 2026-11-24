@@ -53,6 +53,7 @@
                 const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
                 root.dataset.theme = next;
                 try { localStorage.setItem('portal-theme', next); } catch (error) {}
+                return next === 'dark';
             };
         </script>
         @livewireScriptConfig
