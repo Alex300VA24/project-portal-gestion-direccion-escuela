@@ -3,6 +3,8 @@
 namespace App\Modules\SeguimientoEstudiante\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\SeguimientoEstudiante\Requests\GuardarLoteSecretariaRequest;
+use App\Modules\SeguimientoEstudiante\Requests\PrevalidarRecepcionRequest;
 use App\Modules\SeguimientoEstudiante\Services\Secretaria\LotesSecretaria;
 use App\Modules\SeguimientoEstudiante\Services\Secretaria\PrevalidarRecepcion;
 use App\Modules\SeguimientoEstudiante\Services\SeguimientoEstudianteService;
@@ -19,13 +21,10 @@ final class RecepcionSecretariaController extends Controller
         return view('modules.seguimiento-estudiante.recepcion-secretaria');
     }
 
-    public function prevalidar(Request $request, SeguimientoEstudianteService $seguimiento, PrevalidarRecepcion $servicio): View
+    public function prevalidar(PrevalidarRecepcionRequest $request, SeguimientoEstudianteService $seguimiento, PrevalidarRecepcion $servicio): View
     {
         $seguimiento->personaVinculada($request->user());
-        $datos = $request->validate([
-            'tipo' => ['required', 'in:matriculas,notas,asistencia'],
-            'archivo' => ['required', 'file', 'max:2048'],
-        ]);
+        $datos = $request->validated();
 
         $resultado = $servicio->revisar($datos['tipo'], $datos['archivo']->get());
 
@@ -42,16 +41,10 @@ final class RecepcionSecretariaController extends Controller
         return view('modules.seguimiento-estudiante.lotes-secretaria', $lotes->consultar($persona, $id, $version));
     }
 
-    public function guardarLote(Request $request, SeguimientoEstudianteService $seguimiento, LotesSecretaria $lotes): RedirectResponse
+    public function guardarLote(GuardarLoteSecretariaRequest $request, SeguimientoEstudianteService $seguimiento, LotesSecretaria $lotes): RedirectResponse
     {
         $persona = $seguimiento->personaVinculada($request->user());
-        $datos = $request->validate([
-            'ambito' => ['required', 'string', 'regex:/^[1-9][0-9]{0,18}-[1-9][0-9]{0,18}$/D'],
-            'tipo' => ['required', 'in:matriculas,notas,asistencia'],
-            'referencia' => ['required', 'string', 'max:150'],
-            'fecha_corte' => ['required', 'date_format:Y-m-d', 'after_or_equal:0001-01-01', 'before_or_equal:'.now('America/Lima')->toDateString()],
-            'archivo' => ['required', 'file', 'max:2048'],
-        ]);
+        $datos = $request->validated();
         [$escuela, $periodo] = explode('-', $datos['ambito']);
         $datos['id_escuela'] = $this->id($escuela);
         $datos['id_periodo'] = $this->id($periodo);

@@ -40,6 +40,34 @@ final class SolicitudTutoriaService
             ->where('fecha_fin', '>=', $hoy);
     }
 
+    /**
+     * Datos de la constancia de una tutoría atendida. Aborta con 404 si la solicitud no es del estudiante
+     * vinculado a la persona o si todavía no tiene una atención con cita.
+     *
+     * @return array{perfil: Estudiante, atencion: object, escuela: ?string, tutor: ?object}
+     */
+    public function datosConstancia(User $user, int $persona, int $idSolicitud): array
+    {
+        $perfil = Estudiante::query()->where('id_persona', $persona)
+            ->whereExists(DB::table(self::TABLE.' as solicitud')
+                ->whereColumn('solicitud.id_estudiante', 'core.estudiante.id_estudiante')
+                ->where('solicitud.id_solicitud', $idSolicitud)->where('solicitud.tipo', 'Tutoria'))
+            ->with('persona:id_persona,nombres,apellido_paterno,apellido_materno')
+            ->firstOrFail(['id_estudiante', 'id_persona', 'codigo_universitario', 'id_escuela']);
+        $atencion = $this->visibles($user, $persona, $perfil)
+            ->where('solicitud.id_solicitud', $idSolicitud)->where('solicitud.estado', 'Atendida')
+            ->whereNotNull('cita.fecha_hora')->first();
+        abort_if($atencion === null, 404);
+
+        return [
+            'perfil' => $perfil,
+            'atencion' => $atencion,
+            'escuela' => DB::table('core.escuela_profesional')->where('id_escuela', $perfil->id_escuela)->value('nombre'),
+            'tutor' => DB::table('core.persona')->where('id_persona', $atencion->id_persona_tutor)
+                ->first(['nombres', 'apellido_paterno', 'apellido_materno']),
+        ];
+    }
+
     public function visibles(User $user, int $persona, Estudiante $estudiante): Builder
     {
         $cita = DB::table(self::ATENCIONES.' as atencion')

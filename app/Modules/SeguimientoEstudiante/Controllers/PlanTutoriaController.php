@@ -3,6 +3,7 @@
 namespace App\Modules\SeguimientoEstudiante\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\SeguimientoEstudiante\Requests\RevisarPlanTutoriaRequest;
 use App\Modules\SeguimientoEstudiante\Services\SeguimientoEstudianteService;
 use App\Modules\SeguimientoEstudiante\Services\Tutoria\AsignacionTutoriaService;
 use App\Modules\SeguimientoEstudiante\Services\Tutoria\PlanTutoriaService;
@@ -63,18 +64,13 @@ final class PlanTutoriaController extends Controller
             + compact('idEscuela', 'idPeriodo') + ['campos' => PlanTutoriaService::FIELDS]);
     }
 
-    public function revisar(Request $request, SeguimientoEstudianteService $seguimiento, PlanTutoriaService $planes, string $escuela, string $periodo, string $autor): RedirectResponse
+    public function revisar(RevisarPlanTutoriaRequest $request, SeguimientoEstudianteService $seguimiento, PlanTutoriaService $planes, string $escuela, string $periodo, string $autor): RedirectResponse
     {
         [$idEscuela, $idPeriodo] = $this->ids($escuela, $periodo);
         $persona = $seguimiento->personaVinculada($request->user());
         $idAutor = filter_var($autor, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         abort_if($idAutor === false, 404);
-        $datos = $request->validate([
-            'version' => ['required', 'integer', 'min:1'],
-            'version_presentada' => ['required', 'integer', 'min:1'],
-            'decision' => ['required', 'in:RECIBIDO,OBSERVADO'],
-            'comentario' => ['required', 'string', 'min:10', 'max:2000'],
-        ]);
+        $datos = $request->validated();
         $planes->revisar($persona, $request->user()->getKey(), $idEscuela, $idPeriodo, $idAutor, $datos);
 
         return redirect()->route('seguimiento-estudiante.planes.presentados', [$idEscuela, $idPeriodo])

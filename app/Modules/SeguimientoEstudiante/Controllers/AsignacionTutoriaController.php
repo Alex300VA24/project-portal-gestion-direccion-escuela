@@ -3,6 +3,9 @@
 namespace App\Modules\SeguimientoEstudiante\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\SeguimientoEstudiante\Requests\FinalizarAsignacionTutoriaRequest;
+use App\Modules\SeguimientoEstudiante\Requests\GuardarAsignacionTutoriaRequest;
+use App\Modules\SeguimientoEstudiante\Requests\GuardarCatalogoCausasRequest;
 use App\Modules\SeguimientoEstudiante\Services\SeguimientoEstudianteService;
 use App\Modules\SeguimientoEstudiante\Services\Tutoria\AsignacionTutoriaService;
 use App\Modules\SeguimientoEstudiante\Services\Tutoria\CausasAsignacionService;
@@ -33,34 +36,22 @@ final class AsignacionTutoriaController extends Controller
         return view('modules.seguimiento-estudiante.asignaciones.estudiantes', $ambito + compact('idEscuela', 'idPeriodo', 'vigente'));
     }
 
-    public function guardar(Request $request, SeguimientoEstudianteService $seguimiento, AsignacionTutoriaService $asignaciones, string $escuela, string $periodo): RedirectResponse
+    public function guardar(GuardarAsignacionTutoriaRequest $request, SeguimientoEstudianteService $seguimiento, AsignacionTutoriaService $asignaciones, string $escuela, string $periodo): RedirectResponse
     {
         [$idEscuela, $idPeriodo] = $this->ids($escuela, $periodo);
         $persona = $seguimiento->personaVinculada($request->user());
-        $datos = $request->validate([
-            'id_estudiante' => ['required', 'integer', 'min:1'],
-            'id_docente' => ['required', 'integer', 'min:1'],
-            'id_asignacion' => ['required', 'integer', 'min:0'],
-            'motivo' => ['required', 'string', 'min:5', 'max:1000'],
-        ]);
+        $datos = $request->validated();
         $asignaciones->asignar($persona, $request->user()->getKey(), $idEscuela, $idPeriodo, $datos);
 
         return redirect()->route('seguimiento-estudiante.asignaciones.mostrar', [$idEscuela, $idPeriodo])
             ->with('status', 'Asignación de tutoría guardada.');
     }
 
-    public function finalizar(Request $request, SeguimientoEstudianteService $seguimiento, AsignacionTutoriaService $asignaciones, CausasAsignacionService $causas, string $escuela, string $periodo): RedirectResponse
+    public function finalizar(FinalizarAsignacionTutoriaRequest $request, SeguimientoEstudianteService $seguimiento, AsignacionTutoriaService $asignaciones, CausasAsignacionService $causas, string $escuela, string $periodo): RedirectResponse
     {
         [$idEscuela, $idPeriodo] = $this->ids($escuela, $periodo);
         $persona = $seguimiento->personaVinculada($request->user());
-        $datos = $request->validate([
-            'id_estudiante' => 'required|integer|min:1',
-            'id_asignacion' => 'required|integer|min:1',
-            'version_causa' => 'required|uuid',
-            'causa' => 'required|string|max:40',
-            'motivo' => 'required|string|min:10|max:1000',
-            'reemplazo' => 'nullable|integer|min:1',
-        ]);
+        $datos = $request->validated();
         $asignaciones->finalizar($persona, $request->user()->getKey(), $idEscuela, $idPeriodo, $datos, $causas);
 
         return redirect()->route('seguimiento-estudiante.asignaciones.mostrar', [$idEscuela, $idPeriodo])
@@ -85,30 +76,11 @@ final class AsignacionTutoriaController extends Controller
         return view('modules.seguimiento-estudiante.asignaciones.causas', compact('ambito', 'idEscuela', 'idPeriodo', 'catalogo', 'versiones', 'filas'));
     }
 
-    public function guardarCatalogo(Request $request, SeguimientoEstudianteService $seguimiento, CausasAsignacionService $causas, string $escuela, string $periodo): RedirectResponse
+    public function guardarCatalogo(GuardarCatalogoCausasRequest $request, SeguimientoEstudianteService $seguimiento, CausasAsignacionService $causas, string $escuela, string $periodo): RedirectResponse
     {
         [$idEscuela, $idPeriodo] = $this->ids($escuela, $periodo);
         $persona = $seguimiento->personaVinculada($request->user());
-        $filas = $request->input('causas');
-        if (is_array($filas) && array_is_list($filas) && count($filas) <= 30) {
-            $request->merge(['causas' => array_values(array_filter($filas, fn ($fila) => ! is_array($fila)
-                || ($fila['codigo'] ?? null) !== null || ($fila['nombre'] ?? null) !== null))]);
-        }
-        $datos = $request->validate([
-            'revision' => 'required|integer|min:0',
-            'estado' => 'required|in:BORRADOR,VIGENTE',
-            'referencia' => 'required|string|min:5|max:250',
-            'motivo' => 'required|string|min:10|max:1000',
-            'autoridad' => 'required_if:estado,VIGENTE|nullable|string|min:3|max:150',
-            'fecha_aprobacion' => 'required_if:estado,VIGENTE|nullable|date_format:Y-m-d|before_or_equal:'.now('America/Lima')->toDateString(),
-            'aprobado' => 'accepted_if:estado,VIGENTE',
-            'causas' => 'required|array|list|min:1|max:30',
-            'causas.*' => 'required|array:codigo,nombre,efecto,habilitada',
-            'causas.*.codigo' => 'required|string|regex:/^[A-Z][A-Z0-9_]{1,39}$/D|distinct',
-            'causas.*.nombre' => 'required|string|min:5|max:150',
-            'causas.*.efecto' => 'required|in:FINALIZAR,REASIGNAR',
-            'causas.*.habilitada' => 'required|boolean',
-        ]);
+        $datos = $request->validated();
         $causas->guardar($persona, $request->user()->getKey(), $idEscuela, $idPeriodo, $datos);
 
         return redirect()->route('seguimiento-estudiante.asignaciones.causas', [$idEscuela, $idPeriodo])

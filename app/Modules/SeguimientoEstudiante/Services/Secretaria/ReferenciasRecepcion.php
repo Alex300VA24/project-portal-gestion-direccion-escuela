@@ -2,12 +2,15 @@
 
 namespace App\Modules\SeguimientoEstudiante\Services\Secretaria;
 
+use App\Shared\Services\Integraciones\MatriculasParaRecepcion;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use stdClass;
 
 final class ReferenciasRecepcion
 {
+    public function __construct(private readonly MatriculasParaRecepcion $matriculas) {}
+
     public function comprobar(string $tipo, int $escuela, int $periodo, array $resultado): array
     {
         $filas = $resultado['registros'];
@@ -26,7 +29,7 @@ final class ReferenciasRecepcion
             ->get(['seccion.id_seccion', 'seccion.codigo as seccion', 'plan.id_plan', 'curso.codigo as curso'])
             ->groupBy(fn (stdClass $s) => serialize([$s->id_plan, $s->curso, $s->seccion]));
 
-        $detalles = $tipo === 'matriculas' ? collect() : $this->detalles($escuela, $periodo)
+        $detalles = $tipo === 'matriculas' ? collect() : $this->matriculas->detalles($escuela, $periodo)
             ->where(function (Builder $q) use ($filas, $estudiantes, $secciones): void {
                 $ids = collect($filas)->map(fn (array $fila) => $this->idDetalle($fila['registration'] ?? null))->filter()->unique()->all();
                 $q->whereIn('detalle.id_detalle', $ids)->orWhere(function (Builder $tuplas) use ($estudiantes, $secciones): void {
@@ -38,9 +41,8 @@ final class ReferenciasRecepcion
                 'curso.codigo as curso', 'seccion.id_seccion', 'seccion.codigo as seccion']);
         $porDetalle = $detalles->keyBy('id_detalle');
         $porTupla = $detalles->groupBy(fn (stdClass $d) => serialize([$d->id_estudiante, $d->id_seccion]));
-        $componentes = $tipo === 'notas' ? DB::table('gestion_matriculas.componente_evaluacion')
-            ->whereIn('id_seccion', $detalles->pluck('id_seccion')->unique()->all())
-            ->whereIn('nombre', array_column($filas, 'unit'))->get(['id_componente', 'id_seccion', 'nombre'])
+        $componentes = $tipo === 'notas' ? $this->matriculas
+            ->componentes($detalles->pluck('id_seccion')->unique()->all(), array_column($filas, 'unit'))
             ->keyBy(fn (stdClass $c) => serialize([$c->id_seccion, $c->nombre])) : collect();
 
         $registros = [];
@@ -117,19 +119,5 @@ final class ReferenciasRecepcion
         $id = filter_var(substr($referencia, 8), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 
         return $id === false ? null : $id;
-    }
-
-    private function detalles(int $escuela, int $periodo): Builder
-    {
-        return DB::table('gestion_matriculas.matricula_detalle as detalle')
-            ->join('gestion_matriculas.matricula as matricula', 'matricula.id_matricula', '=', 'detalle.id_matricula')
-            ->join('core.estudiante as estudiante', 'estudiante.id_estudiante', '=', 'matricula.id_estudiante')
-            ->join('core.seccion as seccion', 'seccion.id_seccion', '=', 'detalle.id_seccion')
-            ->join('core.curso_plan as plan', 'plan.id_curso_plan', '=', 'seccion.id_curso_plan')
-            ->join('core.plan_estudios as plan_escuela', 'plan_escuela.id_plan', '=', 'plan.id_plan')
-            ->join('core.curso as curso', 'curso.id_curso', '=', 'plan.id_curso')
-            ->where('matricula.estado', '<>', 'Anulada')
-            ->where('estudiante.id_escuela', $escuela)->where('plan_escuela.id_escuela', $escuela)
-            ->where('matricula.id_periodo', $periodo)->where('seccion.id_periodo', $periodo);
     }
 }

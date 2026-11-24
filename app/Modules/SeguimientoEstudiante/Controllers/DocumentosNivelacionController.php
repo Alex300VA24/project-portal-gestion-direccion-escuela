@@ -3,6 +3,8 @@
 namespace App\Modules\SeguimientoEstudiante\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\SeguimientoEstudiante\Requests\AdjuntarMaterialNivelacionRequest;
+use App\Modules\SeguimientoEstudiante\Requests\PublicarMaterialNivelacionRequest;
 use App\Modules\SeguimientoEstudiante\Services\DocumentoPdf;
 use App\Modules\SeguimientoEstudiante\Services\Nivelacion\DocumentosNivelacionService;
 use App\Modules\SeguimientoEstudiante\Services\SeguimientoEstudianteService;
@@ -63,10 +65,9 @@ final class DocumentosNivelacionController extends Controller
         return $this->descargarMaterial($ruta);
     }
 
-    public function publicarMaterial(Request $request, SeguimientoEstudianteService $seguimiento, DocumentosNivelacionService $documentos, string $programa, string $archivo): RedirectResponse
+    public function publicarMaterial(PublicarMaterialNivelacionRequest $request, SeguimientoEstudianteService $seguimiento, DocumentosNivelacionService $documentos, string $programa, string $archivo): RedirectResponse
     {
         $persona = $seguimiento->personaVinculada($request->user());
-        $request->validate(['visible' => ['required', 'boolean']]);
         $documentos->publicarMaterial($persona, $this->id($programa), $this->id($archivo), $request->boolean('visible'));
 
         return redirect()->route('seguimiento-estudiante.nivelacion.documentos')->with('status', 'Visibilidad del material actualizada.');
@@ -86,14 +87,10 @@ final class DocumentosNivelacionController extends Controller
         return response()->download($archivoLocal, 'material-nivelacion.pdf', self::HEADERS);
     }
 
-    public function adjuntar(Request $request, SeguimientoEstudianteService $seguimiento, DocumentosNivelacionService $documentos, string $programa): RedirectResponse
+    public function adjuntar(AdjuntarMaterialNivelacionRequest $request, SeguimientoEstudianteService $seguimiento, DocumentosNivelacionService $documentos, string $programa): RedirectResponse
     {
         $persona = $seguimiento->personaVinculada($request->user());
-        $datos = $request->validate([
-            'archivo' => ['required', 'file', 'mimes:pdf', 'max:5120'],
-            'titulo' => ['required', 'string', 'max:150'],
-            'visible' => ['sometimes', 'boolean'],
-        ]);
+        $datos = $request->validated();
         $documentos->adjuntar($persona, $this->id($programa), $datos['archivo'], $datos['titulo'], $request->boolean('visible'));
 
         return redirect()->route('seguimiento-estudiante.nivelacion.documentos')->with('status', 'Material de Nivelación guardado.');

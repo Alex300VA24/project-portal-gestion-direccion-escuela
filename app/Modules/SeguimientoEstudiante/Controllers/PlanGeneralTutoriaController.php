@@ -3,6 +3,8 @@
 namespace App\Modules\SeguimientoEstudiante\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\SeguimientoEstudiante\Requests\PublicarPlanGeneralRequest;
+use App\Modules\SeguimientoEstudiante\Requests\RetirarPlanGeneralRequest;
 use App\Modules\SeguimientoEstudiante\Services\SeguimientoEstudianteService;
 use App\Modules\SeguimientoEstudiante\Services\Tutoria\AsignacionTutoriaService;
 use App\Modules\SeguimientoEstudiante\Services\Tutoria\PlanGeneralTutoriaService;
@@ -38,35 +40,24 @@ final class PlanGeneralTutoriaController extends Controller
         ]);
     }
 
-    public function publicar(Request $request, string $escuela, string $periodo): RedirectResponse
+    public function publicar(PublicarPlanGeneralRequest $request, string $escuela, string $periodo): RedirectResponse
     {
         $actor = $request->user();
         $ambito = $this->ambito($request, $escuela, $periodo);
         abort_unless($ambito->gestion, 404);
-        $datos = $request->validate([
-            'version' => 'required|integer|min:0',
-            'request_id' => 'required|uuid',
-            'title' => 'required|string|min:10|max:200',
-            'approval_reference' => 'required|string|min:3|max:200',
-            'approved_by' => 'required|string|min:5|max:200',
-            'approved_on' => 'required|date_format:Y-m-d|before_or_equal:'.now('America/Lima')->toDateString(),
-            'valid_from' => 'required|date_format:Y-m-d|after_or_equal:approved_on',
-            'valid_until' => 'required|date_format:Y-m-d|after_or_equal:valid_from',
-            'approval_confirmed' => 'required|accepted',
-            'pdf' => 'required|file|mimetypes:application/pdf|max:5120',
-        ]);
+        $datos = $request->validated();
         $this->planes->publicar($this->seguimiento->personaVinculada($actor), $actor->getKey(), $ambito->id_escuela, $ambito->id_periodo, $datos);
 
         return redirect()->route('seguimiento-estudiante.plan-general.mostrar', [$escuela, $periodo])
             ->with('status', 'Plan general registrado con su evidencia de aprobación.');
     }
 
-    public function retirar(Request $request, string $escuela, string $periodo, string $documento): RedirectResponse
+    public function retirar(RetirarPlanGeneralRequest $request, string $escuela, string $periodo, string $documento): RedirectResponse
     {
         $actor = $request->user();
         $ambito = $this->ambito($request, $escuela, $periodo);
         abort_unless($ambito->gestion, 404);
-        $datos = $request->validate(['version' => 'required|integer|min:1', 'reason' => 'required|string|min:10|max:1000']);
+        $datos = $request->validated();
         $this->planes->retirar($this->seguimiento->personaVinculada($actor), $actor->getKey(), $ambito->id_escuela, $ambito->id_periodo, $documento, $datos);
 
         return redirect()->route('seguimiento-estudiante.plan-general.mostrar', [$escuela, $periodo])
