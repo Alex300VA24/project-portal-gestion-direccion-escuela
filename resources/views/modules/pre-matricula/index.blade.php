@@ -8,7 +8,7 @@
 </head>
 <body class="quality-gateway-body">
     <main class="quality-gateway">
-        <a class="quality-gateway-brand" href="{{ route('web-institucional.index') }}"><img class="quality-gateway-logo" src="{{ asset('img/logo-informatica.png') }}" alt=""> Portal Gestión Dirección</a>
+        <a class="quality-gateway-brand" href="{{ url('/') }}"><img class="quality-gateway-logo" src="{{ asset('img/logo-informatica.png') }}" alt=""> Portal Gestión Dirección</a>
         <div>
             <p class="quality-route">/pre-matricula</p>
             <h1>{{ $module }}</h1>
