@@ -11,15 +11,27 @@
             <div>
                 <a class="quality-back" href="{{ route('calidad.process-map.show', ['marco' => 'unt', 'periodo' => $period?->id_periodo]) }}">← Mapa de procesos</a>
                 <h1>Comparador de correspondencias</h1>
-                <p>Qué indicadores UNT y propuestos apoyan a cada requisito de ICACIT y SINEACE, con el nivel de la relación y el estado de su revisión.</p>
+                <p>Qué indicadores apoyan a cada requisito.</p>
             </div>
             @include('modules.calidad.partials.period-form')
         </header>
 
-        <div class="quality-notice is-warning" role="note">
-            <strong>Correspondencias preliminares.</strong>
-            <span>Provienen de la matriz de trabajo y se cargaron como relación «contextual» pendiente de revisión. Solo una persona autorizada puede aprobarlas o cambiar su nivel; ninguna prueba cumplimiento.</span>
+        <div class="q-hint" role="note">
+            <x-calidad.icon name="warning" /><span>Correspondencias preliminares.</span>
+            <x-calidad.detail title="Correspondencias preliminares" eyebrow="Comparador" label="Más info"><p>Provienen de la matriz de trabajo y se cargaron como relación «contextual» pendiente de revisión. Solo una persona autorizada puede aprobarlas o cambiar su nivel; ninguna prueba cumplimiento.</p></x-calidad.detail>
         </div>
+
+        @if ($rows->isNotEmpty())
+            @php
+                $cells = $rows->flatMap(fn ($r) => collect($r['cells']));
+                $byRel = $cells->groupBy('relation')->map->count();
+                $byRev = $cells->groupBy('review')->map->count();
+            @endphp
+            <section class="q-charts" aria-label="Estadísticas de correspondencias">
+                <article class="q-chart-card"><header><span class="q-tile"><x-calidad.icon name="link" /></span><h2>Relación</h2></header><x-calidad.donut :segments="[['Directa', (int) $byRel->get('directa', 0), 'success'], ['Parcial', (int) $byRel->get('parcial', 0), 'info'], ['Contextual', (int) $byRel->get('contextual', 0), 'neutral']]" :center="$cells->count()" caption="Vínculos" /></article>
+                <article class="q-chart-card"><header><span class="q-tile is-warning"><x-calidad.icon name="check" /></span><h2>Revisión</h2></header><x-calidad.donut :segments="[['Aprobada', (int) $byRev->get('aprobada', 0), 'success'], ['Pendiente', (int) $byRev->get('pendiente', 0), 'warning'], ['Rechazada', (int) $byRev->get('rechazada', 0), 'danger']]" :center="$cells->count()" caption="Vínculos" /></article>
+            </section>
+        @endif
 
         <form method="GET" class="quality-map-tools" role="search" aria-label="Filtros del comparador">
             <input type="hidden" name="periodo" value="{{ $period?->id_periodo }}">
@@ -31,7 +43,7 @@
         </form>
 
         @if ($rows->isEmpty())
-            <div class="quality-empty quality-panel"><h2>No hay correspondencias para mostrar</h2><p>{{ $databaseReady ? 'Ningún vínculo coincide con los filtros.' : 'Ejecute php artisan module:migrate calidad para cargar los catálogos.' }}</p></div>
+            <div class="quality-empty quality-panel"><x-calidad.icon name="link" style="width:40px;height:40px" /><h2>Sin correspondencias</h2></div>
         @else
             <p class="quality-legend"><span class="quality-cell is-directa">D</span> Directa <span class="quality-cell is-parcial">P</span> Parcial <span class="quality-cell is-contextual">C</span> Contextual · borde punteado: pendiente de revisión · tachado: rechazada</p>
             <div class="quality-table-wrap quality-crosswalk-wrap">

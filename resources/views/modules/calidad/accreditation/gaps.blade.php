@@ -8,7 +8,7 @@
 @section('content')
     <div class="quality-page">
         <header class="quality-page-heading">
-            <div><h1>Brechas</h1><p>Lo que todavía no sustenta a un requisito, lo que falta medir y los documentos oficiales que hay que cargar.</p></div>
+            <div><h1>Brechas</h1><p>Lo que falta para sustentar cada requisito.</p></div>
             @include('modules.calidad.partials.period-form')
         </header>
 
@@ -20,16 +20,37 @@
             <div class="is-danger"><span>{{ $pendientes->where('estado', '!=', 'resuelto')->count() }}</span><strong>Documentos oficiales por cargar</strong></div>
         </section>
 
+        @php
+            $pendingDocs = $pendientes->where('estado', '!=', 'resuelto')->count();
+            $gapByState = $requirementGaps->groupBy('state')->map->count();
+            $gapSegs = $gapByState->map(fn ($n, $k) => [Labels::nodeState($k)[0], $n, Labels::nodeState($k)[1]])->values()->all();
+            $byMarco = $requirementGaps->groupBy('marco')->map->count();
+        @endphp
+        <section class="q-charts" aria-label="Estadísticas de brechas">
+            <article class="q-chart-card">
+                <header><span class="q-tile is-warning"><x-calidad.icon name="gap" /></span><h2>Brechas por estado</h2></header>
+                <x-calidad.donut :segments="$gapSegs" :center="$requirementGaps->count()" caption="Requisitos" />
+            </article>
+            <article class="q-chart-card">
+                <header><span class="q-tile"><x-calidad.icon name="award" /></span><h2>Por marco</h2></header>
+                <x-calidad.bars :items="$byMarco->map(fn ($n, $k) => [Labels::marco($k)['label'], $n, 'warning'])->values()->all()" />
+            </article>
+            <article class="q-chart-card">
+                <header><span class="q-tile is-danger"><x-calidad.icon name="formula" /></span><h2>Indicadores</h2></header>
+                <x-calidad.bars :items="[['Sin resultado', $indicatorGaps['unmeasured']->count(), 'warning'], ['Fórmula pendiente', $indicatorGaps['formula_pending'], 'danger'], ['Sin meta', $indicatorGaps['without_target'], 'neutral'], ['Docs por cargar', $pendingDocs, 'danger']]" />
+            </article>
+        </section>
+
         <section class="quality-panel" aria-labelledby="doc-title">
-            <header class="quality-panel-heading"><div><h2 id="doc-title">Pendientes de validación (documentos oficiales)</h2><p>Hasta que se carguen, el sistema no completa ni asume criterios, indicadores, metas o fórmulas.</p></div></header>
+            <header class="quality-panel-heading"><div class="q-group-title"><span class="q-tile is-danger"><x-calidad.icon name="document" /></span><h2 id="doc-title">Documentos por cargar</h2><x-calidad.detail title="Pendientes de validación" eyebrow="Documentos oficiales" label="Ayuda" compact><p>Hasta que se carguen, el sistema no completa ni asume criterios, indicadores, metas o fórmulas.</p></x-calidad.detail></div></header>
             <div class="quality-table-wrap">
                 <table class="quality-table">
-                    <thead><tr><th scope="col">Elemento</th><th scope="col">Marco</th><th scope="col">Acción concreta</th><th scope="col">Documento requerido</th><th scope="col">Prioridad</th></tr></thead>
+                    <thead><tr><th scope="col">Elemento</th><th scope="col">Marco</th><th scope="col">Prioridad</th><th scope="col"><span class="sr-only">Detalle</span></th></tr></thead>
                     <tbody>
                         @forelse ($pendientes as $row)
-                            <tr><th scope="row">{{ $row->elemento }}<small>{{ $row->codigo }}</small></th><td>{{ Labels::marco($row->marco ?? 'UNT')['label'] }}</td><td>{{ $row->accion }}</td><td>{{ $row->documento_requerido }}</td><td><span class="quality-status is-{{ $row->prioridad === 'Alta' ? 'danger' : 'warning' }}">{{ $row->prioridad }}</span></td></tr>
+                            <tr><th scope="row">{{ $row->elemento }}<small>{{ $row->codigo }}</small></th><td>{{ Labels::marco($row->marco ?? 'UNT')['label'] }}</td><td><span class="quality-status is-{{ $row->prioridad === 'Alta' ? 'danger' : 'warning' }}">{{ $row->prioridad }}</span></td><td><x-calidad.detail :title="$row->elemento" :eyebrow="$row->codigo" label="Detalle" compact><dl><div><dt>Acción</dt><dd>{{ $row->accion }}</dd></div><div><dt>Documento requerido</dt><dd>{{ $row->documento_requerido }}</dd></div></dl></x-calidad.detail></td></tr>
                         @empty
-                            <tr><td colspan="5"><div class="quality-empty"><h3>Sin pendientes registrados</h3><p>Ejecute php artisan module:migrate calidad para cargar la lista de validaciones.</p></div></td></tr>
+                            <tr><td colspan="4"><div class="quality-empty"><x-calidad.icon name="check" style="width:40px;height:40px" /><h3>Sin pendientes</h3></div></td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -37,10 +58,10 @@
         </section>
 
         <section class="quality-panel" aria-labelledby="req-title">
-            <header class="quality-panel-heading"><div><h2 id="req-title">Requisitos con brecha</h2><p>Sin indicador, sin medición o sin evidencia aprobada en {{ $period?->codigo ?? 'el periodo' }}.</p></div></header>
+            <header class="quality-panel-heading"><div class="q-group-title"><span class="q-tile is-warning"><x-calidad.icon name="gap" /></span><h2 id="req-title">Requisitos con brecha</h2><x-calidad.detail title="Requisitos con brecha" eyebrow="Periodo" label="Ayuda" compact><p>Sin indicador, sin medición o sin evidencia aprobada en {{ $period?->codigo ?? 'el periodo' }}.</p></x-calidad.detail></div></header>
             <div class="quality-table-wrap">
                 <table class="quality-table">
-                    <thead><tr><th scope="col">Marco</th><th scope="col">Requisito</th><th scope="col">Brecha</th><th scope="col">Cobertura estimada (matriz)</th></tr></thead>
+                    <thead><tr><th scope="col">Marco</th><th scope="col">Requisito</th><th scope="col">Brecha</th><th scope="col">Cobertura</th></tr></thead>
                     <tbody>
                         @forelse ($requirementGaps as $node)
                             <tr>
@@ -50,7 +71,7 @@
                                 <td>{{ $node['estimated_coverage'] ?? '—' }}</td>
                             </tr>
                         @empty
-                            <tr><td colspan="4"><div class="quality-empty"><h3>Sin brechas de requisitos</h3><p>Todos los requisitos cargados tienen indicador, medición y evidencia, o aún no hay catálogo.</p></div></td></tr>
+                            <tr><td colspan="4"><div class="quality-empty"><x-calidad.icon name="check" style="width:40px;height:40px" /><h3>Sin brechas</h3></div></td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -58,10 +79,10 @@
         </section>
 
         <section class="quality-panel" aria-labelledby="ind-title">
-            <header class="quality-panel-heading"><div><h2 id="ind-title">Indicadores UNT sin resultado</h2><p>No se muestran como cero: sin dato significa sin dato.</p></div></header>
+            <header class="quality-panel-heading"><div class="q-group-title"><span class="q-tile is-warning"><x-calidad.icon name="clock" /></span><h2 id="ind-title">Indicadores sin resultado</h2><x-calidad.detail title="Sin resultado" eyebrow="Indicadores UNT" label="Ayuda" compact><p>No se muestran como cero: sin dato significa sin dato.</p></x-calidad.detail></div></header>
             <div class="quality-compact-list quality-compact-columns">
                 @forelse ($indicatorGaps['unmeasured'] as $row)
-                    <article><div><strong><span class="quality-code">{{ $row['code'] }}</span> <a href="{{ route('calidad.indicators.show', ['indicador' => $row['id'], 'periodo' => $period?->id_periodo]) }}">{{ $row['name'] }}</a></strong><small>{{ $row['frequency'] }} · {{ Labels::calculation($row['calculation']) }}</small></div></article>
+                    <article><div><strong><span class="quality-code">{{ $row['code'] }}</span> <a href="{{ route('calidad.indicators.show', ['indicador' => $row['id'], 'periodo' => $period?->id_periodo]) }}">{{ $row['name'] }}</a></strong><small>{{ $row['frequency'] }}</small></div></article>
                 @empty
                     <p class="quality-list-empty">Todos los indicadores UNT tienen resultado en este periodo.</p>
                 @endforelse

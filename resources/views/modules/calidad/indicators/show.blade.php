@@ -27,7 +27,15 @@
 
         <div class="quality-detail-grid">
             <section class="quality-panel" aria-labelledby="sheet-title">
-                <header class="quality-panel-heading"><div><h2 id="sheet-title">Ficha técnica</h2></div></header>
+                <header class="quality-panel-heading"><div class="q-group-title"><span class="q-tile"><x-calidad.icon name="document" /></span><h2 id="sheet-title">Ficha</h2></div></header>
+                <div class="q-stats q-stats-pad">
+                    @include('modules.calidad.partials.stat', ['icon' => 'target', 'value' => ($current && $current['target'] !== null) ? $current['target_operator'].' '.number_format($current['target'], 0) : '—', 'label' => 'Meta'])
+                    @include('modules.calidad.partials.stat', ['icon' => 'formula', 'value' => $indicator->unidad_medida ?: '—', 'label' => 'Unidad'])
+                    @include('modules.calidad.partials.stat', ['icon' => 'clock', 'value' => $indicator->frecuencia ?? '—', 'label' => 'Frecuencia'])
+                    @include('modules.calidad.partials.stat', ['icon' => 'check', 'value' => Labels::verification($indicator->estado_validacion)[0], 'label' => 'Validación', 'tone' => Labels::verification($indicator->estado_validacion)[1]])
+                </div>
+                <div class="q-panel-actions">
+                    <x-calidad.detail title="Ficha técnica" :eyebrow="$indicator->codigo" label="Ver ficha completa" icon="document">
                 <dl class="quality-dl">
                     <div><dt>Código</dt><dd>{{ $indicator->codigo }}</dd></div>
                     <div><dt>Definición</dt><dd>{{ $indicator->definicion ?? ($indicator->objetivo ?? 'No definida en la fuente. Pendiente de la ficha técnica oficial.') }}</dd></div>
@@ -52,30 +60,49 @@
                     </dd></div>
                     @if ($indicator->nota_validacion)<div><dt>Nota de validación</dt><dd>{{ $indicator->nota_validacion }}</dd></div>@endif
                 </dl>
+                    </x-calidad.detail>
+                </div>
             </section>
 
             <div class="quality-side-stack">
                 <section class="quality-panel" aria-labelledby="result-title">
-                    <header class="quality-panel-heading"><div><h2 id="result-title">Resultado de {{ $period?->codigo ?? 'el periodo' }}</h2></div></header>
+                    <header class="quality-panel-heading"><div class="q-group-title"><span class="q-tile is-success"><x-calidad.icon name="indicator" /></span><h2 id="result-title">{{ $period?->codigo ?? 'Periodo' }}</h2></div></header>
                     @if ($current && $current['value'] !== null)
-                        <dl class="quality-facts">
-                            <div><dt>Resultado</dt><dd>{{ number_format($current['value'], 2) }} {{ $indicator->unidad_medida }}</dd></div>
-                            <div><dt>Numerador / denominador</dt><dd>{{ $current['numerator'] === null ? '—' : number_format($current['numerator'], 2) }} / {{ $current['denominator'] === null ? '—' : number_format($current['denominator'], 2) }}</dd></div>
-                            <div><dt>Estado del dato</dt><dd>@include('modules.calidad.partials.status', ['pair' => Labels::dataState($current['data_state'])])</dd></div>
-                            <div><dt>Frente a la meta</dt><dd>@include('modules.calidad.partials.status', ['pair' => Labels::target($current['target_state'])])</dd></div>
-                        </dl>
-                        <p class="quality-note">El resultado y la meta no son cumplimiento del requisito: eso lo evalúan las personas responsables, con evidencia.</p>
+                        <div class="q-big q-big-pad"><b>{{ number_format($current['value'], 2) }}</b><small>{{ $indicator->unidad_medida }}</small></div>
+                        <div class="q-stats q-stats-pad">
+                            @include('modules.calidad.partials.stat', ['icon' => 'check', 'value' => Labels::dataState($current['data_state'])[0], 'label' => 'Dato', 'tone' => Labels::dataState($current['data_state'])[1]])
+                            @include('modules.calidad.partials.stat', ['icon' => 'target', 'value' => Labels::target($current['target_state'])[0], 'label' => 'Meta', 'tone' => Labels::target($current['target_state'])[1]])
+                        </div>
+                        <div class="q-panel-actions">
+                            <x-calidad.detail title="Cómo se obtuvo" eyebrow="Resultado" label="Detalle" icon="info">
+                                <dl>
+                                    <div><dt>Numerador</dt><dd>{{ $current['numerator'] === null ? '—' : number_format($current['numerator'], 2) }}</dd></div>
+                                    <div><dt>Denominador</dt><dd>{{ $current['denominator'] === null ? '—' : number_format($current['denominator'], 2) }}</dd></div>
+                                </dl>
+                                <p>El resultado y la meta no son cumplimiento del requisito: eso lo evalúan las personas responsables, con evidencia.</p>
+                            </x-calidad.detail>
+                        </div>
                     @else
-                        <div class="quality-empty"><h3>Sin resultado en este periodo</h3><p>{{ $computable ? 'Registre numerador y denominador para calcularlo.' : 'Este indicador no se calcula automáticamente hasta contar con su ficha oficial.' }}</p></div>
+                        <div class="quality-empty"><x-calidad.icon name="clock" style="width:40px;height:40px" /><h3>Sin resultado</h3>
+                            <x-calidad.detail title="Sin resultado en este periodo" eyebrow="Resultado" label="Por qué" icon="info"><p>{{ $computable ? 'Registre numerador y denominador para calcularlo.' : 'Este indicador no se calcula automáticamente hasta contar con su ficha oficial.' }}</p></x-calidad.detail>
+                        </div>
                     @endif
                 </section>
 
+                @php $trend = $measurements->whereNotNull('valor')->take(8)->reverse()->values(); @endphp
+                @if ($trend->count() >= 2)
+                    <section class="quality-panel" aria-labelledby="trend-title">
+                        <header class="quality-panel-heading"><div class="q-group-title"><span class="q-tile"><x-calidad.icon name="trend" /></span><h2 id="trend-title">Tendencia</h2></div></header>
+                        <div class="q-trend-pad"><x-calidad.trend :points="$trend->map(fn ($m) => [$m->periodo, round((float) $m->valor, 2)])->all()" :target="($current && $current['target'] !== null) ? $current['target'] : null" :unit="$indicator->unidad_medida === '%' ? '%' : ''" caption="Resultado por periodo" /></div>
+                    </section>
+                @endif
+
                 <section class="quality-panel" aria-labelledby="vars-title">
-                    <header class="quality-panel-heading"><div><h2 id="vars-title">Variables</h2></div></header>
+                    <header class="quality-panel-heading"><div class="q-group-title"><span class="q-tile is-neutral"><x-calidad.icon name="formula" /></span><h2 id="vars-title">Variables</h2></div></header>
                     @forelse ($variables as $variable)
-                        <div class="quality-var"><span class="quality-code">{{ $variable->codigo_variable }}</span><div><strong>{{ ucfirst($variable->rol) }}</strong><small>{{ $variable->definicion }} · {{ Labels::verification($variable->estado_validacion)[0] }}</small></div></div>
+                        <div class="quality-var"><span class="quality-code">{{ $variable->codigo_variable }}</span><div><strong>{{ ucfirst($variable->rol) }}</strong></div><x-calidad.detail :title="ucfirst($variable->rol)" :eyebrow="$variable->codigo_variable" label="Definición" compact><p>{{ $variable->definicion }}</p><p>{{ Labels::verification($variable->estado_validacion)[0] }}</p></x-calidad.detail></div>
                     @empty
-                        <p class="quality-list-empty">Variables pendientes de validación: la fuente no las define completas.</p>
+                        <p class="quality-list-empty">Variables pendientes de validación.</p>
                     @endforelse
                 </section>
             </div>
@@ -83,7 +110,7 @@
 
         @can('calidad.registrar-mediciones')
             <section class="quality-panel" aria-labelledby="register-title">
-                <header class="quality-panel-heading"><div><h2 id="register-title">Registrar medición</h2><p>El sistema calcula el resultado; usted solo aporta las variables. Si ya existe una medición para el periodo y la cohorte, se corrige y queda auditada.</p></div></header>
+                <header class="quality-panel-heading"><div><div class="q-group-title"><span class="q-tile"><x-calidad.icon name="indicator" /></span><h2 id="register-title">Registrar medición</h2><x-calidad.detail title="Cómo se registra" eyebrow="Medición" label="Ayuda" compact><p>El sistema calcula el resultado; usted solo aporta las variables. Si ya existe una medición para el periodo y la cohorte, se corrige y queda auditada.</p></x-calidad.detail></div></div></header>
                 @if (! $computable)
                     <div class="quality-notice is-warning"><strong>Cálculo no automatizado.</strong><span>Este indicador es cualitativo o su fórmula oficial sigue pendiente. Registre el informe como evidencia desde <a href="{{ route('calidad.evidences') }}">Evidencias</a>.</span></div>
                 @elseif ($periods->isEmpty())
@@ -103,19 +130,26 @@
         @endcan
 
         <section class="quality-panel" aria-labelledby="history-title">
-            <header class="quality-panel-heading"><div><h2 id="history-title">Historial de mediciones</h2><p>Cada fila conserva la versión de cálculo y quién la registró.</p></div></header>
+            <header class="quality-panel-heading"><div><div class="q-group-title"><span class="q-tile"><x-calidad.icon name="clock" /></span><h2 id="history-title">Historial</h2></div></div></header>
             <div class="quality-table-wrap">
                 <table class="quality-table">
-                    <thead><tr><th scope="col">Periodo</th><th scope="col">Cohorte</th><th scope="col">Numerador / denominador</th><th scope="col">Resultado</th><th scope="col">Estado del dato</th><th scope="col">Registro</th>@can('calidad.validar-evidencias')<th scope="col">Validación</th>@endcan</tr></thead>
+                    <thead><tr><th scope="col">Periodo</th><th scope="col">Cohorte</th><th scope="col">Resultado</th><th scope="col">Dato</th><th scope="col"><span class="sr-only">Detalle</span></th>@can('calidad.validar-evidencias')<th scope="col">Validación</th>@endcan</tr></thead>
                     <tbody>
                         @forelse ($measurements as $row)
                             <tr>
                                 <th scope="row">{{ $row->periodo }}</th>
                                 <td>{{ $row->cohorte ?? '—' }}</td>
-                                <td>{{ $row->numerador === null ? '—' : number_format((float) $row->numerador, 2) }} / {{ $row->denominador === null ? '—' : number_format((float) $row->denominador, 2) }}</td>
-                                <td>{{ $row->valor === null ? '—' : number_format((float) $row->valor, 2).' '.$indicator->unidad_medida }}<small>Cálculo v{{ $row->version_calculo ?? '—' }}</small></td>
-                                <td>@include('modules.calidad.partials.status', ['pair' => Labels::dataState($row->estado_calidad)])@if ($row->observacion)<small>{{ $row->observacion }}</small>@endif</td>
-                                <td>{{ $row->registrado_por ?? 'Importación' }}<small>{{ \Illuminate\Support\Carbon::parse($row->registrado_en)->format('d/m/Y H:i') }} · {{ $row->origen_datos }}</small></td>
+                                <td><b>{{ $row->valor === null ? '—' : number_format((float) $row->valor, 2).' '.$indicator->unidad_medida }}</b></td>
+                                <td>@include('modules.calidad.partials.status', ['pair' => Labels::dataState($row->estado_calidad)])</td>
+                                <td><x-calidad.detail :title="'Medición '.$row->periodo" :eyebrow="$indicator->codigo" label="Detalle" compact>
+                                    <dl>
+                                        <div><dt>Numerador</dt><dd>{{ $row->numerador === null ? '—' : number_format((float) $row->numerador, 2) }}</dd></div>
+                                        <div><dt>Denominador</dt><dd>{{ $row->denominador === null ? '—' : number_format((float) $row->denominador, 2) }}</dd></div>
+                                        <div><dt>Cálculo</dt><dd>v{{ $row->version_calculo ?? '—' }}</dd></div>
+                                        <div><dt>Registró</dt><dd>{{ $row->registrado_por ?? 'Importación' }} · {{ \Illuminate\Support\Carbon::parse($row->registrado_en)->format('d/m/Y H:i') }} · {{ $row->origen_datos }}</dd></div>
+                                        @if ($row->observacion)<div><dt>Observación</dt><dd>{{ $row->observacion }}</dd></div>@endif
+                                    </dl>
+                                </x-calidad.detail></td>
                                 @can('calidad.validar-evidencias')
                                     <td>
                                         <form method="POST" action="{{ route('calidad.measurements.validate', ['medicion' => $row->id_medicion]) }}" class="quality-inline-form">@csrf
@@ -126,7 +160,7 @@
                                 @endcan
                             </tr>
                         @empty
-                            <tr><td colspan="7"><div class="quality-empty"><h3>Sin mediciones</h3><p>Todavía no se registró ninguna medición de este indicador.</p></div></td></tr>
+                            <tr><td colspan="5"><div class="quality-empty"><x-calidad.icon name="indicator" style="width:40px;height:40px" /><h3>Sin mediciones</h3></div></td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -134,21 +168,21 @@
         </section>
 
         <section class="quality-panel" aria-labelledby="links-title">
-            <header class="quality-panel-heading"><div><h2 id="links-title">Requisitos que apoya</h2><p>Relación, justificación y fuente de cada vínculo. La evaluación del requisito es humana y se registra en su ficha.</p></div></header>
+            <header class="quality-panel-heading"><div><div class="q-group-title"><span class="q-tile"><x-calidad.icon name="link" /></span><h2 id="links-title">Requisitos que apoya</h2></div></div></header>
             <div class="quality-table-wrap">
                 <table class="quality-table">
-                    <thead><tr><th scope="col">Requisito</th><th scope="col">Relación</th><th scope="col">Justificación y fuente</th><th scope="col">Revisión</th><th scope="col">Cumplimiento evaluado</th></tr></thead>
+                    <thead><tr><th scope="col">Requisito</th><th scope="col">Relación</th><th scope="col">Revisión</th><th scope="col">Evaluación</th><th scope="col"><span class="sr-only">Detalle</span></th></tr></thead>
                     <tbody>
                         @forelse ($links as $link)
                             <tr>
                                 <th scope="row"><span class="quality-chip is-{{ strtolower($link->marco) }}">{{ Labels::marco($link->marco)['short'] }}</span><a href="{{ route('calidad.requirements.show', ['requisito' => $link->id_requisito, 'periodo' => $period?->id_periodo]) }}"><span class="quality-code">{{ $link->codigo }}</span> {{ $link->nombre }}</a></th>
                                 <td>{{ Labels::relation($link->relacion) }}</td>
-                                <td>{{ $link->justificacion }}<small>Fuente: {{ $link->fuente }}</small></td>
                                 <td>@include('modules.calidad.partials.status', ['pair' => Labels::review($link->estado_revision)])</td>
                                 <td>@include('modules.calidad.partials.status', ['pair' => Labels::evaluation($link->evaluacion)])</td>
+                                <td><x-calidad.detail :title="$link->nombre" :eyebrow="$link->codigo" label="Justificación" compact><p>{{ $link->justificacion }}</p><p><small>Fuente: {{ $link->fuente }}</small></p></x-calidad.detail></td>
                             </tr>
                         @empty
-                            <tr><td colspan="5"><div class="quality-empty"><h3>Sin vínculos</h3><p>Este indicador no está vinculado a ningún requisito. Proponga el vínculo desde la ficha del requisito.</p></div></td></tr>
+                            <tr><td colspan="5"><div class="quality-empty"><x-calidad.icon name="link" style="width:40px;height:40px" /><h3>Sin vínculos</h3></div></td></tr>
                         @endforelse
                     </tbody>
                 </table>

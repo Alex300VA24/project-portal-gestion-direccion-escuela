@@ -9,38 +9,40 @@
     @php
         $label = Labels::marco($marco)['label'];
         $steps = [
-            ['Requisitos cargados', $stats['total']],
-            ['Con indicador vinculado', $stats['with_indicator']],
-            ['Con medición en el periodo', $stats['with_measurement']],
-            ['Con evidencia aprobada', $stats['with_evidence']],
-            ['Evaluados por personas', $stats['evaluated']],
+            ['Requisitos', $stats['total'], 'layers'],
+            ['Con indicador', $stats['with_indicator'], 'link'],
+            ['Medidos', $stats['with_measurement'], 'indicator'],
+            ['Con evidencia', $stats['with_evidence'], 'evidence'],
+            ['Evaluados', $stats['evaluated'], 'check'],
         ];
     @endphp
     <div class="quality-page">
         <header class="quality-page-heading">
-            <div><h1>Mapa de procesos</h1><p>Mapa de alineamiento para acreditación {{ $label }}: requisitos, indicadores, evidencias, evaluación y mejora continua.</p></div>
+            <div><h1>Mapa de procesos</h1><p>Requisitos de {{ $label }} y su avance, de indicador a evaluación.</p></div>
             @include('modules.calidad.partials.period-form')
         </header>
 
         @include('modules.calidad.partials.frame-tabs', ['route' => 'calidad.process-map.show'])
 
-        <div class="quality-notice is-warning" role="note">
-            <strong>Mapa de alineamiento, no mapa institucional.</strong>
-            <span>Muestra cómo los requisitos de {{ $label }} se apoyan en indicadores, evidencias y evaluaciones del programa. No describe los procesos oficiales de la UNT y no declara cumplimiento: cada estado sale de vínculos aprobados y de evaluación humana.</span>
+        <div class="q-hint" role="note">
+            <x-calidad.icon name="warning" /><span>Alineamiento, no cumplimiento ni mapa oficial UNT.</span>
+            <x-calidad.detail title="Mapa de alineamiento" :eyebrow="$label" label="Más info">
+                <p>Muestra cómo los requisitos de {{ $label }} se apoyan en indicadores, evidencias y evaluaciones del programa. No describe los procesos oficiales de la UNT y no declara cumplimiento: cada estado sale de vínculos aprobados y de evaluación humana.</p>
+            </x-calidad.detail>
         </div>
 
         @include('modules.calidad.partials.catalog-status', ['info' => $frameworkInfo])
 
         @if ($marco === 'SINEACE')
-            <div class="quality-notice is-danger" role="status">
-                <strong>Faltan los criterios, evidencias e indicadores oficiales 2026.</strong>
-                <span>Solo están cargados los estándares como resumen. No se muestran criterios ni fichas inventadas; cada estándar indica «Pendiente de carga» hasta contar con el anexo oficial.</span>
+            <div class="q-hint" role="status">
+                <x-calidad.icon name="gap" /><span>Faltan criterios, evidencias e indicadores oficiales 2026.</span>
+                <x-calidad.detail title="Datos oficiales pendientes" eyebrow="SINEACE" label="Más info"><p>Solo están cargados los estándares como resumen. No se muestran criterios ni fichas inventadas; cada estándar indica «Pendiente de carga» hasta contar con el anexo oficial.</p></x-calidad.detail>
             </div>
         @endif
 
-        <ol class="quality-flow" aria-label="Flujo de autoevaluación">
-            @foreach ($steps as [$stepLabel, $count])
-                <li><b>{{ $count }}</b><span>{{ $stepLabel }}</span></li>
+        <ol class="q-flow-icons" aria-label="Flujo de autoevaluación">
+            @foreach ($steps as [$stepLabel, $count, $stepIcon])
+                <li><span class="q-tile"><x-calidad.icon :name="$stepIcon" /></span><div><b>{{ $count }}</b><span>{{ $stepLabel }}</span></div></li>
             @endforeach
         </ol>
 
@@ -56,8 +58,8 @@
         <div class="quality-map-sections">
             @forelse ($tree as $root)
                 <section class="quality-process-group">
-                    <header><div><h2>{{ $root['code'] }} · {{ $root['name'] }}</h2></div><p>{{ $root['children']->count() }} elementos hijos</p></header>
-                    <div class="quality-node-grid">
+                    <header><div class="q-group-title"><span class="q-tile"><x-calidad.icon name="layers" /></span><h2>{{ $root['code'] }} · {{ $root['name'] }}</h2></div><p>{{ $root['children']->count() }} elementos</p></header>
+                    <div class="q-cards">
                         @include('modules.calidad.partials.node-card', ['node' => $root])
                         @foreach ($root['children'] as $child)
                             @include('modules.calidad.partials.node-card', ['node' => $child])

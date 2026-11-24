@@ -15,23 +15,22 @@
     @endphp
     <div class="quality-page">
         <header class="quality-page-heading">
-            <div><h1>Mapa de procesos</h1><p>Mapa institucional de Calidad UNT: procesos, procedimientos, formatos, responsables e indicadores relacionados.</p></div>
+            <div><h1>Mapa de procesos</h1><p>Procesos de Calidad UNT con sus indicadores, documentos y responsables.</p></div>
             @include('modules.calidad.partials.period-form')
         </header>
 
         @include('modules.calidad.partials.frame-tabs', ['route' => 'calidad.process-map.show'])
 
-        <div class="quality-notice is-info" role="note">
-            <strong>Mapa institucional.</strong>
-            <span>Los procesos salen del compendio del Directorado de Escuela. La clasificación en estratégicos, misionales y de soporte no está confirmada en el documento y no se muestra. Para ver cómo se alinea con ICACIT y SINEACE use el <a href="{{ route('calidad.process-map.crosswalk') }}">comparador de correspondencias</a>.</span>
+        <div class="q-hint is-info" role="note">
+            <x-calidad.icon name="info" /><span>Mapa institucional del compendio de la Dirección de Escuela.</span>
+            <x-calidad.detail title="Sobre este mapa" eyebrow="Mapa institucional" label="Más info">
+                <p>Los procesos salen del compendio del Directorado de Escuela. La clasificación en estratégicos, misionales y de soporte no está confirmada en el documento y no se muestra.</p>
+                <p>Para ver cómo se alinea con ICACIT y SINEACE use el <a href="{{ route('calidad.process-map.crosswalk') }}">comparador de correspondencias</a>.</p>
+                @if ($processes->contains(fn (array $row): bool => $row['verification'] !== 'verificado'))
+                    <div class="q-hint"><x-calidad.icon name="warning" /><span>Nombres y códigos por confirmar: el PDF corta la columna «Proceso / Macroproceso»; se completaron desde el prefijo de cada indicador y los encabezados del compendio. Confírmelos con el mapa institucional vigente.</span></div>
+                @endif
+            </x-calidad.detail>
         </div>
-
-        @if ($processes->contains(fn (array $row): bool => $row['verification'] !== 'verificado'))
-            <div class="quality-notice is-warning" role="status">
-                <strong>Nombres y códigos por confirmar.</strong>
-                <span>El PDF corta la columna «Proceso / Macroproceso». Los nombres y códigos se completaron desde el prefijo de cada indicador y los encabezados del compendio; confírmelos con el mapa institucional vigente.</span>
-            </div>
-        @endif
 
         @include('modules.calidad.partials.catalog-status', ['info' => $frameworkInfo])
 
@@ -47,20 +46,37 @@
         <div class="quality-map-sections">
             @forelse ($groups as $group)
                 <section class="quality-process-group">
-                    <header><div><h2>{{ $group['title'] }}</h2></div><p>{{ $group['items']->count() }} procesos · {{ $group['items']->sum('indicators') }} indicadores</p></header>
-                    <div class="quality-process-grid">
+                    <header><div class="q-group-title"><span class="q-tile"><x-calidad.icon name="layers" /></span><h2>{{ $group['title'] }}</h2></div><p>{{ $group['items']->count() }} procesos · {{ $group['items']->sum('indicators') }} indicadores</p></header>
+                    <div class="q-cards">
                         @foreach ($group['items'] as $process)
-                            <article class="quality-process-card">
-                                <div><span class="quality-code">{{ $process['code'] }}</span>@include('modules.calidad.partials.status', ['pair' => Labels::nodeState($process['state'])])</div>
-                                <h3><a href="{{ route('calidad.process-map.process', ['proceso' => $process['id'], 'periodo' => $period?->id_periodo]) }}">{{ $process['name'] }}</a></h3>
-                                @if ($process['verification'] !== 'verificado')<p class="quality-small-note">Nombre y código por confirmar</p>@endif
-                                <dl>
-                                    <div><dt>Responsable</dt><dd>{{ $process['responsible'] }}</dd></div>
-                                    <div><dt>Indicadores</dt><dd>{{ $process['measured'] }}/{{ $process['indicators'] }} medidos</dd></div>
-                                    <div><dt>Documentos</dt><dd>{{ $process['procedures'] }} proced. · {{ $process['formats'] }} formatos</dd></div>
-                                    <div><dt>Requisitos</dt><dd>{{ $process['links'] }} vínculos</dd></div>
-                                </dl>
-                                <a href="{{ route('calidad.process-map.process', ['proceso' => $process['id'], 'periodo' => $period?->id_periodo]) }}">Ver detalle<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                            @php
+                                $url = route('calidad.process-map.process', ['proceso' => $process['id'], 'periodo' => $period?->id_periodo]);
+                                $tone = Labels::nodeState($process['state'])[1];
+                            @endphp
+                            <article class="q-card">
+                                <div class="q-card-head">
+                                    <span class="q-tile is-{{ $tone === 'success' ? 'success' : ($tone === 'warning' ? 'warning' : 'neutral') }}"><x-calidad.icon name="process" /></span>
+                                    <div><span class="quality-code">{{ $process['code'] }}</span><h3><a href="{{ $url }}">{{ $process['name'] }}</a></h3></div>
+                                </div>
+                                @include('modules.calidad.partials.status', ['pair' => Labels::nodeState($process['state'])])
+                                <div class="q-stats">
+                                    @include('modules.calidad.partials.stat', ['icon' => 'indicator', 'value' => $process['measured'].'/'.$process['indicators'], 'label' => 'Medidos', 'tone' => $process['measured'] > 0 ? 'success' : 'warning'])
+                                    @include('modules.calidad.partials.stat', ['icon' => 'document', 'value' => $process['procedures'] + $process['formats'], 'label' => 'Documentos'])
+                                    @include('modules.calidad.partials.stat', ['icon' => 'link', 'value' => $process['links'], 'label' => 'Requisitos'])
+                                </div>
+                                <div class="q-card-foot">
+                                    <a href="{{ $url }}">Abrir<x-calidad.icon name="chevron" /></a>
+                                    <x-calidad.detail :title="$process['name']" :eyebrow="$process['code']" label="Ver ficha" compact>
+                                        <dl>
+                                            <div><dt>Responsable</dt><dd>{{ $process['responsible'] }}</dd></div>
+                                            <div><dt>Indicadores</dt><dd>{{ $process['measured'] }} de {{ $process['indicators'] }} con resultado</dd></div>
+                                            <div><dt>Procedimientos</dt><dd>{{ $process['procedures'] }}</dd></div>
+                                            <div><dt>Formatos</dt><dd>{{ $process['formats'] }}</dd></div>
+                                            <div><dt>Vínculos a requisitos</dt><dd>{{ $process['links'] }}</dd></div>
+                                        </dl>
+                                        @if ($process['verification'] !== 'verificado')<div class="q-hint"><x-calidad.icon name="warning" /><span>Nombre y código por confirmar con el mapa institucional vigente.</span></div>@endif
+                                    </x-calidad.detail>
+                                </div>
                             </article>
                         @endforeach
                     </div>

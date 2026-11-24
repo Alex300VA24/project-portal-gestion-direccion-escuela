@@ -20,11 +20,6 @@
     <x-portal.redes-layer color="rgba(23,34,77,.07)" mask="radial-gradient(ellipse 60% 60% at 50% 50%, transparent 30%, #000)" style="position:fixed" />
     <a class="skip-link" href="#contenido">Saltar al formulario</a>
 
-    <header class="auth-top">
-        <x-portal.brand variant="auth" :href="route('login')" />
-        <a class="auth-back" href="{{ route('landing') }}"><x-portal.module-icon d="M19 12H5M11 6l-6 6 6 6" :size="17" />Volver al inicio</a>
-    </header>
-
     <main id="contenido" class="auth-stage">
         <div class="auth-card {{ $errors->any() ? 'is-error' : '' }}">
             <aside class="auth-context" aria-label="Sobre el portal">
@@ -46,6 +41,7 @@
                 <div class="auth-form-frame">
                     {{ $slot }}
                 </div>
+                <a class="auth-back" href="{{ route('landing') }}"><x-portal.module-icon d="M19 12H5M11 6l-6 6 6 6" :size="17" />Volver al inicio</a>
             </section>
         </div>
     </main>

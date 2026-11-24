@@ -14,7 +14,7 @@
     @endphp
     <div class="quality-page">
         <header class="quality-page-heading">
-            <div><h1>Indicadores</h1><p>{{ $isSineace ? 'Estándares SINEACE, los indicadores oficiales cuando estén cargados y verificados, y los indicadores UNT o propuestos que se reutilizan como apoyo.' : 'Criterios y atributos ICACIT enlazados a mediciones operativas. Un criterio no es un indicador: aquí se muestra con qué medición se apoya.' }}</p></div>
+            <div><h1>Indicadores</h1><p>{{ $isSineace ? 'Estándares SINEACE y su apoyo.' : 'Criterios ICACIT y sus mediciones.' }}</p></div>
             @include('modules.calidad.partials.period-form')
         </header>
 
@@ -38,6 +38,18 @@
             </section>
         @endif
 
+        @php
+            $nodeSegs = $nodes->groupBy('state')->map->count()->map(fn ($n, $k) => [Labels::nodeState($k)[0], $n, Labels::nodeState($k)[1]])->values()->all();
+            $supOrigin = $supporting->groupBy('origin')->map->count();
+        @endphp
+        @if ($nodes->isNotEmpty())
+            <section class="q-charts" aria-label="Estadísticas de requisitos">
+                <article class="q-chart-card"><header><span class="q-tile"><x-calidad.icon name="shield" /></span><h2>Requisitos</h2></header><x-calidad.donut :segments="$nodeSegs" :center="$nodes->count()" caption="Por estado" /></article>
+                <article class="q-chart-card"><header><span class="q-tile is-neutral"><x-calidad.icon name="indicator" /></span><h2>Cobertura</h2></header><x-calidad.bars :items="[['Con indicador', $nodes->where('links', '>', 0)->count(), 'info', $nodes->count()], ['Medidos', $nodes->where('measured', '>', 0)->count(), 'success', $nodes->count()], ['Con evidencia', $nodes->where('evidences', '>', 0)->count(), 'success', $nodes->count()]]" /></article>
+                <article class="q-chart-card"><header><span class="q-tile"><x-calidad.icon name="link" /></span><h2>Apoyo</h2></header><x-calidad.donut :segments="[['UNT', (int) ($supporting->count() - $supOrigin->get('EXTRA', 0)), 'info'], ['Propuestos', (int) $supOrigin->get('EXTRA', 0), 'warning']]" :center="$supporting->count()" caption="Indicadores de apoyo" /></article>
+            </section>
+        @endif
+
         <section class="quality-indicator-panel" aria-labelledby="req-title">
             <form method="GET" class="quality-filter-form" role="search" aria-label="Filtros de requisitos">
                 <input type="hidden" name="periodo" value="{{ $period?->id_periodo }}">
@@ -47,10 +59,10 @@
                 <button class="quality-button" type="submit">Filtrar</button>
                 <a class="quality-reset" href="{{ route('calidad.indicators.framework', ['marco' => $slug, 'periodo' => $period?->id_periodo]) }}">Limpiar filtros</a>
             </form>
-            <header class="quality-panel-heading"><div><h2 id="req-title">{{ $isSineace ? 'Estándares' : 'Criterios, atributos y exigencias' }} de {{ $label }}</h2><p>Los indicadores vinculados se muestran con su origen; el estado sale de vínculos, mediciones, evidencias y evaluación humana.</p></div></header>
+            <header class="quality-panel-heading"><div class="q-group-title"><span class="q-tile"><x-calidad.icon name="shield" /></span><h2 id="req-title">{{ $isSineace ? 'Estándares' : 'Criterios' }} {{ $label }}</h2><x-calidad.detail title="Cómo se calcula el estado" eyebrow="Requisitos" label="Ayuda" compact><p>El estado sale de vínculos, mediciones, evidencias y evaluación humana. Los indicadores vinculados muestran su origen.</p></x-calidad.detail></div></header>
             <div class="quality-table-wrap">
                 <table class="quality-table">
-                    <thead><tr><th scope="col">Requisito</th><th scope="col">Indicadores vinculados</th><th scope="col">Estado</th><th scope="col">Evaluación humana</th></tr></thead>
+                    <thead><tr><th scope="col">Requisito</th><th scope="col">Indicadores vinculados</th><th scope="col">Estado</th><th scope="col">Evaluación</th></tr></thead>
                     <tbody>
                         @forelse ($nodes as $node)
                             <tr>
@@ -64,7 +76,7 @@
                                 <td>@include('modules.calidad.partials.status', ['pair' => Labels::evaluation($node['evaluation'])])</td>
                             </tr>
                         @empty
-                            <tr><td colspan="4"><div class="quality-empty"><h3>No hay requisitos para mostrar</h3><p>{{ $stats['total'] === 0 ? 'Ejecute php artisan module:migrate calidad para cargar el catálogo preliminar.' : 'Ningún requisito coincide con los filtros.' }}</p></div></td></tr>
+                            <tr><td colspan="4"><div class="quality-empty"><x-calidad.icon name="shield" style="width:40px;height:40px" /><h3>Sin requisitos</h3></div></td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -72,7 +84,7 @@
         </section>
 
         <section class="quality-panel" aria-labelledby="support-title">
-            <header class="quality-panel-heading"><div><h2 id="support-title">Indicadores de apoyo para {{ $label }}</h2><p>Reutilizan datos de UNT o son mediciones propuestas. Cada fila indica su origen y el nivel de la relación con el requisito.</p></div></header>
+            <header class="quality-panel-heading"><div class="q-group-title"><span class="q-tile"><x-calidad.icon name="link" /></span><h2 id="support-title">Apoyo para {{ $label }}</h2><x-calidad.detail title="Indicadores de apoyo" eyebrow="{{ $label }}" label="Ayuda" compact><p>Reutilizan datos de UNT o son mediciones propuestas. Cada fila indica su origen y el nivel de la relación con el requisito.</p></x-calidad.detail></div></header>
             <div class="quality-table-wrap">
                 <table class="quality-table">
                     <thead><tr><th scope="col">Indicador</th><th scope="col">Origen</th><th scope="col">Requisitos vinculados</th><th scope="col">Definición</th></tr></thead>
@@ -85,7 +97,7 @@
                                 <td>@include('modules.calidad.partials.status', ['pair' => Labels::verification($row['validation'])])</td>
                             </tr>
                         @empty
-                            <tr><td colspan="4"><div class="quality-empty"><h3>Sin indicadores de apoyo</h3><p>Ningún indicador está vinculado todavía a requisitos de {{ $label }}.</p></div></td></tr>
+                            <tr><td colspan="4"><div class="quality-empty"><x-calidad.icon name="indicator" style="width:40px;height:40px" /><h3>Sin indicadores de apoyo</h3></div></td></tr>
                         @endforelse
                     </tbody>
                 </table>

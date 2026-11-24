@@ -8,13 +8,15 @@
 @section('content')
     <div class="quality-page">
         <header class="quality-page-heading">
-            <div><h1>Evidencias</h1><p>Repositorio de evidencias de acreditación. Los archivos se guardan en un disco privado y su acceso depende del nivel indicado y de sus permisos.</p></div>
+            <div><h1>Evidencias</h1><p>Repositorio de evidencias de acreditación.</p></div>
             @include('modules.calidad.partials.period-form')
         </header>
 
         @can('calidad.cargar-evidencias')
             <section class="quality-panel" aria-labelledby="upload-title">
-                <header class="quality-panel-heading"><div><h2 id="upload-title">Cargar evidencia</h2><p>Archivo (PDF, Word, Excel, CSV, imagen o texto; hasta {{ number_format(\App\Modules\Calidad\Services\EvidenceService::MAX_KB / 1024, 0) }} MB) o enlace. Quedará pendiente de validación.</p></div></header>
+                <details class="q-collapse">
+                <summary><span class="q-tile"><x-calidad.icon name="evidence" /></span><h2 id="upload-title">Cargar evidencia</h2><x-calidad.icon name="chevron" class="q-collapse-arrow" /></summary>
+                <p class="q-collapse-note"><x-calidad.icon name="info" /> Archivo (hasta {{ number_format(\App\Modules\Calidad\Services\EvidenceService::MAX_KB / 1024, 0) }} MB) o enlace. Queda pendiente de validación.</p>
                 <form method="POST" action="{{ route('calidad.evidences.store') }}" enctype="multipart/form-data" class="quality-form">
                     @csrf
                     <label class="quality-field quality-field-wide"><span>Título</span><input name="titulo" value="{{ old('titulo') }}" required maxlength="180"></label>
@@ -33,6 +35,7 @@
                     </fieldset>
                     <div class="quality-form-actions"><button class="quality-button" type="submit">Cargar evidencia</button></div>
                 </form>
+                </details>
             </section>
         @endcan
 
@@ -44,37 +47,60 @@
             <a class="quality-reset" href="{{ route('calidad.evidences', ['periodo' => $period?->id_periodo]) }}">Limpiar filtros</a>
         </form>
 
+        @if ($evidences->isNotEmpty())
+            @php
+                $byEv = $evidences->groupBy('estado_validacion')->map->count();
+                $evSegs = collect(['validada', 'pendiente', 'observada', 'rechazada'])->map(fn ($k) => [Labels::evidenceState($k)[0], (int) $byEv->get($k, 0), ['validada' => 'success', 'pendiente' => 'neutral', 'observada' => 'warning', 'rechazada' => 'danger'][$k]])->filter(fn ($s) => $s[1] > 0)->values()->all();
+                $expiredCount = $evidences->filter(fn ($r) => $r->vigente_hasta && \Illuminate\Support\Carbon::parse($r->vigente_hasta)->isPast())->count();
+                $byAccess = $evidences->groupBy('permiso_acceso')->map->count()->map(fn ($n, $k) => [Labels::accessLevel($k), $n, 'info'])->values()->all();
+            @endphp
+            <section class="q-charts" aria-label="Estadísticas de evidencias">
+                <article class="q-chart-card"><header><span class="q-tile"><x-calidad.icon name="check" /></span><h2>Validación</h2></header><x-calidad.donut :segments="$evSegs" :center="$evidences->count()" caption="Evidencias" /></article>
+                <article class="q-chart-card"><header><span class="q-tile is-neutral"><x-calidad.icon name="shield" /></span><h2>Acceso</h2></header><x-calidad.bars :items="$byAccess" /></article>
+                <article class="q-chart-card"><header><span class="q-tile is-danger"><x-calidad.icon name="warning" /></span><h2>Vigencia</h2></header><x-calidad.donut :segments="[['Vigentes', $evidences->count() - $expiredCount, 'success'], ['Vencidas', $expiredCount, 'danger']]" :center="$expiredCount" caption="Vencidas" /></article>
+            </section>
+        @endif
+
         <section class="quality-panel" aria-labelledby="list-title">
-            <header class="quality-panel-heading"><div><h2 id="list-title">Repositorio</h2><p>{{ $evidences->count() }} evidencias visibles para usted.</p></div></header>
+            <header class="quality-panel-heading"><div class="q-group-title"><span class="q-tile"><x-calidad.icon name="document" /></span><div><h2 id="list-title">Repositorio</h2><p>{{ $evidences->count() }} visibles</p></div></div></header>
             <div class="quality-table-wrap">
                 <table class="quality-table">
-                    <thead><tr><th scope="col">Evidencia</th><th scope="col">Vigencia</th><th scope="col">Acceso</th><th scope="col">Validación</th><th scope="col">Requisitos</th>@can('calidad.validar-evidencias')<th scope="col">Acción</th>@endcan</tr></thead>
+                    <thead><tr><th scope="col">Evidencia</th><th scope="col"><x-calidad.icon name="calendar" /><span class="sr-only">Vigencia</span></th><th scope="col">Validación</th><th scope="col" title="Requisitos"><x-calidad.icon name="link" /><span class="sr-only">Requisitos</span></th><th scope="col"><span class="sr-only">Detalle</span></th></tr></thead>
                     <tbody>
                         @forelse ($evidences as $row)
                             @php $expired = $row->vigente_hasta && \Illuminate\Support\Carbon::parse($row->vigente_hasta)->isPast(); @endphp
                             <tr>
                                 <th scope="row">
                                     <a href="{{ route('calidad.evidences.download', ['evidencia' => $row->id_evidencia_acred]) }}">#{{ $row->id_evidencia_acred }} · {{ $row->titulo }}</a>
-                                    <small>{{ $row->tipo_fuente === 'url' ? 'Enlace externo' : $row->nombre_original.' · '.number_format(((int) $row->tamano_bytes) / 1024, 0).' KB' }}@if ($row->hash_sha256) · SHA-256 {{ substr($row->hash_sha256, 0, 12) }}…@endif</small>
-                                    <small>{{ $row->fuente ?? 'Sin fuente indicada' }} · cargó {{ $row->responsable ?? '—' }}@if ($row->periodo) · {{ $row->periodo }}@endif</small>
+
                                 </th>
-                                <td>@if ($row->vigente_hasta){{ \Illuminate\Support\Carbon::parse($row->vigente_hasta)->format('d/m/Y') }}@if ($expired) <span class="quality-status is-danger">Vencida</span>@endif @else Sin vencimiento @endif</td>
-                                <td>{{ Labels::accessLevel($row->permiso_acceso) }}</td>
+                                <td>@if ($expired)<span class="quality-status is-danger">Vencida</span>@elseif ($row->vigente_hasta){{ \Illuminate\Support\Carbon::parse($row->vigente_hasta)->format('d/m/Y') }}@else<span title="Sin vencimiento">—</span>@endif</td>
                                 <td>@include('modules.calidad.partials.status', ['pair' => Labels::evidenceState($row->estado_validacion)])</td>
                                 <td>{{ $row->n_vinculos }}</td>
-                                @can('calidad.validar-evidencias')
-                                    <td>
-                                        <form method="POST" action="{{ route('calidad.evidences.validate', ['evidencia' => $row->id_evidencia_acred]) }}" class="quality-review-form">@csrf
-                                            <input name="nota" placeholder="Motivo (obligatorio al observar o rechazar)" maxlength="1000" aria-label="Motivo">
-                                            <button class="quality-button-secondary" name="decision" value="validar" type="submit">Validar</button>
-                                            <button class="quality-button-secondary" name="decision" value="observar" type="submit">Observar</button>
-                                            <button class="quality-button-secondary is-danger" name="decision" value="rechazar" type="submit">Rechazar</button>
-                                        </form>
-                                    </td>
-                                @endcan
+                                <td>
+                                    <x-calidad.detail :title="$row->titulo" :eyebrow="'Evidencia #'.$row->id_evidencia_acred" label="Detalle" compact>
+                                        <dl>
+                                            <div><dt>Archivo</dt><dd>{{ $row->tipo_fuente === 'url' ? 'Enlace externo' : $row->nombre_original.' · '.number_format(((int) $row->tamano_bytes) / 1024, 0).' KB' }}</dd></div>
+                                            @if ($row->hash_sha256)<div><dt>SHA-256</dt><dd><code>{{ substr($row->hash_sha256, 0, 16) }}…</code></dd></div>@endif
+                                            <div><dt>Fuente</dt><dd>{{ $row->fuente ?? 'Sin fuente indicada' }}</dd></div>
+                                            <div><dt>Cargó</dt><dd>{{ $row->responsable ?? '—' }}@if ($row->periodo) · {{ $row->periodo }}@endif</dd></div>
+                                            <div><dt>Acceso</dt><dd>{{ Labels::accessLevel($row->permiso_acceso) }}</dd></div>
+                                            <div><dt>Vigencia</dt><dd>{{ $row->vigente_hasta ? \Illuminate\Support\Carbon::parse($row->vigente_hasta)->format('d/m/Y') : 'Sin vencimiento' }}</dd></div>
+                                        </dl>
+                                        <p><a class="quality-open-link" href="{{ route('calidad.evidences.download', ['evidencia' => $row->id_evidencia_acred]) }}">Abrir evidencia</a></p>
+                                        @can('calidad.validar-evidencias')
+                                            <form method="POST" action="{{ route('calidad.evidences.validate', ['evidencia' => $row->id_evidencia_acred]) }}" class="quality-review-form">@csrf
+                                                <input name="nota" placeholder="Motivo (obligatorio al observar o rechazar)" maxlength="1000" aria-label="Motivo">
+                                                <button class="quality-button-secondary" name="decision" value="validar" type="submit">Validar</button>
+                                                <button class="quality-button-secondary" name="decision" value="observar" type="submit">Observar</button>
+                                                <button class="quality-button-secondary is-danger" name="decision" value="rechazar" type="submit">Rechazar</button>
+                                            </form>
+                                        @endcan
+                                    </x-calidad.detail>
+                                </td>
                             </tr>
                         @empty
-                            <tr><td colspan="6"><div class="quality-empty"><h3>No hay evidencias para mostrar</h3><p>{{ $databaseReady ? 'Todavía no se cargó ninguna evidencia o ninguna coincide con los filtros.' : 'Ejecute php artisan module:migrate calidad.' }}</p></div></td></tr>
+                            <tr><td colspan="5"><div class="quality-empty"><x-calidad.icon name="evidence" style="width:40px;height:40px" /><h3>Sin evidencias</h3></div></td></tr>
                         @endforelse
                     </tbody>
                 </table>
