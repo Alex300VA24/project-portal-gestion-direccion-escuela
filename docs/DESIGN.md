@@ -416,6 +416,15 @@ Un módulo elige una sola opción como principal y la aplica a todas sus pantall
 - Datos: servicios del módulo (`app/Modules/{Modulo}/Services`). Controladores, componentes Livewire y páginas Inertia llaman a los mismos servicios, así que cambiar de opción no obliga a reescribir la lógica.
 - Vistas Blade de módulo: `resources/views/modules/{modulo-kebab-case}/`.
 
+### Contrato visual obligatorio
+
+- **Entrada pública:** usar `<x-portal.module-gateway>` con nombre, descripción, ruta, esquema y acción. No crear portadas aisladas con estilos embebidos.
+- **Pantalla autenticada:** usar el shell lateral institucional (`quality-*` o su variante modular existente) o `<x-app-layout>`. Ambos comparten Fira Sans/Fira Code, canvas, tokens, cabecera, cuenta, foco y adaptación móvil.
+- **Jerarquía de página:** título, descripción útil y acciones; después filtros, estados y contenido. Los códigos y metadatos usan Fira Code, pero no funcionan como sobretítulos decorativos.
+- **Componentes:** botones, campos, tablas, tarjetas, avisos y estados vacíos consumen los tokens de `resources/css/portal.css`. Un módulo puede añadir clases propias solo para una necesidad que no cubra el sistema compartido.
+- **Comportamiento:** una migración visual no cambia rutas, permisos, nombres de campos, métodos, servicios ni flujos. Las vistas PDF, correos y documentos conservan su composición específica.
+- **Accesibilidad:** foco visible, controles de al menos 44 px, iconos SVG, texto además de color y `prefers-reduced-motion` son obligatorios en cada variante.
+
 ## 1. Blade + Alpine
 
 Es la opción por defecto. El controlador pide los datos al servicio y devuelve una vista.

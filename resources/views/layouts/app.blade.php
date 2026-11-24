@@ -5,35 +5,56 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+        <meta name="theme-color" content="#17224d">
+        <title>{{ config('portal.name', config('app.name', 'Portal EII')) }}</title>
         <link rel="icon" type="image/png" href="{{ asset('img/logo-informatica.png') }}">
 
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+        <script>
+            (() => {
+                const root = document.documentElement.dataset;
+                try {
+                    root.theme = localStorage.getItem('portal-theme') || 'light';
+                    root.contrast = localStorage.getItem('portal-contrast') || 'normal';
+                    root.fontSize = localStorage.getItem('portal-font-size') || 'normal';
+                } catch (error) {
+                    root.theme = 'light';
+                    root.contrast = 'normal';
+                    root.fontSize = 'normal';
+                }
+            })();
+        </script>
 
-        <!-- Scripts -->
+        <link rel="preconnect" href="https://fonts.bunny.net">
+        <link href="https://fonts.bunny.net/css?family=fira-code:500,600|fira-sans:400,500,600,700,800&display=swap" rel="stylesheet">
+
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @livewireStyles
     </head>
-    <body class="font-sans antialiased">
-        <div class="min-h-screen bg-gray-100">
+    <body class="portal-module-body">
+        <a class="skip-link" href="#contenido">Saltar al contenido</a>
+        <div class="portal-app-shell">
             @include('layouts.navigation')
 
-            <!-- Page Heading -->
             @isset($header)
-                <header class="bg-white shadow">
-                    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+                <header class="portal-app-heading">
+                    <div class="portal-app-container">
                         {{ $header }}
                     </div>
                 </header>
             @endisset
 
-            <!-- Page Content -->
-            <main>
+            <main id="contenido" class="portal-app-content" tabindex="-1">
                 {{ $slot }}
             </main>
         </div>
-    @livewireScriptConfig
+        <script>
+            window.portalToggleTheme = () => {
+                const root = document.documentElement;
+                const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+                root.dataset.theme = next;
+                try { localStorage.setItem('portal-theme', next); } catch (error) {}
+            };
+        </script>
+        @livewireScriptConfig
     </body>
 </html>
