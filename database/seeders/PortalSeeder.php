@@ -7,7 +7,9 @@ use App\Modules\Calidad\Database\Seeders\CalidadCatalogSeeder;
 use App\Modules\Calidad\Database\Seeders\CalidadPermissionSeeder;
 use App\Modules\GestionHorarios\Database\Seeders\GestionHorariosSeeder;
 use App\Modules\GestionMatriculas\Database\Seeders\GestionMatriculasSeeder;
+use App\Modules\GestionPracticas\Database\Seeders\GestionPracticasCuentasBaseSeeder;
 use App\Modules\GestionPracticas\Database\Seeders\GestionPracticasDemoSeeder;
+use App\Modules\InvestigacionFormativa\Database\Seeders\InvestigacionCuentasBaseSeeder;
 use App\Modules\InvestigacionFormativa\Database\Seeders\InvestigacionPermisosSeeder;
 use App\Modules\PreMatricula\Database\Seeders\PreMatriculaSeeder;
 use App\Modules\SeguimientoEgresado\Database\Seeders\SeguimientoEgresadoSeeder;
@@ -49,6 +51,8 @@ class PortalSeeder extends Seeder
 
             // Base académica común (fija la identidad de las cuentas base) y módulos que la consumen.
             PortalBaseSeeder::class,
+            InvestigacionCuentasBaseSeeder::class,
+            GestionPracticasCuentasBaseSeeder::class,
             SeguimientoEstudianteSeeder::class,
             PreMatriculaSeeder::class,
             GestionMatriculasSeeder::class,
