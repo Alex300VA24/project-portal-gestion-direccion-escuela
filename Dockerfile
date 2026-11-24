@@ -9,7 +9,9 @@ RUN composer install \
     --no-progress \
     --prefer-dist \
     --optimize-autoloader \
-    --no-scripts
+    --no-scripts \
+    --ignore-platform-req=ext-gd \
+    --ignore-platform-req=ext-zip
 
 
 FROM node:22-alpine AS frontend
@@ -34,8 +36,13 @@ RUN apt-get update \
         libonig-dev \
         libpq-dev \
         libzip-dev \
+        libfreetype6-dev \
+        libjpeg62-turbo-dev \
+        libpng-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j"$(nproc)" \
         bcmath \
+        gd \
         mbstring \
         opcache \
         pcntl \
