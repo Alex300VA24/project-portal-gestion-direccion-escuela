@@ -6,6 +6,7 @@ Aplicación Laravel 13 organizada como monolito modular de 11 módulos. Usa Post
 
 - [Arquitectura del sistema](docs/architecture.md)
 - [Base de datos general](docs/base_de_datos.md)
+- [Datos de demostración y seeders](docs/seeders.md)
 - [Guía para trabajar en un módulo](GUIA_MODULOS.md)
 - [Convenciones de Git](docs/PC-Convenciones-Git.md)
 

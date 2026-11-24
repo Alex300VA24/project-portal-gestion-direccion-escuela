@@ -33,11 +33,12 @@ El código consulta estas tablas, que ninguna migración ni script SQL del PR cr
 
 Mientras no existan, las pantallas y servicios que las usan fallan con `relation does not exist`.
 La recepción de demanda de Prematrícula queda lista del lado de origen, pero no tiene dónde guardarse.
+`GestionHorariosSeeder` solo carga las tablas que sí crean las migraciones presentes; nada de lo anterior se simula.
 
-### 2. Dependencia de Composer ausente
-El código importa `PhpOffice\PhpSpreadsheet` (exportación a Excel). No está en `composer.json` ni en `composer.lock`.
-`dompdf/dompdf` sí está (lo aporta Prematrícula). Hasta agregar `phpoffice/phpspreadsheet`, la exportación Excel lanza `Class not found`.
-Su documentación también pide PHP >= 8.4.1 y las extensiones `gd` y `zip`, y un cambio al script compartido `dev`.
+### 2. Dependencia de Composer (resuelta en la integración)
+El código importa `PhpOffice\PhpSpreadsheet` (exportación a Excel) y el PR no la declaraba. La integración agrega
+`phpoffice/phpspreadsheet` ^5.12 a `composer.json` y `composer.lock`, e instala la extensión `gd` en la imagen Docker
+(`zip` ya estaba). Sigue pendiente del PR el cambio al script compartido `dev` que su documentación menciona.
 
 ### 3. Motor de horarios
 Python y OR-Tools no están configurados en el entorno de la rama. La generación institucional con CP-SAT está deshabilitada
