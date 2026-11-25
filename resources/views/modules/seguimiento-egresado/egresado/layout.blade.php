@@ -24,7 +24,7 @@
     <div class="sg-sidebar-head">
       <a class="sg-brand" href="{{ $esEgresado ? route('seguimiento-egresado.egresado.inicio') : '#contenido' }}" aria-label="Seguimiento al Egresado">
         <img class="sg-brand-mark" src="{{ asset('img/logo-informatica.png') }}" alt="">
-        <span class="sg-brand-copy"><strong>Seguimiento al Egresado</strong><small>Ingeniería Informática de la UNT</small></span>
+        <span class="sg-brand-copy"><strong>Seguimiento al Egresado</strong><small>Portal Gestión Dirección</small></span>
       </a>
       @if ($esEgresado)
         <button class="sg-menu-toggle" type="button" aria-label="Menú de navegación" aria-controls="sg-navigation" aria-expanded="false" hidden>
@@ -47,21 +47,36 @@
             </a>
           @endforeach
         </div>
+        <a class="sg-module-switch" href="{{ route('dashboard') }}">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <span>Cambiar de módulo</span>
+        </a>
       </nav>
     @endif
-    <div class="sg-sidebar-foot">
-      <span class="sg-sidebar-university">Universidad Nacional de Trujillo</span>
-      <span>Escuela de Ingeniería Informática</span>
-    </div>
   </aside>
   <div class="sg-main-area">
     <header class="sg-topbar">
-      <nav class="sg-breadcrumb sg-container" aria-label="Ruta de navegación">
-        <ol>
-          <li><span>Seguimiento al Egresado</span></li>
-          <li><span aria-current="page">@yield('title', 'Mi seguimiento')</span></li>
-        </ol>
-      </nav>
+      <div class="sg-container sg-topbar-inner">
+        <nav class="sg-breadcrumb" aria-label="Ruta de navegación">
+          <ol>
+            <li><a href="{{ route('dashboard') }}">Portal</a></li>
+            <li><span aria-current="page">Seguimiento al Egresado</span></li>
+          </ol>
+        </nav>
+        @auth
+          <details class="sg-user-menu">
+            <summary class="sg-user-trigger" aria-label="Cuenta de {{ auth()->user()->name }}">
+              <span class="sg-avatar" aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(auth()->user()->name, 0, 2)) }}</span>
+              <span class="sg-user-name"><strong>{{ auth()->user()->name }}</strong><small>{{ \Illuminate\Support\Str::of(auth()->user()->getRoleNames()->first() ?? 'Usuario institucional')->replace('_', ' ') }}</small></span>
+              <svg class="sg-user-chevron" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </summary>
+            <div class="sg-user-panel">
+              <a href="{{ route('profile.edit') }}">Mi perfil</a>
+              <form method="POST" action="{{ route('logout') }}">@csrf<button class="sg-user-salir" type="submit">Cerrar sesión</button></form>
+            </div>
+          </details>
+        @endauth
+      </div>
     </header>
     <main class="sg-main" id="contenido" tabindex="-1">
       @yield('content')

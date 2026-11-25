@@ -39,7 +39,7 @@
     <div class="if-shell">
         <aside id="if-navigation" class="if-sidebar" :class="{ 'is-open': navigationOpen }" aria-label="Navegación de Investigación Formativa">
             <a class="if-brand" href="{{ route('investigacion-formativa.index') }}">
-                <span style="display:grid;width:42px;height:42px;place-items:center;color:#17224d;background:#fff;border-radius:11px;font:600 13px 'Fira Code', monospace;letter-spacing:-.03em;">IF</span>
+                <img class="if-brand-mark" src="{{ asset('img/logo-informatica.png') }}" alt="">
                 <span><strong>Investigación Formativa</strong><small>Portal Gestión Dirección</small></span>
             </a>
             <nav class="if-nav">

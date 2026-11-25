@@ -16,7 +16,7 @@
     <div class="sg-sidebar-head">
       <a class="sg-brand" href="{{ route('seguimiento-egresado.index') }}" aria-label="Seguimiento al Egresado · Inicio">
         <img class="sg-brand-mark" src="{{ asset('img/logo-informatica.png') }}" alt="">
-        <span class="sg-brand-copy"><strong>Seguimiento al Egresado</strong><small>Ingeniería Informática de la UNT</small></span>
+        <span class="sg-brand-copy"><strong>Seguimiento al Egresado</strong><small>Portal Gestión Dirección</small></span>
       </a>
       <button class="sg-menu-toggle" type="button" aria-label="Menú de navegación" aria-controls="sg-navigation" aria-expanded="false" hidden>
         @include('modules.seguimiento-egresado.partials.icon', ['name' => 'menu'])
@@ -45,10 +45,6 @@
         <span>Cambiar de módulo</span>
       </a>
     </nav>
-    <div class="sg-sidebar-foot">
-      <span class="sg-sidebar-university">Universidad Nacional de Trujillo</span>
-      <span>Escuela de Ingeniería Informática</span>
-    </div>
   </aside>
   <div class="sg-main-area">
     <header class="sg-topbar">

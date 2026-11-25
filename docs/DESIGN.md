@@ -272,6 +272,19 @@ Iconos de interfaz: flecha `M5 12h14M13 6l6 6-6 6`, flecha diagonal `M7 17L17 7M
 
 **Foco** — `outline: 3px solid #f2a900; outline-offset: 3px` en todo lo interactivo. Campos: borde verde con halo `0 0 0 3–4px rgba(13,122,80,.14–.15)`.
 
+### Armazón compartido de módulos
+
+Todos los módulos autenticados usan el mismo sidebar y la misma cabecera. Las variantes locales solo cambian nombre, opciones, permisos y contenido.
+
+- **Sidebar:** 248 px en escritorio, fondo navy `#17224d`, relleno horizontal de 20 px y altura completa.
+- **Marca:** escudo oficial sobre cuadro blanco de 60 px y radio de 12 px; nombre del módulo en serif de 16–18 px; subtítulo «Portal Gestión Dirección».
+- **Navegación:** enlaces de 54 px, iconos lineales de 21 px y radio de píldora. El enlace activo usa verde `#0f8a5f` con texto e icono blancos.
+- **Grupos:** etiquetas en menta `#5ee0b3`, 12 px, mayúsculas y espaciado de `.07em`.
+- **Cambio de módulo:** último control del sidebar, 58 px de alto, borde blanco translúcido y forma de píldora.
+- **Cabecera:** blanca, 86 px de alto, borde inferior tenue y línea navy de 1 px al inicio. Breadcrumb a la izquierda; cuenta a la derecha con avatar navy de 48 px, nombre, rol y chevrón.
+- **Acciones secundarias:** tema, accesibilidad, perfil y cierre de sesión viven dentro del menú de cuenta. No compiten visualmente con breadcrumb y usuario.
+- **Móvil:** el sidebar se convierte en cajón superpuesto; la cabecera conserva el menú, el destino actual y el avatar.
+
 ### Landing pública (`resources/views/landing/index.blade.php`, visible con sesión iniciada)
 
 Orden de arriba abajo:

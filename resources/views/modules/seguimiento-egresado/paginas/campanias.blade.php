@@ -21,7 +21,7 @@
   .sg-cobertura { background: var(--sg-soft); border-radius: var(--sg-radius); padding: 12px 16px; margin-bottom: 14px; }
   .sg-acciones-detalle { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
   .sg-acciones-detalle form { margin: 0; }
-  .sg-enlaces { background: #fffdf5; border: 1px solid var(--sg-border); border-left: 4px solid var(--sg-warning); border-radius: var(--sg-radius); padding: 12px 16px; margin: 12px 0; }
+  .sg-enlaces { background: #fffdf5; border: 1px solid var(--sg-border); border-left-color: var(--sg-warning); border-radius: var(--sg-radius); padding: 12px 16px; margin: 12px 0; }
   .sg-tabla-detalle td, .sg-tabla-detalle th { white-space: nowrap; padding-left: 10px; padding-right: 10px; }
 </style>
 @endpush

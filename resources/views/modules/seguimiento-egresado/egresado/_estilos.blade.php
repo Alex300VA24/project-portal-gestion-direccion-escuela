@@ -27,7 +27,7 @@
 .sgs-invalid .sgs-opt{border-color:var(--sg-danger)}.sgs-opt:focus-within{outline:3px solid var(--sg-focus);outline-offset:3px}
 .sgs-scale{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:var(--sg-space-3)}.sgs-scale .sgs-opt{flex:none;font-size:var(--sg-text-sm)}
 .sgs-checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--sg-space-3)}.sgs-checks .sgs-opt{flex:none;font-size:var(--sg-text-sm)}
-.sgs-cond{border-left:3px solid var(--sg-accent);background:var(--sg-soft);border-radius:0 var(--sg-radius-sm) var(--sg-radius-sm) 0;padding:var(--sg-space-5);margin-top:var(--sg-space-4)}
+.sgs-cond{border-left:1px solid var(--sg-accent);background:var(--sg-soft);border-radius:0 var(--sg-radius-sm) var(--sg-radius-sm) 0;padding:var(--sg-space-5);margin-top:var(--sg-space-4)}
 .sgs-scope .sgs-cond > * + *{margin-top:var(--sg-space-4)}
 .sgs-item{border:var(--sg-stroke);border-radius:var(--sg-radius);padding:var(--sg-space-4);margin-bottom:var(--sg-space-4);background:var(--sg-surface)}
 .sgs-item-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--sg-space-3)}

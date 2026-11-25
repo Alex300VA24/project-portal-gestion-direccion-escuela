@@ -3,20 +3,17 @@
     $moduleName = $isStudentTracking ? 'Seguimiento al Estudiante' : 'Gestión de Horarios';
     $moduleSubtitle = $isStudentTracking ? 'Tutoría y acompañamiento académico' : 'Planificación académica';
     $moduleHome = $isStudentTracking ? route('seguimiento-estudiante.index') : route('gestion-horarios.index');
-    $icon = $isStudentTracking
-        ? 'M4 20h16M5 16l4-4 3 3 6-6M14 9h4v4'
-        : 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 3v4M16 3v4M3 10h18M12 13v3l2 1.5';
     $roleLabel = config('portal.roles.'.Auth::user()->getRoleNames()->first().'.label', 'Usuario institucional');
     $initials = \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(Auth::user()->name, 0, 2));
 @endphp
 
-<div class="module-workspace" x-data="{ navigationOpen: false, dark: document.documentElement.dataset.theme === 'dark' }" @keydown.escape.window="navigationOpen = false">
+<div class="module-workspace" x-data="{ navigationOpen: false, userOpen: false, dark: document.documentElement.dataset.theme === 'dark' }" @keydown.escape.window="navigationOpen = false; userOpen = false">
     <div class="module-workspace-overlay" x-cloak x-show="navigationOpen" x-transition.opacity @click="navigationOpen = false" aria-hidden="true"></div>
 
     <aside id="module-navigation" class="module-sidebar" :class="{ 'is-open': navigationOpen }" aria-label="Navegación de {{ $moduleName }}">
         <a class="module-sidebar-brand" href="{{ $moduleHome }}">
-            <span class="module-sidebar-mark"><x-portal.module-icon :d="$icon" :size="27" /></span>
-            <span><strong>{{ $moduleName }}</strong><small>Ingeniería Informática · UNT</small></span>
+            <img class="module-sidebar-mark" src="{{ asset('img/logo-informatica.png') }}" alt="">
+            <span><strong>{{ $moduleName }}</strong><small>Portal Gestión Dirección</small></span>
         </a>
 
         <nav class="module-sidebar-nav" aria-label="Secciones del módulo">
@@ -73,11 +70,6 @@
 
         <div class="module-sidebar-footer">
             <a href="{{ route('dashboard') }}"><x-portal.module-icon d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" :size="19" /><span>Cambiar de módulo</span></a>
-            <a href="{{ route('profile.edit') }}"><x-portal.module-icon d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" :size="19" /><span>Mi perfil</span></a>
-            <form method="POST" action="{{ route('logout') }}">@csrf
-                <button type="submit"><x-portal.module-icon d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11" :size="19" /><span>Cerrar sesión</span></button>
-            </form>
-            <small>Universidad Nacional de Trujillo</small>
         </div>
     </aside>
 
@@ -87,14 +79,20 @@
                 <x-portal.module-icon d="M4 7h16M4 12h16M4 17h16" :size="21" />
             </button>
             <nav class="module-breadcrumb" aria-label="Ruta principal"><a href="{{ route('dashboard') }}">Portal</a><span aria-hidden="true">/</span><strong>{{ $moduleName }}</strong></nav>
-            <button class="module-theme-button" type="button" @click="dark = window.portalToggleTheme()" :aria-label="dark ? 'Usar tema claro' : 'Usar tema oscuro'" :aria-pressed="dark.toString()">
-                <svg x-show="!dark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/></svg>
-                <svg x-cloak x-show="dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 4 8.5 8.5 0 1 0 20 15.2z"/></svg>
-            </button>
-            <a class="module-user" href="{{ route('profile.edit') }}">
-                <span class="module-user-avatar" aria-hidden="true">{{ $initials }}</span>
-                <span><strong>{{ Auth::user()->name }}</strong><small>{{ $roleLabel }}</small></span>
-            </a>
+            <div class="module-user-menu" @click.outside="userOpen = false">
+                <button class="module-user" type="button" @click="userOpen = !userOpen" :aria-expanded="userOpen.toString()" aria-haspopup="menu">
+                    <span class="module-user-avatar" aria-hidden="true">{{ $initials }}</span>
+                    <span><strong>{{ Auth::user()->name }}</strong><small>{{ $roleLabel }}</small></span>
+                    <x-portal.module-icon d="m6 9 6 6 6-6" :size="16" />
+                </button>
+                <div class="module-user-panel" x-cloak x-show="userOpen" x-transition role="menu">
+                    <a href="{{ route('profile.edit') }}" role="menuitem"><x-portal.module-icon d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" :size="18" />Mi perfil</a>
+                    <button type="button" role="menuitem" @click="dark = window.portalToggleTheme(); userOpen = false"><x-portal.module-icon d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" :size="18" /><span x-text="dark ? 'Usar tema claro' : 'Usar tema oscuro'"></span></button>
+                    <form method="POST" action="{{ route('logout') }}">@csrf
+                        <button type="submit" role="menuitem"><x-portal.module-icon d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11" :size="18" />Cerrar sesión</button>
+                    </form>
+                </div>
+            </div>
         </header>
 
         @isset($header)

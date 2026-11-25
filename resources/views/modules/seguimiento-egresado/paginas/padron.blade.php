@@ -19,7 +19,7 @@
   .sg-stat-card {
     background: var(--sg-surface);
     border: var(--sg-stroke);
-    border-left: 4px solid var(--sg-accent);
+    border-left: 1px solid var(--sg-accent);
     border-radius: var(--sg-radius);
     padding: var(--sg-space-4) var(--sg-space-5);
     display: flex;
@@ -137,7 +137,7 @@
     scroll-snap-align: start;
     background: var(--sg-surface);
     border: var(--sg-stroke);
-    border-left: 4px solid var(--sg-control-border);
+    border-left: 1px solid var(--sg-control-border);
     border-radius: var(--sg-radius);
     padding: var(--sg-space-4);
     display: flex;
@@ -224,7 +224,7 @@
   .sg-cohort-metric-banner {
     background: var(--sg-surface);
     border: var(--sg-stroke);
-    border-left: 4px solid var(--sg-navy);
+    border-left: 1px solid var(--sg-navy);
     border-radius: var(--sg-radius);
     padding: var(--sg-space-3) var(--sg-space-5);
     margin-bottom: var(--sg-space-5);

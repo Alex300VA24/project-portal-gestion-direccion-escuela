@@ -75,9 +75,9 @@ html[data-contrast="alto"][data-theme="dark"] .if-body {
     z-index: 70;
     inset: 0 auto 0 0;
     display: flex;
-    width: min(84vw, 264px);
+    width: min(86vw, 248px);
     flex-direction: column;
-    padding: 22px 16px;
+    padding: 24px 20px 26px;
     color: #eef2ff;
     background: #17224d;
     transform: translateX(-103%);
@@ -90,25 +90,26 @@ html[data-contrast="alto"][data-theme="dark"] .if-body {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 0 8px 22px;
+    padding: 0 10px 26px;
     border-bottom: 1px solid rgba(255, 255, 255, .14);
 }
 
 .if-brand > span { display: block; }
-.if-brand strong { display: block; font-size: 18px; line-height: 1.25; }
-.if-brand small { display: block; margin-top: 2px; color: rgba(238, 242, 255, .62); font-size: 12px; line-height: 1.3; }
+.if-brand-mark { width: 60px; height: 60px; flex: none; padding: 6px; object-fit: contain; background: #fff; border-radius: 12px; }
+.if-brand strong { display: block; font-family: var(--portal-font-display) !important; font-size: 18px; line-height: 1.2; }
+.if-brand small { display: block; margin-top: 3px; color: #aeb9dc; font-size: 12px; line-height: 1.35; }
 
-.if-nav { display: grid; gap: 7px; margin-top: 24px; }
+.if-nav { display: grid; gap: 8px; margin-top: 30px; }
 
 .if-nav-link,
 .if-module-switch {
     display: flex;
-    min-height: 46px;
+    min-height: 54px;
     align-items: center;
-    gap: 12px;
-    padding: 10px 13px;
-    color: rgba(238, 242, 255, .72) !important;
-    border-radius: 10px;
+    gap: 14px;
+    padding: 10px 18px;
+    color: #bec7e2 !important;
+    border-radius: 999px;
     font-size: 14px;
     font-weight: 600;
 }
@@ -116,13 +117,14 @@ html[data-contrast="alto"][data-theme="dark"] .if-body {
 .if-nav-link svg,
 .if-module-switch svg { width: 21px; height: 21px; flex: none; }
 
-.if-nav-link:hover,
-.if-nav-link.is-active { color: #fff !important; background: rgba(255, 255, 255, .1); }
-.if-nav-link.is-active svg { color: #7de5ba; }
+.if-nav-link:hover { color: #fff !important; background: rgba(255, 255, 255, .08); }
+.if-nav-link.is-active { color: #fff !important; background: #0f8a5f; }
+.if-nav-link.is-active svg { color: #fff; }
 
 .if-module-switch {
+    min-height: 58px;
     margin-top: auto;
-    border: 1px solid rgba(255, 255, 255, .14);
+    border: 1px solid rgba(255, 255, 255, .18);
 }
 
 .if-module-switch:hover { color: #fff !important; background: rgba(255, 255, 255, .08); }
@@ -141,23 +143,24 @@ html[data-contrast="alto"][data-theme="dark"] .if-body {
     z-index: 40;
     top: 0;
     display: flex;
-    height: 72px;
+    height: 86px;
     align-items: center;
     gap: 12px;
     padding: 0 16px;
     background: var(--portal-surface);
     border-bottom: 1px solid var(--portal-border);
+    border-left: 1px solid #17224d;
 }
 
 @media (min-width: 900px) {
-    .if-topbar { padding: 0 28px; }
+    .if-topbar { padding: 0 50px; }
 }
 
 .if-breadcrumb {
     display: flex;
     min-width: 0;
     align-items: center;
-    gap: 6px;
+    gap: 12px;
     color: var(--portal-muted);
     font-size: 14px;
 }
@@ -167,6 +170,7 @@ html[data-contrast="alto"][data-theme="dark"] .if-body {
 .if-breadcrumb svg { width: 14px; flex: none; }
 
 .if-topbar-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.if-topbar-actions > .if-icon-button { display: none; }
 
 .if-icon-button {
     display: inline-grid;
@@ -189,9 +193,9 @@ html[data-contrast="alto"][data-theme="dark"] .if-body {
 
 .if-user-trigger {
     display: inline-flex;
-    min-height: 46px;
+    min-height: 52px;
     align-items: center;
-    gap: 9px;
+    gap: 12px;
     padding: 3px 6px 3px 3px;
     color: var(--portal-ink);
     background: transparent;
@@ -205,8 +209,8 @@ html[data-contrast="alto"][data-theme="dark"] .if-body {
 .if-user-trigger > span:nth-child(2) { display: none; text-align: left; }
 .if-user-trigger strong,
 .if-user-trigger small { display: block; }
-.if-user-trigger strong { font-size: 13px; }
-.if-user-trigger small { color: var(--portal-muted); font-size: 11px; text-transform: capitalize; }
+.if-user-trigger strong { font-size: 16px; line-height: 1.2; }
+.if-user-trigger small { color: var(--portal-muted); font-size: 13px; line-height: 1.25; text-transform: capitalize; }
 .if-user-trigger > svg { width: 16px; }
 
 @media (min-width: 900px) {
@@ -215,13 +219,13 @@ html[data-contrast="alto"][data-theme="dark"] .if-body {
 
 .if-avatar {
     display: grid;
-    width: 38px;
-    height: 38px;
+    width: 48px;
+    height: 48px;
     place-items: center;
-    color: var(--portal-on-green);
-    background: var(--portal-green);
+    color: #fff;
+    background: #17224d;
     border-radius: 50%;
-    font: 600 12px 'Fira Code', monospace;
+    font: 750 13px var(--portal-font-sans);
 }
 
 .if-user-panel {
@@ -233,7 +237,7 @@ html[data-contrast="alto"][data-theme="dark"] .if-body {
     padding: 6px;
     background: var(--portal-surface);
     border: 1px solid var(--portal-border);
-    border-radius: 12px;
+    border-radius: 10px;
     box-shadow: 0 12px 34px rgba(15, 23, 42, .16);
 }
 
@@ -304,7 +308,7 @@ html[data-contrast="alto"][data-theme="dark"] .if-body {
 .if-choice { display: flex; align-items: flex-start; gap: 10px; padding: 11px 13px; background: var(--portal-surface); border: 1px solid var(--portal-border); border-radius: 10px; font-size: 14px; }
 .if-choice input { margin-top: 2px; accent-color: var(--portal-green); }
 .if-choice:has(input:checked) { border-color: var(--portal-green); background: var(--portal-surface-alt); }
-.if-quote { padding: 13px 15px; color: var(--portal-ink); background: var(--portal-surface-alt); border-left: 3px solid var(--portal-green); border-radius: 0 10px 10px 0; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.if-quote { padding: 13px 15px; color: var(--portal-ink); background: var(--portal-surface-alt); border-left: 1px solid var(--portal-green); border-radius: 0 10px 10px 0; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .if-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; color: var(--portal-muted); font-size: 13px; }
 .if-pagination a { color: var(--portal-green-dark); font-weight: 700; }
 .if-pagination .if-button-secondary { color: var(--portal-navy); font-size: 14px; }

@@ -1,7 +1,7 @@
 <style>
   .sg .sg-input:focus-visible, .sg .sg-select:focus-visible, .sg .sg-textarea:focus-visible { outline-offset: 0; border-color: var(--sg-focus); }
   .sg-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sg-space-4); }
-  .sg-kpi { display: flex; flex-direction: column; gap: var(--sg-space-1); min-width: 0; padding: var(--sg-space-4) var(--sg-space-5); border: var(--sg-stroke); border-top: 3px solid var(--sg-navy); border-radius: var(--sg-radius); background: var(--sg-surface); }
+  .sg-kpi { display: flex; flex-direction: column; gap: var(--sg-space-1); min-width: 0; padding: var(--sg-space-4) var(--sg-space-5); border: var(--sg-stroke); border-top-color: var(--sg-navy); border-radius: var(--sg-radius); background: var(--sg-surface); }
   .sg-kpi-head { display: flex; align-items: baseline; gap: var(--sg-space-2); margin: 0; font-size: 14px; font-weight: 600; line-height: 1.35; }
   .sg-kpi-code { flex: none; color: var(--sg-accent); font-family: var(--sg-font-code); font-size: 13px; font-weight: 700; }
   .sg-kpi-valor { margin: var(--sg-space-1) 0 0; color: var(--sg-navy); font-family: var(--sg-font-code); font-size: 32px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }

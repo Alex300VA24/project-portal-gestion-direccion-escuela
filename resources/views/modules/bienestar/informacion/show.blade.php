@@ -26,7 +26,7 @@
                 {{ $articulo->titulo }}
             </h1>
 
-            <div class="mt-4 p-4 rounded-xl bg-[color:var(--unt-fondo-suave)] border-l-4 border-[color:var(--unt-azul-tinta)] text-[color:var(--unt-texto)] text-sm font-medium">
+            <div class="mt-4 p-4 rounded-xl bg-[color:var(--unt-fondo-suave)] border border-[color:var(--unt-azul-tinta)] text-[color:var(--unt-texto)] text-sm font-medium">
                 {{ $articulo->resumen }}
             </div>
 

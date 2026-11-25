@@ -28,7 +28,7 @@
     @livewireStyles
     @include('modules.tesis-proyecto-tesis.partials.estilos')
     <script>
-        // Contenedor del módulo: menú lateral (plegado en escritorio, cajón en celular), menú de usuario y tema.
+        // Contenedor del módulo: menú lateral fijo, cajón en celular, menú de usuario y tema.
         window.tzShell = function () {
             const clave = 'tesis-proyecto-tesis.menu';
             const mq = window.matchMedia('(max-width: 900px)');
@@ -70,14 +70,13 @@
 </head>
 <body class="tz-body">
     <div class="tz" id="tz-raiz" x-data="tzShell()" :class="{ 'is-plegado': plegado, 'is-abierto': movil && abierto }" @keydown.escape.window="escape()">
-        {{-- Aplica el estado guardado del menú antes de pintar, para que no "salte" al cargar. --}}
         <script>try { if (window.localStorage.getItem('tesis-proyecto-tesis.menu') === 'plegado') document.getElementById('tz-raiz').classList.add('is-plegado'); } catch (e) {}</script>
         <a class="skip-link" href="#tz-contenido">Saltar al contenido</a>
 
         <aside class="tz-side" id="tz-menu" x-ref="menu" aria-label="Menú del módulo" @focusout="salir($event)">
             <a class="tz-brand" href="{{ route('tesis-proyecto-tesis.index') }}" aria-label="Gestión de Tesis · Escuela de Ingeniería Informática">
-                <span class="tz-brand-mark" aria-hidden="true">PT</span>
-                <span class="tz-brand-text" aria-hidden="true"><strong>Gestión de Tesis</strong><small>Escuela de Ingeniería Informática</small></span>
+                <img class="tz-brand-mark" src="{{ asset('img/logo-informatica.png') }}" alt="">
+                <span class="tz-brand-text" aria-hidden="true"><strong>Gestión de Tesis</strong><small>Portal Gestión Dirección</small></span>
             </a>
 
             <nav class="tz-nav" aria-label="Opciones del módulo">
@@ -174,6 +173,8 @@
                             <div id="tz-usuario" class="tz-user-panel" x-show="usuarioAbierto" x-cloak x-transition.opacity>
                                 <p class="tz-user-panel-head"><strong>{{ $nombreUsuario }}</strong><small>{{ $rolUsuario }}</small></p>
                                 <a href="{{ route('profile.edit') }}">Mi perfil</a>
+                                <button type="button" x-show="!movil" @click="alternar(); usuarioAbierto = false" x-text="plegado ? 'Expandir menú lateral' : 'Contraer menú lateral'"></button>
+                                <button type="button" @click="alternarTema(); usuarioAbierto = false" x-text="oscuro ? 'Usar tema claro' : 'Usar tema oscuro'"></button>
                                 @if ($tesisNav['cambiarRol'] ?? false)
                                     <a href="{{ route('tesis-proyecto-tesis.index', ['elegir' => 1]) }}">Cambiar rol</a>
                                 @endif

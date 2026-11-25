@@ -44,7 +44,7 @@
 
     /* ===== Base ===== */
     .tz-body { margin: 0; min-height: 100dvh; background: var(--tz-canvas); color: var(--tz-ink); }
-    .tz { font: 400 16px/1.55 'Fira Sans', system-ui, sans-serif; color: var(--tz-ink); background: var(--tz-canvas); -webkit-font-smoothing: antialiased; min-height: 100dvh; }
+    .tz { font: 400 14.5px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: var(--tz-ink); background: var(--tz-canvas); -webkit-font-smoothing: antialiased; min-height: 100dvh; }
     .tz *, .tz *::before, .tz *::after { box-sizing: border-box; }
     .tz :focus-visible { outline: 3px solid var(--tz-focus); outline-offset: 3px; }
     .tz a { color: var(--tz-link); }
@@ -64,25 +64,25 @@
 
     /* ===== Contenedor: menú lateral fijo + barra superior + contenido a todo el ancho ===== */
     .tz-side { position: fixed; z-index: 60; inset: 0 auto 0 0; width: var(--tz-side-w); display: flex; flex-direction: column; gap: 6px;
-        padding: 18px 12px; background: var(--tz-side-bg); color: var(--tz-side-fg); overflow-y: auto; overflow-x: visible;
+        padding: 24px 20px 26px; background: var(--tz-side-bg); color: var(--tz-side-fg); overflow-y: auto; overflow-x: visible;
         transition: width 200ms var(--tz-ease); }
-    .tz-brand { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 6px 18px; margin-bottom: 8px; border-bottom: 1px solid var(--tz-side-line); color: #fff !important; text-decoration: none; }
-    .tz-brand-mark { width: 42px; height: 42px; flex: none; border-radius: 11px; background: var(--tz-action); color: #fff; display: grid; place-items: center; font-family: 'Fira Code', monospace; font-weight: 600; font-size: 13px; }
+    .tz-brand { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 10px 26px; margin-bottom: 22px; border-bottom: 1px solid var(--tz-side-line); color: #fff !important; text-decoration: none; }
+    .tz-brand-mark { width: 60px; height: 60px; flex: none; padding: 6px; border-radius: 12px; background: #fff; object-fit: contain; }
     .tz-brand-text { min-width: 0; }
-    .tz-brand strong { display: block; font-size: 17px; font-weight: 700; line-height: 1.2; color: #fff; white-space: nowrap; }
-    .tz-brand small { display: block; font-size: 12px; color: rgba(238, 242, 255, .75); line-height: 1.3; }
-    .tz-nav { display: grid; gap: 4px; }
-    .tz-side a:not(.tz-brand) { position: relative; display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 13px; border-radius: 10px; color: var(--tz-side-fg); text-decoration: none; font-size: 15px; font-weight: 500; transition: background 160ms var(--tz-ease); }
+    .tz-brand strong { display: block; font-size: 18px; font-weight: 700; line-height: 1.2; color: #fff; white-space: normal; }
+    .tz-brand small { display: block; margin-top: 3px; font-size: 12px; color: #aeb9dc; line-height: 1.35; }
+    .tz-nav { display: grid; gap: 8px; }
+    .tz-side a:not(.tz-brand) { position: relative; display: flex; align-items: center; gap: 14px; min-height: 54px; padding: 10px 18px; border-radius: 999px; color: #bec7e2; text-decoration: none; font-size: 14px; font-weight: 650; transition: background 160ms var(--tz-ease); }
     .tz-side a:not(.tz-brand):hover { background: rgba(255, 255, 255, .08); }
-    .tz-nav a[aria-current="page"] { background: #fff; color: #17224d; font-weight: 700; }
-    .tz-module-switch { margin-top: auto; border: 1px solid var(--tz-side-line); color: var(--tz-side-muted) !important; font-weight: 600 !important; }
+    .tz-nav a[aria-current="page"] { background: #0f8a5f; color: #fff; font-weight: 700; }
+    .tz-module-switch { min-height: 58px !important; margin-top: auto; border: 1px solid rgba(255, 255, 255, .18); color: #bec7e2 !important; font-weight: 650 !important; }
     .tz-module-switch:hover { color: #fff !important; }
     .tz-side-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tz-side .tz-count { font: 600 11px/20px 'Fira Code', monospace; min-width: 22px; height: 20px; padding: 0 4px; text-align: center; border-radius: 999px; background: var(--tz-badge-bg); color: var(--tz-badge-fg); }
     .tz-side :focus-visible { outline-color: #f2a900; }
 
     .tz-main-shell { margin-left: var(--tz-side-w); min-height: 100dvh; min-width: 0; transition: margin-left 200ms var(--tz-ease); }
-    .tz-topbar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 12px; height: 72px; padding: 0 clamp(12px, 2.4vw, 28px); background: var(--tz-surface); border-bottom: 1px solid var(--tz-border); }
+    .tz-topbar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 12px; height: 86px; padding: 0 clamp(28px, 3.5vw, 50px); background: var(--tz-surface); border-bottom: 1px solid var(--tz-border); border-left: 1px solid #17224d; }
     .tz-icon-btn { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; padding: 0; border-radius: 10px; border: 1px solid var(--tz-border); background: var(--tz-surface); color: var(--tz-ink); cursor: pointer; transition: border-color 160ms var(--tz-ease), color 160ms var(--tz-ease); }
     .tz-icon-btn:hover { color: var(--tz-link); border-color: var(--tz-link); }
     .tz-breadcrumb { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 14px; color: var(--tz-muted); }
@@ -92,6 +92,7 @@
     .tz-breadcrumb svg.tz-i { width: 14px; height: 14px; }
     .tz-topbar-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
     .tz-icon-sun { display: none; }
+    .tz-theme-btn { display: none; }
     html[data-theme="dark"] .tz-icon-sun { display: block; }
     html[data-theme="dark"] .tz-icon-moon { display: none; }
 
@@ -108,14 +109,14 @@
     .tz-link-btn { background: none; border: 0; padding: 0; min-height: 44px; color: var(--tz-link); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
 
     .tz-user-menu { position: relative; }
-    .tz-user-trigger { display: inline-flex; align-items: center; gap: 9px; min-height: 46px; padding: 3px 6px 3px 3px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--tz-ink); cursor: pointer; text-align: left; }
+    .tz-user-trigger { display: inline-flex; align-items: center; gap: 12px; min-height: 52px; padding: 3px 6px 3px 3px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--tz-ink); cursor: pointer; text-align: left; }
     .tz-user-trigger:hover, .tz-user-trigger[aria-expanded="true"] { background: var(--tz-alt); border-color: var(--tz-border); }
-    .tz-avatar { width: 38px; height: 38px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--tz-action); color: #fff; font: 600 12px 'Fira Code', monospace; }
+    .tz-avatar { width: 48px; height: 48px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #17224d; color: #fff; font: 750 13px ui-sans-serif, system-ui, sans-serif; }
     .tz-user-text strong, .tz-user-text small { display: block; }
-    .tz-user-text strong { font-size: 13px; line-height: 1.25; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .tz-user-text small { font-size: 11px; color: var(--tz-muted); }
+    .tz-user-text strong { font-size: 16px; line-height: 1.2; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tz-user-text small { font-size: 13px; line-height: 1.25; color: var(--tz-muted); }
     .tz-user-trigger > svg.tz-i { width: 16px; height: 16px; }
-    .tz-user-panel { position: absolute; z-index: 90; top: calc(100% + 8px); right: 0; width: 240px; padding: 6px; background: var(--tz-surface); color: var(--tz-ink); border: 1px solid var(--tz-border); border-radius: 12px; box-shadow: var(--tz-pop-shadow); }
+    .tz-user-panel { position: absolute; z-index: 90; top: calc(100% + 8px); right: 0; width: 240px; padding: 6px; background: var(--tz-surface); color: var(--tz-ink); border: 1px solid var(--tz-border); border-radius: 10px; box-shadow: var(--tz-pop-shadow); }
     .tz-user-panel-head { padding: 8px 12px 10px; margin-bottom: 4px !important; border-bottom: 1px solid var(--tz-border); }
     .tz-user-panel-head strong, .tz-user-panel-head small { display: block; }
     .tz-user-panel-head small { color: var(--tz-muted); font-size: 12px; }
@@ -131,8 +132,8 @@
     .tz-page > *, .tz-form > * { min-width: 0; }
     .tz-velo { display: none; }
 
-    /* Plegado (solo escritorio): barra de íconos; el nombre aparece como tooltip con el mouse o el foco del teclado. */
     @media (min-width: 901px) {
+        .tz-topbar > .tz-icon-btn:first-child { display: none; }
         .tz.is-plegado { --tz-side-w: 72px; }
         .tz.is-plegado .tz-brand { justify-content: center; padding: 0 0 18px; }
         .tz.is-plegado .tz-brand-text { display: none; }
@@ -143,7 +144,6 @@
             opacity: 0; visibility: hidden; pointer-events: none; z-index: 80; transition: opacity 140ms var(--tz-ease), transform 140ms var(--tz-ease), visibility 0s linear 140ms; }
         .tz.is-plegado .tz-side a:hover .tz-side-label, .tz.is-plegado .tz-side a:focus-visible .tz-side-label { opacity: 1; visibility: visible; transform: translate(0, -50%); transition-delay: 0s; }
         .tz.is-plegado .tz-side .tz-count { position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; font-size: 10px; line-height: 18px; padding: 0 3px; }
-        .tz.is-plegado .tz-nav a[aria-current="page"]::before { content: ''; position: absolute; left: -12px; top: 10px; bottom: 10px; width: 4px; border-radius: 0 4px 4px 0; background: var(--tz-badge-bg); }
     }
     @media (max-width: 900px) {
         /* Celular: el menú empieza oculto y se abre como cajón superpuesto, con íconos y nombres. */
@@ -242,7 +242,7 @@
     .tz-input:focus, .tz-select:focus, .tz-textarea:focus { outline: none; border-color: var(--tz-green); box-shadow: 0 0 0 3px rgba(13, 122, 80, .25); }
     .tz-input[aria-invalid="true"], .tz-select[aria-invalid="true"], .tz-textarea[aria-invalid="true"] { border-color: var(--tz-danger); }
     .tz-error { font-size: 13px; color: var(--tz-danger); font-weight: 600; }
-    .tz-coautor { display: flex; align-items: flex-start; gap: 12px; margin-top: 4px; padding: 12px 14px; border: 1px solid var(--tz-coautor-border); border-left: 4px solid var(--tz-green); border-radius: 10px; background: var(--tz-coautor-bg); }
+    .tz-coautor { display: flex; align-items: flex-start; gap: 12px; margin-top: 4px; padding: 12px 14px; border: 1px solid var(--tz-coautor-border); border-left-color: var(--tz-green); border-radius: 10px; background: var(--tz-coautor-bg); }
     .tz-coautor > div { flex: 1; min-width: 0; }
     .tz-coautor p { margin: 4px 0 0; }
     .tz-check { display: flex; gap: 10px; min-height: 44px; align-items: center; font-size: 15px; }
