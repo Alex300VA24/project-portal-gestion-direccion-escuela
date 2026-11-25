@@ -6,11 +6,12 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Role;
+use Tests\Concerns\AislaEsquemas;
 use Tests\TestCase;
 
 final class SeguridadTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, AislaEsquemas;
 
     public function test_invitado_no_accede_a_administracion_ni_api(): void
     {
@@ -54,7 +55,7 @@ final class SeguridadTest extends TestCase
 
     public function test_consulta_publica_solo_devuelve_metadatos_publicados(): void
     {
-        DB::statement("ATTACH DATABASE ':memory:' AS gestion_horarios");
+        $this->aislarEsquema('gestion_horarios');
         DB::statement('CREATE TABLE gestion_horarios.horario (id_horario INTEGER, id_periodo INTEGER, ambito TEXT, version INTEGER, estado TEXT, publicado_en TEXT, id_creado_por INTEGER)');
         DB::table('gestion_horarios.horario')->insert([
             ['id_horario' => 1, 'id_periodo' => 1, 'ambito' => 'GENERAL', 'version' => 1, 'estado' => 'PUBLICADO', 'publicado_en' => '2026-01-01', 'id_creado_por' => 42],

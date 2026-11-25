@@ -6,11 +6,12 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use Tests\Concerns\AislaEsquemas;
 use Tests\TestCase;
 
 final class ConsultaPublicadosInterfazTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, AislaEsquemas;
 
     public function test_exige_autenticacion(): void
     {
@@ -20,6 +21,13 @@ final class ConsultaPublicadosInterfazTest extends TestCase
     public function test_error_de_consulta_no_se_presenta_como_lista_vacia(): void
     {
         $this->withoutVite();
+        // La consulta falla antes de ejecutarse: debe verse como error, no como lista vacía.
+        // Así la transacción de la prueba no queda abortada (PostgreSQL) y el layout puede renderizarse.
+        DB::beforeExecuting(function (string $sql, array $bindings): void {
+            if (str_contains($sql, 'gestion_horarios')) {
+                throw new \Illuminate\Database\QueryException(DB::getDefaultConnection(), $sql, $bindings, new \Exception('consulta simulada fallida'));
+            }
+        });
         $this->actingAs(User::factory()->create())->get('/gestion-horarios/consulta-publicados')
             ->assertStatus(503)->assertSee('No se pudo consultar los horarios publicados')
             ->assertDontSee('No se encontraron horarios publicados');
@@ -29,8 +37,8 @@ final class ConsultaPublicadosInterfazTest extends TestCase
     public function test_muestra_solo_metadatos_publicados_y_filtra_periodo(): void
     {
         $this->withoutVite();
-        DB::statement("ATTACH DATABASE ':memory:' AS gestion_horarios");
-        DB::statement("ATTACH DATABASE ':memory:' AS core");
+        $this->aislarEsquema('gestion_horarios');
+        $this->aislarEsquema('core');
         foreach ([
             'CREATE TABLE core.periodo_academico (id_periodo INTEGER, codigo TEXT)',
             'CREATE TABLE core.seccion (id_seccion INTEGER, id_periodo INTEGER, id_curso_plan INTEGER, codigo TEXT)',

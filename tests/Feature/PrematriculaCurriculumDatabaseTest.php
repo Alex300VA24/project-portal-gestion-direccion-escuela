@@ -54,7 +54,10 @@ final class PrematriculaCurriculumDatabaseTest extends TestCase
 
         $this->assertSame([
             'acta_notas',
+            'alerta_descartada',
             'asistencia',
+            'bitacora_caso',
+            'caso_no_regular',
             'componente_evaluacion',
             'cronograma_matricula',
             'limite_creditos',

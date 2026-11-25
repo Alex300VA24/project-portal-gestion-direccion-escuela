@@ -12,11 +12,12 @@ use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+use Tests\Concerns\AislaEsquemas;
 use Tests\TestCase;
 
 final class InicioModuloTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, AislaEsquemas;
 
     public function test_visitante_no_ve_navegacion_administrativa(): void
     {
@@ -65,16 +66,15 @@ final class InicioModuloTest extends TestCase
         });
 
         $this->actingAs($usuario)->get('/gestion-horarios')->assertOk()
-            ->assertSee('PLAN-AUTORIZADO')->assertDontSee('PLAN-AJENO')
-            ->assertDontSee(route('gestion-horarios.oferta'))->assertDontSee(route('gestion-horarios.secciones'));
+            ->assertSee('PLAN-AUTORIZADO')->assertDontSee('PLAN-AJENO');
         $this->get('/gestion-horarios/administracion?etapa=preparacion&plan=72&periodo=11')->assertOk()
-            ->assertDontSee(route('gestion-horarios.oferta'))->assertDontSee(route('gestion-horarios.secciones'));
+            ->assertDontSee(route('gestion-horarios.oferta', ['plan' => 72, 'periodo' => 11]))
+            ->assertDontSee(route('gestion-horarios.secciones', ['plan' => 72, 'periodo' => 11]));
         $respuesta = $this->get('/gestion-horarios/administracion?etapa=preparacion&plan=71&periodo=11')->assertOk()
             ->assertSee(route('gestion-horarios.oferta', ['plan' => 71, 'periodo' => 11]))
             ->assertSee(route('gestion-horarios.secciones', ['plan' => 71, 'periodo' => 11]));
-        foreach (['asignacion-docente', 'disponibilidad-docente', 'ambientes', 'restricciones', 'periodos', 'preparacion', 'horarios'] as $ruta) {
-            $respuesta->assertDontSee(route('gestion-horarios.'.$ruta));
-        }
+        // El menú lateral unificado enlaza las demás pantallas, pero ninguna con el alcance de otro plan.
+        $respuesta->assertDontSee('plan=72');
     }
 
     #[RunInSeparateProcess]
@@ -96,7 +96,7 @@ final class InicioModuloTest extends TestCase
             $this->actingAs($usuario)->get('/gestion-horarios/administracion?etapa=preparacion&plan=71&periodo=11')->assertOk()
                 ->assertSee(route('gestion-horarios.oferta', ['plan' => 71, 'periodo' => 11]))
                 ->assertSee(route('gestion-horarios.secciones', ['plan' => 71, 'periodo' => 11]))
-                ->assertDontSee(route('gestion-horarios.asignacion-docente'))->assertDontSee(route('gestion-horarios.mi-disponibilidad'));
+                ->assertDontSee(route('gestion-horarios.mi-disponibilidad'));
         }
     }
 
@@ -144,8 +144,8 @@ final class InicioModuloTest extends TestCase
     /** Fixture de lectura aislada, sin autorizar recursos compartidos. */
     private function prepararContextoAcademico(): void
     {
-        DB::statement("ATTACH DATABASE ':memory:' AS core");
-        DB::statement("ATTACH DATABASE ':memory:' AS gestion_horarios");
+        $this->aislarEsquema('core');
+        $this->aislarEsquema('gestion_horarios');
         foreach ([
             'CREATE TABLE core.plan_estudios (id_plan INTEGER, codigo TEXT, nombre TEXT, id_escuela INTEGER)',
             'CREATE TABLE core.periodo_academico (id_periodo INTEGER, codigo TEXT, fecha_inicio TEXT)',

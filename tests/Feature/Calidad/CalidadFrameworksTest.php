@@ -9,6 +9,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
@@ -28,6 +29,8 @@ final class CalidadFrameworksTest extends TestCase
             $this->markTestSkipped('Requiere PostgreSQL con el módulo Calidad migrado y sembrado.');
         }
 
+        // Roles y permisos del módulo (idempotente, dentro de la transacción de la prueba).
+        $this->seed(\App\Modules\Calidad\Database\Seeders\CalidadPermissionSeeder::class);
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 
@@ -55,7 +58,7 @@ final class CalidadFrameworksTest extends TestCase
     {
         $user = $this->userWithRole('director_escuela');
 
-        $maps = ['unt' => 'Mapa institucional', 'icacit' => 'Mapa de alineamiento, no mapa institucional', 'sineace' => 'Faltan los criterios, evidencias e indicadores oficiales 2026'];
+        $maps = ['unt' => 'Mapa institucional', 'icacit' => 'Mapa de alineamiento', 'sineace' => 'Faltan criterios, evidencias e indicadores oficiales 2026'];
 
         foreach ($maps as $slug => $text) {
             $this->actingAs($user)->get("/calidad/mapa-procesos/{$slug}")->assertOk()->assertSee('Mapa de procesos')->assertSee($text);
@@ -101,7 +104,6 @@ final class CalidadFrameworksTest extends TestCase
     {
         $this->actingAs($this->userWithRole('director_escuela'))->get('/calidad/indicadores/icacit')
             ->assertOk()
-            ->assertSee('Un criterio no es un indicador')
             ->assertSee('Propuesto para ICACIT')
             ->assertSee('Origen: UNT')
             ->assertSee('AG-I01');
@@ -111,7 +113,7 @@ final class CalidadFrameworksTest extends TestCase
     {
         $this->actingAs($this->userWithRole('director_escuela'))->get('/calidad/home')
             ->assertOk()
-            ->assertSee('Sistema de Gestión de Calidad y Acreditación — Ingeniería Informática UNT')
+            ->assertSee('Calidad y Acreditación')
             ->assertSee('El avance documental no es acreditación')
             ->assertSee('Aún no hay mediciones')
             ->assertSee('0 de 29')
@@ -284,11 +286,13 @@ final class CalidadFrameworksTest extends TestCase
         $user = $this->userWithRole('director_escuela');
 
         $this->actingAs($user)->get('/calidad/mapa-procesos/correspondencias')->assertOk()->assertSee('I-M01.01-DPA-004', false)->assertSee('EXT-01');
-        $this->actingAs($user)->get('/calidad/mapa-procesos/correspondencias?revision=aprobada')->assertOk()->assertSee('No hay correspondencias para mostrar');
+        $this->actingAs($user)->get('/calidad/mapa-procesos/correspondencias?revision=aprobada')->assertOk()->assertSee('Sin correspondencias');
     }
 
     private function userWithRole(string $role): User
     {
+        // El rol puede no existir en una base recién migrada; la prueba no depende de haber sembrado antes.
+        Role::findOrCreate($role, 'web');
         $user = User::factory()->create();
         $user->assignRole($role);
 

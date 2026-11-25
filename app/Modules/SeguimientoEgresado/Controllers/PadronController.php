@@ -514,7 +514,9 @@ class PadronController extends Controller
     private function cierreDeVigencia(mixed $vigenteDesde): Carbon
     {
         $desde = Carbon::parse($vigenteDesde);
+        $base = now()->greaterThan($desde) ? now() : $desde;
 
-        return now()->greaterThan($desde) ? now() : $desde->copy()->addSecond();
+        // El cierre se guarda sin fracciones y debe ser estrictamente posterior al inicio, que sí puede tenerlas.
+        return $base->copy()->startOfSecond()->addSecond();
     }
 }

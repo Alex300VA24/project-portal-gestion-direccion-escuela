@@ -6,11 +6,12 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use Tests\Concerns\AislaEsquemas;
 use Tests\TestCase;
 
 final class HorariosSemanalesPublicadosTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, AislaEsquemas;
 
     public function test_invitado_no_accede(): void
     {
@@ -23,10 +24,10 @@ final class HorariosSemanalesPublicadosTest extends TestCase
     public function test_filtros_muestran_solo_actividades_publicadas_del_periodo(): void
     {
         $this->withoutVite();
-        DB::statement("ATTACH DATABASE ':memory:' AS gestion_horarios");
-        DB::statement("ATTACH DATABASE ':memory:' AS core");
+        $this->aislarEsquema('gestion_horarios');
+        $this->aislarEsquema('core');
         foreach ([
-            'CREATE TABLE gestion_horarios.horario (id_horario INTEGER, id_periodo INTEGER, estado TEXT, publicado_en TEXT, ambito TEXT DEFAULT "GENERAL", version INTEGER DEFAULT 1)',
+            'CREATE TABLE gestion_horarios.horario (id_horario INTEGER, id_periodo INTEGER, estado TEXT, publicado_en TEXT, ambito TEXT DEFAULT \'GENERAL\', version INTEGER DEFAULT 1)',
             'CREATE TABLE gestion_horarios.detalle_horario (id_horario INTEGER, id_actividad INTEGER, id_ambiente INTEGER)',
             'CREATE TABLE gestion_horarios.actividad_academica (id_actividad INTEGER, id_seccion INTEGER, dia_semana TEXT, hora_inicio TEXT, hora_fin TEXT, tipo_actividad TEXT)',
             'CREATE TABLE gestion_horarios.asignacion_docente (id_actividad INTEGER, id_docente INTEGER, estado TEXT)',

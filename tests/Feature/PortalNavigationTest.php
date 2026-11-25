@@ -74,7 +74,7 @@ final class PortalNavigationTest extends TestCase
 
         $this->actingAs($user)->get('/calidad/home')
             ->assertOk()
-            ->assertSee('Sistema de Gestión de Calidad y Acreditación — Ingeniería Informática UNT');
+            ->assertSee('Calidad y Acreditación');
 
         // La ruta anterior redirige a Calidad UNT; cada marco tiene su propio mapa.
         $this->actingAs($user)->get('/calidad/mapa-procesos')
