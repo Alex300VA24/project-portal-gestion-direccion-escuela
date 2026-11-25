@@ -31,6 +31,21 @@ final class PortalAccessTest extends TestCase
         $this->assertSame(['profesor'], app(PortalAccessService::class)->rolesFor($user));
     }
 
+    public function test_every_role_seeded_by_the_modules_has_portal_access(): void
+    {
+        $roles = ['director_escuela', 'secretaria', 'profesor', 'alumno', 'comite_calidad', 'bienestar',
+            'practicas_administrador', 'practicas_supervisor', 'practicas_estudiante', 'practicas_empresa'];
+
+        foreach ($roles as $role) {
+            $user = $this->userWithRoles($role);
+            $service = app(PortalAccessService::class);
+
+            $this->assertSame([$role], $service->rolesFor($user), "El rol {$role} no está en config/portal.php");
+            $this->assertNotEmpty($service->modulesFor($role), "El rol {$role} no tiene módulos");
+            $this->actingAs($user)->get('/dashboard')->assertOk();
+        }
+    }
+
     public function test_modules_for_a_role_start_with_the_main_module(): void
     {
         $modules = app(PortalAccessService::class)->modulesFor('alumno');

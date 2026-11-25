@@ -60,6 +60,14 @@ return [
         'alumno' => ['label' => 'Estudiante', 'modules' => ['MAT', 'PMA', 'TES', 'PRA', 'BIE']],
         // TODO: rol existente en el sistema que el prototipo no definía; confirmar sus módulos.
         'secretaria' => ['label' => 'Secretaría', 'modules' => ['PMA', 'MAT', 'HOR', 'COT']],
+        // Roles que siembran los módulos. Sin entrada aquí, rolesFor() los descarta y la
+        // cuenta entra al portal sin rol activo ni módulos.
+        'comite_calidad' => ['label' => 'Comité de Calidad', 'modules' => ['CAL', 'EGR', 'COT']],
+        'bienestar' => ['label' => 'Personal de Bienestar', 'modules' => ['BIE']],
+        'practicas_administrador' => ['label' => 'Administrador de Prácticas', 'modules' => ['PRA']],
+        'practicas_supervisor' => ['label' => 'Supervisor de Prácticas', 'modules' => ['PRA']],
+        'practicas_estudiante' => ['label' => 'Practicante', 'modules' => ['PRA']],
+        'practicas_empresa' => ['label' => 'Empresa de Prácticas', 'modules' => ['PRA']],
     ],
 
     // Perfiles que muestra la pestaña «El portal» de la landing.
