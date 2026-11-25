@@ -19,10 +19,19 @@ final class RevisionesOferta extends Component
 
     public function render(): View
     {
+        $revisionDisponible = false;
         try {
             $escuelas = (new AmbitoConsultaAdministrativa)->escuelas(auth()->user());
             $adscripcionPendiente = $escuelas === [];
-            $revisiones = $adscripcionPendiente ? collect() : (new ConsultaRevisionesRepository(DB::connection()))->pendientes($escuelas);
+            $revisiones = collect();
+            // Sin adscripción verificada no se debe consultar siquiera el esquema.
+            if (! $adscripcionPendiente) {
+                $db = DB::connection();
+                $revisionDisponible = $db->getSchemaBuilder()->hasTable('gestion_horarios.revision_oferta_pendiente');
+                if ($revisionDisponible) {
+                    $revisiones = (new ConsultaRevisionesRepository($db))->pendientes($escuelas);
+                }
+            }
             $error = false;
         } catch (QueryException $e) {
             report($e);
@@ -31,6 +40,6 @@ final class RevisionesOferta extends Component
             $error = true;
         }
 
-        return view('modules.gestion-horarios.revisiones', compact('revisiones', 'error', 'adscripcionPendiente'));
+        return view('modules.gestion-horarios.revisiones', compact('revisiones', 'error', 'adscripcionPendiente', 'revisionDisponible'));
     }
 }

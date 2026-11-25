@@ -9,7 +9,7 @@ use Illuminate\Validation\ValidationException;
 
 final class GestionOfertaSeccion
 {
-    public function __construct(private readonly ConnectionInterface $db, private readonly ?ProveedorEscuelasAutorizadas $escuelas = null) {}
+    public function __construct(private readonly ConnectionInterface $db, private readonly ?ProveedorEscuelasAutorizadas $escuelas = null, private readonly ?DistribucionAutomaticaLocal $automatico = null) {}
 
     public function asociar(User $usuario, int $periodo, int $seccion, int $oferta, ?int $asociacionEsperada): void
     {
@@ -17,9 +17,18 @@ final class GestionOfertaSeccion
         if ($periodo <= 0 || $seccion <= 0 || $oferta <= 0 || ($asociacionEsperada !== null && $asociacionEsperada <= 0)) {
             throw ValidationException::withMessages(['asociacion' => 'Seleccione una sección y una oferta válidas.']);
         }
+        if (! $this->db->getSchemaBuilder()->hasTable('gestion_horarios.oferta_seccion')) {
+            throw ValidationException::withMessages(['asociacion' => 'La asociación por tipo de oferta no está disponible: falta la actualización institucional del módulo.']);
+        }
         $this->db->transaction(function () use ($usuario, $periodo, $seccion, $oferta, $asociacionEsperada) {
             $cursoPlan = $this->db->table('core.seccion')->where('id_seccion', $seccion)->value('id_curso_plan');
             (new AmbitoEscrituraAcademica($this->db, $this->escuelas))->autorizarCurso($usuario, (int) $cursoPlan);
+            if (DistribucionAutomaticaLocal::flujoHabilitado()) {
+                $plan = (int) $this->db->table('core.curso_plan')->where('id_curso_plan', $cursoPlan)->value('id_plan');
+                if (! $this->automatico?->autorizaEscritura($periodo, $plan)) {
+                    throw ValidationException::withMessages(['asociacion' => 'Utilice la planificación automática con vacantes consolidadas.']);
+                }
+            }
             // Bloquea solo la fila compartida y después las tablas propias, en el orden usado por gestión de oferta.
             $s = $this->db->table('core.seccion')->where('id_seccion', $seccion)->sharedLock()->first();
             abort_unless($s && (int) $s->id_curso_plan === (int) $cursoPlan, 403);

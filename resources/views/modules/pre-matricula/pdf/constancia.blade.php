@@ -149,7 +149,6 @@
             font-weight: bold;
         }
         .courses-table .col-name {
-            
         }
         .courses-table .col-credits {
             width: 55pt;
