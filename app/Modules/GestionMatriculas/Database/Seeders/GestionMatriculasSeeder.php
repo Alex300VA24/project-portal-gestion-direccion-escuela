@@ -2,6 +2,7 @@
 
 namespace App\Modules\GestionMatriculas\Database\Seeders;
 
+use App\Modules\GestionMatriculas\Services\CasosNoRegulares;
 use App\Shared\Database\Seeders\TrayectoriaDemo;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -28,6 +29,7 @@ final class GestionMatriculasSeeder extends Seeder
         'director_escuela' => ['gestion-matriculas.view'],
         'secretaria' => ['gestion-matriculas.view'],
         'alumno' => ['gestion-matriculas.view'],
+        'profesor' => ['gestion-matriculas.view'],
     ];
 
     /** Componentes de evaluación de cada sección: [nombre, peso]. Suman 100. */
@@ -69,7 +71,47 @@ final class GestionMatriculasSeeder extends Seeder
             ['motivo' => 'Motivos de salud acreditados con certificado médico.', 'resolucion' => 'Pendiente'],
         );
 
-        $this->command?->info('Matricular no Regular: permisos, 2 cronogramas, 24 matrículas con su detalle, componentes, notas de 2026-I, actas, asistencia, un límite de créditos y una reserva.');
+        $casos = $this->seguimiento($activo, $registrador);
+
+        $this->command?->info("Matricular no Regular: permisos, 2 cronogramas, 24 matrículas con su detalle, componentes, notas de 2026-I, actas, asistencia, un límite de créditos, una reserva y {$casos} casos de matrícula no regular con su bitácora.");
+    }
+
+    /**
+     * Casos de matrícula no regular de 2026-II (los que salen de la propia matrícula). El primer caso de
+     * cuatro estudiantes distintos queda con bitácora en un estado diferente: uno sin seguimiento, uno sin contacto, uno con revisión vencida y otro ya
+     * regularizado. Sin tocar los que ya tienen entradas, para poder repetir el seeder.
+     */
+    private function seguimiento(int $periodo, int $registrador): int
+    {
+        app(CasosNoRegulares::class)->detectarDesdeMatricula($periodo, $registrador);
+        $casos = DB::table('gestion_matriculas.caso_no_regular as c')
+            ->join('core.estudiante as e', 'e.id_estudiante', '=', 'c.id_estudiante')
+            ->where('c.id_periodo', $periodo)->orderBy('e.codigo_universitario')->orderBy('c.id_caso')
+            ->get(['c.id_caso', 'e.codigo_universitario as codigo'])
+            ->groupBy('codigo')->map->first()->values();
+
+        $guiones = [
+            0 => ['estado' => 'Riesgo alto', 'motivo' => 'Bajo rendimiento', 'entrada' => ['Académico', 'Tutoría de refuerzo acordada', 'Se conversó con el estudiante sobre las notas del ciclo anterior y la carga de este período.', 'Asistir a las tutorías de los martes.', 7]],
+            1 => ['estado' => 'Sin contacto', 'motivo' => 'Sin definir', 'entrada' => null],
+            2 => ['estado' => 'En seguimiento', 'motivo' => 'Motivos laborales', 'entrada' => ['Personal', 'Trabaja por las tardes', 'Indica que trabaja medio tiempo y le cuesta asistir a las prácticas.', 'Revisar opciones de turno en la prematrícula.', -3]],
+            3 => ['estado' => 'Regularizado', 'motivo' => 'Cruce de horarios', 'entrada' => ['Administrativo', 'Cruce de horarios resuelto', 'Se reubicó al estudiante en una sección sin cruce.', null, null]],
+        ];
+        foreach ($casos as $i => $caso) {
+            $guion = $guiones[$i] ?? null;
+            if ($guion === null || DB::table('gestion_matriculas.bitacora_caso')->where('id_caso', $caso->id_caso)->where('automatica', false)->exists()) {
+                continue;
+            }
+            DB::table('gestion_matriculas.caso_no_regular')->where('id_caso', $caso->id_caso)->update(['estado' => $guion['estado'], 'motivo' => $guion['motivo']]);
+            if ($guion['entrada'] !== null) {
+                [$categoria, $titulo, $observacion, $acuerdo, $dias] = $guion['entrada'];
+                DB::table('gestion_matriculas.bitacora_caso')->insert([
+                    'id_caso' => $caso->id_caso, 'categoria' => $categoria, 'motivo' => $guion['motivo'], 'titulo' => $titulo, 'observacion' => $observacion,
+                    'acuerdo' => $acuerdo, 'fecha_seguimiento' => $dias === null ? null : now()->addDays($dias)->toDateString(), 'fuente' => 'Entrevista', 'automatica' => false, 'id_usuario' => $registrador,
+                ]);
+            }
+        }
+
+        return (int) DB::table('gestion_matriculas.caso_no_regular')->where('id_periodo', $periodo)->count();
     }
 
     private function permisos(): void
