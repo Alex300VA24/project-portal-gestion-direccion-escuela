@@ -62,7 +62,8 @@ return [
         'secretaria' => ['label' => 'Secretaría', 'modules' => ['PMA', 'MAT', 'HOR', 'COT']],
         // Roles que siembran los módulos. Sin entrada aquí, rolesFor() los descarta y la
         // cuenta entra al portal sin rol activo ni módulos.
-        'comite_calidad' => ['label' => 'Comité de Calidad', 'modules' => ['CAL', 'EGR', 'COT']],
+        'comite_calidad' => ['label' => 'Comité de Calidad', 'modules' => ['CAL', 'EGR']],
+        'director_cotecu' => ['label' => 'Director de COTECU', 'modules' => ['COT']],
         'bienestar' => ['label' => 'Personal de Bienestar', 'modules' => ['BIE']],
         'practicas_administrador' => ['label' => 'Administrador de Prácticas', 'modules' => ['PRA']],
         'practicas_supervisor' => ['label' => 'Supervisor de Prácticas', 'modules' => ['PRA']],

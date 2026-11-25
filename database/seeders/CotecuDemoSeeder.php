@@ -472,7 +472,8 @@ class CotecuDemoSeeder extends Seeder
                 'password' => Hash::make('Portal2026!'),
             ],
         );
-        $directorCotecu->syncRoles([]);
+        // Rol propio para que el portal lo reconozca al iniciar sesión; los permisos directos se mantienen.
+        $directorCotecu->syncRoles([Role::findOrCreate('director_cotecu', 'web')]);
         $directorCotecu->syncPermissions(['cotecu.view', 'cotecu.plan.list', 'cotecu.plan.upload']);
 
         $this->sembrarPlanCurricular();

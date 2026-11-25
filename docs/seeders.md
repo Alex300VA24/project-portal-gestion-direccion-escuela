@@ -49,7 +49,7 @@ El paso 3 va antes del 4 a propósito. Los seeders de Tesis y Prácticas crean s
 | `comite@portal.local` | comite_calidad | Comité de Calidad |
 | `docente-ajeno@portal.local` | profesor | Segundo docente, para probar el filtrado por docente |
 | `psicologia.bienestar@portal.local`, `trabajo.social@portal.local`, `medicina.bienestar@portal.local` | bienestar | Personal de Bienestar: bandeja de casos, solicitudes, alertas y catálogo de trámites |
-| `director-cotecu@portal.local` | sin rol | Director de COTECU, solo con permisos directos |
+| `director-cotecu@portal.local` | `director_cotecu` | Director de COTECU; conserva sus permisos directos y tiene un rol para que el portal lo reconozca |
 
 Los demás módulos agregan sus propias cuentas (`practicas.*`, `asesor@`, `jurado1@` a `jurado3@`, `alumno2@`, `alumno3@`).
 

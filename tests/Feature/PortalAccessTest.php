@@ -33,7 +33,7 @@ final class PortalAccessTest extends TestCase
 
     public function test_every_role_seeded_by_the_modules_has_portal_access(): void
     {
-        $roles = ['director_escuela', 'secretaria', 'profesor', 'alumno', 'comite_calidad', 'bienestar',
+        $roles = ['director_escuela', 'secretaria', 'profesor', 'alumno', 'comite_calidad', 'director_cotecu', 'bienestar',
             'practicas_administrador', 'practicas_supervisor', 'practicas_estudiante', 'practicas_empresa'];
 
         foreach ($roles as $role) {
