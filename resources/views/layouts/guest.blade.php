@@ -14,7 +14,7 @@
     <a class="skip-link" href="#contenido">Saltar al formulario</a>
     <main id="contenido" class="auth-shell">
         <aside class="auth-context" aria-label="Portal Gestión Dirección">
-            <a class="auth-brand" href="{{ route('web-institucional.index') }}" aria-label="Volver a la web institucional">
+            <a class="auth-brand" href="{{ route('landing') }}" aria-label="Volver a la web institucional">
                 <img class="auth-brand-logo" src="{{ asset('img/logo-informatica.png') }}" alt="">
                 <span><strong>Portal Gestión</strong><small>Dirección de Escuela</small></span>
             </a>
@@ -37,7 +37,7 @@
         </aside>
 
         <section class="auth-panel">
-            <a class="auth-back" href="{{ route('web-institucional.index') }}">
+            <a class="auth-back" href="{{ route('landing') }}">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
                 Web institucional
             </a>
