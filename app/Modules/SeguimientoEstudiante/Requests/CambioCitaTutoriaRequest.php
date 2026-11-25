@@ -2,9 +2,7 @@
 
 namespace App\Modules\SeguimientoEstudiante\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
-
-final class SolicitarCambioTutoriaRequest extends FormRequest
+final class CambioCitaTutoriaRequest extends SeguimientoFormRequest
 {
     public function rules(): array
     {

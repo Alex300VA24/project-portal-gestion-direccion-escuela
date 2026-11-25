@@ -3,9 +3,8 @@
 namespace App\Modules\SeguimientoEstudiante\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Modules\SeguimientoEstudiante\Requests\FinalizarAsignacionTutoriaRequest;
-use App\Modules\SeguimientoEstudiante\Requests\GuardarAsignacionTutoriaRequest;
-use App\Modules\SeguimientoEstudiante\Requests\GuardarCatalogoCausasRequest;
+use App\Modules\SeguimientoEstudiante\Requests\AsignacionTutoriaRequest;
+use App\Modules\SeguimientoEstudiante\Requests\CatalogoCausasTutoriaRequest;
 use App\Modules\SeguimientoEstudiante\Services\SeguimientoEstudianteService;
 use App\Modules\SeguimientoEstudiante\Services\Tutoria\AsignacionTutoriaService;
 use App\Modules\SeguimientoEstudiante\Services\Tutoria\CausasAsignacionService;
@@ -36,10 +35,10 @@ final class AsignacionTutoriaController extends Controller
         return view('modules.seguimiento-estudiante.asignaciones.estudiantes', $ambito + compact('idEscuela', 'idPeriodo', 'vigente'));
     }
 
-    public function guardar(GuardarAsignacionTutoriaRequest $request, SeguimientoEstudianteService $seguimiento, AsignacionTutoriaService $asignaciones, string $escuela, string $periodo): RedirectResponse
+    public function guardar(AsignacionTutoriaRequest $request, AsignacionTutoriaService $asignaciones, string $escuela, string $periodo): RedirectResponse
     {
         [$idEscuela, $idPeriodo] = $this->ids($escuela, $periodo);
-        $persona = $seguimiento->personaVinculada($request->user());
+        $persona = $request->persona();
         $datos = $request->validated();
         $asignaciones->asignar($persona, $request->user()->getKey(), $idEscuela, $idPeriodo, $datos);
 
@@ -47,10 +46,10 @@ final class AsignacionTutoriaController extends Controller
             ->with('status', 'Asignación de tutoría guardada.');
     }
 
-    public function finalizar(FinalizarAsignacionTutoriaRequest $request, SeguimientoEstudianteService $seguimiento, AsignacionTutoriaService $asignaciones, CausasAsignacionService $causas, string $escuela, string $periodo): RedirectResponse
+    public function finalizar(AsignacionTutoriaRequest $request, AsignacionTutoriaService $asignaciones, CausasAsignacionService $causas, string $escuela, string $periodo): RedirectResponse
     {
         [$idEscuela, $idPeriodo] = $this->ids($escuela, $periodo);
-        $persona = $seguimiento->personaVinculada($request->user());
+        $persona = $request->persona();
         $datos = $request->validated();
         $asignaciones->finalizar($persona, $request->user()->getKey(), $idEscuela, $idPeriodo, $datos, $causas);
 
@@ -76,10 +75,10 @@ final class AsignacionTutoriaController extends Controller
         return view('modules.seguimiento-estudiante.asignaciones.causas', compact('ambito', 'idEscuela', 'idPeriodo', 'catalogo', 'versiones', 'filas'));
     }
 
-    public function guardarCatalogo(GuardarCatalogoCausasRequest $request, SeguimientoEstudianteService $seguimiento, CausasAsignacionService $causas, string $escuela, string $periodo): RedirectResponse
+    public function guardarCatalogo(CatalogoCausasTutoriaRequest $request, CausasAsignacionService $causas, string $escuela, string $periodo): RedirectResponse
     {
         [$idEscuela, $idPeriodo] = $this->ids($escuela, $periodo);
-        $persona = $seguimiento->personaVinculada($request->user());
+        $persona = $request->persona();
         $datos = $request->validated();
         $causas->guardar($persona, $request->user()->getKey(), $idEscuela, $idPeriodo, $datos);
 

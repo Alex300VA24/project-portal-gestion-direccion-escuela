@@ -4,11 +4,13 @@ namespace Tests\Feature\SeguimientoEstudiante;
 
 use App\Models\User;
 use App\Modules\SeguimientoEstudiante\Services\Nivelacion\DocumentosNivelacionService;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Mockery;
 use Spatie\Permission\Models\Permission;
 use Tests\Support\CreatesPrematriculaAcademicData;
 use Tests\TestCase;
@@ -61,7 +63,7 @@ final class DocumentosNivelacionTest extends TestCase
         $this->crearPersona(1003);
         $coordinador = $this->crearCuenta(1003, 'nivelacion.documentos', 'nivelacion.materiales.gestionar');
         DB::table('seguimiento_estudiante.coordinacion_ambito')->insert(['id_persona' => 1003, 'id_escuela' => 20, 'id_periodo' => 202602]);
-        Storage::fake('local');
+        $disco = Storage::fake('local');
         $adjuntar = route('seguimiento-estudiante.nivelacion.adjuntar', $programa);
         $form = fn (string $titulo, int $visible) => [
             'titulo' => $titulo,
@@ -74,6 +76,19 @@ final class DocumentosNivelacionTest extends TestCase
         DB::table('seguridad.usuario')->insert([
             'id_persona' => 1003, 'correo_institucional' => 'coordinacion@example.test', 'contrasena_hash' => 'prueba', 'estado' => 'Activo',
         ]);
+
+        $discoNoDisponible = Mockery::mock(FilesystemAdapter::class);
+        $discoNoDisponible->shouldReceive('put')->once()->andReturn(false);
+        $discoNoDisponible->shouldReceive('delete')->once()->andReturn(true);
+        Storage::set('local', $discoNoDisponible);
+        try {
+            $this->postJson($adjuntar, $form('Material sin almacenamiento', 1))
+                ->assertServiceUnavailable()->assertJsonPath('message', 'No se pudo guardar el material de Nivelación.');
+            $this->assertDatabaseCount('seguimiento_estudiante.nivelacion_material', 0);
+            $this->assertDatabaseCount('comun.archivo', 0);
+        } finally {
+            Storage::set('local', $disco);
+        }
 
         $this->post($adjuntar, $form('Material publicado', 1))->assertRedirect(route('seguimiento-estudiante.nivelacion.documentos'));
         $this->post($adjuntar, $form('Material en borrador', 0))->assertRedirect(route('seguimiento-estudiante.nivelacion.documentos'));
@@ -130,6 +145,27 @@ final class DocumentosNivelacionTest extends TestCase
         $this->get(route('seguimiento-estudiante.nivelacion.documentos'))->assertOk()->assertSee('Descargar informe final PDF');
         $cierre = $this->get($informe)->assertOk()->assertHeader('Content-Type', 'application/pdf');
         $this->assertStringStartsWith('%PDF-', $cierre->getContent());
+    }
+
+    public function test_agenda_docente_filtra_por_identidad_publicacion_y_fecha(): void
+    {
+        [$programa] = $this->crearPrograma();
+        $grupo = DB::table('seguimiento_estudiante.nivelacion_grupo')->where('id_programa', $programa)->value('id_grupo');
+        DB::table('seguimiento_estudiante.nivelacion_sesion')->insert([
+            ['id_grupo' => $grupo, 'fecha' => '2026-11-20', 'tema' => 'Práctica de sistemas'],
+            ['id_grupo' => $grupo, 'fecha' => '2026-11-17', 'tema' => 'Sesión pasada'],
+        ]);
+        $url = route('seguimiento-estudiante.nivelacion.agenda-docente');
+        $docente = $this->crearCuenta(1002, 'nivelacion.agenda-docente');
+        $this->actingAs($docente)->get($url)->assertOk()->assertDontSee('Práctica de sistemas');
+        DB::table('seguimiento_estudiante.programa_nivelacion')->where('id_programa', $programa)->update([
+            'publicado_en' => '2026-11-15T08:00:00-05:00', 'fecha_fin' => '2026-11-22',
+        ]);
+        $this->get($url)->assertOk()->assertSee('Práctica de sistemas')->assertDontSee('Sesión pasada');
+        $ajeno = $this->crearCuenta(1001);
+        $this->actingAs($ajeno)->get($url)->assertForbidden();
+        $ajeno->givePermissionTo('seguimiento-estudiante.nivelacion.agenda-docente');
+        $this->get($url)->assertOk()->assertDontSee('Práctica de sistemas');
     }
 
     private function crearPrograma(): array

@@ -3,6 +3,7 @@
 namespace App\Modules\SeguimientoEstudiante\Services;
 
 use App\Models\User;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 
 final class SeguimientoEstudianteService
@@ -13,7 +14,7 @@ final class SeguimientoEstudianteService
             ->where('id_usuario', $user->getKey())
             ->value('id_persona');
 
-        abort_if($persona === null, 403, 'Tu cuenta aún no tiene una identidad académica vinculada.');
+        throw_if($persona === null, AuthorizationException::class, 'Tu cuenta aún no tiene una identidad académica vinculada.');
 
         return (int) $persona;
     }

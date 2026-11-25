@@ -2,12 +2,14 @@
 
 namespace App\Modules\SeguimientoEstudiante\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
-
-final class AdjuntarMaterialNivelacionRequest extends FormRequest
+final class MaterialNivelacionRequest extends SeguimientoFormRequest
 {
     public function rules(): array
     {
+        if ($this->routeIs('seguimiento-estudiante.nivelacion.visibilidad-material')) {
+            return ['visible' => ['required', 'boolean']];
+        }
+
         return [
             'archivo' => ['required', 'file', 'mimes:pdf', 'max:5120'],
             'titulo' => ['required', 'string', 'max:150'],

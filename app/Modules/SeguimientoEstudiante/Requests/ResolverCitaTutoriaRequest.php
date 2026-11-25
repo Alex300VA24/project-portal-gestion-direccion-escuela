@@ -2,13 +2,11 @@
 
 namespace App\Modules\SeguimientoEstudiante\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
-
-final class ResolverCitaTutoriaRequest extends FormRequest
+final class ResolverCitaTutoriaRequest extends SeguimientoFormRequest
 {
     public function rules(): array
     {
-        $accion = (string) ($this->route('accion') ?? 'programar');
+        $accion = $this->route('accion', 'programar');
         $reglas = match ($accion) {
             'programar', 'reprogramar' => [
                 'fecha_hora' => ['required', 'date_format:Y-m-d\TH:i'],
@@ -17,6 +15,7 @@ final class ResolverCitaTutoriaRequest extends FormRequest
                 'lugar' => ['required', 'string', 'max:250'],
                 'nota' => ['required', 'string', 'min:5', 'max:1000'],
             ],
+            'cumplir' => [],
             'cancelar', 'mantener' => ['nota' => ['required', 'string', 'min:5', 'max:1000']],
             'registrar', 'corregir' => [
                 'asistencia' => ['required', 'in:ASISTIO,NO_ASISTIO,NO_REALIZADA'],
@@ -24,7 +23,6 @@ final class ResolverCitaTutoriaRequest extends FormRequest
                 'acuerdos' => ['required_if:asistencia,ASISTIO', 'nullable', 'string', 'max:2000'],
                 'observaciones' => ['nullable', 'string', 'max:2000'],
             ],
-            default => [],
         };
         if ($accion === 'corregir') {
             $reglas['motivo_correccion'] = ['required', 'string', 'min:10', 'max:1000'];

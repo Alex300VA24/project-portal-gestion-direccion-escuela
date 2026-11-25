@@ -2,6 +2,7 @@
 
 namespace App\Modules\SeguimientoEstudiante\Services\Tutoria;
 
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -27,7 +28,7 @@ final class CausasAsignacionService
         DB::transaction(function () use ($persona, $cuenta, $escuela, $periodo, $datos): void {
             $ambito = $this->asignaciones->ambitos($persona)->where('ambito.id_escuela', $escuela)->where('ambito.id_periodo', $periodo)
                 ->sharedLock()->first(['ambito.id_persona']);
-            abort_if($ambito === null, 404);
+            throw_if($ambito === null, ModelNotFoundException::class);
             DB::table(self::TABLE)->insertOrIgnore([
                 'id_escuela' => $escuela,
                 'clave' => "causas-asignacion|{$periodo}",

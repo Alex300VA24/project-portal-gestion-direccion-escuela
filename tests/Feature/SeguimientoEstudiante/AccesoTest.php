@@ -77,6 +77,7 @@ final class AccesoTest extends TestCase
             'codigo_docente' => 'D-101',
             'estado' => 'Activo',
         ]);
+        $this->habilitarTutor();
         DB::table('seguimiento_estudiante.tutor_asignacion')->insert([
             'id_estudiante' => 1001,
             'id_docente' => 101,
@@ -86,17 +87,63 @@ final class AccesoTest extends TestCase
 
         $this->actingAs($user);
         $url = route('seguimiento-estudiante.expediente', 1001);
+        $exportar = route('seguimiento-estudiante.directorio.exportar');
+        $this->get($exportar)->assertForbidden();
         $this->get($url)->assertNotFound();
 
         $this->grantPermission($user, 'seguimiento-estudiante.tutoria.view');
         $this->get(route('seguimiento-estudiante.index'))->assertOk()->assertSee('E2026001');
+        $this->get(route('seguimiento-estudiante.index', ['q' => 'e2026001']))->assertOk()->assertSee('E2026001');
+        $this->get(route('seguimiento-estudiante.index', ['q' => 'sin coincidencia']))->assertOk()->assertDontSee('E2026001');
+        $this->assertStringContainsString('E2026001', $this->get($exportar)->assertOk()->streamedContent());
+        $this->assertStringNotContainsString('E2026001', $this->get($exportar.'?q=ausente')->assertOk()->streamedContent());
         $this->get($url)->assertOk();
 
         DB::table('seguimiento_estudiante.tutor_asignacion')->where('id_docente', 101)->update(['fecha_fin' => '2026-11-18']);
+        $this->assertStringNotContainsString('E2026001', $this->get($exportar)->assertOk()->streamedContent());
         $this->get($url)->assertNotFound();
         DB::table('seguimiento_estudiante.tutor_asignacion')->where('id_docente', 101)->update(['fecha_fin' => null]);
         $this->travelTo(Carbon::parse('2026-12-21 12:00', 'America/Lima'));
         $this->get($url)->assertNotFound();
+    }
+
+    public function test_legacy_requests_are_read_only_and_visible_only_to_the_student(): void
+    {
+        $estudiante = User::factory()->create();
+        $this->link($estudiante, 1001);
+        $this->grantPermission($estudiante, 'seguimiento-estudiante.view');
+        $tutor = User::factory()->create();
+        $this->link($tutor, 1002);
+        $this->grantPermission($tutor, 'seguimiento-estudiante.view');
+        $this->grantPermission($tutor, 'seguimiento-estudiante.tutoria.view');
+        DB::table('core.docente')->insert([
+            'id_docente' => 101, 'id_persona' => 1002, 'id_departamento' => 30,
+            'codigo_docente' => 'D-101', 'estado' => 'Activo',
+        ]);
+        $this->habilitarTutor();
+        $asignacion = DB::table('seguimiento_estudiante.tutor_asignacion')->insertGetId([
+            'id_estudiante' => 1001, 'id_docente' => 101, 'id_periodo' => 202602, 'fecha_asignacion' => '2026-11-01',
+        ], 'id_asignacion');
+        $solicitud = DB::table('seguimiento_estudiante.solicitud_estudiante')->insertGetId([
+            'id_estudiante' => 1001, 'asunto' => 'Solicitud histórica acreditada',
+        ], 'id_solicitud');
+        DB::table('seguimiento_estudiante.solicitud_estudiante')->insert([
+            'id_estudiante' => 1001, 'asunto' => 'Solicitud sin evidencia',
+        ]);
+        $tipo = DB::table('seguimiento_estudiante.tipo_atencion')->insertGetId(['nombre' => 'Tutoría'], 'id_tipo_atencion');
+        DB::table('seguimiento_estudiante.atencion')->insert([
+            'id_asignacion' => $asignacion, 'id_tipo_atencion' => $tipo, 'id_solicitud' => $solicitud,
+            'fecha_hora' => '2026-11-18T14:00:00-05:00',
+        ]);
+
+        $expediente = route('seguimiento-estudiante.expediente', 1001);
+        $this->actingAs($estudiante)->get($expediente)->assertOk()
+            ->assertSee('Solicitud histórica acreditada')->assertSee('Tutoría · 2026-II')
+            ->assertSee('Solicitud sin evidencia')->assertSee('Pendiente de clasificación');
+        $this->actingAs($tutor)->get($expediente)->assertOk()->assertDontSee('Historial de solicitudes');
+        $this->assertDatabaseHas('seguimiento_estudiante.solicitud_estudiante', [
+            'id_solicitud' => $solicitud, 'tipo' => null, 'id_periodo' => null,
+        ]);
     }
 
     public function test_student_can_submit_tutoring_requests_once_per_form_and_only_for_their_active_profile(): void
@@ -153,6 +200,7 @@ final class AccesoTest extends TestCase
             'codigo_docente' => 'D-101',
             'estado' => 'Activo',
         ]);
+        $this->habilitarTutor();
         DB::table('seguimiento_estudiante.tutor_asignacion')->insert([
             'id_estudiante' => 1001,
             'id_docente' => 101,
@@ -218,6 +266,7 @@ final class AccesoTest extends TestCase
             'codigo_docente' => 'D-101',
             'estado' => 'Activo',
         ]);
+        $this->habilitarTutor();
         $asignacion = DB::table('seguimiento_estudiante.tutor_asignacion')->insertGetId([
             'id_estudiante' => 1001,
             'id_docente' => 101,
@@ -318,6 +367,7 @@ final class AccesoTest extends TestCase
             'codigo_docente' => 'D-101',
             'estado' => 'Activo',
         ]);
+        $this->habilitarTutor();
         DB::table('seguimiento_estudiante.tutor_asignacion')->insert([
             'id_estudiante' => 1001,
             'id_docente' => 101,
@@ -466,6 +516,11 @@ final class AccesoTest extends TestCase
             CSV);
         $this->actingAs($user)->post($url, ['tipo' => 'notas', 'archivo' => $archivo()])->assertForbidden();
         $this->grantPermission($user, 'seguimiento-estudiante.secretaria.prevalidar');
+        foreach (['matriculas' => 'times', 'notas' => 'unit', 'asistencia' => 'absent'] as $tipo => $columna) {
+            $plantilla = $this->get(route('seguimiento-estudiante.secretaria.plantilla', $tipo));
+            $plantilla->assertDownload('plantilla-'.$tipo.'.csv');
+            $this->assertStringContainsString($columna, $plantilla->streamedContent());
+        }
         $this->post($url, ['tipo' => 'notas', 'archivo' => $archivo()])->assertOk()
             ->assertSee('3 filas revisadas')->assertSee('2 filas con errores')->assertSee('repite la referencia')
             ->assertDontSee('00123');
@@ -524,6 +579,12 @@ final class AccesoTest extends TestCase
             'id_sesion' => $sesion, 'id_participante' => $participante, 'estado' => 'Presente',
         ]);
 
+        $pendiente = DB::table('seguimiento_estudiante.nivelacion_sesion')->insertGetId([
+            'id_grupo' => $grupo, 'fecha' => '2026-11-23', 'tema' => 'Repaso de ecuaciones',
+        ], 'id_sesion');
+        DB::table('seguimiento_estudiante.nivelacion_asistencia')->insert([
+            'id_sesion' => $pendiente, 'id_participante' => $otro, 'estado' => 'Ausente',
+        ]);
         $this->get($url)->assertOk()->assertDontSee('Nivelación matemática');
         DB::table('seguimiento_estudiante.programa_nivelacion')->where('id_programa', $programa)
             ->update(['publicado_en' => '2026-11-02T12:00:00-05:00']);
@@ -533,6 +594,7 @@ final class AccesoTest extends TestCase
         $this->get($url.'?estudiante=1002')->assertOk()
             ->assertSee('85.50')->assertSee('Nivelación matemática')->assertSee('Ejercicios')
             ->assertSee('15.30')->assertSee('Funciones básicas')->assertSee('Presente')
+            ->assertSee('Repaso de ecuaciones')->assertSee('Asistencia pendiente')->assertDontSee('Ausente')
             ->assertDontSee('91.75')->assertDontSee('19.71');
     }
 
@@ -547,6 +609,7 @@ final class AccesoTest extends TestCase
             'id_docente' => 101, 'id_persona' => 1002, 'id_departamento' => 30,
             'codigo_docente' => 'D-101', 'estado' => 'Activo',
         ]);
+        $this->habilitarTutor();
         DB::table('seguimiento_estudiante.tutor_asignacion')->insert([
             'id_estudiante' => 1001, 'id_docente' => 101, 'id_periodo' => 202602,
             'fecha_asignacion' => '2026-11-01',
@@ -681,6 +744,7 @@ final class AccesoTest extends TestCase
             'id_docente' => 101, 'id_persona' => 1002, 'id_departamento' => 30,
             'codigo_docente' => 'D-101', 'estado' => 'Activo',
         ]);
+        $this->habilitarTutor();
         DB::table('seguimiento_estudiante.tutor_asignacion')->insert([
             'id_estudiante' => 1001, 'id_docente' => 101, 'id_periodo' => 202602, 'fecha_asignacion' => '2026-11-01',
         ]);
@@ -768,11 +832,17 @@ final class AccesoTest extends TestCase
         $expediente = route('seguimiento-estudiante.expediente', 1001);
         $programar = route('seguimiento-estudiante.solicitudes.tutoria.programar', [1001, $solicitud]);
         $this->actingAs($tutores[101])->post($programar, $cita)->assertRedirect($expediente);
+        DB::table('seguimiento_estudiante.tutor_habilitado')->where('id_docente', 101)->delete();
+        $this->get($expediente)->assertNotFound();
+        $this->postJson($programar, $cita)->assertNotFound();
+        $this->actingAs($estudiante)->get($expediente)->assertOk()
+            ->assertSee('Cita pendiente de revisión por Coordinación')->assertDontSee('Aula de prueba');
 
         DB::table('seguimiento_estudiante.tutor_habilitado')->insert([
             'id_docente' => 102, 'id_escuela' => 20, 'id_periodo' => 202602,
         ]);
         $reasignar = array_replace($form, ['id_docente' => 102, 'motivo' => 'Reasignación autorizada.']);
+        $this->actingAs($coordinador)->get($gestion)->assertOk()->assertSee('el docente perdió la habilitación');
         $this->actingAs($coordinador)->postJson($guardar, $reasignar)
             ->assertUnprocessable()->assertJsonValidationErrors('id_asignacion');
         $this->post($guardar, array_replace($reasignar, ['id_asignacion' => $asignacion]))->assertRedirect($gestion);
@@ -801,6 +871,7 @@ final class AccesoTest extends TestCase
         $this->post($programar, $cita + ['version' => 3])->assertRedirect($expediente);
         $this->assertDatabaseCount('seguimiento_estudiante.atencion', 2);
 
+        $this->habilitarTutor();
         $actual = DB::table('seguimiento_estudiante.tutor_asignacion')->where('estado', 'Activa')->value('id_asignacion');
         $this->actingAs($coordinador)->post($guardar, array_replace($form, ['id_asignacion' => $actual]))
             ->assertRedirect($gestion);
@@ -843,6 +914,7 @@ final class AccesoTest extends TestCase
         DB::table('core.docente')->insert([
             'id_docente' => 101, 'id_persona' => 1002, 'id_departamento' => 30, 'codigo_docente' => 'D-101', 'estado' => 'Activo',
         ]);
+        $this->habilitarTutor();
         $asignacion = DB::table('seguimiento_estudiante.tutor_asignacion')->insertGetId([
             'id_estudiante' => 1001, 'id_docente' => 101, 'id_periodo' => 202602, 'fecha_asignacion' => '2026-11-01',
         ], 'id_asignacion');
@@ -902,15 +974,25 @@ final class AccesoTest extends TestCase
         $this->assertDatabaseCount('seguimiento_estudiante.tutor_asignacion', 1);
         $this->actingAs($tutor)->get(route('seguimiento-estudiante.expediente', 1001))->assertNotFound();
 
+        DB::table('core.persona')->insert([
+            'id_persona' => 1004, 'tipo_documento' => 'DNI', 'numero_documento' => '70000004',
+            'nombres' => 'Tutor de reemplazo', 'apellido_paterno' => 'Prueba',
+        ]);
         DB::table('core.docente')->insert([
-            'id_docente' => 102, 'id_persona' => 1003, 'id_departamento' => 30, 'codigo_docente' => 'D-102', 'estado' => 'Activo',
+            'id_docente' => 102, 'id_persona' => 1004, 'id_departamento' => 30, 'codigo_docente' => 'D-102', 'estado' => 'Activo',
         ]);
         DB::table('seguimiento_estudiante.tutor_habilitado')->insert([
-            'id_docente' => 101, 'id_escuela' => 20, 'id_periodo' => 202602,
+            'id_docente' => 102, 'id_escuela' => 20, 'id_periodo' => 202602,
         ]);
-        $nueva = DB::table('seguimiento_estudiante.tutor_asignacion')->insertGetId([
-            'id_estudiante' => 1001, 'id_docente' => 102, 'id_periodo' => 202602, 'fecha_asignacion' => '2026-11-19',
-        ], 'id_asignacion');
+        $this->assertDatabaseHas('seguimiento_estudiante.tutoria_revision_pendiente', [
+            'id_estudiante' => 1001, 'id_periodo' => 202602, 'id_asignacion' => $asignacion,
+        ]);
+        $this->actingAs($coordinador)->get($mostrar)->assertOk()->assertSee('Cierre sin relevo');
+        $this->post(route('seguimiento-estudiante.asignaciones.guardar', $ambito), [
+            'id_estudiante' => 1001, 'id_asignacion' => 0, 'id_docente' => 102, 'motivo' => 'Revisión manual aprobada.',
+        ])->assertRedirect($mostrar);
+        $this->assertDatabaseCount('seguimiento_estudiante.tutoria_revision_pendiente', 0);
+        $nueva = DB::table('seguimiento_estudiante.tutor_asignacion')->where('estado', 'Activa')->value('id_asignacion');
         $cambio = array_replace($form, [
             'id_asignacion' => $nueva, 'causa' => 'CAMBIO', 'reemplazo' => 101,
             'motivo' => 'Reemplazo formal autorizado.',
@@ -968,6 +1050,13 @@ final class AccesoTest extends TestCase
         ]);
         $this->get(route('seguimiento-estudiante.solicitudes.tutoria.constancia', $solicitud))->assertOk()
             ->assertHeader('Content-Type', 'application/pdf');
+    }
+
+    private function habilitarTutor(): void
+    {
+        DB::table('seguimiento_estudiante.tutor_habilitado')->insert([
+            'id_docente' => 101, 'id_escuela' => 20, 'id_periodo' => 202602,
+        ]);
     }
 
     private function link(User $user, int $persona): void

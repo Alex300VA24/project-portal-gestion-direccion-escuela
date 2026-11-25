@@ -2,7 +2,9 @@
 
 namespace App\Modules\SeguimientoEstudiante\Services\Tutoria;
 
+use App\Modules\SeguimientoEstudiante\Policies\ExpedientePolicy;
 use App\Modules\SeguimientoEstudiante\Services\SolicitudTutoriaService;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -11,9 +13,14 @@ final class AsignacionTutoriaService
 {
     private const ASIGNACIONES = 'seguimiento_estudiante.tutor_asignacion';
 
+    private const REVISIONES_PENDIENTES = 'seguimiento_estudiante.tutoria_revision_pendiente';
+
     private const CAPACIDAD = 20;
 
-    public function __construct(private readonly AvisoTutoriaService $avisos) {}
+    public function __construct(
+        private readonly AvisoTutoriaService $avisos,
+        private readonly ExpedientePolicy $policy,
+    ) {}
 
     public function ambitos(int $persona): Builder
     {
@@ -58,20 +65,26 @@ final class AsignacionTutoriaService
     {
         $ambito = $this->ambitos($persona)->where('ambito.id_escuela', $escuela)->where('ambito.id_periodo', $periodo)
             ->first(['escuela.nombre as escuela', 'periodo.codigo as periodo']);
-        abort_if($ambito === null, 404);
+        throw_if($ambito === null, ModelNotFoundException::class);
         $hoy = now('America/Lima')->toDateString();
         $actual = $this->activas($periodo)->whereColumn('id_estudiante', 'estudiante.id_estudiante')
             ->where(fn (Builder $consulta) => $consulta->whereNull('fecha_fin')->orWhere('fecha_fin', '>=', $hoy))
             ->orderBy('id_asignacion')->limit(1)->select('id_asignacion', 'id_docente');
+        $vigente = $this->policy->tutoriasVigentes()->whereColumn('asignacion.id_asignacion', 'actual.id_asignacion');
         $estudiantes = $this->estudiantes($escuela)
             ->join('core.persona as persona', 'persona.id_persona', '=', 'estudiante.id_persona')
             ->leftJoinLateral($actual, 'actual')
             ->leftJoin('core.docente as tutor', 'tutor.id_docente', '=', 'actual.id_docente')
             ->orderBy('estudiante.codigo_universitario')->orderBy('estudiante.id_estudiante')
-            ->paginate(20, [
+            ->select([
                 'estudiante.id_estudiante', 'estudiante.codigo_universitario', 'persona.nombres', 'persona.apellido_paterno',
                 'persona.apellido_materno', 'actual.id_asignacion', 'tutor.codigo_docente',
-            ]);
+            ])
+            ->selectSub($vigente, 'tutoria_vigente')
+            ->selectSub(DB::table(self::REVISIONES_PENDIENTES)
+                ->whereColumn('id_estudiante', 'estudiante.id_estudiante')->where('id_periodo', $periodo)
+                ->select('id_asignacion'), 'revision_pendiente')
+            ->paginate(20);
         $tutores = $this->habilitados($escuela, $periodo)
             ->join('core.persona as persona', 'persona.id_persona', '=', 'docente.id_persona')
             ->orderBy('persona.apellido_paterno')->orderBy('persona.nombres')
@@ -86,10 +99,10 @@ final class AsignacionTutoriaService
             SolicitudTutoriaService::bloquearAgenda();
             $ambito = $this->ambitos($persona)->where('ambito.id_escuela', $escuela)->where('ambito.id_periodo', $periodo)
                 ->sharedLock()->first(['ambito.id_persona']);
-            abort_if($ambito === null, 404);
+            throw_if($ambito === null, ModelNotFoundException::class);
             $estudiante = $this->estudiantes($escuela)->where('estudiante.id_estudiante', $datos['id_estudiante'])
                 ->lockForUpdate()->first(['estudiante.id_estudiante', 'estudiante.id_persona']);
-            abort_if($estudiante === null, 404);
+            throw_if($estudiante === null, ModelNotFoundException::class);
 
             $docente = $this->habilitados($escuela, $periodo)->where('docente.id_docente', $datos['id_docente'])
                 ->sharedLock()->first(['docente.id_persona', 'docente.id_docente']);
@@ -130,11 +143,16 @@ final class AsignacionTutoriaService
             // Las filas heredadas con vencimiento conservan su fecha y pasan al historial.
             $vencidos = $activos->where('fecha_fin', '<', $hoy)->whereNotNull('fecha_fin')->pluck('id_asignacion');
             DB::table(self::ASIGNACIONES)->whereIn('id_asignacion', $vencidos)->update(['estado' => 'Finalizada']);
+            foreach ($vencidos as $vencido) {
+                $this->cancelarCitas($estudiante->id_estudiante, $periodo, $vencido, $cuenta, 'La tutoría anterior venció. Debe acordarse una nueva cita.');
+            }
 
             DB::table(self::ASIGNACIONES)->insert([
                 'id_estudiante' => $estudiante->id_estudiante, 'id_docente' => $docente->id_docente, 'id_periodo' => $periodo,
                 'fecha_asignacion' => $hoy, 'fecha_inicio' => $hoy, 'id_usuario_asignador' => $cuenta, 'motivo' => $datos['motivo'],
             ]);
+            DB::table(self::REVISIONES_PENDIENTES)->where('id_estudiante', $estudiante->id_estudiante)
+                ->where('id_periodo', $periodo)->delete();
             $this->avisos->avisar($docente->id_persona, 'Tienes una nueva asignación de tutoría.');
             $this->avisos->avisar($estudiante->id_persona, $anterior ? 'Se actualizó tu tutor asignado.' : 'Ya tienes un tutor asignado.');
         });
@@ -146,14 +164,14 @@ final class AsignacionTutoriaService
             SolicitudTutoriaService::bloquearAgenda();
             $ambito = $this->ambitos($persona)->where('ambito.id_escuela', $escuela)->where('ambito.id_periodo', $periodo)
                 ->sharedLock()->first(['ambito.id_persona']);
-            abort_if($ambito === null, 404);
+            throw_if($ambito === null, ModelNotFoundException::class);
             $estudiante = $this->estudiantes($escuela)->where('id_estudiante', $datos['id_estudiante'])
                 ->lockForUpdate()->first(['id_estudiante', 'id_persona']);
-            abort_if($estudiante === null, 404);
+            throw_if($estudiante === null, ModelNotFoundException::class);
             $historial = DB::table(self::ASIGNACIONES)->where('id_estudiante', $estudiante->id_estudiante)
                 ->where('id_periodo', $periodo)->where('tipo', 'Tutoria');
             $asignacion = (clone $historial)->where('id_asignacion', $datos['id_asignacion'])->lockForUpdate()->first();
-            abort_if($asignacion === null, 404);
+            throw_if($asignacion === null, ModelNotFoundException::class);
 
             $hoy = now('America/Lima')->toDateString();
             $activas = (clone $historial)->where('estado', 'Activa')
@@ -192,6 +210,10 @@ final class AsignacionTutoriaService
             if ($reemplazo > 0) {
                 return;
             }
+            DB::table(self::REVISIONES_PENDIENTES)->insert([
+                'id_estudiante' => $estudiante->id_estudiante, 'id_periodo' => $periodo,
+                'id_asignacion' => $asignacion->id_asignacion, 'registrada_en' => now(),
+            ]);
             $this->cancelarCitas($estudiante->id_estudiante, $periodo, $asignacion->id_asignacion, $cuenta, 'La asignación de tutoría finalizó. La solicitud queda pendiente.');
             $tutor = DB::table('core.docente')->where('id_docente', $asignacion->id_docente)->value('id_persona');
             foreach (array_unique([$estudiante->id_persona, $tutor, $persona]) as $destinatario) {

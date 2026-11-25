@@ -1,15 +1,33 @@
 <?php
 
-namespace App\Modules\SeguimientoEstudiante\Services;
+namespace App\Modules\SeguimientoEstudiante\Responses;
 
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use Illuminate\Http\Response;
 
-final class DocumentoPdf
+final class DescargaPdf
 {
+    public const HEADERS = [
+        'Content-Type' => 'application/pdf',
+        'Cache-Control' => 'private, no-store',
+        'X-Content-Type-Options' => 'nosniff',
+    ];
+
+    public function generar(string $vista, array $datos, string $nombre): Response
+    {
+        return $this->adjuntar($this->render($vista, $datos), $nombre);
+    }
+
+    public function adjuntar(string $contenido, string $nombre): Response
+    {
+        return response($contenido, 200, self::HEADERS + [
+            'Content-Disposition' => 'attachment; filename="'.$nombre.'"',
+        ]);
+    }
+
     /** Renderiza la proyección autorizada que recibe del controlador. */
-    public function render(string $vista, array $datos): string
+    private function render(string $vista, array $datos): string
     {
         $images = app_path('Modules/SeguimientoEstudiante/Resources/images');
         $crestPath = $images.'/escudo-unt-documento.jpg';
@@ -30,15 +48,5 @@ final class DocumentoPdf
         $pdf->getCanvas()->page_text(444, 809, 'Página {PAGE_NUM} de {PAGE_COUNT}', $font, 8, [.35, .39, .44]);
 
         return $pdf->output();
-    }
-
-    public function descargar(string $vista, array $datos, string $nombre): Response
-    {
-        return response($this->render($vista, $datos), 200, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="'.$nombre.'"',
-            'Cache-Control' => 'private, no-store',
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
     }
 }

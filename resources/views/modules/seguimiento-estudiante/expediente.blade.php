@@ -79,7 +79,9 @@
                             </span>
                         </div>
                         <p class="mt-1 whitespace-pre-wrap break-words text-gray-700">{{ $solicitud->descripcion }}</p>
-                        @if ($solicitud->fecha_hora)
+                        @if ($solicitud->estado === 'Programada' && ! $solicitud->responsable_vigente)
+                            <p class="mt-2 text-sm text-amber-800">Cita pendiente de revisión por Coordinación.</p>
+                        @elseif ($solicitud->fecha_hora)
                             <p class="mt-2 text-sm text-gray-700">
                                 {{ \Illuminate\Support\Carbon::parse($solicitud->fecha_hora)->setTimezone('America/Lima')->format('d/m/Y H:i') }}
                                 (hora de Lima) · {{ $solicitud->duracion_minutos }} min · {{ $solicitud->modalidad }}
@@ -122,6 +124,23 @@
             </ul>
             {{ $solicitudes->links() }}
         </div>
+        @if ($historicas?->isNotEmpty())
+            <div class="space-y-3 rounded-lg bg-white p-5">
+                <h2 class="font-semibold text-gray-900">Historial de solicitudes</h2>
+                <ul class="divide-y divide-gray-200">
+                    @foreach ($historicas as $historica)
+                        <li class="py-3">
+                            <p class="font-medium text-gray-900">{{ $historica->asunto }}</p>
+                            <p class="text-sm text-gray-600">
+                                {{ \Illuminate\Support\Carbon::parse($historica->solicitada_en)->setTimezone('America/Lima')->format('d/m/Y') }}
+                                · {{ $historica->periodo_codigo ? 'Tutoría · '.$historica->periodo_codigo : 'Pendiente de clasificación' }}
+                            </p>
+                        </li>
+                    @endforeach
+                </ul>
+                {{ $historicas->links() }}
+            </div>
+        @endif
         @include('modules.seguimiento-estudiante.evidencia-expediente')
     </section>
 </x-app-layout>

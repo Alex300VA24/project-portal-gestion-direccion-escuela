@@ -2,9 +2,7 @@
 
 namespace App\Modules\SeguimientoEstudiante\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
-
-final class GuardarCatalogoCausasRequest extends FormRequest
+final class CatalogoCausasTutoriaRequest extends SeguimientoFormRequest
 {
     protected function prepareForValidation(): void
     {

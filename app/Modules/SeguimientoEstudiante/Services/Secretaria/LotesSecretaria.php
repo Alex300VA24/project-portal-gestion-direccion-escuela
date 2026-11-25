@@ -2,6 +2,7 @@
 
 namespace App\Modules\SeguimientoEstudiante\Services\Secretaria;
 
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -53,12 +54,12 @@ final class LotesSecretaria
         if ($id !== null) {
             $lote = $this->accesibles($persona)->where('lote.id_lote', $id)
                 ->first(['lote.*', 'escuela.nombre as escuela', 'periodo.codigo as periodo']);
-            abort_if($lote === null, 404);
+            throw_if($lote === null, ModelNotFoundException::class);
             $revisiones = DB::table(self::REVISIONES)->where('id_lote', $id);
             $versiones = (clone $revisiones)->orderByDesc('version')->paginate(20, ['version', 'fecha_corte'], 'historial');
             $revision = $revisiones->when($version !== null, fn (Builder $consulta) => $consulta->where('version', $version))
                 ->orderByDesc('version')->first();
-            abort_if($revision === null, 404);
+            throw_if($revision === null, ModelNotFoundException::class);
 
             $guardado = json_decode($revision->resultado, true, flags: JSON_THROW_ON_ERROR);
             $resultado = [
@@ -79,8 +80,8 @@ final class LotesSecretaria
         return DB::transaction(function () use ($persona, $cuenta, $datos, $bytes): array {
             $escuela = (int) $datos['id_escuela'];
             $periodo = (int) $datos['id_periodo'];
-            abort_if($this->ambitos($persona)->where('ambito.id_escuela', $escuela)
-                ->where('ambito.id_periodo', $periodo)->sharedLock()->first(['ambito.id_persona']) === null, 404);
+            throw_if($this->ambitos($persona)->where('ambito.id_escuela', $escuela)
+                ->where('ambito.id_periodo', $periodo)->sharedLock()->first(['ambito.id_persona']) === null, ModelNotFoundException::class);
 
             $clave = [
                 'id_escuela' => $escuela,
@@ -94,7 +95,7 @@ final class LotesSecretaria
             $sha = hash('sha256', $bytes);
             $corte = $datos['fecha_corte'];
             $resultado = $this->lector->normalizar($datos['tipo'], $bytes);
-            $resultado = $this->referencias->comprobar($datos['tipo'], $escuela, $periodo, $resultado);
+            $resultado = $this->referencias->comprobar($datos['tipo'], $escuela, $periodo, $corte, $resultado);
             $json = json_encode($resultado, JSON_THROW_ON_ERROR);
             $huellaValidacion = hash('sha256', $json);
             $vigente = $revisiones->orderByDesc('version')->first(['version', 'sha256', 'fecha_corte', 'sha256_validacion']);
@@ -117,9 +118,9 @@ final class LotesSecretaria
         DB::transaction(function () use ($persona, $cuenta, $id, $version): void {
             $lote = $this->accesibles($persona)->where('lote.id_lote', $id)
                 ->lock('for update of lote')->first(['lote.*']);
-            abort_if($lote === null, 404);
-            abort_if($this->ambitos($persona)->where('ambito.id_escuela', $lote->id_escuela)
-                ->where('ambito.id_periodo', $lote->id_periodo)->sharedLock()->first(['ambito.id_persona']) === null, 404);
+            throw_if($lote === null, ModelNotFoundException::class);
+            throw_if($this->ambitos($persona)->where('ambito.id_escuela', $lote->id_escuela)
+                ->where('ambito.id_periodo', $lote->id_periodo)->sharedLock()->first(['ambito.id_persona']) === null, ModelNotFoundException::class);
 
             $revisiones = DB::table(self::REVISIONES)->where('id_lote', $id);
             $revision = (clone $revisiones)->orderByDesc('version')->first();
@@ -131,7 +132,7 @@ final class LotesSecretaria
             }
 
             $guardado = json_decode($revision->resultado, true, flags: JSON_THROW_ON_ERROR);
-            $actual = $this->referencias->comprobar($lote->tipo, $lote->id_escuela, $lote->id_periodo, $guardado);
+            $actual = $this->referencias->comprobar($lote->tipo, $lote->id_escuela, $lote->id_periodo, $revision->fecha_corte, $guardado);
             if ($actual['errores'] !== [] || $actual['registros'] === [] || $actual['registros'] != $guardado['registros']) {
                 throw ValidationException::withMessages(['revision' => 'Hay errores o cambiaron las referencias. Corrige o vuelve a validar el CSV.']);
             }

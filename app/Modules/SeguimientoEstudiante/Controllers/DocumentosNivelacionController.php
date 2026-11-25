@@ -3,9 +3,10 @@
 namespace App\Modules\SeguimientoEstudiante\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Modules\SeguimientoEstudiante\Requests\AdjuntarMaterialNivelacionRequest;
-use App\Modules\SeguimientoEstudiante\Requests\PublicarMaterialNivelacionRequest;
-use App\Modules\SeguimientoEstudiante\Services\DocumentoPdf;
+use App\Modules\SeguimientoEstudiante\Exceptions\CierreNivelacionPendiente;
+use App\Modules\SeguimientoEstudiante\Exceptions\DocumentoNoDisponible;
+use App\Modules\SeguimientoEstudiante\Requests\MaterialNivelacionRequest;
+use App\Modules\SeguimientoEstudiante\Responses\DescargaPdf;
 use App\Modules\SeguimientoEstudiante\Services\Nivelacion\DocumentosNivelacionService;
 use App\Modules\SeguimientoEstudiante\Services\SeguimientoEstudianteService;
 use Illuminate\Http\RedirectResponse;
@@ -17,12 +18,6 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 final class DocumentosNivelacionController extends Controller
 {
-    private const HEADERS = [
-        'Content-Type' => 'application/pdf',
-        'Cache-Control' => 'private, no-store',
-        'X-Content-Type-Options' => 'nosniff',
-    ];
-
     public function index(Request $request, SeguimientoEstudianteService $seguimiento, DocumentosNivelacionService $documentos): View
     {
         $persona = $seguimiento->personaVinculada($request->user());
@@ -31,27 +26,30 @@ final class DocumentosNivelacionController extends Controller
         return view('modules.seguimiento-estudiante.nivelacion.documentos', compact('programas'));
     }
 
-    public function resumen(Request $request, SeguimientoEstudianteService $seguimiento, DocumentosNivelacionService $documentos, DocumentoPdf $pdf, string $inscripcion): Response
+    public function resumen(Request $request, SeguimientoEstudianteService $seguimiento, DocumentosNivelacionService $documentos, DescargaPdf $pdf, string $inscripcion): Response
     {
         $persona = $seguimiento->personaVinculada($request->user());
         $datos = $documentos->resumen($persona, $this->id($inscripcion));
 
-        return $pdf->descargar('modules.seguimiento-estudiante.nivelacion.pdf', $datos + ['tipo' => 'personal'], 'nivelacion-personal.pdf');
+        return $pdf->generar('modules.seguimiento-estudiante.nivelacion.pdf', $datos + ['tipo' => 'personal'], 'nivelacion-personal.pdf');
     }
 
-    public function gestion(Request $request, SeguimientoEstudianteService $seguimiento, DocumentosNivelacionService $documentos, DocumentoPdf $pdf, string $programa, string $tipo): Response
+    public function gestion(Request $request, SeguimientoEstudianteService $seguimiento, DocumentosNivelacionService $documentos, DescargaPdf $pdf, string $programa, string $tipo): Response
     {
         $persona = $seguimiento->personaVinculada($request->user());
-        $datos = $documentos->ficha($persona, $this->id($programa), $tipo);
+        try {
+            $datos = $documentos->ficha($persona, $this->id($programa), $tipo);
+        } catch (CierreNivelacionPendiente $error) {
+            abort(409, $error->getMessage());
+        }
 
-        return $pdf->descargar('modules.seguimiento-estudiante.nivelacion.pdf', $datos + compact('tipo'), 'nivelacion-'.$tipo.'.pdf');
+        return $pdf->generar('modules.seguimiento-estudiante.nivelacion.pdf', $datos + compact('tipo'), 'nivelacion-'.$tipo.'.pdf');
     }
 
     public function material(Request $request, SeguimientoEstudianteService $seguimiento, DocumentosNivelacionService $documentos, string $inscripcion, string $archivo): BinaryFileResponse
     {
         $persona = $seguimiento->personaVinculada($request->user());
-        $ruta = $documentos->materiales($persona, [$this->id($inscripcion)])
-            ->where('material.id_archivo', $this->id($archivo))->value('archivo.ruta_almacenamiento');
+        $ruta = $documentos->rutaMaterialPublicado($persona, $this->id($inscripcion), $this->id($archivo));
 
         return $this->descargarMaterial($ruta);
     }
@@ -59,15 +57,14 @@ final class DocumentosNivelacionController extends Controller
     public function materialEnGestion(Request $request, SeguimientoEstudianteService $seguimiento, DocumentosNivelacionService $documentos, string $programa, string $archivo): BinaryFileResponse
     {
         $persona = $seguimiento->personaVinculada($request->user());
-        $ruta = $documentos->materialEnGestion($persona, $this->id($programa), $this->id($archivo))
-            ->value('archivo.ruta_almacenamiento');
+        $ruta = $documentos->rutaMaterialEnGestion($persona, $this->id($programa), $this->id($archivo));
 
         return $this->descargarMaterial($ruta);
     }
 
-    public function publicarMaterial(PublicarMaterialNivelacionRequest $request, SeguimientoEstudianteService $seguimiento, DocumentosNivelacionService $documentos, string $programa, string $archivo): RedirectResponse
+    public function publicarMaterial(MaterialNivelacionRequest $request, DocumentosNivelacionService $documentos, string $programa, string $archivo): RedirectResponse
     {
-        $persona = $seguimiento->personaVinculada($request->user());
+        $persona = $request->persona();
         $documentos->publicarMaterial($persona, $this->id($programa), $this->id($archivo), $request->boolean('visible'));
 
         return redirect()->route('seguimiento-estudiante.nivelacion.documentos')->with('status', 'Visibilidad del material actualizada.');
@@ -84,14 +81,22 @@ final class DocumentosNivelacionController extends Controller
             && str_starts_with($archivoLocal, $base.DIRECTORY_SEPARATOR) && is_file($archivoLocal)
             && is_readable($archivoLocal), 404);
 
-        return response()->download($archivoLocal, 'material-nivelacion.pdf', self::HEADERS);
+        return response()->download($archivoLocal, 'material-nivelacion.pdf', DescargaPdf::HEADERS);
     }
 
-    public function adjuntar(AdjuntarMaterialNivelacionRequest $request, SeguimientoEstudianteService $seguimiento, DocumentosNivelacionService $documentos, string $programa): RedirectResponse
+    public function adjuntar(MaterialNivelacionRequest $request, DocumentosNivelacionService $documentos, string $programa): RedirectResponse
     {
-        $persona = $seguimiento->personaVinculada($request->user());
+        $persona = $request->persona();
         $datos = $request->validated();
-        $documentos->adjuntar($persona, $this->id($programa), $datos['archivo'], $datos['titulo'], $request->boolean('visible'));
+        $archivo = $datos['archivo'];
+        try {
+            $documentos->adjuntar(
+                $persona, $this->id($programa), $archivo->get(), $archivo->getClientOriginalName(),
+                $datos['titulo'], $request->boolean('visible'),
+            );
+        } catch (DocumentoNoDisponible $error) {
+            abort(503, $error->getMessage());
+        }
 
         return redirect()->route('seguimiento-estudiante.nivelacion.documentos')->with('status', 'Material de Nivelación guardado.');
     }

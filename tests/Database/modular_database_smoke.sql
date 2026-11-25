@@ -16,7 +16,7 @@ BEGIN
             ('tesis', 22),
             ('bienestar', 25),
             ('investigacion_formativa', 27),
-            ('seguimiento_estudiante', 38),
+            ('seguimiento_estudiante', 39),
             ('seguimiento_egresado', 45),
             ('core', 22),
             ('seguridad', 10),

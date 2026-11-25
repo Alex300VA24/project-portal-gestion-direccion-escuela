@@ -2,13 +2,14 @@
 
 namespace App\Modules\SeguimientoEstudiante\Services\Tutoria;
 
+use App\Modules\SeguimientoEstudiante\Exceptions\DocumentoNoDisponible;
 use Closure;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use Symfony\Component\HttpFoundation\Response;
 
 final class PlanGeneralTutoriaService
 {
@@ -38,15 +39,13 @@ final class PlanGeneralTutoriaService
         ];
     }
 
-    public function publicar(int $persona, int $cuenta, int $escuela, int $periodo, array $datos): void
+    public function publicar(int $persona, int $cuenta, int $escuela, int $periodo, array $datos, string $pdf): void
     {
-        $pdf = $datos['pdf']->getContent();
         if (! str_starts_with($pdf, '%PDF-')) {
             throw ValidationException::withMessages(['pdf' => 'Adjunta el PDF del plan general aprobado.']);
         }
 
         $huella = hash('sha256', $pdf);
-        unset($datos['pdf']);
         $datos['version'] = (int) $datos['version'];
         $envio = $datos['request_id'];
         $firma = hash('sha256', json_encode([$cuenta, $datos, $huella], JSON_THROW_ON_ERROR));
@@ -87,7 +86,7 @@ final class PlanGeneralTutoriaService
     public function retirar(int $persona, int $cuenta, int $escuela, int $periodo, string $id, array $datos): void
     {
         $this->modificar($persona, $escuela, $periodo, function (array &$registro) use ($cuenta, $id, $datos): void {
-            abort_unless(isset($registro['documents'][$id]), 404);
+            throw_unless(isset($registro['documents'][$id]), ModelNotFoundException::class);
             $this->verificarRevision($registro, (int) $datos['version']);
             if ($registro['documents'][$id]['status'] === 'RETIRADO') {
                 throw ValidationException::withMessages(['version' => 'Esta publicación ya fue retirada.']);
@@ -100,20 +99,19 @@ final class PlanGeneralTutoriaService
         });
     }
 
-    public function descargar(int $escuela, int $periodo, string $id): Response
+    /** @return array{contenido: ?string, version: int}|null */
+    public function documento(int $escuela, int $periodo, string $id): ?array
     {
         $datos = $this->registro($escuela, $periodo)->value('datos');
         $documento = $datos === null ? null : (json_decode($datos, true, flags: JSON_THROW_ON_ERROR)['documents'][$id] ?? null);
-        abort_if($documento === null, 404);
-        $pdf = $this->contenidoPdf($escuela, $periodo, $documento['sha256']);
-        abort_if($pdf === null, 503, 'El PDF registrado no está disponible.');
+        if ($documento === null) {
+            return null;
+        }
 
-        return response($pdf, 200, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="F4-general-v'.$documento['version'].'.pdf"',
-            'Cache-Control' => 'private, no-store',
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
+        return [
+            'contenido' => $this->contenidoPdf($escuela, $periodo, $documento['sha256']),
+            'version' => $documento['version'],
+        ];
     }
 
     private function modificar(int $persona, int $escuela, int $periodo, Closure $operacion): void
@@ -121,7 +119,7 @@ final class PlanGeneralTutoriaService
         DB::transaction(function () use ($persona, $escuela, $periodo, $operacion): void {
             $ambito = $this->asignaciones->ambitos($persona)->where('ambito.id_escuela', $escuela)->where('ambito.id_periodo', $periodo)
                 ->sharedLock()->first(['ambito.id_persona']);
-            abort_if($ambito === null, 404);
+            throw_if($ambito === null, ModelNotFoundException::class);
             DB::table(self::TABLE)->insertOrIgnore([
                 'id_escuela' => $escuela, 'clave' => "f4-general-tutoria|{$periodo}",
                 'datos' => '{"revision":0,"documents":[],"operations":[]}',
@@ -169,10 +167,10 @@ final class PlanGeneralTutoriaService
         $ruta = $this->ruta($escuela, $periodo, $huella);
         $temporal = $ruta.'.'.Str::uuid().'.tmp';
         try {
-            abort_unless($disco->put($temporal, $pdf, 'private') && $disco->move($temporal, $ruta), 503, 'No se pudo guardar el PDF.');
+            throw_unless($disco->put($temporal, $pdf, 'private') && $disco->move($temporal, $ruta), DocumentoNoDisponible::class, 'No se pudo guardar el PDF.');
         } finally {
             $disco->delete($temporal);
         }
-        abort_if($this->contenidoPdf($escuela, $periodo, $huella) === null, 503, 'El PDF registrado no está disponible.');
+        throw_if($this->contenidoPdf($escuela, $periodo, $huella) === null, DocumentoNoDisponible::class, 'El PDF registrado no está disponible.');
     }
 }

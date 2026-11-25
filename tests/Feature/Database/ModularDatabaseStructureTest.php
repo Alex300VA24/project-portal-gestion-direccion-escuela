@@ -17,7 +17,7 @@ final class ModularDatabaseStructureTest extends TestCase
         'tesis' => 22,
         'bienestar' => 25,
         'investigacion_formativa' => 27,
-        'seguimiento_estudiante' => 38,
+        'seguimiento_estudiante' => 39,
         'seguimiento_egresado' => 45,
     ];
 

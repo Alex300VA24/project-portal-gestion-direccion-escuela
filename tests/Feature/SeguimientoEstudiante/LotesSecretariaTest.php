@@ -110,6 +110,24 @@ final class LotesSecretariaTest extends TestCase
         $this->assertSame('3', $revision('asistencia')['registros'][2]['absent']);
         $this->assertDatabaseCount('gestion_matriculas.nota', 0);
         $this->assertDatabaseCount('gestion_matriculas.asistencia', 0);
+
+        $loteAsistencia = DB::table('seguimiento_estudiante.recepcion_lote')->where('tipo', 'asistencia')->value('id_lote');
+        DB::table('gestion_matriculas.matricula_detalle')->where('id_detalle', $detalle)
+            ->update(['estado' => 'Retirado', 'retirado_en' => '2026-11-19T09:00:00-05:00']);
+        $this->post($guardar, $this->formulario('asistencia', "student,course,section,total,absent\nE2026001,CP-501,A,20,3"))
+            ->assertRedirect(route('seguimiento-estudiante.secretaria.lotes.mostrar', [$loteAsistencia, 1]));
+        DB::table('gestion_matriculas.matricula_detalle')->where('id_detalle', $detalle)
+            ->update(['retirado_en' => '2026-11-18T09:00:00-05:00']);
+        $this->postJson(route('seguimiento-estudiante.secretaria.lotes.confirmar', [$loteAsistencia, 1]))
+            ->assertUnprocessable()->assertJsonValidationErrors('revision');
+        DB::table('gestion_matriculas.matricula_detalle')->where('id_detalle', $detalle)
+            ->update(['retirado_en' => '2026-11-19T09:00:00-05:00']);
+        DB::table('gestion_matriculas.matricula')->where('id_matricula', $matricula)->update(['estado' => 'Anulada']);
+        $this->postJson(route('seguimiento-estudiante.secretaria.lotes.confirmar', [$loteAsistencia, 1]))
+            ->assertUnprocessable()->assertJsonValidationErrors('revision');
+        $this->assertDatabaseHas('seguimiento_estudiante.recepcion_revision', [
+            'id_lote' => $loteAsistencia, 'version' => 1, 'confirmado_en' => null,
+        ]);
     }
 
     private function cuenta(int $persona): User
