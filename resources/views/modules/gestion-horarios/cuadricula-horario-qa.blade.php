@@ -7,9 +7,9 @@
 .gh-ui .gh-grid-head { height:44px; display:flex; align-items:center; justify-content:center; font-weight:700; background:var(--portal-navy,#17224d);color:#fff; border-bottom:1px solid var(--gh-ui-border); }
 .gh-ui .gh-grid-track { position:relative; background:repeating-linear-gradient(to bottom, transparent 0 95px,var(--gh-ui-border,#dfe3ea) 95px 96px); }
 .gh-ui .gh-grid-hour { height:96px; display:flex; align-items:center; justify-content:center; text-align:center; font-variant-numeric:tabular-nums; padding:4px; font-size:.8rem; border-bottom:1px solid var(--gh-ui-border); }
-.gh-ui .gh-grid-week button.gh-grid-event { position:absolute; display:block; text-align:left; padding:5px 7px; min-height:0; border:1px solid #a9c4b6; border-left:4px solid #267357; border-radius:6px; color:#141a33; background:#eaf4ed; font-size:.76rem; line-height:1.18; overflow:hidden; }
-.gh-ui .gh-grid-week button.gh-grid-event[data-tipo="PRACTICA"] { background:#f9efdf; border-color:#d9bc83; border-left-color:#9c721e; }
-.gh-ui .gh-grid-week button.gh-grid-event[data-tipo="LABORATORIO"] { background:#e8eff9; border-color:#afc4de; border-left-color:#416c9d; }
+.gh-ui .gh-grid-week button.gh-grid-event { position:absolute; display:block; text-align:left; padding:5px 7px; min-height:0; border:1px solid #6f9f87; border-radius:6px; color:#141a33; background:#eaf4ed; font-size:.76rem; line-height:1.18; overflow:hidden; }
+.gh-ui .gh-grid-week button.gh-grid-event[data-tipo="PRACTICA"] { background:#f9efdf; border-color:#c29a58; }
+.gh-ui .gh-grid-week button.gh-grid-event[data-tipo="LABORATORIO"] { background:#e8eff9; border-color:#7f9fc4; }
 .gh-ui .gh-grid-event strong,.gh-ui .gh-grid-event small { display:block; overflow-wrap:anywhere; }
 .gh-ui .gh-grid-event small { font-size:.72rem; }
 .gh-ui .gh-grid-break { position:absolute; width:100%; background:#e9eceb; text-align:center; color:#526176; font-size:.8rem; display:flex; align-items:center; justify-content:center; }

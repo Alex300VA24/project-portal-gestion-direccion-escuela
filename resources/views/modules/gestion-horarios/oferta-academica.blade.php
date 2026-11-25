@@ -9,7 +9,7 @@
         .gh-oferta .gh-modal-header h2 { margin:.25rem 0 0; font-size:1.25rem; }
         .gh-oferta .gh-modal-close { flex:none; border:0; background:transparent; color:inherit; font-size:1.5rem; line-height:1; padding:.4rem; cursor:pointer; }
         .gh-oferta .gh-modal-body { padding:1.25rem 1.5rem; }
-        .gh-oferta .gh-modal-context { background:#f4f8f5; border-left:3px solid #0d7a50; border-radius:4px; padding:.9rem 1rem; margin:0 0 1.25rem; overflow-wrap:anywhere; }
+        .gh-oferta .gh-modal-context { background:#f4f8f5; border:1px solid #a8cdbd; border-radius:6px; padding:.9rem 1rem; margin:0 0 1.25rem; overflow-wrap:anywhere; }
         .gh-oferta .gh-modal-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
         .gh-oferta .gh-modal-fields label { display:block; font-weight:500; }
         .gh-oferta .gh-modal-fields .quality-select { box-sizing:border-box; width:100%; margin-top:.4rem; }

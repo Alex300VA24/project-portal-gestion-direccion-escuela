@@ -9,7 +9,7 @@
     $estados = ['SIN_GUARDAR' => 'Sin guardar', 'BORRADOR' => 'Borrador', 'PRESENTADO' => 'Presentado', 'OBSERVADO' => 'Con observaciones', 'RECIBIDO' => 'Revisión registrada'];
 @endphp
 
-<x-app-layout>
+<x-app-layout module="seguimiento-estudiante">
     <x-slot name="header">
         <h1 class="text-xl font-semibold text-gray-800">Aporte al plan de tutoría</h1>
     </x-slot>

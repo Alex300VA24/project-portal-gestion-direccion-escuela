@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout module="gestion-horarios">
 <section class="quality-page gh-ui" style="max-width:100rem;margin:auto;padding:1.5rem">
     @include('modules.gestion-horarios.ui-estilos')
     <nav aria-label="Ruta actual"><a href="{{ route('gestion-horarios.index') }}">Gestión de Horarios</a> / Panel</nav>

@@ -63,7 +63,7 @@
 .gh-ui dialog::backdrop { background:rgba(8,15,35,.58); }
 .gh-ui .gh-catalogo-tabla { overflow-x:auto; }
 .gh-ui .gh-catalogo-tabla table { width:100%; min-width:440px; }
-.gh-ui { font-family: 'Fira Sans',sans-serif; }
+.gh-ui { font-family: var(--portal-font-sans, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif); }
 .gh-ui .gh-horario-combo { flex:1 1 220px; }
 .gh-ui .gh-horario-combo-menu { z-index:60; }
 .gh-ui .gh-horario-combo { position:relative; min-width:0; }
@@ -84,11 +84,11 @@
 /* Shared administrative shell. Scoped to the module; public layouts are independent. */
 .gh-ui.gh-inicio-admin { margin-top:0; }
 .gh-ui .gh-admin-breadcrumb { display:flex; flex-wrap:wrap; gap:.4rem; align-items:center; }
-.gh-ui .gh-admin-heading .quality-eyebrow { display:block; font-family:'Fira Code',monospace; font-size:.78rem; font-weight:650; letter-spacing:.08em; text-transform:uppercase; color:var(--gh-ui-accent); }
+.gh-ui .gh-admin-heading .quality-eyebrow { display:block; font-family:var(--portal-font-sans, ui-sans-serif, system-ui, sans-serif); font-size:.78rem; font-weight:650; letter-spacing:.04em; text-transform:uppercase; color:var(--gh-ui-accent); }
 .gh-ui .gh-admin-heading p { color:var(--gh-ui-muted); }
 .gh-ui .gh-admin-heading h2 { margin:.55rem 0; }
 
-.gh-ui .quality-eyebrow,.gh-ui .quality-code {font-family:'Fira Code',monospace;}
+.gh-ui .quality-eyebrow,.gh-ui .quality-code {font-family:var(--portal-font-sans, ui-sans-serif, system-ui, sans-serif);}
 .gh-ui .gh-lectura-page,.gh-ui.gh-lectura-page {max-width:1180px;width:100%;min-width:0;margin:auto;padding:1.5rem;box-sizing:border-box;}
 .gh-ui .gh-lectura-cards {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:1rem;margin:1rem 0;}
 .gh-ui .gh-lectura-card {padding:1.25rem;display:flex;flex-direction:column;align-items:flex-start;gap:.75rem;}

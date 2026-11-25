@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout module="gestion-horarios">
 <section class="quality-page gh-ui" style="max-width:96rem;width:100%;min-width:0;box-sizing:border-box;margin:auto;padding:1.5rem">
     @include('modules.gestion-horarios.ui-estilos')
     @php

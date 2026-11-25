@@ -49,7 +49,7 @@
 .gh-consulta-franja {border-bottom:1px solid var(--gh-ui-border,#dfe3ea);background:var(--gh-ui-surface,#fff)}
 .gh-consulta-franja:nth-child(odd) {background:var(--gh-ui-soft,#eef0f3)}
 .gh-consulta-grupo {position:absolute;display:flex;flex-direction:column;gap:3px;padding:2px;min-width:0;z-index:1}
-.gh-consulta-tarjeta {flex:1 1 auto;min-height:0;overflow:auto;padding:6px 7px;border:1px solid var(--tono);border-left:4px solid var(--tono);border-radius:5px;background:var(--fondo);color:#142d24;font-size:.78rem;line-height:1.3;overflow-wrap:break-word}
+.gh-consulta-tarjeta {flex:1 1 auto;min-height:0;overflow:auto;padding:6px 7px;border:1px solid var(--tono);border-radius:5px;background:var(--fondo);color:#142d24;font-size:.78rem;line-height:1.3;overflow-wrap:break-word}
 .gh-consulta-tarjeta strong,.gh-consulta-tarjeta span {display:block}
 .gh-consulta-tarjeta small {display:block;font-size:.73rem}
 .gh-consulta-receso {align-self:start;z-index:2;pointer-events:none;display:grid;place-items:center;background:var(--gh-ui-soft,#eef0f3);color:var(--gh-ui-muted,#4a5170);font-weight:700;border-bottom:1px solid var(--gh-ui-border,#dfe3ea)}

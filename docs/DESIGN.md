@@ -160,15 +160,14 @@ Solo degradados radiales grandes y contenidos dentro de una banda: verde `rgba(1
 
 | Radio | Uso |
 |---|---|
-| 8–10 px | Chips de código, botón de ojo, insignias pequeñas |
-| 12–14 px | Botones grandes, campos, fichas de perfil en pestañas |
-| 14 14 4 14 px | Marca «EII» (esquina inferior derecha cortada) |
-| 16 px | Tarjetas flotantes del hero |
-| 20 px | Tarjetas de módulo, tarjeta de demo, tarjetas internas |
-| 26 px | Tarjetas bento del portal |
-| 32 px | Banda de módulos, franja final, tarjeta del acceso |
-| 999 px | Píldoras de navegación, roles, filtros, buscador del portal |
+| 4–6 px | Barras de progreso, códigos e insignias pequeñas |
+| 8 px | Botones, campos, controles y navegación activa |
+| 10 px | Tarjetas, paneles, tablas y contenedores de módulo |
+| 12 px | Encabezados de página y diálogos |
+| 999 px | Solo píldoras semánticas, filtros compactos e interruptores |
 | 50 % | Insignias de módulo, avatar, botones redondos |
+
+Los módulos y el portal autenticado usan radios cortos, tomando como referencia visual Seguimiento al Egresado. No se usan tarjetas bento con radios de 20–32 px en superficies operativas.
 
 ### Elevación (una sola por elemento: sombra o borde, no ambos)
 

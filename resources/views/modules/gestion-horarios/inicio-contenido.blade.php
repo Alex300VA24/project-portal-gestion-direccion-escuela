@@ -16,7 +16,6 @@
     @unless ($puedeAdministrar)
     <header class="gh-home__hero">
         <div class="gh-home__hero-content">
-            <span class="gh-home__eyebrow">Universidad Nacional de Trujillo</span>
             <h1>Gestión de Horarios Académicos</h1>
             <p>Un espacio para preparar, verificar y consultar la planificación académica de su Escuela.</p>
         </div>

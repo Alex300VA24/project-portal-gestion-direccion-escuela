@@ -15,7 +15,7 @@
         .gh-docente__course small{color:#4a5170}
         .gh-docente__slots{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none}
         .gh-docente__slots li{padding:9px 12px;background:#e7f4ec;border-radius:8px;color:#09613f;font-weight:600}
-        .gh-docente__status{padding:13px 15px;background:var(--gh-ui-surface,#fff)4d6;border-left:4px solid #c28c25;border-radius:8px}
+        .gh-docente__status{padding:13px 15px;background:#fff4d6;border:1px solid #d6b276;border-radius:8px}
         .gh-docente a:focus-visible,.gh-docente select:focus-visible{outline:3px solid #16a273;outline-offset:3px}
     </style>
     <nav aria-label="Ruta actual"><a href="{{ route('gestion-horarios.index') }}">Gestión de Horarios Académicos</a> / Mi espacio docente</nav>

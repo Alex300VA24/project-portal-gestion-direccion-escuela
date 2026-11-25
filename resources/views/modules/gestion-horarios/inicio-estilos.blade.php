@@ -19,13 +19,13 @@
 .gh-home__breadcrumb a:hover { text-decoration: underline; }
 .gh-home__hero { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 28px; overflow: hidden; padding: 38px 42px; border-radius: 16px; color: #fff; background: var(--portal-navy, #17224d); box-shadow: var(--portal-shadow, 0 16px 44px rgba(23,34,77,.09)); }
 .gh-home__hero-content { position: relative; z-index: 1; max-width: 730px; }
-.gh-home__eyebrow { display: block; margin-bottom: 10px; color: #7de5ba; font: 600 12px 'Fira Code', monospace; text-transform: uppercase; letter-spacing: .06em; }
+.gh-home__eyebrow { display: block; margin-bottom: 10px; color: #7de5ba; font: 600 12px/1.5 var(--portal-font-sans, ui-sans-serif, system-ui, sans-serif); text-transform: uppercase; letter-spacing: .04em; }
 .gh-home__hero h1 { margin: 0 0 12px; color: #fff; font-size: clamp(2rem, 4vw, 2.9rem); font-weight: 700; line-height: 1.1; letter-spacing: -.035em; text-wrap: balance; }
 .gh-home__hero p { max-width: 650px; margin: 0; color: #e0e5f3; font-size: 16px; line-height: 1.6; }
 .gh-home__hero-illustration { width: 142px; height: 142px; flex: none; color: #7de5ba; opacity: .42; transform: rotate(-8deg); stroke-width: 2; }
 .gh-home__section { margin-top: 42px; }
 .gh-home__section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 18px; }
-.gh-home__stage { display: inline-block; color: var(--gh-green); font: 600 12px 'Fira Code', monospace; text-transform: uppercase; letter-spacing: .06em; }
+.gh-home__stage { display: inline-block; color: var(--gh-green); font: 600 12px/1.5 var(--portal-font-sans, ui-sans-serif, system-ui, sans-serif); text-transform: uppercase; letter-spacing: .04em; }
 .gh-home__section-heading h2 { margin: 7px 0 6px; font-size: clamp(1.45rem, 3vw, 1.85rem); font-weight: 700; line-height: 1.2; }
 .gh-home__section-heading p { margin: 0; color: var(--gh-muted); font-size: 14px; line-height: 1.6; }
 /* Recorrido guiado: grupos visibles y opciones de baja carga cognitiva. */

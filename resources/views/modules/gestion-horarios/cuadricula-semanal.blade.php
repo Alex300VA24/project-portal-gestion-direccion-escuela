@@ -8,7 +8,7 @@
     .gh-semana th,.gh-semana td { padding:.45rem; vertical-align:top; overflow-wrap:anywhere; border-bottom:1px solid var(--gh-ui-border,#dfe3ea); }
     .gh-semana thead th { background:var(--portal-navy,#17224d); color:#fff; }
     .gh-semana th:first-child { width:4.6rem; }
-    .gh-semana article { padding:.4rem .55rem; border-left:3px solid #267357; margin-bottom:.4rem; background:#eaf4ed; border-radius:7px; }
+    .gh-semana article { padding:.4rem .55rem; border:1px solid #6f9f87; margin-bottom:.4rem; background:#eaf4ed; border-radius:7px; }
     .gh-semana article[data-tipo="PRACTICA"] { border-color:#a36526; background:#f9efdf; }
     .gh-semana article[data-tipo="LABORATORIO"] { border-color:#416c9d; background:#e8eff9; }
     .gh-semana small,.gh-semana strong { display:block; }

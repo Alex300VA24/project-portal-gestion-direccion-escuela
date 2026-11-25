@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout module="seguimiento-estudiante">
     <x-slot name="header">
         <h1 class="text-xl font-semibold text-gray-800">Documentos de Nivelación</h1>
     </x-slot>
