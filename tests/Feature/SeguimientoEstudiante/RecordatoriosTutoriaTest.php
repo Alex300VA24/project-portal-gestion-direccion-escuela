@@ -28,6 +28,9 @@ final class RecordatoriosTutoriaTest extends TestCase
         DB::table('core.docente')->insert([
             'id_docente' => 101, 'id_persona' => 1002, 'id_departamento' => 30, 'codigo_docente' => 'D-101', 'estado' => 'Activo',
         ]);
+        DB::table('seguimiento_estudiante.tutor_habilitado')->insert([
+            'id_docente' => 101, 'id_escuela' => 20, 'id_periodo' => 202602,
+        ]);
         $asignacion = DB::table('seguimiento_estudiante.tutor_asignacion')->insertGetId([
             'id_estudiante' => 1001, 'id_docente' => 101, 'id_periodo' => 202602, 'fecha_asignacion' => '2026-11-01',
         ], 'id_asignacion');
@@ -69,6 +72,13 @@ final class RecordatoriosTutoriaTest extends TestCase
 
         DB::table('seguimiento_estudiante.atencion')->where('fecha_hora', '2026-11-20T14:00:00-05:00')
             ->update(['fecha_hora' => '2026-11-20T15:00:00-05:00']);
+        $this->artisan($comando)->assertExitCode(0);
+        $this->artisan('queue:work', $worker)->assertExitCode(0);
+        $this->assertDatabaseCount('seguimiento_estudiante.tutoria_aviso', 2);
+
+        DB::table('seguimiento_estudiante.tutor_habilitado')->where('id_docente', 101)->delete();
+        DB::table('seguimiento_estudiante.atencion')->where('fecha_hora', '2026-11-20T15:00:00-05:00')
+            ->update(['fecha_hora' => '2026-11-20T15:30:00-05:00']);
         $this->artisan($comando)->assertExitCode(0);
         $this->artisan('queue:work', $worker)->assertExitCode(0);
         $this->assertDatabaseCount('seguimiento_estudiante.tutoria_aviso', 2);

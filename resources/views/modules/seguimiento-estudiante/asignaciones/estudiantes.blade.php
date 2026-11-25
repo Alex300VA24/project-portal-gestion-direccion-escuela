@@ -21,6 +21,11 @@
                 <li class="py-4">
                     <p class="font-medium">{{ $estudiante->nombres }} {{ $estudiante->apellido_paterno }} {{ $estudiante->apellido_materno }}</p>
                     <p>{{ $estudiante->codigo_universitario }} · {{ $estudiante->codigo_docente ? 'Tutor '.$estudiante->codigo_docente : 'Sin tutor asignado' }}</p>
+                    @if ($estudiante->revision_pendiente)
+                        <p class="text-sm text-amber-800">Cierre sin relevo. Coordinación debe revisar el caso y asignar un tutor manualmente.</p>
+                    @elseif ($estudiante->id_asignacion && ! $estudiante->tutoria_vigente)
+                        <p class="text-sm text-amber-800">La asignación no está vigente o el docente perdió la habilitación. Revisa el caso antes de confirmar otra cita.</p>
+                    @endif
                     @if ($tutores->isNotEmpty())
                         <details class="mt-2" @if ($errors->any() && old('id_estudiante') === (string) $estudiante->id_estudiante) open @endif>
                             <summary class="cursor-pointer font-medium text-indigo-700">{{ $estudiante->id_asignacion ? 'Reasignar tutor' : 'Asignar tutor' }}</summary>

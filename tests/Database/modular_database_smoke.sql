@@ -7,16 +7,16 @@ DECLARE
 BEGIN
     FOR expected IN
         SELECT * FROM (VALUES
-            ('prematricula', 3),
-            ('gestion_matriculas', 9),
-            ('cotecu', 10),
-            ('gestion_horarios', 15),
+            ('prematricula', 10),
+            ('gestion_matriculas', 12),
+            ('cotecu', 11),
+            ('gestion_horarios', 21),
             ('gestion_practicas', 11),
-            ('calidad', 12),
+            ('calidad', 24),
             ('tesis', 22),
-            ('bienestar', 18),
+            ('bienestar', 25),
             ('investigacion_formativa', 27),
-            ('seguimiento_estudiante', 38),
+            ('seguimiento_estudiante', 39),
             ('seguimiento_egresado', 45),
             ('core', 22),
             ('seguridad', 10),

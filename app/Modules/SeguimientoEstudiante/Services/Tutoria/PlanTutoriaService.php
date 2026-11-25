@@ -3,6 +3,7 @@
 namespace App\Modules\SeguimientoEstudiante\Services\Tutoria;
 
 use App\Modules\SeguimientoEstudiante\Policies\ExpedientePolicy;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\DB;
@@ -70,7 +71,7 @@ final class PlanTutoriaService
         $ambito = $this->enAmbito($persona, $escuela, $periodo)
             ->select('escuela.nombre as escuela', 'periodo.codigo as periodo')
             ->first();
-        abort_if($ambito === null, 404);
+        throw_if($ambito === null, ModelNotFoundException::class);
         $datos = $this->documento($persona, $escuela, $periodo)->value('datos');
         $plan = $datos === null ? $this->vacio() : json_decode($datos, true, flags: JSON_THROW_ON_ERROR);
         unset($plan['operations']);
@@ -80,14 +81,13 @@ final class PlanTutoriaService
 
     public function guardar(int $persona, int $cuenta, int $escuela, int $periodo, array $input): void
     {
-        $input = $this->payload($input);
         DB::transaction(function () use ($persona, $cuenta, $escuela, $periodo, $input): void {
             $estudiantes = $this->enAmbito($persona, $escuela, $periodo)
                 ->select('estudiante.id_estudiante')
                 ->sharedLock()
                 ->pluck('id_estudiante')
                 ->unique();
-            abort_if($estudiantes->isEmpty(), 404);
+            throw_if($estudiantes->isEmpty(), ModelNotFoundException::class);
 
             DB::table(self::TABLE)->insertOrIgnore([
                 'id_escuela' => $escuela, 'clave' => "plan-tutoria|{$periodo}|{$persona}",
@@ -138,7 +138,7 @@ final class PlanTutoriaService
     public function presentados(int $persona, int $escuela, int $periodo): array
     {
         $ambito = $this->coordinacion($persona, $escuela, $periodo)->first(['escuela.nombre as escuela', 'periodo.codigo as periodo']);
-        abort_if($ambito === null, 404);
+        throw_if($ambito === null, ModelNotFoundException::class);
         $planes = DB::table(self::TABLE.' as plan')
             ->join('core.persona as autor', function (JoinClause $join): void {
                 $join->whereRaw("autor.id_persona::text = split_part(plan.clave, '|', 3)");
@@ -169,12 +169,12 @@ final class PlanTutoriaService
     {
         DB::transaction(function () use ($persona, $cuenta, $escuela, $periodo, $autor, $datos): void {
             $ambito = $this->coordinacion($persona, $escuela, $periodo)->sharedLock()->first(['ambito.id_persona']);
-            abort_if($ambito === null || $persona === $autor, 404);
+            throw_if($ambito === null || $persona === $autor, ModelNotFoundException::class);
             $documento = $this->documento($autor, $escuela, $periodo);
             $json = (clone $documento)->lockForUpdate()->value('datos');
-            abort_if($json === null, 404);
+            throw_if($json === null, ModelNotFoundException::class);
             $plan = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
-            abort_unless(isset($plan['submitted_version']), 404);
+            throw_unless(isset($plan['submitted_version']), ModelNotFoundException::class);
 
             if ($plan['revision'] !== (int) $datos['version'] || $plan['status'] !== 'PRESENTADO'
                 || $plan['submitted_version'] !== (int) $datos['version_presentada']) {
@@ -203,61 +203,5 @@ final class PlanTutoriaService
                 'datos' => json_encode($plan, JSON_THROW_ON_ERROR), 'actualizado_en' => $plan['updated_at'],
             ]);
         });
-    }
-
-    private function payload(array $input): array
-    {
-        if (is_array($input['fields'] ?? null)) {
-            foreach ($input['fields'] as &$value) {
-                if (is_string($value)) {
-                    $value = trim($value);
-                }
-            }
-        }
-        unset($value);
-        if (is_array($input['activities'] ?? null)) {
-            foreach ($input['activities'] as &$row) {
-                if (! is_array($row)) {
-                    continue;
-                }
-                foreach (['title', 'timing', 'evidence'] as $key) {
-                    if (is_string($row[$key] ?? null)) {
-                        $row[$key] = trim($row[$key]);
-                    }
-                }
-                if (($row['target'] ?? null) === '') {
-                    $row['target'] = null;
-                }
-            }
-        }
-        unset($row);
-        $presenting = ($input['action'] ?? '') === 'PRESENTAR';
-        $rules = ['version' => 'required|integer|min:0', 'request_id' => 'required|uuid', 'action' => 'required|in:BORRADOR,PRESENTAR',
-            'fields' => 'required|array:foundation,needs,objectives,evaluation,improvement',
-            'activities' => ($presenting ? 'required|min:1|' : 'present|').'array|list|max:30',
-            'activities.*' => 'required|array:id,title,timing,mode,target,unit,evidence',
-            'activities.*.id' => 'required|uuid|distinct', 'activities.*.title' => ($presenting ? 'required|min:5|' : 'nullable|').'string|max:200',
-            'activities.*.timing' => ($presenting ? 'required|min:3|' : 'nullable|').'string|max:100',
-            'activities.*.mode' => 'required|in:INDIVIDUAL,GRUPAL,GESTION',
-            'activities.*.target' => ($presenting ? 'required|' : 'nullable|').'integer|min:1|max:10000',
-            'activities.*.unit' => 'required|in:SESIONES,ESTUDIANTES,ACTIVIDADES', 'activities.*.evidence' => 'nullable|string|max:500'];
-        $attributes = ['activities' => 'cronograma', 'activities.*.title' => 'nombre de la actividad', 'activities.*.timing' => 'mes o semana',
-            'activities.*.target' => 'meta de la actividad', 'activities.*.evidence' => 'evidencia esperada'];
-        foreach (self::FIELDS as $key => $label) {
-            $rules['fields.'.$key] = ($presenting ? 'required|min:10|' : 'nullable|').'string|max:4000';
-            $attributes['fields.'.$key] = mb_strtolower($label);
-        }
-        $input = validator($input, $rules, [
-            'required' => 'Completa :attribute para presentar el plan.', 'min.string' => ':attribute debe tener al menos :min caracteres.',
-            'max.string' => ':attribute admite hasta :max caracteres.', 'activities.min' => 'Añade al menos una actividad al cronograma.',
-        ], $attributes)->validate();
-        $fields = [];
-        foreach (self::FIELDS as $key => $label) {
-            $fields[$key] = trim($input['fields'][$key] ?? '');
-        }
-        $activities = array_map(fn ($row) => ['id' => $row['id'], 'title' => trim($row['title'] ?? ''), 'timing' => trim($row['timing'] ?? ''),
-            'mode' => $row['mode'], 'target' => isset($row['target']) ? (int) $row['target'] : null, 'unit' => $row['unit'], 'evidence' => trim($row['evidence'] ?? '')], $input['activities']);
-
-        return compact('fields', 'activities') + ['version' => (int) $input['version'], 'request_id' => $input['request_id'], 'action' => $input['action']];
     }
 }

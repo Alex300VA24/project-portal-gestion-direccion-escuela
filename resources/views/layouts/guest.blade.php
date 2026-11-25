@@ -7,43 +7,44 @@
     <meta name="description" content="Acceso seguro al {{ config('portal.name') }}.">
     <title>Acceso · {{ config('portal.name') }}</title>
     <link rel="icon" type="image/png" href="{{ asset('img/logo-informatica.png') }}">
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=fira-code:500,600|fira-sans:400,500,600,700,800&display=swap" rel="stylesheet">
-    <script>
-        (() => { const d = document.documentElement.dataset, s = localStorage; d.theme = s.getItem('portal-theme') || 'light'; d.contrast = s.getItem('portal-contrast') || 'normal'; d.fontSize = s.getItem('portal-font-size') || 'normal'; })();
-    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
-<body class="site-body auth-body">
-    <x-portal.redes-defs />
-    <x-portal.redes-layer color="rgba(23,34,77,.07)" mask="radial-gradient(ellipse 60% 60% at 50% 50%, transparent 30%, #000)" style="position:fixed" />
+<body class="auth-body">
     <a class="skip-link" href="#contenido">Saltar al formulario</a>
+    <main id="contenido" class="auth-shell">
+        <aside class="auth-context" aria-label="Portal Gestión Dirección">
+            <a class="auth-brand" href="{{ route('web-institucional.index') }}" aria-label="Volver a la web institucional">
+                <img class="auth-brand-logo" src="{{ asset('img/logo-informatica.png') }}" alt="">
+                <span><strong>Portal Gestión</strong><small>Dirección de Escuela</small></span>
+            </a>
 
-    <main id="contenido" class="auth-stage">
-        <div class="auth-card {{ $errors->any() ? 'is-error' : '' }}">
-            <aside class="auth-context" aria-label="Sobre el portal">
-                <x-portal.redes-layer color="rgba(125,229,186,.11)" />
-                <span class="glow"></span>
-                <img class="auth-logo" src="{{ asset('img/logo-informatica.png') }}" alt="Escuela de Ingeniería Informática">
-                <div class="auth-context-copy">
-                    <h2>Un solo acceso para <span class="hl-mint">todos los sistemas</span> de la escuela.</h2>
-                    <p>Ingresa con tu cuenta institucional y continúa en los módulos habilitados para tu rol.</p>
-                </div>
-                <ul class="auth-points">
-                    @foreach (['Módulos según tu rol', 'Una cuenta para 11 sistemas', 'Sesión entre módulos'] as $point)
-                        <li><x-portal.module-icon d="M5 12.5l4.5 4.5L19 7.5" :size="16" />{{ $point }}</li>
-                    @endforeach
+            <div class="auth-context-copy">
+                <h2>Una sola identidad para toda la gestión.</h2>
+                <p>Ingresa con tu cuenta institucional y continúa en los módulos habilitados para tu rol.</p>
+                <ul>
+                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Acceso centralizado</li>
+                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Rutas independientes por módulo</li>
+                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Información institucional compartida</li>
                 </ul>
-            </aside>
+            </div>
 
-            <section class="auth-panel">
-                <div class="auth-form-frame">
-                    {{ $slot }}
-                </div>
-                <a class="auth-back" href="{{ route('landing') }}"><x-portal.module-icon d="M19 12H5M11 6l-6 6 6 6" :size="17" />Volver al inicio</a>
-            </section>
-        </div>
+            <div class="auth-network" aria-hidden="true">
+                <span></span><span></span><span></span><span></span>
+                <svg viewBox="0 0 620 260"><path d="M8 209 169 73l147 94L468 38l144 93"/><path d="M8 209h604"/></svg>
+            </div>
+            <p class="auth-context-footer">Portal institucional · Acceso protegido</p>
+        </aside>
+
+        <section class="auth-panel">
+            <a class="auth-back" href="{{ route('web-institucional.index') }}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+                Web institucional
+            </a>
+            <div class="auth-form-frame">
+                {{ $slot }}
+            </div>
+        </section>
     </main>
 @livewireScriptConfig
 </body>

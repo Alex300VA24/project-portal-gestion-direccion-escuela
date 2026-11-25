@@ -3,6 +3,7 @@
 namespace App\Modules\SeguimientoEstudiante\Services\Tutoria;
 
 use App\Modules\SeguimientoEstudiante\Policies\ExpedientePolicy;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -41,7 +42,7 @@ final class AvisoTutoriaService
     public function leer(int $cuenta, int $persona, int $aviso): void
     {
         $destino = $this->bandeja($cuenta, $persona)->where('id_aviso', $aviso);
-        abort_unless((clone $destino)->exists(), 404);
+        throw_unless((clone $destino)->exists(), ModelNotFoundException::class);
         $destino->whereNull('leido_en')->update(['leido_en' => now()]);
     }
 }

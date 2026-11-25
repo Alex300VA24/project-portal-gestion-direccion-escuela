@@ -6,8 +6,6 @@
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <meta name="color-scheme" content="light">
   <title>@yield('title', 'Inicio') · Seguimiento al Egresado | UNT</title>
-  <link rel="preconnect" href="https://fonts.bunny.net">
-  <link href="https://fonts.bunny.net/css?family=fira-code:500,600|fira-sans:400,500,600,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ asset('css/seguimiento-egresado.css') }}">
   @stack('styles')
 </head>

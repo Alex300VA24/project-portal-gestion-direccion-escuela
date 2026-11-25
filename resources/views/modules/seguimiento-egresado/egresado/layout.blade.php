@@ -12,8 +12,6 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
   <title>@yield('title', 'Mi seguimiento') · Seguimiento al Egresado | UNT</title>
-  <link rel="preconnect" href="https://fonts.bunny.net">
-  <link href="https://fonts.bunny.net/css?family=fira-code:500,600|fira-sans:400,500,600,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ asset('css/seguimiento-egresado.css') }}">
   @include('modules.seguimiento-egresado.egresado._estilos')
   @stack('styles')

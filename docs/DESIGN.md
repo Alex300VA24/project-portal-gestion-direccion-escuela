@@ -18,37 +18,28 @@ Las tres pantallas de referencia están en `docs/design/referencias/` (`landing.
 
 ## 1. Tipografía
 
-| Rol | Fuente | Pesos | Uso |
-|---|---|---|---|
-| Texto e interfaz | Fira Sans | 400, 500, 600, 700, 800 | Todo el texto, títulos (800), botones (700) |
-| Códigos y datos | Fira Code | 500, 600 | Códigos de módulo (CAL, PMA…), correos, contadores, iniciales del avatar |
+No se carga una fuente web externa. Se utilizan familias tipográficas instaladas en el sistema operativo, con alternativas (*fallbacks*):
 
-Base del documento: `400 16px/1.55 'Fira Sans', sans-serif`, `-webkit-font-smoothing: antialiased`.
+| Uso | Familia declarada | Aplicación |
+|---|---|---|
+| Texto general e interfaz | `ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif` | Párrafos, formularios, botones, tablas, navegación y etiquetas |
+| Títulos y cifras destacadas | `"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif` | Encabezados `h1`/`h2`, marca, indicadores KPI y cifras de estadísticas |
 
-### Escala en uso
+### Jerarquía y tamaños
 
-| Tamaño | Dónde |
-|---|---|
-| `clamp(2.8rem, 5.4vw, 4.9rem)` · 800 · interlineado 1 · tracking `-.035em` | Titular del hero |
-| `clamp(2.6rem, 5vw, 4.2rem)` · 800 | Saludo del portal («Hola, Lucía») |
-| `clamp(2.2rem, 4.2vw, 3.6rem)` · 800 · tracking `-.03em` | Título de la banda de módulos |
-| `clamp(2.1rem, 3.8vw, 3.3rem)` · 800 | Títulos de sección de la landing |
-| `clamp(2.2rem, 3.6vw, 3.4rem)` · 800 | Titular del panel de acceso |
-| `clamp(2rem, 3.4vw, 3rem)` · 800 | Nombre del módulo principal (portal) |
-| 44 px · 700 | Cifras del portal (habilitados, sin acceso, áreas) |
-| 24 px · 800 | Títulos de tarjeta grande (Tus módulos) |
-| 19 px · 700 | Nombre en tarjeta de módulo (landing) |
-| 17 px · 700 | Nombre en tarjeta de módulo (portal), títulos de tarjeta bento |
-| 16–17 px | Cuerpo y párrafos de apoyo (19 px en el hero) |
-| 14 px · 600/700 | Navegación, botones, etiquetas |
-| 13 px | Metadatos, ayudas |
-| 11–12 px Fira Code · 600 · tracking `.06–.08em` | Códigos de módulo y contadores |
+- Texto base: `14.5px`, interlineado `1.5`.
+- Título principal `h1`: `30px`; en pantallas pequeñas se reduce a `25px`.
+- Título `h2`: `19px`.
+- Texto auxiliar: normalmente `12px`–`13px`.
+- Nombre de marca en barras laterales y cabeceras: `16px`, con familia serif.
 
 Reglas:
-- **Palabra destacada en color**: cada título lleva una frase clave en verde `#0d7a50` (sobre navy, en menta `#7de5ba`). Nunca texto con degradado.
-- **Sin sobretítulos** (eyebrows) encima de los títulos: el título se sostiene solo.
-- Títulos con `text-wrap: balance`. Tracking mínimo `-.04em`.
-- Fira Code solo para códigos, correos y cifras de datos, no como decoración.
+- `resources/css/typography.css` es la fuente de verdad ejecutable para familias, escala y roles.
+- Los módulos no deben importar Google Fonts, Bunny Fonts ni otra fuente web.
+- Títulos cortos usan `text-wrap: balance`; el cuerpo mantiene interlineado `1.5`.
+- Códigos, correos y datos siguen la familia sans del sistema; las cifras KPI usan la familia serif.
+- **Palabra destacada en color**: cada título puede destacar una frase clave en verde `#0d7a50` y, sobre navy, en menta `#7de5ba`. Nunca se usa texto con degradado.
+- **Sin sobretítulos** (*eyebrows*) encima de los títulos: el título se sostiene solo.
 
 ---
 

@@ -2,11 +2,9 @@
 
 namespace App\Modules\GestionMatriculas\Controllers;
 
-use App\Modules\GestionMatriculas\Requests\MatriculaRequest;
-use App\Modules\GestionMatriculas\Services\MatriculaService;
 use App\Shared\Controllers\ModuleController;
-use Illuminate\Http\RedirectResponse;
 
+/** Portada pública del módulo y su descripción JSON. Cada rol trabaja desde su propio panel. */
 final class MatriculaController extends ModuleController
 {
     protected const MODULE = 'Matricular no Regular';
@@ -14,13 +12,4 @@ final class MatriculaController extends ModuleController
     protected const SCHEMA = 'gestion_matriculas';
 
     protected const VIEW = 'modules.gestion-matriculas.index';
-
-    public function store(MatriculaRequest $request, MatriculaService $service): RedirectResponse
-    {
-        $service->handle($request->validated());
-
-        return redirect()
-            ->route('gestion-matriculas.index')
-            ->with('status', 'Registro procesado.');
-    }
 }

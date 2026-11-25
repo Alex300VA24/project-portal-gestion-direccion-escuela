@@ -29,7 +29,7 @@ El acceso empieza en el inicio de sesión (`/` redirige a `/login` si no hay ses
 
 ## Brand Commitments
 
-Voz institucional clara. Identidad SIGI/Portal de Gestión con azul marino, verde de acción, Fira Sans y códigos en Fira Code.
+Voz institucional clara. Identidad SIGI/Portal de Gestión con azul marino, verde de acción, sans del sistema para interfaz y serif del sistema para títulos y cifras destacadas.
 
 ## Evidence on Hand
 

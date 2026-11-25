@@ -3,9 +3,15 @@
 namespace App\Modules\SeguimientoEstudiante\Services;
 
 use App\Models\User;
+use App\Modules\SeguimientoEstudiante\Models\SolicitudEstudiante;
 use App\Modules\SeguimientoEstudiante\Policies\ExpedientePolicy;
 use App\Modules\SeguimientoEstudiante\Services\Tutoria\AvisoTutoriaService;
 use App\Shared\Models\Core\Estudiante;
+use App\Shared\Models\Core\PeriodoAcademico;
+use App\Shared\Models\Core\Persona;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -34,38 +40,10 @@ final class SolicitudTutoriaService
     {
         $hoy = now('America/Lima')->toDateString();
 
-        return DB::table('core.periodo_academico')
+        return PeriodoAcademico::query()->toBase()
             ->where('estado', 'Activo')
             ->where('fecha_inicio', '<=', $hoy)
             ->where('fecha_fin', '>=', $hoy);
-    }
-
-    /**
-     * Datos de la constancia de una tutoría atendida. Aborta con 404 si la solicitud no es del estudiante
-     * vinculado a la persona o si todavía no tiene una atención con cita.
-     *
-     * @return array{perfil: Estudiante, atencion: object, escuela: ?string, tutor: ?object}
-     */
-    public function datosConstancia(User $user, int $persona, int $idSolicitud): array
-    {
-        $perfil = Estudiante::query()->where('id_persona', $persona)
-            ->whereExists(DB::table(self::TABLE.' as solicitud')
-                ->whereColumn('solicitud.id_estudiante', 'core.estudiante.id_estudiante')
-                ->where('solicitud.id_solicitud', $idSolicitud)->where('solicitud.tipo', 'Tutoria'))
-            ->with('persona:id_persona,nombres,apellido_paterno,apellido_materno')
-            ->firstOrFail(['id_estudiante', 'id_persona', 'codigo_universitario', 'id_escuela']);
-        $atencion = $this->visibles($user, $persona, $perfil)
-            ->where('solicitud.id_solicitud', $idSolicitud)->where('solicitud.estado', 'Atendida')
-            ->whereNotNull('cita.fecha_hora')->first();
-        abort_if($atencion === null, 404);
-
-        return [
-            'perfil' => $perfil,
-            'atencion' => $atencion,
-            'escuela' => DB::table('core.escuela_profesional')->where('id_escuela', $perfil->id_escuela)->value('nombre'),
-            'tutor' => DB::table('core.persona')->where('id_persona', $atencion->id_persona_tutor)
-                ->first(['nombres', 'apellido_paterno', 'apellido_materno']),
-        ];
     }
 
     public function visibles(User $user, int $persona, Estudiante $estudiante): Builder
@@ -83,7 +61,7 @@ final class SolicitudTutoriaService
             ->whereNotNull('atencion.duracion_minutos')
             ->orderByDesc('atencion.id_atencion')
             ->limit(1)
-            ->select('atencion.fecha_hora', 'atencion.modalidad', 'atencion.duracion_minutos', 'atencion.lugar', 'tutor_cita.id_persona as id_persona_tutor',
+            ->select('atencion.id_asignacion', 'atencion.fecha_hora', 'atencion.modalidad', 'atencion.duracion_minutos', 'atencion.lugar', 'tutor_cita.id_persona as id_persona_tutor',
                 'atencion.actividad', 'atencion.acuerdos', 'atencion.observaciones', 'compromiso.id_compromiso',
                 'compromiso.cumplido');
 
@@ -93,6 +71,10 @@ final class SolicitudTutoriaService
             ->orderByDesc('id_cambio')
             ->limit(1);
 
+        $responsableVigente = $this->policy->tutoriasVigentes()
+            ->whereColumn('asignacion.id_asignacion', 'cita.id_asignacion')
+            ->whereColumn('asignacion.id_estudiante', 'solicitud.id_estudiante')
+            ->whereColumn('asignacion.id_periodo', 'solicitud.id_periodo');
         $solicitudes = DB::table(self::TABLE.' as solicitud')
             ->where('solicitud.id_estudiante', $estudiante->getKey())
             ->where('solicitud.tipo', 'Tutoria')
@@ -118,10 +100,11 @@ final class SolicitudTutoriaService
                 'cambio.motivo as cambio_motivo',
                 'cambio.decision as cambio_decision',
                 'cambio.respuesta as cambio_respuesta',
-            );
+            )
+            ->selectRaw('EXISTS ('.$responsableVigente->toSql().') AS responsable_vigente', $responsableVigente->getBindings());
 
         if ((int) $estudiante->id_persona !== $persona) {
-            abort_unless($user->can('seguimiento-estudiante.tutoria.view'), 404);
+            throw_unless($user->can('seguimiento-estudiante.tutoria.view'), ModelNotFoundException::class);
             $solicitudes->whereExists($this->policy->asignacionesVigentes($persona)
                 ->whereColumn('asignacion.id_estudiante', 'solicitud.id_estudiante')
                 ->whereColumn('asignacion.id_periodo', 'solicitud.id_periodo'));
@@ -138,14 +121,63 @@ final class SolicitudTutoriaService
         return $solicitudes;
     }
 
+    public function historicas(int $persona, Estudiante $estudiante): ?LengthAwarePaginator
+    {
+        if ((int) $estudiante->id_persona !== $persona) {
+            return null;
+        }
+
+        $evidencia = DB::table(self::ATENCIONES.' as atencion')
+            ->join('seguimiento_estudiante.tipo_atencion as tipo', 'tipo.id_tipo_atencion', '=', 'atencion.id_tipo_atencion')
+            ->join('seguimiento_estudiante.tutor_asignacion as asignacion', 'asignacion.id_asignacion', '=', 'atencion.id_asignacion')
+            ->whereColumn('atencion.id_solicitud', 'solicitud.id_solicitud')
+            ->selectRaw('min(asignacion.id_periodo) as id_periodo')
+            ->havingRaw('count(distinct asignacion.id_periodo) = 1')
+            ->havingRaw('bool_and(asignacion.id_estudiante = solicitud.id_estudiante AND lower(tipo.nombre) IN (?, ?))', ['tutoría', 'tutoria']);
+
+        return DB::table(self::TABLE.' as solicitud')
+            ->where('solicitud.id_estudiante', $estudiante->getKey())
+            ->whereNull('solicitud.tipo')->whereNull('solicitud.clave_envio')
+            ->leftJoinLateral($evidencia, 'evidencia')
+            ->leftJoin('core.periodo_academico as periodo', 'periodo.id_periodo', '=', 'evidencia.id_periodo')
+            ->orderByDesc('solicitud.solicitada_en')->orderByDesc('solicitud.id_solicitud')
+            ->paginate(10, ['solicitud.asunto', 'solicitud.solicitada_en', 'periodo.codigo as periodo_codigo'], 'historial')
+            ->withQueryString();
+    }
+
+    public function constancia(User $user, int $persona, int $solicitud): ?array
+    {
+        $perfil = Estudiante::query()->where('id_persona', $persona)
+            ->whereExists(DB::table(self::TABLE.' as solicitud')
+                ->whereColumn('solicitud.id_estudiante', 'core.estudiante.id_estudiante')
+                ->where('solicitud.id_solicitud', $solicitud)->where('solicitud.tipo', 'Tutoria'))
+            ->with('persona:id_persona,nombres,apellido_paterno,apellido_materno')
+            ->first(['id_estudiante', 'id_persona', 'codigo_universitario', 'id_escuela']);
+        if ($perfil === null) {
+            return null;
+        }
+
+        $atencion = $this->visibles($user, $persona, $perfil)
+            ->where('solicitud.id_solicitud', $solicitud)->where('solicitud.estado', 'Atendida')
+            ->whereNotNull('cita.fecha_hora')->first();
+        if ($atencion === null) {
+            return null;
+        }
+
+        $escuela = DB::table('core.escuela_profesional')->where('id_escuela', $perfil->id_escuela)->value('nombre');
+        $tutor = Persona::query()->find($atencion->id_persona_tutor, ['nombres', 'apellido_paterno', 'apellido_materno']);
+
+        return compact('perfil', 'atencion', 'escuela', 'tutor');
+    }
+
     public function registrar(User $user, int $persona, int $estudiante, array $datos): void
     {
         DB::transaction(function () use ($user, $persona, $estudiante, $datos): void {
             $perfil = Estudiante::query()->where('id_persona', $persona)->lockForUpdate()->findOrFail($estudiante);
-            abort_unless($this->policy->puedeSolicitar($user, $persona, $perfil), 403);
+            throw_unless($this->policy->puedeSolicitar($user, $persona, $perfil), AuthorizationException::class);
 
             $claveEnvio = $datos['clave_envio'];
-            $anterior = DB::table(self::TABLE)
+            $anterior = SolicitudEstudiante::query()
                 ->where('id_estudiante', $estudiante)
                 ->where('clave_envio', $claveEnvio)
                 ->first(['tipo', 'id_periodo', 'descripcion']);
@@ -163,7 +195,7 @@ final class SolicitudTutoriaService
                 throw ValidationException::withMessages(['id_periodo' => 'Selecciona un período activo.']);
             }
 
-            DB::table(self::TABLE)->insert([
+            SolicitudEstudiante::query()->create([
                 'id_estudiante' => $estudiante,
                 'id_periodo' => $datos['id_periodo'],
                 'tipo' => 'Tutoria',
@@ -181,7 +213,7 @@ final class SolicitudTutoriaService
         DB::transaction(function () use ($user, $persona, $estudiante, $solicitudId, $datos): void {
             self::bloquearAgenda();
             $perfil = Estudiante::query()->where('id_persona', $persona)->sharedLock()->findOrFail($estudiante);
-            abort_unless($this->policy->puedeSolicitar($user, $persona, $perfil), 403);
+            throw_unless($this->policy->puedeSolicitar($user, $persona, $perfil), AuthorizationException::class);
             $solicitud = $this->solicitudBloqueada($estudiante, $solicitudId);
             $this->comprobarVersion($solicitud, $datos);
 
@@ -239,7 +271,7 @@ final class SolicitudTutoriaService
                     ->orderByDesc('id_atencion')
                     ->lockForUpdate()
                     ->first();
-                abort_if($cita === null, 404);
+                throw_if($cita === null, ModelNotFoundException::class);
             }
 
             $estado = match ($accion) {
@@ -270,7 +302,7 @@ final class SolicitudTutoriaService
     {
         $solicitud = $this->solicitudBloqueada($estudiante, $solicitudId);
         $perfil = Estudiante::query()->where('estado', 'Activo')->sharedLock()->findOrFail($estudiante);
-        abort_if((int) $perfil->id_persona === $persona, 404);
+        throw_if((int) $perfil->id_persona === $persona, ModelNotFoundException::class);
 
         $asignacion = $this->policy->asignacionesVigentes($persona)
             ->where('asignacion.id_estudiante', $estudiante)
@@ -278,7 +310,7 @@ final class SolicitudTutoriaService
             ->select('asignacion.id_asignacion', 'asignacion.id_docente')
             ->sharedLock()
             ->first();
-        abort_if($asignacion === null, 404);
+        throw_if($asignacion === null, ModelNotFoundException::class);
 
         return [$solicitud, $perfil, $asignacion];
     }
@@ -291,7 +323,7 @@ final class SolicitudTutoriaService
             ->where('tipo', 'Tutoria')
             ->lockForUpdate()
             ->first();
-        abort_if($solicitud === null, 404);
+        throw_if($solicitud === null, ModelNotFoundException::class);
 
         return $solicitud;
     }

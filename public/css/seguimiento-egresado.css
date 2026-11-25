@@ -15,8 +15,9 @@
   --sg-danger: #a11d12;
   --sg-success: #0d7a50;
   --sg-warning: #8a3f06;
-  --sg-font: "Fira Sans", "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --sg-font-code: "Fira Code", ui-monospace, Consolas, monospace;
+  --sg-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --sg-font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sg-font-code: var(--sg-font);
   --sg-success-soft: #e3f3ea;
   --sg-warning-soft: #fcefdf;
   --sg-danger-soft: #fde9e7;
@@ -48,13 +49,17 @@
   background: var(--sg-bg);
   color: var(--sg-text);
   font-family: var(--sg-font);
-  font-size: var(--sg-text-base);
-  line-height: 1.55;
+  font-size: 14.5px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 .sg *, .sg *::before, .sg *::after { box-sizing: border-box; }
 .sg a { color: inherit; text-decoration: none; }
 .sg button, .sg input, .sg select, .sg textarea { font: inherit; }
+.sg :is(h1, h2) { font-family: var(--sg-font-display); font-weight: 700; line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
+.sg h1 { font-size: 30px; }
+.sg h2 { font-size: 19px; }
+.sg :is(.sg-kpi-valor, [class*="kpi"] strong) { font-family: var(--sg-font-display); font-variant-numeric: tabular-nums; }
 .sg :where(a, button, input, select, textarea, summary):focus-visible { outline: 3px solid var(--sg-focus); outline-offset: 3px; }
 .sg :where(a, button) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .sg [hidden] { display: none !important; }
@@ -65,7 +70,7 @@
 .sg-brand { display: flex; align-items: flex-start; gap: 12px; padding: 0 8px; }
 .sg-brand-mark { width: 48px; height: 48px; flex: none; object-fit: contain; }
 .sg-brand-copy { min-width: 0; }
-.sg-brand strong { display: block; font-size: 18px; font-weight: 600; line-height: 1.3; text-wrap: balance; }
+.sg-brand strong { display: block; font-family: var(--sg-font-display); font-size: 16px; font-weight: 700; line-height: 1.3; text-wrap: balance; }
 .sg-brand small { display: block; margin-top: 10px; color: var(--sg-sidebar-muted); font-size: 12px; line-height: 1.5; }
 .sg-nav { display: grid; gap: 4px; }
 .sg .sg-nav-link { position: relative; display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: var(--sg-radius-sm); color: var(--sg-sidebar-muted); font-size: 14px; line-height: 1.5; transition: background-color .15s, color .15s; }

@@ -3,14 +3,14 @@
 namespace App\Modules\SeguimientoEstudiante\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Modules\SeguimientoEstudiante\Requests\GuardarLoteSecretariaRequest;
-use App\Modules\SeguimientoEstudiante\Requests\PrevalidarRecepcionRequest;
+use App\Modules\SeguimientoEstudiante\Requests\RecepcionSecretariaRequest;
 use App\Modules\SeguimientoEstudiante\Services\Secretaria\LotesSecretaria;
 use App\Modules\SeguimientoEstudiante\Services\Secretaria\PrevalidarRecepcion;
 use App\Modules\SeguimientoEstudiante\Services\SeguimientoEstudianteService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class RecepcionSecretariaController extends Controller
 {
@@ -21,9 +21,21 @@ final class RecepcionSecretariaController extends Controller
         return view('modules.seguimiento-estudiante.recepcion-secretaria');
     }
 
-    public function prevalidar(PrevalidarRecepcionRequest $request, SeguimientoEstudianteService $seguimiento, PrevalidarRecepcion $servicio): View
+    public function plantilla(Request $request, SeguimientoEstudianteService $seguimiento, PrevalidarRecepcion $servicio, string $tipo): StreamedResponse
     {
         $seguimiento->personaVinculada($request->user());
+        $campos = $servicio->encabezados($tipo);
+
+        return response()->streamDownload(static function () use ($campos): void {
+            $salida = fopen('php://output', 'w');
+            fwrite($salida, "\xEF\xBB\xBF");
+            fputcsv($salida, $campos, ',', '"', '');
+            fclose($salida);
+        }, 'plantilla-'.$tipo.'.csv', ['Content-Type' => 'text/csv; charset=UTF-8', 'Cache-Control' => 'private, no-store']);
+    }
+
+    public function prevalidar(RecepcionSecretariaRequest $request, PrevalidarRecepcion $servicio): View
+    {
         $datos = $request->validated();
 
         $resultado = $servicio->revisar($datos['tipo'], $datos['archivo']->get());
@@ -41,9 +53,9 @@ final class RecepcionSecretariaController extends Controller
         return view('modules.seguimiento-estudiante.lotes-secretaria', $lotes->consultar($persona, $id, $version));
     }
 
-    public function guardarLote(GuardarLoteSecretariaRequest $request, SeguimientoEstudianteService $seguimiento, LotesSecretaria $lotes): RedirectResponse
+    public function guardarLote(RecepcionSecretariaRequest $request, LotesSecretaria $lotes): RedirectResponse
     {
-        $persona = $seguimiento->personaVinculada($request->user());
+        $persona = $request->persona();
         $datos = $request->validated();
         [$escuela, $periodo] = explode('-', $datos['ambito']);
         $datos['id_escuela'] = $this->id($escuela);

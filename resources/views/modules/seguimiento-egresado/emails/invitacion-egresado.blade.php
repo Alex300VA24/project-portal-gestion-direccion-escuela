@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es">
-<body style="margin:0;padding:24px;background:#f5f5f0;font-family:Arial,Helvetica,sans-serif;color:#15233d;">
+<body style="margin:0;padding:24px;background:#f5f5f0;font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#15233d;">
   <div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #dde1da;border-radius:8px;overflow:hidden;">
     <div style="background:#172554;color:#ffffff;padding:16px 24px;">
       <strong style="font-size:16px;">Seguimiento al Egresado</strong><br>

@@ -1,6 +1,8 @@
 @import './portal.css';
 @import './site.css';
 @import './investigacion-formativa.css';
+@import './bienestar.css';
+@import './typography.css';
 
 @tailwind base;
 @tailwind components;

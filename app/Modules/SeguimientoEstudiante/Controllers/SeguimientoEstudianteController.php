@@ -4,10 +4,10 @@ namespace App\Modules\SeguimientoEstudiante\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\SeguimientoEstudiante\Policies\ExpedientePolicy;
+use App\Modules\SeguimientoEstudiante\Requests\CambioCitaTutoriaRequest;
 use App\Modules\SeguimientoEstudiante\Requests\ResolverCitaTutoriaRequest;
-use App\Modules\SeguimientoEstudiante\Requests\SolicitarCambioTutoriaRequest;
 use App\Modules\SeguimientoEstudiante\Requests\SolicitudTutoriaRequest;
-use App\Modules\SeguimientoEstudiante\Services\DocumentoPdf;
+use App\Modules\SeguimientoEstudiante\Responses\DescargaPdf;
 use App\Modules\SeguimientoEstudiante\Services\EvidenciaExpedienteService;
 use App\Modules\SeguimientoEstudiante\Services\Nivelacion\IngresoNivelacionService;
 use App\Modules\SeguimientoEstudiante\Services\SeguimientoEstudianteService;
@@ -27,17 +27,6 @@ final class SeguimientoEstudianteController extends Controller
         private readonly SolicitudTutoriaService $solicitudes,
     ) {}
 
-    public function index(Request $request): View
-    {
-        $persona = $this->service->personaVinculada($request->user());
-        $estudiantes = $this->policy->visibles($request->user(), $persona)
-            ->with('persona:id_persona,nombres,apellido_paterno,apellido_materno')
-            ->orderBy('codigo_universitario')
-            ->paginate(25, ['id_estudiante', 'id_persona', 'codigo_universitario']);
-
-        return view('modules.seguimiento-estudiante.index', compact('estudiantes'));
-    }
-
     public function expediente(Request $request, EvidenciaExpedienteService $evidencia, string $estudiante): View
     {
         $persona = $this->service->personaVinculada($request->user());
@@ -55,7 +44,8 @@ final class SeguimientoEstudianteController extends Controller
         $solicitudes = $this->solicitudes->visibles($request->user(), $persona, $perfil)
             ->orderByDesc('solicitud.solicitada_en')
             ->orderByDesc('solicitud.id_solicitud')
-            ->paginate(15);
+            ->paginate(15)->withQueryString();
+        $historicas = $this->solicitudes->historicas($persona, $perfil);
         $puedeProgramar = (int) $perfil->id_persona !== $persona
             && $perfil->estado === 'Activo'
             && $request->user()->can('seguimiento-estudiante.tutoria.programar');
@@ -63,7 +53,7 @@ final class SeguimientoEstudianteController extends Controller
 
         $registros = $evidencia->consultar($request->user(), $persona, $perfil);
 
-        return view('modules.seguimiento-estudiante.expediente', $registros + compact('perfil', 'puedeSolicitar', 'periodos', 'solicitudes', 'claveEnvio', 'puedeProgramar', 'persona'));
+        return view('modules.seguimiento-estudiante.expediente', $registros + compact('perfil', 'puedeSolicitar', 'periodos', 'solicitudes', 'historicas', 'claveEnvio', 'puedeProgramar', 'persona'));
     }
 
     public function solicitarTutoria(SolicitudTutoriaRequest $request, string $estudiante): RedirectResponse
@@ -80,7 +70,7 @@ final class SeguimientoEstudianteController extends Controller
 
     public function programarTutoria(ResolverCitaTutoriaRequest $request, string $estudiante, string $solicitud, string $accion = 'programar'): RedirectResponse
     {
-        $persona = $this->service->personaVinculada($request->user());
+        $persona = $request->persona();
         $id = filter_var($estudiante, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         $idSolicitud = filter_var($solicitud, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         abort_if($id === false || $idSolicitud === false, 404);
@@ -102,9 +92,9 @@ final class SeguimientoEstudianteController extends Controller
         return redirect()->route('seguimiento-estudiante.expediente', $id)->with('status', $mensaje);
     }
 
-    public function solicitarCambioTutoria(SolicitarCambioTutoriaRequest $request, string $estudiante, string $solicitud): RedirectResponse
+    public function solicitarCambioTutoria(CambioCitaTutoriaRequest $request, string $estudiante, string $solicitud): RedirectResponse
     {
-        $persona = $this->service->personaVinculada($request->user());
+        $persona = $request->persona();
         $id = filter_var($estudiante, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         $idSolicitud = filter_var($solicitud, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         abort_if($id === false || $idSolicitud === false, 404);
@@ -116,14 +106,15 @@ final class SeguimientoEstudianteController extends Controller
             ->with('status', 'Petición de cambio enviada al tutor.');
     }
 
-    public function constanciaTutoria(Request $request, DocumentoPdf $pdf, string $solicitud): Response
+    public function constanciaTutoria(Request $request, DescargaPdf $pdf, string $solicitud): Response
     {
         $persona = $this->service->personaVinculada($request->user());
         $id = filter_var($solicitud, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         abort_if($id === false, 404);
-        $datos = $this->solicitudes->datosConstancia($request->user(), $persona, $id);
+        $datos = $this->solicitudes->constancia($request->user(), $persona, $id);
+        abort_if($datos === null, 404);
 
-        return $pdf->descargar('modules.seguimiento-estudiante.tutoria.constancia-pdf', $datos, 'constancia-tutoria.pdf');
+        return $pdf->generar('modules.seguimiento-estudiante.tutoria.constancia-pdf', $datos, 'constancia-tutoria.pdf');
     }
 
     public function ingresoNivelacion(Request $request, IngresoNivelacionService $nivelacion, ?string $estudiante = null): View

@@ -2,6 +2,9 @@
 
 namespace App\Modules\Bienestar\Database\Seeders;
 
+use App\Models\User;
+use App\Modules\Bienestar\Services\RiesgoAcademicoService;
+use App\Modules\Bienestar\Support\BienestarPermissions;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -28,6 +31,9 @@ final class BienestarSeeder extends Seeder
         'director_escuela' => ['bienestar.view'],
         'alumno' => ['bienestar.view'],
     ];
+
+    /** Rol del personal de Bienestar; las cuentas de los especialistas lo reciben. */
+    private const ROL_PERSONAL = BienestarPermissions::ROL_BIENESTAR;
 
     private const ESPECIALIDADES = ['Psicología', 'Trabajo social', 'Medicina general', 'Nutrición'];
 
@@ -73,13 +79,20 @@ final class BienestarSeeder extends Seeder
         $this->estudiantes();
         $this->solicitudes();
         $this->casos();
+        $alertas = $this->alertas();
 
-        $this->command?->info('Bienestar: permisos, catálogos, 3 especialistas con horario, perfiles socioeconómicos, solicitudes de apoyo y 4 casos con citas y derivaciones.');
+        $this->command?->info("Bienestar: permisos, catálogos, 3 especialistas con cuenta y horario, perfiles socioeconómicos, trámites con requisitos, solicitudes en todos sus estados, {$alertas} alertas de riesgo detectadas en la matrícula de 2026-II y 4 casos con citas y derivaciones.");
     }
 
     private function permisos(): void
     {
         app(PermissionRegistrar::class)->forgetCachedPermissions();
+        foreach (BienestarPermissions::ALL as $permiso) {
+            Permission::findOrCreate($permiso, 'web');
+        }
+        foreach (BienestarPermissions::ROLE_PERMISSIONS as $rol => $permisos) {
+            Role::findOrCreate($rol, 'web')->givePermissionTo($permisos);
+        }
         foreach (self::PERMISOS as $rol => $permisos) {
             foreach ($permisos as $permiso) {
                 Permission::findOrCreate($permiso, 'web');
@@ -121,6 +134,9 @@ final class BienestarSeeder extends Seeder
                 'id_persona' => $persona, 'contrasena_hash' => Hash::make('Portal2026!'), 'estado' => 'Activo', 'debe_cambiar_contrasena' => false,
             ]);
             $usuario = (int) DB::table('seguridad.usuario')->where('correo_institucional', $correo)->value('id_usuario');
+            $cuenta = User::query()->updateOrCreate(['email' => $correo], ['name' => "{$nombres} {$paterno}", 'password' => Hash::make('Portal2026!')]);
+            $cuenta->forceFill(['email_verified_at' => $cuenta->email_verified_at ?? now()])->save();
+            $cuenta->assignRole(Role::findOrCreate(self::ROL_PERSONAL, 'web'));
             DB::table('bienestar.especialista')->updateOrInsert(['id_usuario' => $usuario], [
                 'id_especialidad' => DB::table('bienestar.especialidad')->where('nombre', $especialidad)->value('id_especialidad'),
                 'registro_profesional' => $registro, 'activo' => true,
@@ -166,22 +182,85 @@ final class BienestarSeeder extends Seeder
         }
     }
 
-    /** Solicitudes de apoyo en los tres estados: pendiente, aprobada y rechazada. */
+    /** Trámites del catálogo con sus requisitos documentales. */
+    private const TRAMITES = [
+        'Beca de comedor universitario' => ['Bienestar Universitario', 5, [['Copia del DNI', 'pdf,jpg,png'], ['Constancia de matrícula', 'pdf'], ['Declaración jurada de ingresos', 'pdf']]],
+        'Exoneración de pago de derechos académicos' => ['Oficina de Servicio Social', 10, [['Copia del DNI', 'pdf,jpg,png'], ['Ficha socioeconómica firmada', 'pdf']]],
+        'Apoyo con materiales de estudio' => ['Bienestar Universitario', 7, [['Constancia de matrícula', 'pdf']]],
+    ];
+
+    /** Solicitudes de apoyo en cada estado del trámite: enviada, recibida, observada, remitida, aprobada y rechazada. */
     private function solicitudes(): void
     {
+        $secretaria = $this->usuario('secretaria@portal.local');
         $evaluador = $this->especialista('trabajo.social@portal.local');
+        $tipos = [];
+        foreach (self::TRAMITES as $nombre => [$unidad, $plazo, $requisitos]) {
+            DB::table('bienestar.tipo_solicitud')->updateOrInsert(['nombre' => $nombre], [
+                'descripcion' => "Trámite de {$unidad}.", 'unidad_responsable' => $unidad, 'plazo_dias_habiles' => $plazo,
+                'base_normativa_fuente' => 'Reglamento de Bienestar Universitario', 'estado_verificacion' => 'verificado', 'activo' => true,
+            ]);
+            $tipo = (int) DB::table('bienestar.tipo_solicitud')->where('nombre', $nombre)->value('id_tipo_solicitud');
+            $tipos[$nombre] = $tipo;
+            foreach ($requisitos as $orden => [$requisito, $formatos]) {
+                DB::table('bienestar.tipo_solicitud_requisito')->updateOrInsert(['id_tipo_solicitud' => $tipo, 'nombre' => $requisito], [
+                    'descripcion' => "Adjunta {$requisito}.", 'es_obligatorio' => true, 'formatos_permitidos' => $formatos, 'tamano_maximo_mb' => 5, 'orden' => $orden + 1,
+                ]);
+            }
+        }
+
+        $beca = 'Beca de comedor universitario';
+        $exoneracion = 'Exoneración de pago de derechos académicos';
+        $materiales = 'Apoyo con materiales de estudio';
+        // código, beneficio, trámite, motivo, estado, solicitada, resuelta, observación de la secretaría, dictamen
         $casos = [
-            ['2026010001', 'Beca de alimentación', 'Mis padres redujeron sus ingresos este año.', 'Pendiente', '2026-11-10 09:00:00-05', null],
-            ['2026010005', 'Beca de movilidad', 'Vivo a una hora de la universidad y el pasaje es una carga.', 'Aprobada', '2026-09-20 10:00:00-05', '2026-09-30 12:00:00-05'],
-            ['2026010009', 'Exoneración de pensión', 'Trabajo medio tiempo para pagar mis estudios.', 'Aprobada', '2026-09-22 11:30:00-05', '2026-10-02 15:00:00-05'],
-            ['2026010003', 'Apoyo de materiales', 'Necesito libros para los cursos de matemática.', 'Rechazada', '2026-10-01 08:15:00-05', '2026-10-08 10:00:00-05'],
+            ['2026010001', 'Beca de alimentación', $beca, 'Mis padres redujeron sus ingresos este año.', 'enviada', '2026-11-20 09:00:00-05', null, null, null],
+            ['2026010002', 'Apoyo de materiales', $materiales, 'Necesito libros de cálculo para este ciclo.', 'recibida', '2026-11-18 10:30:00-05', null, null, null],
+            ['2026010004', 'Exoneración de pensión', $exoneracion, 'Mi familia atraviesa dificultades económicas.', 'observada', '2026-11-12 08:45:00-05', null, 'Falta la ficha socioeconómica firmada.', null],
+            ['2026010011', 'Beca de movilidad', $beca, 'El pasaje diario me cuesta más de lo que puedo pagar.', 'remitida', '2026-11-05 12:00:00-05', null, null, null],
+            ['2026010005', 'Beca de movilidad', $beca, 'Vivo a una hora de la universidad y el pasaje es una carga.', 'aprobada', '2026-09-20 10:00:00-05', '2026-09-30 12:00:00-05', null, 'Cumple los requisitos del trámite.'],
+            ['2026010009', 'Exoneración de pensión', $exoneracion, 'Trabajo medio tiempo para pagar mis estudios.', 'aprobada', '2026-09-22 11:30:00-05', '2026-10-02 15:00:00-05', null, 'La ficha socioeconómica acredita la necesidad.'],
+            ['2026010003', 'Apoyo de materiales', $materiales, 'Necesito libros para los cursos de matemática.', 'rechazada', '2026-10-01 08:15:00-05', '2026-10-08 10:00:00-05', null, 'El estudiante ya recibió este apoyo en el semestre.'],
         ];
-        foreach ($casos as [$codigo, $beneficio, $motivo, $estado, $solicitada, $resuelta]) {
+        $flujo = [
+            'enviada' => ['enviada'], 'recibida' => ['enviada', 'recibida'], 'observada' => ['enviada', 'recibida', 'observada'],
+            'remitida' => ['enviada', 'recibida', 'remitida'], 'aprobada' => ['enviada', 'recibida', 'remitida', 'aprobada'], 'rechazada' => ['enviada', 'recibida', 'remitida', 'rechazada'],
+        ];
+
+        foreach ($casos as [$codigo, $beneficio, $tramite, $motivo, $estado, $solicitada, $resuelta, $observacion, $dictamen]) {
+            $revisada = in_array($estado, ['recibida', 'observada', 'remitida', 'aprobada', 'rechazada'], true);
+            $remitida = in_array($estado, ['remitida', 'aprobada', 'rechazada'], true);
             DB::table('bienestar.solicitud_apoyo')->updateOrInsert(
                 ['id_estudiante' => $this->estudiante($codigo), 'id_beneficio' => DB::table('bienestar.beneficio')->where('nombre', $beneficio)->value('id_beneficio'), 'solicitada_en' => $solicitada],
-                ['motivo' => $motivo, 'estado' => $estado, 'resuelta_en' => $resuelta, 'evaluado_por' => $resuelta === null ? null : $evaluador],
+                [
+                    'motivo' => $motivo, 'estado' => $estado, 'resuelta_en' => $resuelta, 'evaluado_por' => $resuelta === null ? null : $evaluador,
+                    'id_tipo_solicitud' => $tipos[$tramite], 'folio_externo_confirmado' => $remitida,
+                    'revisado_por_secretaria' => $revisada ? $secretaria : null, 'fecha_revision_secretaria' => $revisada ? CarbonImmutable::parse($solicitada)->addDay() : null,
+                    'fecha_remision_bienestar' => $remitida ? CarbonImmutable::parse($solicitada)->addDays(2) : null,
+                    'observacion_general_secretaria' => $observacion, 'observacion_dictamen' => $dictamen,
+                ],
             );
+            $solicitud = (int) DB::table('bienestar.solicitud_apoyo')->where('id_estudiante', $this->estudiante($codigo))->where('solicitada_en', $solicitada)->value('id_solicitud');
+            $anterior = null;
+            foreach ($flujo[$estado] as $paso => $nuevo) {
+                DB::table('bienestar.solicitud_historial')->updateOrInsert(['id_solicitud' => $solicitud, 'estado_nuevo' => $nuevo], [
+                    'estado_anterior' => $anterior, 'cambiado_por' => $paso === 0 ? null : $secretaria, 'cambiado_en' => CarbonImmutable::parse($solicitada)->addDays($paso),
+                ]);
+                $anterior = $nuevo;
+            }
         }
+    }
+
+    /** Detecta el riesgo académico del período activo con los datos reales de la matrícula. */
+    private function alertas(): int
+    {
+        $periodo = (string) DB::table('core.periodo_academico')->whereRaw("upper(estado) in ('ACTIVO', 'EN_CURSO')")->orderByDesc('fecha_inicio')->value('codigo');
+        if ($periodo === '') {
+            return 0;
+        }
+        app(RiesgoAcademicoService::class)->detectarYActualizarAlertas($periodo);
+
+        return (int) DB::table('bienestar.alerta_riesgo')->where('periodo', $periodo)->count();
     }
 
     /** Casos en distinto estado, con citas, derivaciones e historial de cambios. */

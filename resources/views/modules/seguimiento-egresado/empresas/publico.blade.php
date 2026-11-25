@@ -7,8 +7,6 @@
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light">
   <title>@yield('title', 'Encuesta empresarial') · Universidad Nacional de Trujillo</title>
-  <link rel="preconnect" href="https://fonts.bunny.net">
-  <link href="https://fonts.bunny.net/css?family=fira-code:500,600|fira-sans:400,500,600,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ asset('css/seguimiento-egresado.css') }}">
   <style>
     .sg .sg-input:focus-visible, .sg .sg-select:focus-visible, .sg .sg-textarea:focus-visible { outline-offset: 0; border-color: var(--sg-focus); }

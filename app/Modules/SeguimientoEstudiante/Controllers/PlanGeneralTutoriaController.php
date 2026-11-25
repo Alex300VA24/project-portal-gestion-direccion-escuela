@@ -3,8 +3,9 @@
 namespace App\Modules\SeguimientoEstudiante\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Modules\SeguimientoEstudiante\Requests\PublicarPlanGeneralRequest;
-use App\Modules\SeguimientoEstudiante\Requests\RetirarPlanGeneralRequest;
+use App\Modules\SeguimientoEstudiante\Exceptions\DocumentoNoDisponible;
+use App\Modules\SeguimientoEstudiante\Requests\PlanGeneralTutoriaRequest;
+use App\Modules\SeguimientoEstudiante\Responses\DescargaPdf;
 use App\Modules\SeguimientoEstudiante\Services\SeguimientoEstudianteService;
 use App\Modules\SeguimientoEstudiante\Services\Tutoria\AsignacionTutoriaService;
 use App\Modules\SeguimientoEstudiante\Services\Tutoria\PlanGeneralTutoriaService;
@@ -40,35 +41,39 @@ final class PlanGeneralTutoriaController extends Controller
         ]);
     }
 
-    public function publicar(PublicarPlanGeneralRequest $request, string $escuela, string $periodo): RedirectResponse
+    public function publicar(PlanGeneralTutoriaRequest $request, string $escuela, string $periodo): RedirectResponse
     {
-        $actor = $request->user();
-        $ambito = $this->ambito($request, $escuela, $periodo);
-        abort_unless($ambito->gestion, 404);
-        $datos = $request->validated();
-        $this->planes->publicar($this->seguimiento->personaVinculada($actor), $actor->getKey(), $ambito->id_escuela, $ambito->id_periodo, $datos);
+        try {
+            $this->planes->publicar(
+                $request->persona(), $request->user()->getKey(), (int) $escuela, (int) $periodo,
+                $request->safe()->except(['pdf']), $request->file('pdf')->getContent(),
+            );
+        } catch (DocumentoNoDisponible $error) {
+            abort(503, $error->getMessage());
+        }
 
         return redirect()->route('seguimiento-estudiante.plan-general.mostrar', [$escuela, $periodo])
             ->with('status', 'Plan general registrado con su evidencia de aprobación.');
     }
 
-    public function retirar(RetirarPlanGeneralRequest $request, string $escuela, string $periodo, string $documento): RedirectResponse
+    public function retirar(PlanGeneralTutoriaRequest $request, string $escuela, string $periodo, string $documento): RedirectResponse
     {
-        $actor = $request->user();
-        $ambito = $this->ambito($request, $escuela, $periodo);
-        abort_unless($ambito->gestion, 404);
-        $datos = $request->validated();
-        $this->planes->retirar($this->seguimiento->personaVinculada($actor), $actor->getKey(), $ambito->id_escuela, $ambito->id_periodo, $documento, $datos);
+        $this->planes->retirar(
+            $request->persona(), $request->user()->getKey(), (int) $escuela, (int) $periodo, $documento, $request->validated(),
+        );
 
         return redirect()->route('seguimiento-estudiante.plan-general.mostrar', [$escuela, $periodo])
             ->with('status', 'Publicación retirada. El PDF se conserva en el historial.');
     }
 
-    public function descargar(Request $request, string $escuela, string $periodo, string $documento): Response
+    public function descargar(Request $request, DescargaPdf $pdf, string $escuela, string $periodo, string $documento): Response
     {
         $ambito = $this->ambito($request, $escuela, $periodo);
+        $archivo = $this->planes->documento($ambito->id_escuela, $ambito->id_periodo, $documento);
+        abort_if($archivo === null, 404);
+        abort_if($archivo['contenido'] === null, 503, 'El PDF registrado no está disponible.');
 
-        return $this->planes->descargar($ambito->id_escuela, $ambito->id_periodo, $documento);
+        return $pdf->adjuntar($archivo['contenido'], 'F4-general-v'.$archivo['version'].'.pdf');
     }
 
     private function ambito(Request $request, string $escuela, string $periodo): object

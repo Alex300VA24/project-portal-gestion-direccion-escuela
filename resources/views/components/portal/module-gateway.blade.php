@@ -5,6 +5,8 @@
     'description',
     'href',
     'action',
+    'secondaryHref' => null,
+    'secondaryAction' => null,
 ])
 <!DOCTYPE html>
 <html lang="es">
@@ -14,8 +16,6 @@
     <meta name="theme-color" content="#17224d">
     <title>{{ $module }} · Portal Gestión Dirección</title>
     <link rel="icon" type="image/png" href="{{ asset('img/logo-informatica.png') }}">
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=fira-code:500,600|fira-sans:400,500,600,700,800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="quality-gateway-body">
@@ -39,6 +39,9 @@
                     <span>{{ $action }}</span>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                 </a>
+                @if ($secondaryHref && $secondaryAction)
+                    <a class="quality-gateway-secondary" href="{{ $secondaryHref }}">{{ $secondaryAction }}</a>
+                @endif
             </div>
 
             <dl class="quality-gateway-meta">

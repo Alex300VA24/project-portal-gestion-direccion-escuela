@@ -2,10 +2,14 @@
 
 namespace App\Modules\SeguimientoEstudiante\Services\Nivelacion;
 
+use App\Modules\SeguimientoEstudiante\Exceptions\CierreNivelacionPendiente;
+use App\Modules\SeguimientoEstudiante\Exceptions\DocumentoNoDisponible;
+use App\Shared\Models\Seguridad\Usuario;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\JoinClause;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -62,7 +66,7 @@ final class DocumentosNivelacionService
             'participante.estado as participacion', 'persona.nombres', 'persona.apellido_paterno', 'persona.apellido_materno',
             'estudiante.codigo_universitario as codigo',
         ]);
-        abort_if($registro === null, 404);
+        throw_if($registro === null, ModelNotFoundException::class);
 
         return $registro;
     }
@@ -145,11 +149,11 @@ final class DocumentosNivelacionService
             ->select('programa.*', 'periodo.codigo as periodo', 'escuela.nombre as escuela')
             ->selectRaw('EXISTS ('.$this->coordinacion($persona)->toSql().') as coordina', [$persona])
             ->first();
-        abort_if($programa === null, 404);
+        throw_if($programa === null, ModelNotFoundException::class);
 
         if ($tipo === 'informe') {
             $cierre = $this->cierre($programa);
-            abort_if($cierre === null, 409, 'El informe final requiere un cierre documental publicado.');
+            throw_if($cierre === null, CierreNivelacionPendiente::class, 'El informe final requiere un cierre documental publicado.');
 
             return compact('programa', 'cierre');
         }
@@ -189,7 +193,18 @@ final class DocumentosNivelacionService
             ->where('archivo.tipo_mime', 'application/pdf');
     }
 
-    public function materialEnGestion(int $persona, int $programa, int $archivo): Builder
+    public function rutaMaterialPublicado(int $persona, int $inscripcion, int $archivo): ?string
+    {
+        return $this->materiales($persona, [$inscripcion])
+            ->where('material.id_archivo', $archivo)->value('archivo.ruta_almacenamiento');
+    }
+
+    public function rutaMaterialEnGestion(int $persona, int $programa, int $archivo): ?string
+    {
+        return $this->materialEnGestion($persona, $programa, $archivo)->value('archivo.ruta_almacenamiento');
+    }
+
+    private function materialEnGestion(int $persona, int $programa, int $archivo): Builder
     {
         $ambito = $this->publicados()->whereExists($this->coordinacion($persona))
             ->whereColumn('programa.id_programa', 'material.id_programa');
@@ -205,15 +220,14 @@ final class DocumentosNivelacionService
             ->whereIn('id_archivo', $material);
         $cambio = (clone $destino)->whereNull('visible_desde', not: ! $visible)
             ->update(['visible_desde' => $visible ? $this->ahora() : null]);
-        abort_if($cambio === 0 && ! $destino->exists(), 404);
+        throw_if($cambio === 0 && ! $destino->exists(), ModelNotFoundException::class);
     }
 
-    public function adjuntar(int $persona, int $id, UploadedFile $archivo, string $titulo, bool $visible): void
+    public function adjuntar(int $persona, int $id, string $contenido, string $nombreOriginal, string $titulo, bool $visible): void
     {
         $programa = $this->publicados()->whereExists($this->coordinacion($persona))->where('programa.id_programa', $id);
-        abort_unless((clone $programa)->exists(), 404);
+        throw_unless((clone $programa)->exists(), ModelNotFoundException::class);
 
-        $contenido = $archivo->get();
         if (! str_starts_with($contenido, '%PDF-')) {
             throw ValidationException::withMessages(['archivo' => 'Adjunta un archivo PDF válido.']);
         }
@@ -221,18 +235,18 @@ final class DocumentosNivelacionService
         $disco = Storage::disk('local');
 
         try {
-            DB::transaction(function () use ($programa, $persona, $id, $ruta, $archivo, $contenido, $titulo, $visible, $disco): void {
-                abort_if((clone $programa)->lock('for update of programa')->first(['programa.id_programa']) === null, 404);
-                $usuario = DB::table('seguridad.usuario')->where('id_persona', $persona)->where('estado', 'Activo')
+            DB::transaction(function () use ($programa, $persona, $id, $ruta, $nombreOriginal, $contenido, $titulo, $visible, $disco): void {
+                throw_if((clone $programa)->lock('for update of programa')->first(['programa.id_programa']) === null, ModelNotFoundException::class);
+                $usuario = Usuario::query()->where('id_persona', $persona)->where('estado', 'Activo')
                     ->sharedLock()->value('id_usuario');
-                abort_if($usuario === null, 403, 'La carga requiere una identidad activa en el registro institucional de archivos.');
+                throw_if($usuario === null, AuthorizationException::class, 'La carga requiere una identidad activa en el registro institucional de archivos.');
                 $modulo = DB::table('seguridad.modulo_sistema')->where('codigo', 'seguimiento_estudiante')->value('id_modulo');
-                abort_if($modulo === null, 503, 'No se encontró el módulo en el catálogo documental.');
+                throw_if($modulo === null, DocumentoNoDisponible::class, 'No se encontró el módulo en el catálogo documental.');
 
-                abort_unless($disco->put($ruta, $contenido, 'private'), 503, 'No se pudo guardar el material de Nivelación.');
+                throw_unless($disco->put($ruta, $contenido, 'private'), DocumentoNoDisponible::class, 'No se pudo guardar el material de Nivelación.');
                 $idArchivo = DB::table('comun.archivo')->insertGetId([
                     'id_modulo' => $modulo,
-                    'nombre_original' => mb_substr($archivo->getClientOriginalName(), 0, 255),
+                    'nombre_original' => mb_substr($nombreOriginal, 0, 255),
                     'ruta_almacenamiento' => $ruta,
                     'tipo_mime' => 'application/pdf',
                     'tamano_bytes' => strlen($contenido),
