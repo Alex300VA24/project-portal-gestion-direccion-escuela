@@ -16,7 +16,7 @@ final class DetectarEstudiantesRiesgoCommand extends Command
     {
         $periodo = (string) ($this->option('periodo')
             ?? $this->argument('periodo')
-            ?? DB::table('core.periodo_academico')->where('estado', 'ACTIVO')->value('codigo')
+            ?? DB::table('core.periodo_academico')->whereRaw("upper(estado) in ('ACTIVO', 'EN_CURSO')")->orderByDesc('fecha_inicio')->value('codigo')
             ?? '2026-I');
 
         $this->info("Ejecutando detección de riesgo académico para el periodo [{$periodo}]...");

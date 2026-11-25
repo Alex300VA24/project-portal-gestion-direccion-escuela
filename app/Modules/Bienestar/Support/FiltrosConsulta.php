@@ -33,7 +33,7 @@ final class FiltrosConsulta
     public static function periodoActivo(): string
     {
         return (string) (DB::table('core.periodo_academico')
-            ->where('estado', 'ACTIVO')
+            ->whereRaw("upper(estado) in ('ACTIVO', 'EN_CURSO')")
             ->orderByDesc('fecha_inicio')
             ->value('codigo') ?? '2026-I');
     }
