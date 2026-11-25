@@ -15,11 +15,11 @@ PostgreSQL 17 con un único catálogo (`portal_gestion_direccion`) dividido en e
 | Módulo | `investigacion_formativa` | 11 | Investigación Formativa |
 | Módulo | `seguimiento_estudiante` | 39 | Seguimiento al Estudiante |
 | Módulo | `calidad` | 12 | Calidad |
-| Módulo | `gestion_horarios` | 15 | Gestión de Horarios |
+| Módulo | `gestion_horarios` | 21 | Gestión de Horarios |
 | Módulo | `cotecu` | 11 | COTECU |
 | Módulo | `gestion_practicas` | 11 | Gestión de Prácticas |
 | Módulo | `tesis` | 22 | Tesis y Proyecto de Tesis |
-| Módulo | `gestion_matriculas` | 9 | Matricular no Regular (más la vista `v_historial_academico`) |
+| Módulo | `gestion_matriculas` | 12 | Matricular no Regular (más la vista `v_historial_academico`) |
 | Módulo | `seguimiento_egresado` | 45 | Seguimiento al Egresado (más 10 vistas de indicadores) |
 
 `config/modules.php` es el inventario oficial de módulos y esquemas. La tabla `seguridad.modulo_sistema` se siembra con los 11 módulos.
@@ -52,11 +52,11 @@ PostgreSQL 17 con un único catálogo (`portal_gestion_direccion`) dividido en e
 | `investigacion_formativa` | criterio, entrega, entregable, evaluacion, evaluacion_criterio, grupo, grupo_estudiante, observacion, proyecto, rubrica, tipo_producto |
 | `seguimiento_estudiante` | alerta_sat, atencion, atencion_compromiso, atencion_derivacion, atencion_evento, atencion_evidencia, atencion_motivo, atencion_participante, atencion_sesion_revision, brecha_ingreso, consejeria_ambito, consejeria_registro, coordinacion_ambito, dimension_brecha, expediente, identidad_cuenta, motivo_atencion, nivelacion_asistencia, nivelacion_calificacion, nivelacion_criterio_evaluacion, nivelacion_grupo, nivelacion_material, nivelacion_participante, nivelacion_sesion, operacion, parametro_sat, perfil_ingreso, programa_nivelacion, recepcion_lote, recepcion_revision, secretaria_ambito, situacion_academica, solicitud_cambio_cita, solicitud_estudiante, tipo_atencion, tutor_asignacion, tutor_habilitado, tutoria_aviso, tutoria_revision_pendiente |
 | `calidad` | accion_mejora, comite_calidad_miembro, dimension_acreditacion, estandar, evidencia, indicador, indicador_estandar, medicion_indicador, meta_indicador, modelo_acreditacion, plan_mejora, proceso |
-| `gestion_horarios` | actividad_academica, ambiente_bloqueo, apertura_repeticion, asignacion_docente, bloque_horario, conflicto_horario, declaracion_disponibilidad, detalle_horario, detalle_restriccion, disponibilidad_docente, horario, horario_revision, oferta_curso, restriccion, validacion_horario |
+| `gestion_horarios` | actividad_academica, ajuste_demanda, ambiente_bloqueo, apertura_repeticion, asignacion_docente, bloque_horario, conflicto_horario, consolidacion_vacantes, declaracion_disponibilidad, demanda_curso, demanda_instantanea, detalle_horario, detalle_restriccion, disponibilidad_docente, horario, horario_revision, oferta_curso, oferta_seccion, restriccion, revision_oferta_pendiente, validacion_horario |
 | `cotecu` | documentos_oficiales, lista_cotejo_items, lista_cotejo_silabos_items, listas_cotejo, listas_cotejo_silabos, planes_curriculares, resultados_items, resultados_silabos_items, revisiones_plan_curricular, revisiones_silabo, silabos |
 | `gestion_practicas` | convocatoria, criterio_evaluacion, documento_practica, empresa_usuario, evaluacion, evaluacion_criterio, observacion_convocatoria, observacion_practica, postulacion, practica, seguimiento |
 | `tesis` | acta, actividad_cronograma, asesor_proyecto, colaborador, criterio_rubrica, detalle_evaluacion, entrega, historial_estado, jurado_proyecto, observacion, partida_presupuesto, proyecto_estudiante, proyecto_tesis, recurso, reporte_similitud, resolucion, resultado_jurado, revision, rubrica, solicitud, sustentacion, tipo_solicitud |
-| `gestion_matriculas` | acta_notas, asistencia, componente_evaluacion, cronograma_matricula, limite_creditos, matricula, matricula_detalle, nota, reserva_matricula |
+| `gestion_matriculas` | acta_notas, alerta_descartada, asistencia, bitacora_caso, caso_no_regular, componente_evaluacion, cronograma_matricula, limite_creditos, matricula, matricula_detalle, nota, reserva_matricula |
 | `seguimiento_egresado` | 45 tablas: catálogos `cat_*`, campañas, cohortes, egresado, contacto con historial, invitaciones, formación posterior, medición laboral, competencias, objetivos educacionales, satisfacción, importación de padrón, planes de acción, reportes e indicadores. Más 10 vistas `vw_*` (indicadores I1 a I6, cobertura e historial) |
 
 ## 4. Funciones, triggers y vistas
