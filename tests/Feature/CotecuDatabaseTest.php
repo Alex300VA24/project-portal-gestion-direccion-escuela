@@ -23,7 +23,7 @@ final class CotecuDatabaseTest extends TestCase
         }
     }
 
-    public function test_cotecu_contains_the_ten_expected_domain_tables(): void
+    public function test_cotecu_contains_the_eleven_expected_domain_tables(): void
     {
         $tables = DB::table('information_schema.tables')
             ->where('table_schema', 'cotecu')
@@ -33,6 +33,7 @@ final class CotecuDatabaseTest extends TestCase
             ->all();
 
         $this->assertSame([
+            'documentos_oficiales',
             'lista_cotejo_items',
             'lista_cotejo_silabos_items',
             'listas_cotejo',

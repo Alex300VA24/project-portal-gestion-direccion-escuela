@@ -9,9 +9,9 @@ final class ModularDatabaseStructureTest extends TestCase
 {
     private const EXPECTED_COUNTS = [
         'prematricula' => 10,
-        'gestion_matriculas' => 9,
-        'cotecu' => 10,
-        'gestion_horarios' => 15,
+        'gestion_matriculas' => 12,
+        'cotecu' => 11,
+        'gestion_horarios' => 21,
         'gestion_practicas' => 11,
         'calidad' => 24, // 12 originales + 12 de marcos, trazabilidad y auditoría
         'tesis' => 22,

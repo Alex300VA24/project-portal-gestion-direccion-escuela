@@ -15,6 +15,13 @@ final class ModularRouteTest extends TestCase
         $this->getJson(route('api.seguimiento-estudiante.index'))->assertUnauthorized();
     }
 
+    public function test_cotecu_requires_the_portal_session(): void
+    {
+        $this->get('/cotecu')->assertRedirect(route('login'));
+        $this->getJson('/api/cotecu')->assertUnauthorized();
+        $this->assertSame(url('/cotecu'), route('cotecu.index'));
+    }
+
     #[DataProvider('modules')]
     public function test_each_module_exposes_a_named_web_route(
         string $slug,
@@ -51,7 +58,6 @@ final class ModularRouteTest extends TestCase
             'bienestar' => ['bienestar', 'Bienestar', 'bienestar'],
             'calidad' => ['calidad', 'Calidad', 'calidad'],
             'gestion_horarios' => ['gestion-horarios', 'Gestión de Horarios', 'gestion_horarios'],
-            'cotecu' => ['cotecu', 'COTECU', 'cotecu'],
             'gestion_practicas' => ['gestion-practicas', 'Gestión de Prácticas', 'gestion_practicas'],
             'tesis' => ['tesis-proyecto-tesis', 'Tesis y Proyecto de Tesis', 'tesis'],
             'gestion_matriculas' => ['gestion-matriculas', 'Matricular no Regular', 'gestion_matriculas'],
