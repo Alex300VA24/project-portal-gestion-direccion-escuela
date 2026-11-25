@@ -14,7 +14,7 @@ BEGIN
             ('gestion_practicas', 11),
             ('calidad', 12),
             ('tesis', 22),
-            ('bienestar', 18),
+            ('bienestar', 25),
             ('investigacion_formativa', 27),
             ('seguimiento_estudiante', 38),
             ('seguimiento_egresado', 45),

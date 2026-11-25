@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Bienestar\Providers\BienestarServiceProvider;
 use App\Modules\InvestigacionFormativa\Providers\InvestigacionFormativaServiceProvider;
 use App\Providers\AppServiceProvider;
 use App\Providers\IntegracionHorariosServiceProvider;
@@ -10,4 +11,5 @@ return [
     ModulesServiceProvider::class,
     InvestigacionFormativaServiceProvider::class,
     IntegracionHorariosServiceProvider::class,
+    BienestarServiceProvider::class,
 ];
