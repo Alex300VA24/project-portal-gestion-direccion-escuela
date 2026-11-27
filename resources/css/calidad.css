@@ -1,0 +1,128 @@
+.calidad-module .institution-breadcrumb { font-size: .92rem; }
+
+html[data-theme="dark"] .calidad-module .institution-shell-main { --quality-navy: var(--ink); }
+
+.calidad-module .institution-page-header > div:first-child { min-inline-size: 0; overflow-wrap: anywhere; }
+.calidad-module .quality-period-form { flex-wrap: wrap; }
+.calidad-module .quality-period-form select { inline-size: 140px; }
+.calidad-module .quality-period { background: var(--success-bg); color: var(--success); }
+
+.calidad-module :is(.quality-panel, .quality-indicator-panel, .quality-repository, .quality-process-group, .q-chart-card, .quality-catalog) {
+    border-radius: var(--radius-panel);
+    box-shadow: none;
+}
+
+.calidad-module :is(.quality-repository, .quality-indicator-panel) > header:where(:not(.quality-panel-heading)) {
+    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+}
+
+.calidad-module :is(.quality-field input, .quality-field select, .quality-field textarea, .quality-review-form input,
+    .quality-review-form select, .quality-search input, .quality-select select, .quality-period-form select) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    border-color: var(--field);
+    border-radius: var(--radius-control);
+}
+
+.calidad-module :is(input, textarea)::placeholder { color: var(--muted); opacity: 1; }
+
+.calidad-module .quality-button { color: var(--on-green); }
+.calidad-module .quality-button:hover { background: var(--green-dark); filter: none; }
+.calidad-module .quality-table-wrap { position: relative; }
+.calidad-module :is(.quality-segment, .quality-frame-tabs) a[aria-current="page"] { background: var(--navy); border-color: var(--navy); color: var(--on-navy); }
+.calidad-module .quality-frame-tabs a[aria-current="page"] small { color: var(--on-navy-muted); }
+.calidad-module .quality-alert { background: var(--warning-bg); border-color: var(--warning); color: var(--warning); }
+.calidad-module .quality-flash.is-success { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+.calidad-module .quality-flash.is-danger { background: var(--danger-bg); border-color: var(--danger); color: var(--danger-ink); }
+.calidad-module .quality-status { max-inline-size: 100%; white-space: normal; }
+.calidad-module .quality-status.is-neutral { background: var(--control); color: var(--muted); }
+.calidad-module :is(.quality-status, .q-tile).is-success { background: var(--success-bg); color: var(--success); }
+.calidad-module :is(.quality-status, .q-tile).is-warning { background: var(--warning-bg); color: var(--warning); }
+.calidad-module :is(.quality-status, .q-tile).is-danger { background: var(--danger-bg); color: var(--danger-ink); }
+.calidad-module .q-tile { border-radius: var(--radius-control); }
+.calidad-module .q-detail-btn { min-block-size: 40px; border-color: var(--field); border-radius: var(--radius-control); }
+.calidad-module .q-detail-btn:hover { border-color: var(--green); }
+.calidad-module .q-detail .quality-icon-button { border-radius: var(--radius-control); }
+.calidad-module .q-detail { margin: auto; overflow: auto; box-shadow: none; }
+.calidad-module .q-detail-panel { padding: clamp(15px, 3vw, 22px); }
+.calidad-module .q-detail-body dl > div { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+.calidad-module .q-detail-body :is(dt, dd) { overflow-wrap: anywhere; }
+
+.calidad-home { display: grid; gap: 20px; }
+.calidad-home > .institution-page-header { margin-block-end: 0; }
+.calidad-notice--warning { background: var(--warning-bg); color: var(--warning); }
+.calidad-frameworks, .calidad-metrics, .calidad-followup { display: grid; gap: 14px; }
+.calidad-frameworks { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.calidad-metrics { grid-template-columns: repeat(auto-fit, minmax(min(100%, 238px), 1fr)); }
+.calidad-followup { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); align-items: start; }
+.calidad-frameworks .institution-frame-card { grid-template-rows: auto 1fr auto auto; min-inline-size: 0; }
+.calidad-frameworks .institution-card-top { gap: 8px; }
+.calidad-frameworks .institution-status { margin-inline-start: auto; }
+.calidad-home .institution-kpi-strip {
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    border: 0;
+    border-block: 1px solid var(--line-soft);
+    border-radius: 0;
+    background: var(--surface-alt);
+}
+
+.calidad-home .institution-kpi-strip > div { display: flex; flex-direction: column-reverse; justify-content: start; padding: 8px 10px; }
+.calidad-home .institution-kpi-strip dt { font-size: .84rem; overflow-wrap: anywhere; }
+.calidad-frameworks .institution-kpi-strip { margin-inline: -16px; }
+.calidad-frameworks .institution-actions { gap: 6px; }
+.calidad-frameworks .institution-actions > .q-detail-btn { margin-inline-start: auto; }
+.calidad-frameworks .institution-btn, .calidad-metric-panel .institution-btn { font-size: .88rem; }
+.calidad-metric-panel { display: flex; min-inline-size: 0; flex-direction: column; gap: 11px; padding: 14px 16px; }
+.calidad-metric-panel h2 { margin: 0; }
+.calidad-metric-panel footer { margin-block-start: auto; }
+.calidad-metric-panel .institution-empty { gap: 10px; }
+.calidad-metric-panel .institution-empty > div { flex: 1 1 82px; }
+.calidad-metric-panel .institution-empty-ring { inline-size: 60px; block-size: 60px; }
+.calidad-metric-panel .quality-plan-list { padding: 0; overflow-wrap: anywhere; }
+.calidad-metric-panel .q-donut { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 12px; }
+.calidad-metric-panel .q-donut svg { inline-size: 70px; }
+.calidad-coverage { display: grid; gap: 9px; }
+.calidad-coverage .institution-card-top { color: var(--muted); font-size: .89rem; }
+.calidad-coverage .institution-card-top > span:last-child { color: var(--ink); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.calidad-followup .quality-panel { margin-block-start: 0; min-inline-size: 0; }
+.calidad-followup .quality-panel-heading { padding: 14px 18px; }
+.calidad-followup .quality-indicator-row { grid-template-columns: minmax(0, 1fr) auto; overflow-wrap: anywhere; }
+.calidad-followup .quality-indicator-row > .quality-status { grid-column: 1 / -1; }
+.calidad-followup-action { padding: 12px 18px; }
+.calidad-normative-notices { grid-column: 1 / -1; }
+.calidad-normative-notices .quality-notice-list article { display: grid; grid-template-columns: minmax(105px, auto) minmax(0, 1fr) auto; align-items: center; }
+.calidad-normative-notices .quality-notice-list strong { overflow-wrap: anywhere; }
+
+.calidad-entry-brand, .calidad-entry-main { inline-size: min(calc(100% - 32px), 760px); margin-inline: auto; }
+.calidad-entry-brand { padding-block: 16px; }
+.calidad-entry-main { padding-block: clamp(28px, 7vw, 72px); }
+.calidad-entry-status { padding: 10px 14px; background: var(--success-bg); color: var(--success); }
+.calidad-entry-meta { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-block: 28px 0; color: var(--muted); }
+.calidad-entry-meta dt { font-size: .87rem; font-weight: 600; }
+.calidad-entry-meta dd { margin: 0; color: var(--ink); }
+
+html[data-contrast="alto"] .calidad-module :is(.institution-panel, .quality-panel, .quality-indicator-panel, .quality-repository, .quality-process-group, .q-detail) { border-width: 2px; }
+html[data-contrast="alto"] .calidad-module .institution-kpi-strip { border-inline-width: 0; }
+
+@media (max-width: 1020px) {
+    .calidad-module .quality-node-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); }
+}
+
+@media (max-width: 760px) {
+    .calidad-module .quality-form, .calidad-module .quality-fieldset { grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr)); }
+    .calidad-followup { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 480px) {
+    .calidad-module .institution-sidebar-footer { margin-block-start: 0; }
+    .calidad-module .institution-content { padding-block-start: 22px; }
+    .calidad-module .institution-topbar { gap: 6px; }
+    .calidad-module .institution-actions.institution-account { gap: 5px; }
+    .calidad-module .q-charts { grid-template-columns: minmax(0, 1fr); }
+    .calidad-module .quality-map-tools > :is(label, .quality-select) { flex-basis: auto; }
+    .calidad-home > .institution-notice { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+    .calidad-home > .institution-notice > .institution-actions { grid-column: 2; }
+    .calidad-normative-notices .quality-notice-list article { grid-template-columns: minmax(0, 1fr) auto; }
+    .calidad-normative-notices .quality-notice-list article > .institution-status { grid-column: 1 / -1; }
+}

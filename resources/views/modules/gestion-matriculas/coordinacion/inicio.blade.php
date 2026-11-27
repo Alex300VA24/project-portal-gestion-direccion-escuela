@@ -3,12 +3,17 @@
 @section('title', 'Inicio')
 
 @section('content')
-    <header class="quality-page-heading">
-        <div><span class="quality-eyebrow">Período {{ $periodo ?? 'sin definir' }}</span><h1>Matricular no Regular</h1><p>Estudiantes que llevan un curso por segunda o tercera vez, y lo que falta hacer con cada uno.</p></div>
-        <form method="POST" action="{{ route('gestion-matriculas.coordinacion.casos.detectar') }}">@csrf
-            <button class="pm-button is-secondary" type="submit">Detectar casos en la matrícula</button>
-        </form>
-    </header>
+    <x-page-header title="Matricular no Regular">
+        <x-slot:beforeTitle>
+            <span class="quality-eyebrow">Período {{ $periodo ?? 'sin definir' }}</span>
+        </x-slot:beforeTitle>
+        <p>Estudiantes que llevan un curso por segunda o tercera vez, y lo que falta hacer con cada uno.</p>
+        <x-slot:actions>
+            <form method="POST" action="{{ route('gestion-matriculas.coordinacion.casos.detectar') }}">@csrf
+                <button class="pm-button is-secondary" type="submit">Detectar casos en la matrícula</button>
+            </form>
+        </x-slot:actions>
+    </x-page-header>
 
     <section class="quality-summary" aria-label="Resumen del período">
         <div class="quality-score" style="--score: {{ $resumen['total'] > 0 ? round($resumen['regularizados'] / $resumen['total'] * 100) : 0 }}" title="Casos regularizados sobre el total"><div><strong>{{ $resumen['total'] }}</strong><span>alumnos no regulares</span></div></div>

@@ -1,11 +1,12 @@
 @extends('modules.bienestar.layout')
 @section('title', 'Solicitud #'.$solicitud->id_solicitud.' · Bienestar')
-@section('migas')@include('modules.bienestar.partials.miga', ['url' => route('bienestar.alumno.solicitudes.index'), 'texto' => 'Mis solicitudes'])@endsection
+@section('breadcrumb-url', route('bienestar.alumno.solicitudes.index'))
+@section('breadcrumb-label', 'Mis solicitudes')
 @section('page-label', 'Solicitud #'.$solicitud->id_solicitud)
 @section('content')
 <div class="space-y-6 max-w-5xl">
     <div class="encabezado">
-        <div><h1>{{ $solicitud->tipoSolicitud?->nombre ?? 'Solicitud' }}</h1><p>Enviada el {{ $solicitud->solicitada_en?->setTimezone('America/Lima')->format('d/m/Y H:i') }}</p></div>
+        <div><x-page-header title-only :title="($solicitud->tipoSolicitud?->nombre ?? 'Solicitud')" /><p>Enviada el {{ $solicitud->solicitada_en?->setTimezone('America/Lima')->format('d/m/Y H:i') }}</p></div>
         @if ($solicitud->estado === 'observada')<button type="button" class="btn-unt-secondary" data-abrir-modal="m-subsanar-{{ $solicitud->id_solicitud }}">Corregir lo observado</button>@endif
     </div>
     @include('modules.bienestar.partials.etapas')

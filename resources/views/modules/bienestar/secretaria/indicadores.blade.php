@@ -6,7 +6,7 @@
 @section('content')
 <div class="space-y-6">
     <div class="pb-4 border-b border-[var(--unt-borde)]">
-        <h1 class="text-2xl font-bold tracking-tight" style="color: var(--unt-azul-tinta); font-family: var(--portal-font-display);">Indicadores Operativos de Secretaría</h1>
+        <x-page-header title-only class="text-2xl font-bold tracking-tight" style="color: var(--unt-azul-tinta); font-family: var(--portal-font-display);" title="Indicadores Operativos de Secretaría" />
         <p class="text-xs mt-1" style="color: var(--unt-texto-suave);">
             Métricas de carga y gestión operativa: monitoreo de alertas pendientes de revisión y solicitudes según etapa de trámite.
         </p>

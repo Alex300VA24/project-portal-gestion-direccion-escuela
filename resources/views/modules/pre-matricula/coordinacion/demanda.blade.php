@@ -4,10 +4,12 @@
 @section('page-label', 'Demanda')
 
 @section('content')
-    <header class="quality-page-heading">
-        <div><h1>Demanda por curso</h1><p>{{ \App\Modules\PreMatricula\Services\DemandaAcademica::AVISO }} Solo cuenta la constancia vigente de cada estudiante.</p></div>
-        @if ($periodos->isNotEmpty())@include('modules.pre-matricula.coordinacion._periodo', ['accion' => route('pre-matricula.coordinacion.demanda')])@endif
-    </header>
+    <x-page-header title="Demanda por curso">
+        <p>{{ \App\Modules\PreMatricula\Services\DemandaAcademica::AVISO }} Solo cuenta la constancia vigente de cada estudiante.</p>
+        <x-slot:actions>
+            @if ($periodos->isNotEmpty())@include('modules.pre-matricula.coordinacion._periodo', ['accion' => route('pre-matricula.coordinacion.demanda')])@endif
+        </x-slot:actions>
+    </x-page-header>
 
     @if ($periodo === null)
         <section class="quality-panel"><div class="quality-empty"><h2>No hay períodos con prematrículas</h2></div></section>

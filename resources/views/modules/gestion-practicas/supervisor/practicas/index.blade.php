@@ -4,9 +4,9 @@
 @section('page-label', 'Prácticas asignadas')
 
 @section('content')
-    <header class="quality-page-heading">
-        <div><h1>Prácticas asignadas</h1><p>Haga el seguimiento de cada estudiante, revise sus informes y registre la evaluación final.</p></div>
-    </header>
+    <x-page-header title="Prácticas asignadas">
+        <p>Haga el seguimiento de cada estudiante, revise sus informes y registre la evaluación final.</p>
+    </x-page-header>
 
     <section class="quality-panel" aria-labelledby="lista-titulo">
         <header class="quality-panel-heading">

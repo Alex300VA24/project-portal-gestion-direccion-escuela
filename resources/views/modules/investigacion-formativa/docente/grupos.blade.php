@@ -12,15 +12,12 @@
             <span>Grupos de la sección {{ $seccion->codigo }}</span>
         </nav>
 
-        <div class="if-page-heading">
-            <div>
-                <h1 class="if-heading">Grupos de investigación</h1>
-                <p class="if-lead">
-                    Revisa el título propuesto por cada grupo de la sección. El estado del título solo
-                    cambia por una revisión registrada.
-                </p>
-            </div>
-        </div>
+        <x-page-header title="Grupos de investigación">
+            <p class="if-lead">
+                Revisa el título propuesto por cada grupo de la sección. El estado del título solo
+                cambia por una revisión registrada.
+            </p>
+        </x-page-header>
 
         @if (session('status'))
             <div class="if-flash-success" role="status">

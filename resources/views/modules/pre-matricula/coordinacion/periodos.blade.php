@@ -9,9 +9,9 @@
 @endphp
 
 @section('content')
-    <header class="quality-page-heading">
-        <div><h1>Períodos académicos</h1><p>Al pasar un período a Prematrícula se abre automáticamente su ventana ordinaria hasta el fin de clases. Un período con prematrículas o resultados conserva su código y fechas.</p></div>
-    </header>
+    <x-page-header title="Períodos académicos">
+        <p>Al pasar un período a Prematrícula se abre automáticamente su ventana ordinaria hasta el fin de clases. Un período con prematrículas o resultados conserva su código y fechas.</p>
+    </x-page-header>
 
     <div class="pm-grid">
         <section class="quality-panel" aria-labelledby="periodos-titulo">

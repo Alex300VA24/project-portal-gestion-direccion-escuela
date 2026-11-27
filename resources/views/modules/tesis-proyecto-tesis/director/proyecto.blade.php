@@ -2,13 +2,12 @@
 
 @section('contenido')
     @include('modules.tesis-proyecto-tesis.partials.volver', ['url' => route('tesis-proyecto-tesis.director.proyectos'), 'a' => 'Todos los proyectos'])
-    <div class="tz-head">
-        <div>
+    <x-page-header title="Ficha del proyecto">
+        <x-slot:beforeTitle>
             <p class="tz-crumb"><a href="{{ route('tesis-proyecto-tesis.director.proyectos') }}">Todos los proyectos</a> › {{ $proyecto->codigo }}</p>
-            <h1>Ficha del proyecto</h1>
-            <p>Datos del formato F1, cronograma, recursos y presupuesto, e historial del proceso.</p>
-        </div>
-    </div>
+        </x-slot:beforeTitle>
+        <p>Datos del formato F1, cronograma, recursos y presupuesto, e historial del proceso.</p>
+    </x-page-header>
 
     @include('modules.tesis-proyecto-tesis.partials.ficha')
 

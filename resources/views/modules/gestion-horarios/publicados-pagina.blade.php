@@ -9,7 +9,9 @@
         $seccionActual = (string) ($filtrosConsulta['seccion'] ?? request('seccion',''));
     @endphp
     <nav aria-label="Ruta actual"><a href="{{ route('gestion-horarios.index') }}">Gestión de Horarios</a> / Consulta</nav>
-    <header class="quality-page-heading"><h1>Consulta de horarios</h1><p>Consulte la programación publicada por la Escuela.</p>@if($publicacionQa??false)<p class="gh-ui-note">Vista previa de publicación local; no es una publicación institucional.</p>@endif</header>
+    <x-page-header title="Consulta de horarios">
+        <p>Consulte la programación publicada por la Escuela.</p>@if($publicacionQa??false)<p class="gh-ui-note">Vista previa de publicación local; no es una publicación institucional.</p>@endif
+    </x-page-header>
     @include('modules.gestion-horarios.navegacion-lectura')
     <section class="quality-panel" style="padding:1rem;margin:1rem 0">
         <form method="get" action="{{ route('gestion-horarios.consulta-publicados') }}" class="gh-ui-context" style="margin:0">

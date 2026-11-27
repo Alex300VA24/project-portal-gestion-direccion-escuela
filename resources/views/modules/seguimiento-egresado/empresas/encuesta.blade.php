@@ -45,7 +45,7 @@
 @endpush
 @section('content')
 <div class="sg-enc-tarjeta">
-<h1>{{ $esDesempeno ? 'Evaluación de desempeño' : 'Demanda de habilidades' }}</h1>
+<x-page-header title-only :title="($esDesempeno ? 'Evaluación de desempeño' : 'Demanda de habilidades')" />
 
 <div class="sg-enc-contexto">
   @if ($esDesempeno)
@@ -176,6 +176,7 @@
     const atras = formulario.querySelector('[data-sg-atras]');
     const siguiente = formulario.querySelector('[data-sg-siguiente]');
     const enviar = formulario.querySelector('[data-sg-enviar]');
+    const contenido = formulario.closest('.institution-content-scroll');
     const progreso = document.querySelector('[data-sg-progreso]');
     const textoProgreso = document.querySelector('[data-sg-progreso-texto]');
     const barraProgreso = document.querySelector('[data-sg-progreso-barra]');
@@ -192,7 +193,7 @@
       if (mover) {
         limpiarError();
         pasos[actual].focus({ preventScroll: true });
-        window.scrollTo(0, 0);
+        contenido.scrollTo(0, 0);
       }
     };
 
@@ -226,7 +227,7 @@
         problema.campo.setAttribute('aria-invalid', 'true');
         problema.campo.focus({ preventScroll: true });
       }
-      window.scrollTo(0, 0);
+      contenido.scrollTo(0, 0);
       return false;
     };
 

@@ -1,190 +1,220 @@
 @extends('layouts.site')
 
 @section('title', config('portal.name').' · '.config('portal.institution'))
+@section('site-body-class', 'institution-page')
+@section('body-class', 'public-portal')
+@section('site-pattern')@endsection
 
 @php
     $modules = config('portal.modules');
     $areas = config('portal.areas');
     $contact = config('portal.contact');
+    $profiles = config('portal.profiles');
     $enter = auth()->check() ? route('dashboard') : route('login');
     $enterLabel = auth()->check() ? 'Ir al portal' : 'Iniciar sesión';
-    $areaCounts = collect($modules)->countBy('area');
+    $modulesByArea = collect($modules)->groupBy('area', preserveKeys: true);
+    $nodeCount = count($modules);
     $arrow = 'M5 12h14M13 6l6 6-6 6';
-    $lock = 'M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM8 11V8a4 4 0 0 1 8 0v3';
-    $mini = array_slice(array_keys($modules), 0, 6);
-    $demoTiles = ['MAT', 'PMA', 'TES', 'PRA', 'BIE', 'SES', 'CAL', 'HOR'];
+    $check = 'm5 12 4 4L19 6';
+    $steps = [
+        ['Inicia sesión', 'Usa tu correo institucional.'],
+        ['Consulta tu rol', 'El portal identifica tus perfiles y tu módulo principal.'],
+        ['Abre un módulo', 'Elige entre los sistemas habilitados para tu rol.'],
+    ];
     $demoOn = config('portal.roles.alumno.modules');
 @endphp
 
 @section('body')
-<div x-data="landing">
-    <a class="skip-link" href="#modulos">Saltar a los módulos</a>
+<div x-data="landing" @hashchange.window="section = window.location.hash || '#inicio'">
+    <a class="skip-link" href="#inicio">Saltar al contenido</a>
 
-    <div class="landing-topbar">
-        <div class="landing-wrap">
-            <span>Ciudad Universitaria · Trujillo, Perú · {{ $contact['email'] }}</span>
-            <nav aria-label="Ayuda"><a href="#contacto">Ayuda</a><a href="#portal">Accesibilidad</a></nav>
+    <div class="public-institution institution-on-navy">
+        <div class="public-wrap">
+            <span>{{ config('portal.institution') }}<span class="public-affiliation"> · Facultad de Ingeniería · Escuela de Ingeniería Informática</span></span>
+            <nav aria-label="Ayuda y accesibilidad">
+                <a href="#contacto">Ayuda</a>
+                <a href="#accesibilidad">Accesibilidad</a>
+            </nav>
         </div>
+        <x-friso />
     </div>
 
-    <header class="landing-header">
-        <div class="landing-wrap">
-            <x-portal.brand variant="landing" />
-            <nav class="landing-nav" aria-label="Secciones">
-                <a href="#portal">El portal</a><a href="#modulos">Módulos</a><a href="#acceso">Cómo funciona</a><a href="#contacto">Contacto</a>
+    <header class="public-header">
+        <div class="public-wrap">
+            <x-brand subtitle="Escuela de Ingeniería Informática" href="#inicio" />
+            <nav aria-label="Principal">
+                <a href="#inicio" aria-current="location" :aria-current="section === '#inicio' ? 'location' : null">Inicio</a>
+                <a href="#modulos" :aria-current="section === '#modulos' ? 'location' : null">Módulos</a>
+                <a href="#acceso" :aria-current="section === '#acceso' ? 'location' : null">Acceso por rol</a>
+                <a href="#contacto" :aria-current="section === '#contacto' ? 'location' : null">Contacto</a>
             </nav>
-            <x-portal.btn variant="green" :href="$enter" class="btn-pill"><i><x-portal.module-icon :d="$arrow" :size="17" /></i>{{ $enterLabel }}</x-portal.btn>
+            <x-btn :href="$enter">{{ $enterLabel }} <x-portal.module-icon :d="$arrow" :size="17" /></x-btn>
         </div>
     </header>
 
-    <main>
-        <section class="landing-hero" data-pause="hero" aria-labelledby="hero-title">
-            <span class="blob blob-navy" style="width:760px;height:760px;right:-200px;top:-260px"></span>
-            <span class="blob blob-mint" style="width:560px;height:560px;left:-180px;bottom:-240px;animation-delay:-9s"></span>
-            <x-portal.redes-layer color="rgba(23,34,77,.10)" mask="radial-gradient(ellipse 70% 70% at 70% 40%, #000, transparent 75%)" />
-            <span class="dots" aria-hidden="true"></span>
-            <div class="landing-wrap">
-                <div class="landing-hero-copy">
-                    <h1 id="hero-title" class="rise">Los sistemas de la escuela, en <span class="hl">un solo portal</span>.</h1>
-                    <p class="rise" style="--d:80ms">Un solo acceso para coordinar procesos académicos, calidad, seguimiento y servicios de la Dirección de Escuela de Ingeniería Informática.</p>
-                    <div class="landing-actions rise" style="--d:160ms">
-                        <x-portal.btn variant="green" :href="$enter">{{ $enterLabel }} <x-portal.module-icon :d="$arrow" :size="19" /></x-portal.btn>
-                        <a class="play-link" href="#acceso"><i><x-portal.module-icon d="M8 5l11 7-11 7z" :size="22" /></i><span><strong>Cómo funciona</strong><small>Mira el recorrido en 3 pasos</small></span></a>
-                    </div>
-                    <p class="landing-note rise" style="--d:240ms"><x-portal.module-icon :d="$lock" :size="17" />El acceso respeta los permisos asignados a cada rol.</p>
-                </div>
-                <x-portal.orbit class="rise" style="--d:120ms" />
-            </div>
-        </section>
-
-        <section id="portal" class="landing-portal" aria-labelledby="portal-title">
-            <div class="landing-wrap">
-                <div class="landing-blob">
-                    @if (config('portal.images.escuela'))
-                        <img src="{{ asset(config('portal.images.escuela')) }}" alt="">
-                    @else
-                        <x-portal.redes-layer color="rgba(125,229,186,.12)" />
-                        <span class="glow"></span>
-                    @endif
-                    <div class="landing-preview" aria-hidden="true">
-                        <h4>Hola, Lucía</h4>
-                        <div class="pills"><span>Estudiante</span><span>Docente</span></div>
-                        <div class="minis">@foreach ($mini as $code)<span><x-portal.module-icon :d="$modules[$code]['icon']" :size="22" /></span>@endforeach</div>
-                    </div>
-                    <span class="landing-chip">Módulos según tu rol</span>
-                    <span class="landing-dot"></span>
-                </div>
+    <main id="inicio" tabindex="-1">
+        <section class="public-hero" aria-labelledby="hero-title">
+            <div class="public-wrap public-hero-layout">
                 <div>
-                    <h2 id="portal-title">Cada perfil ve <span class="hl">lo suyo</span>.</h2>
-                    <p class="lead">El portal reconoce tu rol y muestra solo los módulos que necesitas, sin menús que no te corresponden.</p>
-                    <div class="landing-tabs-card">
-                        <div class="landing-tablist" role="tablist" aria-label="Perfiles">
-                            @foreach (config('portal.profiles') as $i => $profile)
-                                <button type="button" role="tab" id="tab-{{ $i }}" aria-controls="panel-{{ $i }}" :aria-selected="tab === {{ $i }}" @click="tab = {{ $i }}">{{ $profile['label'] }}</button>
-                            @endforeach
-                        </div>
-                        <div class="landing-panels">
-                            @foreach (config('portal.profiles') as $i => $profile)
-                                <div class="landing-panel" role="tabpanel" id="panel-{{ $i }}" aria-labelledby="tab-{{ $i }}" :class="{ 'is-active': tab === {{ $i }} }" :aria-hidden="tab !== {{ $i }}">
-                                    <p>{{ $profile['desc'] }}</p>
-                                    <div class="chips">@foreach ($profile['modules'] as $code)<span>{{ $modules[$code]['name'] }}</span>@endforeach</div>
-                                </div>
-                            @endforeach
-                        </div>
+                    <h1 id="hero-title">Los sistemas de la escuela, en <em>un solo portal</em>.</h1>
+                    <p>Un solo acceso para coordinar procesos académicos, calidad, seguimiento y servicios de la Dirección de Escuela de Ingeniería Informática.</p>
+                    <div class="institution-actions">
+                        <x-btn :href="$enter">{{ $enterLabel }} <x-portal.module-icon :d="$arrow" :size="18" /></x-btn>
+                        <x-btn href="#modulos" variant="secondary">Ver los módulos</x-btn>
                     </div>
+                    <x-kpi-strip :items="[
+                        ['label' => 'Módulos', 'value' => $nodeCount, 'featured' => true],
+                        ['label' => 'Áreas de gestión', 'value' => count($areas)],
+                        ['label' => 'Acceso', 'value' => 'Por rol'],
+                    ]" />
                 </div>
-            </div>
-        </section>
-
-        <section id="modulos" class="landing-band" aria-labelledby="modulos-title">
-            <div class="landing-band-card on-navy">
-                <x-portal.redes-layer color="rgba(125,229,186,.09)" mask="linear-gradient(90deg, transparent, #000 55%)" />
-                <span class="glow"></span><span class="circles"></span>
-                <div class="landing-band-head">
-                    <h2 id="modulos-title">Once sistemas, <span class="hl-mint">un solo portal</span>.</h2>
-                    <x-portal.btn variant="mint" :href="$enter">{{ $enterLabel }} <x-portal.module-icon :d="$arrow" :size="19" /></x-portal.btn>
-                </div>
-                <div class="landing-filters" role="group" aria-label="Filtrar por área">
-                    <button type="button" :aria-pressed="area === 'todas'" @click="area = 'todas'">Todas <b>{{ count($modules) }}</b></button>
-                    @foreach ($areas as $key => $a)
-                        <button type="button" :aria-pressed="area === '{{ $key }}'" @click="area = '{{ $key }}'">{{ $a['name'] }} <b>{{ $areaCounts[$key] ?? 0 }}</b></button>
+                <div class="public-seal">
+                    <x-sello />
+                    @foreach ($modules as $code => $module)
+                        @php
+                            $angle = 2 * M_PI * $loop->index / $nodeCount - M_PI / 2;
+                            $x = 50 + 32 * cos($angle);
+                            $y = 50 + 32 * sin($angle);
+                        @endphp
+                        <a class="public-seal-node" href="#modulo-{{ strtolower($code) }}" aria-label="{{ $module['name'] }}"
+                            style="--node-x:{{ number_format($x, 3, '.', '') }}%;--node-y:{{ number_format($y, 3, '.', '') }}%"
+                            @click="openModule($event, 'modulo-{{ strtolower($code) }}')">
+                            <x-portal.module-icon :d="$module['icon']" :size="19" />
+                            <span>{{ $code }}</span>
+                        </a>
                     @endforeach
                 </div>
             </div>
-            <div class="landing-grid">
-                @foreach ($modules as $code => $m)
-                    <div class="landing-mod-card" :class="{ 'is-dim': area !== 'todas' && area !== '{{ $m['area'] }}' }">
-                        <span class="landing-mod-badge"><x-portal.module-icon :d="$m['icon']" :size="30" /></span>
-                        <span class="code">{{ $code }}</span>
-                        <h3>{{ $m['name'] }}</h3>
-                        <p>{{ $m['desc'] }}</p>
-                    </div>
-                @endforeach
-                <div class="landing-mod-card is-cta">
-                    <x-portal.redes-layer color="rgba(255,255,255,.12)" />
-                    <h3>Tus módulos dependen de tu rol</h3>
-                    <p>Inicia sesión y verás solo lo que tu rol tiene habilitado.</p>
-                    <x-portal.btn variant="white" :href="$enter">{{ $enterLabel }}</x-portal.btn>
-                </div>
-            </div>
         </section>
 
-        <section id="acceso" class="landing-how" data-pause="how" aria-labelledby="how-title">
-            <span class="blob blob-navy" style="width:620px;height:620px;right:-180px;top:10%"></span>
-            <div class="landing-wrap">
-                <div>
-                    <h2 id="how-title">Entras una vez. <span class="hl">El portal hace el resto.</span></h2>
-                    <div class="landing-steps">
-                        @foreach ([['Inicias sesión', 'Con tu correo institucional @unitru.edu.pe.'], ['Reconoce tu rol', 'El portal identifica tus perfiles y tu módulo principal.'], ['Ves tus módulos', 'Solo los sistemas habilitados para ti, listos para abrir.']] as $i => $step)
-                            <button type="button" class="landing-step" :class="{ 'is-active': step === {{ $i }} }" :aria-pressed="step === {{ $i }}" @click="pick({{ $i }})">
-                                <b>0{{ $i + 1 }}</b><span><strong>{{ $step[0] }}</strong>{{ $step[1] }}</span><i aria-hidden="true"></i>
-                            </button>
+        <section id="modulos" class="public-wrap public-section" aria-labelledby="modules-title">
+            <div class="public-section-heading">
+                <h2 id="modules-title">Módulos de gestión</h2>
+                <div role="group" aria-label="Filtrar por área" class="public-filters">
+                    <button type="button" aria-pressed="true" :aria-pressed="area === 'todas'" @click="area = 'todas'">Todas</button>
+                    @foreach ($areas as $key => $item)
+                        <button type="button" aria-pressed="false" :aria-pressed="area === @js($key)" @click="area = @js($key)">
+                            {{ $item['name'] }}
+                        </button>
+                    @endforeach
+                </div>
+            </div>
+            @foreach ($areas as $key => $item)
+                <div class="public-area" x-show="area === 'todas' || area === @js($key)">
+                    <h3><x-portal.module-icon :d="$item['icon']" /> {{ $item['name'] }}</h3>
+                    <div class="public-module-grid">
+                        @foreach ($modulesByArea->get($key, []) as $code => $module)
+                            <x-module-card :id="'modulo-'.strtolower($code)" tabindex="-1" :code="$code" :title="$module['name']"
+                                :description="$module['desc']" :icon="$module['icon']" :href="$enter" :nested="true" />
                         @endforeach
                     </div>
                 </div>
-                <div class="landing-demo" aria-hidden="true">
-                    <div class="landing-demo-seg"><span :class="{ 'is-on': step >= 0 }"></span><span :class="{ 'is-on': step >= 1 }"></span><span :class="{ 'is-on': step >= 2 }"></span></div>
-                    <div class="landing-scenes">
-                        <div class="landing-scene" :class="{ 'is-active': step === 0 }">
-                            <strong>Iniciar sesión</strong>
-                            <div class="field"><span class="typed">lucia@unitru.edu.pe</span></div>
-                            <div class="field">••••••••••</div>
-                        </div>
-                        <div class="landing-scene" :class="{ 'is-active': step === 1 }">
-                            <div class="who pop"><span class="av">LU</span><div><strong>Hola, Lucía</strong><br><small>Rol reconocido</small></div></div>
-                            <div class="roles pop" style="--d:120ms"><span>Estudiante</span><span>Docente</span></div>
-                        </div>
-                        <div class="landing-scene" :class="{ 'is-active': step === 2 }">
-                            <strong>Tus módulos <span class="chip-code">{{ count($demoOn) }}/{{ count($modules) }}</span></strong>
-                            <div class="tiles">@foreach ($demoTiles as $k => $code)<span class="pop {{ in_array($code, $demoOn, true) ? 'on' : '' }}" style="--d:{{ $k * 70 }}ms"><x-portal.module-icon :d="$modules[$code]['icon']" :size="24" /></span>@endforeach</div>
-                        </div>
+            @endforeach
+        </section>
+
+        <section id="acceso" class="public-wrap public-section" aria-labelledby="access-title">
+            <div class="public-section-heading"><h2 id="access-title">Acceso por rol</h2></div>
+            <div class="public-walkthrough">
+                <ol aria-label="Recorrido en tres pasos">
+                    @foreach ($steps as $i => [$title, $detail])
+                        <li>
+                            <button type="button" aria-pressed="{{ $loop->first ? 'true' : 'false' }}" :aria-pressed="step === {{ $i }}" @click="pick({{ $i }})">
+                                <b aria-hidden="true">{{ $loop->iteration }}</b>
+                                <span><strong>{{ $title }}</strong><small>{{ $detail }}</small></span>
+                            </button>
+                        </li>
+                    @endforeach
+                </ol>
+                <div class="public-demo institution-panel" aria-live="polite">
+                    <div x-show="step === 0"><strong>Iniciar sesión</strong><p>lucia@unitru.edu.pe</p></div>
+                    <div x-cloak x-show="step === 1"><strong>Hola, Lucía</strong><p>Roles reconocidos: Estudiante y Docente.</p></div>
+                    <div x-cloak x-show="step === 2">
+                        <strong>Módulos de estudiante</strong>
+                        <ul>@foreach ($demoOn as $code)<li>{{ $modules[$code]['name'] }}</li>@endforeach</ul>
                     </div>
                 </div>
             </div>
+            <div id="portal" class="public-profiles">
+                <h3>Explora los perfiles</h3>
+                @if ($photo = config('portal.images.escuela'))
+                    <img class="public-school-photo" src="{{ asset($photo) }}" alt="Escuela de Ingeniería Informática" loading="lazy" width="560" height="260">
+                @endif
+                <div class="public-filters" role="tablist" aria-label="Perfiles"
+                    @keydown.arrow-right.prevent="moveTab($event, 1)" @keydown.arrow-left.prevent="moveTab($event, -1)"
+                    @keydown.home.prevent="moveTab($event, 'first')" @keydown.end.prevent="moveTab($event, 'last')">
+                    @foreach ($profiles as $i => $profile)
+                        <button type="button" role="tab" id="tab-{{ $i }}" aria-controls="panel-{{ $i }}"
+                            aria-selected="{{ $loop->first ? 'true' : 'false' }}" :aria-selected="tab === {{ $i }}"
+                            tabindex="{{ $loop->first ? '0' : '-1' }}" :tabindex="tab === {{ $i }} ? 0 : -1"
+                            @click="tab = {{ $i }}">{{ $profile['label'] }}</button>
+                    @endforeach
+                </div>
+                @foreach ($profiles as $i => $profile)
+                    <div class="public-profile-panel" role="tabpanel" tabindex="0" id="panel-{{ $i }}" aria-labelledby="tab-{{ $i }}"
+                        @unless($loop->first) x-cloak @endunless x-show="tab === {{ $i }}">
+                        <p>{{ $profile['desc'] }}</p>
+                        <ul>
+                            @foreach ($profile['modules'] as $code)<li>{{ $modules[$code]['name'] }}</li>@endforeach
+                        </ul>
+                    </div>
+                @endforeach
+            </div>
+            <div class="public-matrix institution-panel" role="region" aria-label="Matriz de acceso por rol" tabindex="0">
+                <table>
+                    <caption>Asignación referencial. El acceso efectivo depende de los permisos de tu cuenta.</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Módulo</th>
+                            @foreach ($profiles as $profile)<th scope="col">{{ $profile['label'] }}</th>@endforeach
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($modules as $code => $module)
+                            <tr>
+                                <th scope="row">{{ $module['name'] }}</th>
+                                @foreach ($profiles as $profile)
+                                    <td>
+                                        @if (in_array($code, $profile['modules'], true))
+                                            <x-portal.module-icon :d="$check" :size="18" /><span class="sr-only">Incluido</span>
+                                        @else
+                                            <span aria-hidden="true">–</span><span class="sr-only">Sin acceso</span>
+                                        @endif
+                                    </td>
+                                @endforeach
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
         </section>
 
-        <section class="landing-final" aria-labelledby="final-title">
-            <div class="landing-final-card">
-                <x-portal.redes-layer color="rgba(255,255,255,.12)" mask="linear-gradient(90deg, transparent 30%, #000)" />
-                <span class="glow"></span>
-                <h2 id="final-title">Tu acceso a la escuela empieza aquí.</h2>
-                <div class="row">
-                    <x-portal.btn variant="white" :href="$enter">{{ $enterLabel }} <x-portal.module-icon :d="$arrow" :size="19" /></x-portal.btn>
-                    <a class="help" href="#contacto">¿Problemas para ingresar?</a>
-                </div>
+        <section class="public-cta institution-on-navy" aria-labelledby="cta-title">
+            <x-friso />
+            <div class="public-wrap">
+                <div><h2 id="cta-title">Ingresa con tu cuenta institucional</h2><p>Consulta los módulos habilitados para tu rol.</p></div>
+                <x-btn variant="light" :href="$enter">{{ $enterLabel }} <x-portal.module-icon :d="$arrow" :size="17" /></x-btn>
             </div>
         </section>
     </main>
 
-    <footer id="contacto" class="landing-footer">
-        <x-portal.redes-layer color="rgba(125,229,186,.06)" mask="linear-gradient(90deg, transparent, #000)" />
-        <div class="landing-wrap">
-            <div><x-portal.brand variant="footer" /><p>Portal institucional para la gestión de la Dirección de Escuela de Ingeniería Informática.</p></div>
-            <div><h3>Portal</h3><ul><li><a href="#portal">El portal</a></li><li><a href="#modulos">Módulos</a></li><li><a href="#acceso">Cómo funciona</a></li></ul></div>
-            <div><h3>Escuela</h3><ul><li>Ingeniería Informática</li><li>{{ config('portal.institution') }}</li></ul></div>
-            <div><h3>Contacto</h3><ul><li>{{ $contact['email'] }}</li><li>{{ $contact['phone'] }}</li><li>{{ $contact['location'] }}</li><li>{{ $contact['support'] }}</li></ul></div>
+    <footer id="contacto" class="public-footer">
+        <div class="public-wrap public-footer-columns">
+            <div><x-brand :show-mark="false" href="#inicio" /><p>Dirección de Escuela de Ingeniería Informática</p></div>
+            <div>
+                <h2>Portal</h2>
+                <ul><li><a href="#modulos">Módulos</a></li><li><a href="#acceso">Acceso por rol</a></li><li><a href="{{ $enter }}">{{ $enterLabel }}</a></li></ul>
+            </div>
+            <div>
+                <h2 id="accesibilidad">Accesibilidad</h2>
+                <p>Si necesitas ayuda para usar el portal, contacta a soporte.</p>
+                <p>{{ $contact['support'] }}</p>
+            </div>
+            <div>
+                <h2>Contacto</h2>
+                <ul><li>{{ $contact['email'] }}</li><li>{{ $contact['phone'] }}</li><li>{{ $contact['location'] }}</li></ul>
+            </div>
         </div>
-        <div class="legal"><span>© {{ now()->year }} {{ config('portal.institution') }}. Todos los derechos reservados.</span><span>{{ config('portal.name') }}</span></div>
+        <div class="public-wrap public-legal">© {{ now()->year }} {{ config('portal.institution') }}</div>
     </footer>
 </div>
 @endsection

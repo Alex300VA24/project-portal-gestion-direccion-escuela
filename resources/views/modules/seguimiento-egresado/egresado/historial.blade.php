@@ -13,7 +13,7 @@
 @endphp
 <div>
   <span class="sg-kicker">Mi expediente</span>
-  <h1 class="sg-heading">Mi historial de seguimiento</h1>
+  <x-page-header title-only class="sg-heading" title="Mi historial de seguimiento" />
   <p class="sgs-intro">Aquí ves tus respuestas de cada campaña.</p>
 
   <section class="sg-panel" aria-labelledby="t-camp">

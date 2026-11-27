@@ -5,6 +5,7 @@ namespace App\Modules\GestionMatriculas\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\GestionMatriculas\Services\AlertasSeguimiento;
 use App\Modules\GestionMatriculas\Services\CasosNoRegulares;
+use App\Modules\GestionMatriculas\Support\Paneles;
 use App\Modules\GestionMatriculas\Support\Periodos;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,14 +16,10 @@ final class PanelController extends Controller
     /** Cada rol entra a su propia pantalla. */
     public function entrada(Request $request): RedirectResponse
     {
-        $usuario = $request->user();
+        $ruta = Paneles::rutaPara($request->user());
+        abort_unless($ruta, 403, 'Tu rol no tiene acceso a Matricular no Regular.');
 
-        return match (true) {
-            $usuario->hasAnyRole(['director_escuela', 'secretaria']) => redirect()->route('gestion-matriculas.coordinacion.index'),
-            $usuario->hasRole('profesor') => redirect()->route('gestion-matriculas.profesor.secciones'),
-            $usuario->hasRole('alumno') => redirect()->route('gestion-matriculas.alumno.notas'),
-            default => abort(403, 'Tu rol no tiene acceso a Matricular no Regular.'),
-        };
+        return redirect()->route($ruta);
     }
 
     public function coordinacion(CasosNoRegulares $casos, AlertasSeguimiento $alertas): View

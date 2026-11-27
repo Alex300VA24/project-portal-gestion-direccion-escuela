@@ -24,9 +24,9 @@ class SeguimientoShellTest extends TestCase
             $respuesta->assertOk()
                 ->assertSee('href="#contenido"', false)
                 ->assertSee('id="contenido"', false)
-                ->assertSee('aria-controls="sg-navigation"', false);
+                ->assertSee('aria-controls="institution-module-nav institution-module-footer"', false);
 
-            $activos = $this->xpath($respuesta)->query('//nav[@id="sg-navigation"]//a[@aria-current="page"]');
+            $activos = $this->xpath($respuesta)->query('//nav[@id="institution-module-nav"]//a[@aria-current="page"]');
 
             $this->assertCount(1, $activos, "navegación activa en {$nombre}");
             $this->assertSame(route('seguimiento-egresado.'.$nombre), $activos->item(0)->getAttribute('href'));
@@ -41,7 +41,7 @@ class SeguimientoShellTest extends TestCase
             ->assertSee($usuario->name)
             ->assertSee('Cambiar de módulo')
             ->assertSee('Mi perfil')
-            ->assertSee(route('profile.edit'), false)
+            ->assertSee('aria-controls="institution-profile-dialog"', false)
             ->assertSee('Cerrar sesión')
             ->assertSee(route('logout'), false);
     }
@@ -63,7 +63,7 @@ class SeguimientoShellTest extends TestCase
         );
 
         $respuesta->assertOk()
-            ->assertSee('Inicio · Seguimiento al Egresado | UNT')
+            ->assertSee('Inicio · Portal de Gestión de Escuela')
             ->assertSee('Iniciar sesión')
             ->assertDontSee('esquema de datos');
     }

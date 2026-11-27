@@ -1,7 +1,5 @@
 <x-app-layout module="seguimiento-estudiante">
-    <x-slot name="header">
-        <h1 class="text-xl font-semibold text-gray-800">Mis aportes al plan de tutoría</h1>
-    </x-slot>
+    <x-page-header title="Mis aportes al plan de tutoría" />
 
     <section class="mx-auto max-w-5xl space-y-4 px-4 py-8 sm:px-6">
         <a class="text-indigo-700 underline" href="{{ route('seguimiento-estudiante.index') }}">Volver a expedientes</a>

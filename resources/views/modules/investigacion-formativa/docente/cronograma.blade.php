@@ -12,15 +12,12 @@
             <span>Cronograma de la sección {{ $seccion->codigo }}</span>
         </nav>
 
-        <div class="if-page-heading">
-            <div>
-                <h1 class="if-heading">Cronograma de las tres unidades</h1>
-                <p class="if-lead">
-                    Registra la fecha y hora límite de cada unidad en hora de Lima (America/Lima).
-                    Las fechas deben respetar el orden de las unidades.
-                </p>
-            </div>
-        </div>
+        <x-page-header title="Cronograma de las tres unidades">
+            <p class="if-lead">
+                Registra la fecha y hora límite de cada unidad en hora de Lima (America/Lima).
+                Las fechas deben respetar el orden de las unidades.
+            </p>
+        </x-page-header>
 
         @if (session('status'))
             <div class="if-flash-success" role="status">

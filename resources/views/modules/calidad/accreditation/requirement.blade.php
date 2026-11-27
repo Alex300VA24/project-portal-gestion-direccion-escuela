@@ -11,16 +11,15 @@
         $validEvidence = $node['evidences'] ?? 0;
     @endphp
     <div class="quality-page">
-        <header class="quality-page-heading">
-            <div>
+        <x-page-header :title="$requirement->nombre">
+            <x-slot:beforeTitle>
                 <a class="quality-back" href="{{ route('calidad.process-map.show', ['marco' => $slug, 'periodo' => $period?->id_periodo]) }}">← Mapa de alineamiento · {{ Labels::marco($marco)['label'] }}</a>
-                <h1>{{ $requirement->nombre }}</h1>
-                <p><span class="quality-code">{{ $requirement->codigo }}</span> <span class="quality-node-type">{{ Labels::requirementType($requirement->tipo) }}</span>
-                    @if ($node)@include('modules.calidad.partials.status', ['pair' => Labels::nodeState($node['state'])])@endif
-                    @include('modules.calidad.partials.status', ['pair' => Labels::verification($requirement->estado_verificacion)])</p>
-            </div>
-            @include('modules.calidad.partials.period-form')
-        </header>
+            </x-slot:beforeTitle>
+            <p><span class="quality-code">{{ $requirement->codigo }}</span> <span class="quality-node-type">{{ Labels::requirementType($requirement->tipo) }}</span>
+                @if ($node)@include('modules.calidad.partials.status', ['pair' => Labels::nodeState($node['state'])])@endif
+                @include('modules.calidad.partials.status', ['pair' => Labels::verification($requirement->estado_verificacion)])</p>
+            <x-slot:actions>@include('modules.calidad.partials.period-form')</x-slot:actions>
+        </x-page-header>
 
         <div class="quality-notice is-info" role="note"><strong>Estado de alineamiento, no de acreditación.</strong><span>El estado resume vínculos, mediciones y evidencias aprobadas. Que un requisito «cumple» es un juicio humano con sustento y evidencia, y solo vale como autoevaluación interna.</span></div>
 

@@ -6,24 +6,8 @@
 
 <div class="gh-home">
     @unless ($puedeAdministrar)
-    <nav class="gh-home__breadcrumb" aria-label="Ruta actual">
-        <a href="{{ url('/') }}">Portal</a>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Gestión de Horarios</span>
-    </nav>
-    @endunless
-
-    @unless ($puedeAdministrar)
-    <header class="gh-home__hero">
-        <div class="gh-home__hero-content">
-            <h1>Gestión de Horarios Académicos</h1>
-            <p>Un espacio para preparar, verificar y consultar la planificación académica de su Escuela.</p>
-        </div>
-        <svg class="gh-home__hero-illustration" viewBox="0 0 120 120" aria-hidden="true">
-            <rect x="20" y="23" width="80" height="78" rx="10" />
-            <path d="M20 47h80M40 16v14M80 16v14M35 63h15M65 63h15M35 81h15M65 81h15" />
-        </svg>
-    </header>
+        <x-page-header title="Gestión de Horarios Académicos"
+            description="Un espacio para preparar, verificar y consultar la planificación académica de su Escuela." />
     @endunless
 
     @if ($puedeAdministrar)

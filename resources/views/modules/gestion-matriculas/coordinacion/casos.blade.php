@@ -4,9 +4,12 @@
 @section('page-label', 'Alumnos no regulares')
 
 @section('content')
-    <header class="quality-page-heading">
-        <div><span class="quality-eyebrow">Seguimiento</span><h1>Alumnos no regulares</h1><p>Quienes llevan un curso por segunda o tercera vez. Cambia el estado desde la lista.</p></div>
-    </header>
+    <x-page-header title="Alumnos no regulares">
+        <x-slot:beforeTitle>
+            <span class="quality-eyebrow">Seguimiento</span>
+        </x-slot:beforeTitle>
+        <p>Quienes llevan un curso por segunda o tercera vez. Cambia el estado desde la lista.</p>
+    </x-page-header>
 
     <form class="pm-filters" method="GET" action="{{ route('gestion-matriculas.coordinacion.casos') }}">
         <label class="pm-field"><span>Buscar</span><input type="search" name="buscar" value="{{ $filtros['buscar'] }}" placeholder="Código, nombre o curso"></label>

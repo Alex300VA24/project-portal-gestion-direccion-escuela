@@ -51,7 +51,7 @@ final class PortalAccessTest extends TestCase
         $modules = app(PortalAccessService::class)->modulesFor('alumno');
 
         $this->assertSame(['MAT', 'PMA', 'TES', 'PRA', 'BIE'], $modules->pluck('code')->all());
-        $this->assertSame('Matricular no Regular', $modules->first()['name']);
+        $this->assertSame('Matrícula no Regular', $modules->first()['name']);
     }
 
     public function test_locked_modules_list_the_roles_that_have_them(): void
@@ -111,6 +111,45 @@ final class PortalAccessTest extends TestCase
             ->assertOk()
             ->assertSee('Hola,')
             ->assertSee('Lucía')
-            ->assertSee('Estudiante');
+            ->assertSee('Estudiante')
+            ->assertSee('x-data="portalHome(', false)
+            ->assertSee("x-show=\"role === 'alumno'\"", false)
+            ->assertDontSee('@js(', false)
+            ->assertSee('Novedades de tus módulos')
+            ->assertSee('¿Para qué sirve cada módulo?')
+            ->assertSee('href="'.route('portal.modules').'"', false)
+            ->assertSee('href="'.route('portal.help').'"', false)
+            ->assertDontSee('href="'.route('gestion-matriculas.alumno.notas').'"', false)
+            ->assertDontSee('Página de inicio pública')
+            ->assertDontSee('Preferencias de lectura')
+            ->assertDontSee('Módulos de tu rol');
+
+        $this->get(route('portal.modules'))->assertOk()
+            ->assertSee('Accesos directos')
+            ->assertSee('href="'.route('gestion-matriculas.alumno.notas').'"', false)
+            ->assertDontSee('href="'.route('calidad.home').'"', false);
+
+        $this->get(route('portal.help'))->assertOk()
+            ->assertSee('Ayuda del portal')
+            ->assertSee('Perfil y sesión');
+    }
+
+    public function test_module_switcher_uses_the_active_role_and_direct_destinations(): void
+    {
+        $user = $this->userWithRoles('director_escuela', 'alumno');
+
+        $this->actingAs($user)->withSession(['portal.active_role' => 'director_escuela'])
+            ->get(route('gestion-matriculas.index'))
+            ->assertRedirect(route('gestion-matriculas.coordinacion.index'));
+
+        $this->get(route('calidad.home'))
+            ->assertOk()
+            ->assertSee('aria-controls="institution-module-dialog"', false)
+            ->assertSee('href="'.route('gestion-matriculas.coordinacion.index').'"', false);
+
+        $this->withSession(['portal.active_role' => 'alumno'])->get(route('calidad.home'))
+            ->assertOk()
+            ->assertSee('href="'.route('gestion-matriculas.alumno.notas').'"', false)
+            ->assertDontSee('href="'.route('gestion-matriculas.coordinacion.index').'"', false);
     }
 }

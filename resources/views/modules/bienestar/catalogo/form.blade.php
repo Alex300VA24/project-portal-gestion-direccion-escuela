@@ -1,13 +1,14 @@
 @extends('modules.bienestar.layout')
 
 @section('title', 'Editar trámite · Bienestar')
-@section('migas')@include('modules.bienestar.partials.miga', ['url' => route('bienestar.catalogo-solicitudes.index'), 'texto' => 'Catálogo de trámites'])@endsection
+@section('breadcrumb-url', route('bienestar.catalogo-solicitudes.index'))
+@section('breadcrumb-label', 'Catálogo de trámites')
 @section('page-label', 'Editar trámite')
 
 @section('content')
 <div class="space-y-6 max-w-4xl">
     <div class="pb-4 border-b border-[var(--unt-borde)]">
-        <h1 class="text-2xl font-bold mt-1" style="color: var(--unt-azul-tinta); font-family: var(--portal-font-display);">{{ $tipo->nombre }}</h1>
+        <x-page-header title-only class="text-2xl font-bold mt-1" style="color: var(--unt-azul-tinta); font-family: var(--portal-font-display);" :title="($tipo->nombre)" />
     </div>
 
 

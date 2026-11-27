@@ -13,7 +13,7 @@
 @endphp
 <div>
   <span class="sg-kicker">Mi expediente</span>
-  <h1 class="sg-heading">Hola, {{ $egresado->nombres }}</h1>
+  <x-page-header title-only class="sg-heading" :title="'Hola, '.($egresado->nombres)" />
   <p class="sgs-intro">Aquí mantienes tus datos de contacto y respondes las encuestas de seguimiento.</p>
 
   <dl class="sgs-ident">

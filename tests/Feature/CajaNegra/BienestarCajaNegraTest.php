@@ -9,6 +9,7 @@ use App\Modules\Bienestar\Models\AlertaRiesgo;
 use App\Modules\Bienestar\Models\CasoBienestar;
 use App\Modules\Bienestar\Models\Cita;
 use App\Modules\Bienestar\Models\Derivacion;
+use App\Modules\Bienestar\Models\Notificacion;
 use App\Modules\Bienestar\Models\SolicitudApoyo;
 use App\Modules\Bienestar\Models\TipoCaso;
 use App\Modules\Bienestar\Models\TipoSolicitud;
@@ -470,15 +471,16 @@ final class BienestarCajaNegraTest extends TestCase
 
     public function test_403_usa_la_pagina_de_bienestar_con_boton_de_tema(): void
     {
-        $this->como('alumno')->get('/bienestar/panel')->assertForbidden()->assertSee('Bienestar UNT')->assertSee('portalToggleTheme', false);
+        $this->como('alumno')->get('/bienestar/panel')->assertForbidden()->assertSee('Acceso restringido')
+            ->assertSee('aria-label="Tema oscuro"', false);
     }
 
     #[DataProvider('pantallasConTema')]
     public function test_pantallas_incluyen_un_solo_boton_de_tema(string $rol, string $url): void
     {
         $html = $this->como($rol)->followingRedirects()->get($url)->assertOk()->getContent();
-        $this->assertSame(1, substr_count($html, 'onclick="window.portalToggleTheme()"'));
-        $this->assertStringContainsString("d.theme = leer('portal-theme', 'light')", $html);
+        $this->assertSame(1, substr_count($html, 'aria-label="Tema oscuro"'));
+        $this->assertStringContainsString("localStorage.getItem('portal-theme')", $html);
     }
 
     public static function pantallasConTema(): array
@@ -509,7 +511,7 @@ final class BienestarCajaNegraTest extends TestCase
     public function test_notificaciones_llegan_sin_datos_sensibles_y_son_privadas(): void
     {
         $s = $this->solicitud();
-        $aviso = \App\Modules\Bienestar\Models\Notificacion::latest('id_notificacion')->firstOrFail();
+        $aviso = Notificacion::latest('id_notificacion')->firstOrFail();
         $this->assertStringNotContainsString($s->motivo, $aviso->titulo.$aviso->mensaje);
         $this->como('profesor')->get(route('bienestar.notificaciones.abrir', $aviso))->assertNotFound();
         $this->como('secretaria')->get(route('bienestar.notificaciones.index'))->assertOk()->assertSee($aviso->titulo);
@@ -593,14 +595,14 @@ final class BienestarCajaNegraTest extends TestCase
         $s = SolicitudApoyo::where('estado', 'enviada')->firstOrFail();
         $s->update(['estado' => 'remitida', 'folio_externo_confirmado' => true]);
         $alertas = AlertaRiesgo::count();
-        $this->seed(\App\Modules\Bienestar\Database\Seeders\BienestarDemoSeeder::class);
+        $this->seed(BienestarDemoSeeder::class);
         $this->assertSame('remitida', $s->refresh()->estado);
         $this->assertSame($alertas, AlertaRiesgo::count());
     }
 
     public function test_reporte_filtra_casos_por_periodo_y_exporta_todas_las_series(): void
     {
-        $r = app(\App\Modules\Bienestar\Services\ReporteEstadisticoService::class);
+        $r = app(ReporteEstadisticoService::class);
         $this->assertSame(0, array_sum($r->obtenerReporteCompleto('1999-I')['casosPorEstado'] ?? []));
         $csv = $this->como('director')->get(route('bienestar.director.exportar-csv'))->assertOk()->streamedContent();
         foreach (['ALERTAS POR PRIORIDAD', 'CITAS POR MES', 'TENDENCIA DE CASOS'] as $t) {
@@ -621,7 +623,7 @@ final class BienestarCajaNegraTest extends TestCase
     {
         $id = DB::table('seguridad.usuario')->where('correo_institucional', $email)->value('id_usuario');
 
-        return \App\Modules\Bienestar\Models\Notificacion::where('id_usuario_destino', $id)->orderByDesc('id_notificacion')->pluck('mensaje')->all();
+        return Notificacion::where('id_usuario_destino', $id)->orderByDesc('id_notificacion')->pluck('mensaje')->all();
     }
 
     public function test_cada_cambio_de_estado_avisa_al_estudiante_y_queda_en_el_historial(): void
@@ -669,7 +671,7 @@ final class BienestarCajaNegraTest extends TestCase
             $html = $this->como($rol)->get($url)->assertOk()->getContent();
             $this->assertDoesNotMatchRegularExpression('/costo|S\/ ?\d/i', strip_tags($html), $url);
         }
-        $this->assertSame(0, \App\Modules\Bienestar\Models\TipoSolicitud::where('base_normativa_fuente', 'like', '%S/%')->count());
+        $this->assertSame(0, TipoSolicitud::where('base_normativa_fuente', 'like', '%S/%')->count());
     }
 
     public function test_altas_breves_son_ventanas_sobre_su_listado(): void

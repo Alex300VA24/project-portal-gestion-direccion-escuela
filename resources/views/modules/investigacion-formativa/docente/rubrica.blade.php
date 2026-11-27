@@ -12,15 +12,12 @@
             <span>Rúbrica de la sección {{ $seccion->codigo }}</span>
         </nav>
 
-        <div class="if-page-heading">
-            <div>
-                <h1 class="if-heading">Rúbrica de avances</h1>
-                <p class="if-lead">
-                    Cada criterio debe tener cuatro niveles con su descripción y puntaje. El puntaje
-                    máximo del criterio se calcula con el mayor puntaje de sus niveles.
-                </p>
-            </div>
-        </div>
+        <x-page-header title="Rúbrica de avances">
+            <p class="if-lead">
+                Cada criterio debe tener cuatro niveles con su descripción y puntaje. El puntaje
+                máximo del criterio se calcula con el mayor puntaje de sus niveles.
+            </p>
+        </x-page-header>
 
         @if (session('status'))
             <div class="if-flash-success" role="status">

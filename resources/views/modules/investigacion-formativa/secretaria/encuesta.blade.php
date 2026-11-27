@@ -14,7 +14,7 @@
 
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
-                <h1 class="text-2xl font-bold text-gray-900">Encuesta de la sección {{ $seccion->codigo }}</h1>
+                <x-page-header title-only class="text-2xl font-bold text-gray-900" :title="'Encuesta de la sección '.($seccion->codigo)" />
                 <p class="mt-2 max-w-3xl text-sm text-gray-600">
                     Prepare las preguntas y publíquelas una sola vez. El cierre de la encuesta y los resultados
                     confidenciales quedan a cargo de la dirección de la escuela.

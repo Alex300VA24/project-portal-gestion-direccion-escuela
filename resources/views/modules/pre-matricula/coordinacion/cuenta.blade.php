@@ -4,10 +4,12 @@
 @section('page-label', 'Cuentas')
 
 @section('content')
-    <header class="quality-page-heading">
-        <div><h1>{{ $cuenta->nombres }} {{ trim($cuenta->apellido_paterno.' '.$cuenta->apellido_materno) }}</h1><p>Código <span class="pm-code">{{ $cuenta->codigo_universitario }}</span> · {{ $cuenta->creditos_maximos }} créditos máximos. Los datos del estudiante no se editan desde aquí.</p></div>
-        <a class="pm-button is-secondary" href="{{ route('pre-matricula.coordinacion.cuentas') }}">Volver</a>
-    </header>
+    <x-page-header :title="($cuenta->nombres).' '.(trim($cuenta->apellido_paterno.' '.$cuenta->apellido_materno))">
+        <p>Código <span class="pm-code">{{ $cuenta->codigo_universitario }}</span> · {{ $cuenta->creditos_maximos }} créditos máximos. Los datos del estudiante no se editan desde aquí.</p>
+        <x-slot:actions>
+            <a class="pm-button is-secondary" href="{{ route('pre-matricula.coordinacion.cuentas') }}">Volver</a>
+        </x-slot:actions>
+    </x-page-header>
 
     <section class="quality-panel" aria-labelledby="cuenta-titulo">
         <header class="quality-panel-heading"><div><h2 id="cuenta-titulo">Acceso</h2></div>@include('modules.pre-matricula.partials.estado', ['valor' => mb_strtoupper($cuenta->estado)])</header>

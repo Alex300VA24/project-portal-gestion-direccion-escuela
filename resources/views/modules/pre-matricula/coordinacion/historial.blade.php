@@ -4,9 +4,9 @@
 @section('page-label', 'Historial académico')
 
 @section('content')
-    <header class="quality-page-heading">
-        <div><h1>Historial académico</h1><p>Resultados registrados por estudiante, curso y período. Con ellos se validan los prerrequisitos de la prematrícula.</p></div>
-    </header>
+    <x-page-header title="Historial académico">
+        <p>Resultados registrados por estudiante, curso y período. Con ellos se validan los prerrequisitos de la prematrícula.</p>
+    </x-page-header>
 
     <form class="pm-filters" method="GET" action="{{ route('pre-matricula.coordinacion.historial') }}" role="search">
         <label class="pm-field"><span>Estudiante</span><input type="search" name="buscar" value="{{ $buscar }}" maxlength="100" placeholder="Código o nombre"></label>

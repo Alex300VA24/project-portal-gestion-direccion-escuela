@@ -4,15 +4,12 @@
 
 @section('content')
 
-        <div class="if-page-heading">
-            <div>
-                <h1 class="if-heading">Mis cursos</h1>
-                <p class="if-lead">
-                    Secciones donde figuras en el padrón de participación. Forma tu grupo cuando la
-                    sección esté habilitada y configurada.
-                </p>
-            </div>
-        </div>
+        <x-page-header title="Mis cursos">
+            <p class="if-lead">
+                Secciones donde figuras en el padrón de participación. Forma tu grupo cuando la
+                sección esté habilitada y configurada.
+            </p>
+        </x-page-header>
 
         @if (session('status'))
             <div class="if-flash-success" role="status">

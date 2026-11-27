@@ -5,16 +5,15 @@
 
 @section('content')
     <div class="quality-page" x-data="{ subirOpen: {{ $errors->any() ? 'true' : 'false' }}, avisoArchivo: false }">
-        <header class="quality-page-heading">
-            <div>
-                <h1>Mis planes</h1>
-                <p>Planes curriculares que subiste y el estado de su revisión.</p>
-            </div>
-            <button class="institutional-primary" type="button" @click="subirOpen = true">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
-                Subir plan curricular
-            </button>
-        </header>
+        <x-page-header title="Mis planes">
+            <p>Planes curriculares que subiste y el estado de su revisión.</p>
+            <x-slot:actions>
+                <button class="institutional-primary" type="button" @click="subirOpen = true">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+                    Subir plan curricular
+                </button>
+            </x-slot:actions>
+        </x-page-header>
 
         @if ($porRevisar)
             <div class="quality-alert" role="status">

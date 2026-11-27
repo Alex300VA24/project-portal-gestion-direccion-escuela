@@ -28,27 +28,23 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @livewireStyles
     </head>
-    <body class="portal-module-body{{ $module ? ' has-module-workspace' : '' }}">
+    <body class="portal-module-body">
         <a class="skip-link" href="#contenido">Saltar al contenido</a>
-        @if ($module)
-            @include('layouts.module-workspace', ['module' => $module])
-        @else
-            <div class="portal-app-shell">
-                @include('layouts.navigation')
+        <div class="portal-app-shell">
+            @include('layouts.navigation')
 
-                @isset($header)
-                    <header class="portal-app-heading">
-                        <div class="portal-app-container">
-                            {{ $header }}
-                        </div>
-                    </header>
-                @endisset
+            @isset($header)
+                <header class="portal-app-heading">
+                    <div class="portal-app-container">
+                        {{ $header }}
+                    </div>
+                </header>
+            @endisset
 
-                <main id="contenido" class="portal-app-content" tabindex="-1">
-                    {{ $slot }}
-                </main>
-            </div>
-        @endif
+            <main id="contenido" class="portal-app-content" tabindex="-1">
+                {{ $slot }}
+            </main>
+        </div>
         <script>
             window.portalToggleTheme = () => {
                 const root = document.documentElement;

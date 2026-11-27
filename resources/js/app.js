@@ -1,114 +1,196 @@
 import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.esm';
+import { iniciarIconos } from './unt-icons';
 
 window.Alpine = Alpine;
 
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/* Landing: pestañas, filtro de áreas y demo. Pausa lo continuo fuera de pantalla. */
+/* Portada pública: pestañas, filtro de áreas y recorrido. */
 Alpine.data('landing', () => ({
     tab: 0,
     area: 'todas',
     step: 0,
-    lastPick: 0,
-    timer: null,
-    visible: true,
-
-    init() {
-        const hero = this.$root.querySelector('[data-pause="hero"]');
-        const how = this.$root.querySelector('[data-pause="how"]');
-
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                entry.target.classList.toggle('is-paused', !entry.isIntersecting);
-                if (entry.target === how) {
-                    this.visible = entry.isIntersecting;
-                }
-            });
-        });
-
-        [hero, how].filter(Boolean).forEach((el) => observer.observe(el));
-
-        this.timer = setInterval(() => {
-            if (reducedMotion() || !this.visible || Date.now() - this.lastPick < 9000) {
-                return;
-            }
-            this.step = (this.step + 1) % 3;
-        }, 4200);
-    },
-
-    destroy() {
-        clearInterval(this.timer);
-    },
+    section: window.location.hash || '#inicio',
 
     pick(index) {
         this.step = index;
-        this.lastPick = Date.now();
+    },
+
+    moveTab(event, direction) {
+        const tabs = [...event.currentTarget.querySelectorAll('[role="tab"]')];
+        const current = tabs.indexOf(document.activeElement);
+        if (direction === 'first') this.tab = 0;
+        else if (direction === 'last') this.tab = tabs.length - 1;
+        else this.tab = (current + direction + tabs.length) % tabs.length;
+        this.$nextTick(() => tabs[this.tab]?.focus());
+    },
+
+    openModule(event, id) {
+        if (this.area === 'todas') return;
+        event.preventDefault();
+        this.area = 'todas';
+        this.$nextTick(() => {
+            window.location.hash = id;
+            document.getElementById(id)?.focus();
+        });
     },
 }));
 
-/* Portal autenticado: rol activo, búsqueda, acordeón y preferencias de lectura. */
-Alpine.data('portalHome', (config) => ({
-    role: config.active,
-    byRole: config.byRole,
-    roleUrl: config.roleUrl,
-    csrf: config.csrf,
-    query: '',
-    open: null,
-    flip: false,
+const fontSizes = ['normal', 'grande', 'xl'];
+
+const readingPreferences = () => ({
     dark: document.documentElement.dataset.theme === 'dark',
     contrast: document.documentElement.dataset.contrast === 'alto',
     size: document.documentElement.dataset.fontSize || 'normal',
+    fontSizes,
 
-    get current() {
-        return this.byRole[this.role] || { label: '', modules: [], locked: [], coverage: [] };
-    },
-    get main() {
-        return this.current.modules[0] || null;
-    },
-    get filtered() {
-        const q = this.query.trim().toLowerCase();
-        return this.current.modules.filter((m) => !q || `${m.name} ${m.desc} ${m.code} ${m.area_name}`.toLowerCase().includes(q));
-    },
-    get lockedByArea() {
-        const groups = {};
-        this.current.locked.forEach((m) => { (groups[m.area_name] ||= []).push(m); });
-        return Object.entries(groups);
-    },
-    get areasEnabled() {
-        return this.current.coverage.filter((a) => a.enabled > 0).length;
+    get fontIndex() {
+        return Math.max(0, fontSizes.indexOf(this.size));
     },
 
-    setRole(role) {
-        if (role === this.role || !this.byRole[role]) {
-            return;
-        }
-        this.role = role;
-        this.query = '';
-        this.open = null;
-        this.flip = !this.flip;
-
-        fetch(this.roleUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': this.csrf },
-            body: JSON.stringify({ role }),
-        }).catch(() => {});
+    stepFont(delta) {
+        this.setSize(fontSizes[Math.min(fontSizes.length - 1, Math.max(0, this.fontIndex + delta))]);
     },
-
+    setTheme(dark) {
+        this.dark = dark;
+        this.savePreference('theme', 'portal-theme', dark ? 'dark' : 'light');
+        this.$dispatch('portal-theme-changed', { dark });
+    },
     toggleTheme() {
-        this.dark = !this.dark;
-        document.documentElement.dataset.theme = this.dark ? 'dark' : 'light';
-        localStorage.setItem('portal-theme', document.documentElement.dataset.theme);
+        this.setTheme(!this.dark);
+    },
+    setContrast(enabled) {
+        this.contrast = enabled;
+        this.savePreference('contrast', 'portal-contrast', enabled ? 'alto' : 'normal');
     },
     toggleContrast() {
-        this.contrast = !this.contrast;
-        document.documentElement.dataset.contrast = this.contrast ? 'alto' : 'normal';
-        localStorage.setItem('portal-contrast', document.documentElement.dataset.contrast);
+        this.setContrast(!this.contrast);
     },
     setSize(size) {
         this.size = size;
-        document.documentElement.dataset.fontSize = size;
-        localStorage.setItem('portal-font-size', size);
+        this.savePreference('fontSize', 'portal-font-size', size);
+    },
+    resetPreferences() {
+        this.setTheme(false);
+        this.setContrast(false);
+        this.setSize('normal');
+    },
+    savePreference(datasetKey, storageKey, value) {
+        document.documentElement.dataset[datasetKey] = value;
+        try { localStorage.setItem(storageKey, value); } catch {}
+    },
+});
+
+Alpine.data('readingPreferences', readingPreferences);
+
+Alpine.data('profileEditor', (account) => ({
+    profile: { ...account },
+    draft: { ...account },
+    errors: {},
+    error: '',
+    status: '',
+    saving: false,
+
+    open() {
+        this.draft = { ...this.profile };
+        this.errors = {};
+        this.error = '';
+        this.status = '';
+        this.$el.showModal();
+    },
+
+    async save(form) {
+        if (this.saving) return;
+
+        this.errors = {};
+        this.error = '';
+        this.status = '';
+        this.saving = true;
+
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                headers: { Accept: 'application/json' },
+            });
+
+            if (response.status === 401 || response.status === 419) {
+                this.error = 'Tu sesión venció. Vuelve a iniciar sesión para guardar los cambios.';
+                return;
+            }
+
+            if (response.status === 422) {
+                this.errors = (await response.json()).errors ?? {};
+                this.error = 'Revisa los campos indicados.';
+                this.$nextTick(() => this.$refs[this.errors.name ? 'name' : 'email'].focus());
+                return;
+            }
+
+            if (!response.ok) throw new Error('Profile update failed');
+
+            this.profile = await response.json();
+            this.draft = { ...this.profile };
+            this.status = 'Tus cambios se guardaron.';
+            this.$dispatch('portal-profile-updated', this.profile);
+        } catch {
+            this.error = 'Ocurrió un problema al guardar. Vuelve a intentarlo.';
+        } finally {
+            this.saving = false;
+        }
+    },
+}));
+
+/* Portal autenticado: rol activo, búsqueda y acordeón. */
+Alpine.data('portalHome', (config) => ({
+    role: config.active,
+    query: '',
+    openArea: null,
+    savingRole: false,
+    roleStatus: '',
+    roleError: '',
+
+    get filtered() {
+        const query = this.normalize(this.query.trim());
+        return (config.search[this.role] ?? []).filter(({ searchText }) => this.normalize(searchText).includes(query));
+    },
+    get searchResults() {
+        if (!this.query.trim()) return '';
+
+        const count = this.filtered.length;
+        return count === 1 ? '1 módulo encontrado' : `${count} módulos encontrados`;
+    },
+
+    normalize(value) {
+        return value.toLocaleLowerCase('es').normalize('NFD').replace(/\p{M}/gu, '');
+    },
+
+    async setRole(role, label) {
+        if (role === this.role || this.savingRole || !Object.hasOwn(config.search, role)) return;
+
+        this.savingRole = true;
+        this.roleError = '';
+        this.roleStatus = 'Cambiando el rol activo.';
+
+        try {
+            const response = await fetch(config.roleUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': config.csrf },
+                body: JSON.stringify({ role }),
+            });
+            if (!response.ok || (await response.json()).role !== role) throw new Error('Role change failed');
+
+            this.role = role;
+            this.query = '';
+            this.openArea = null;
+            this.roleStatus = `Rol activo: ${label}.`;
+            this.$dispatch('portal-role-changed', { label });
+        } catch {
+            this.roleStatus = '';
+            this.roleError = 'El cambio de rol falló. Vuelve a intentarlo.';
+        } finally {
+            this.savingRole = false;
+        }
     },
 }));
 
 Livewire.start();
+
+iniciarIconos();

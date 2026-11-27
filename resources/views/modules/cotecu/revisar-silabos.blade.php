@@ -5,16 +5,15 @@
 
 @section('content')
     <div class="quality-page">
-        <header class="quality-page-heading">
-            <div>
-                <h1>Revisar sílabos</h1>
-                <p>Sílabos enviados a revisión junto con su lista de cotejo.</p>
-            </div>
-            <div class="quality-period-form">
-                <span>Semestre Académico:</span>
-                <span class="quality-period">{{ $periodoActual?->codigo ?? '—' }}</span>
-            </div>
-        </header>
+        <x-page-header title="Revisar sílabos">
+            <p>Sílabos enviados a revisión junto con su lista de cotejo.</p>
+            <x-slot:actions>
+                <div class="quality-period-form">
+                    <span>Semestre Académico:</span>
+                    <span class="quality-period">{{ $periodoActual?->codigo ?? '—' }}</span>
+                </div>
+            </x-slot:actions>
+        </x-page-header>
 
         @if ($errors->any())
             <div class="quality-alert" role="alert">

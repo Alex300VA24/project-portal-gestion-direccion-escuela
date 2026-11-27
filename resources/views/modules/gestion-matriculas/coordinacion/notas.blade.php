@@ -4,9 +4,12 @@
 @section('page-label', 'Notas de estudiantes')
 
 @section('content')
-    <header class="quality-page-heading">
-        <div><span class="quality-eyebrow">Solo lectura</span><h1>Notas de estudiantes</h1><p>Notas finales por curso. Aprobatoria desde {{ $notaMinima }}. Solo el docente califica; la dirección puede reabrir un acta cerrada.</p></div>
-    </header>
+    <x-page-header title="Notas de estudiantes">
+        <x-slot:beforeTitle>
+            <span class="quality-eyebrow">Solo lectura</span>
+        </x-slot:beforeTitle>
+        <p>Notas finales por curso. Aprobatoria desde {{ $notaMinima }}. Solo el docente califica; la dirección puede reabrir un acta cerrada.</p>
+    </x-page-header>
 
     <form class="pm-filters" method="GET" action="{{ route('gestion-matriculas.coordinacion.notas') }}">
         <label class="pm-field"><span>Buscar</span><input type="search" name="buscar" value="{{ $filtros['buscar'] }}" placeholder="Código o nombre"></label>

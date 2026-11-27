@@ -5,10 +5,12 @@
 @section('page-label', $convocatoria->titulo)
 
 @section('content')
-    <header class="quality-page-heading">
-        <div><h1>{{ $convocatoria->titulo }}</h1><p>{{ $empresa }}</p></div>
-        @include('modules.gestion-practicas.partials.volver', ['ruta' => route('gestion-practicas.estudiante.convocatorias.index'), 'texto' => 'convocatorias'])
-    </header>
+    <x-page-header :title="($convocatoria->titulo)">
+        <p>{{ $empresa }}</p>
+        <x-slot:actions>
+            @include('modules.gestion-practicas.partials.volver', ['ruta' => route('gestion-practicas.estudiante.convocatorias.index'), 'texto' => 'convocatorias'])
+        </x-slot:actions>
+    </x-page-header>
 
     <div class="gp-stack">
         <section class="quality-panel gp-compact" aria-labelledby="detalle-titulo">

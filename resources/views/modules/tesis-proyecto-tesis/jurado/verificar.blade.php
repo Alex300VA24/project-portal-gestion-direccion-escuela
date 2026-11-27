@@ -2,16 +2,17 @@
 
 @section('contenido')
     @include('modules.tesis-proyecto-tesis.partials.volver', ['url' => route('tesis-proyecto-tesis.jurado.proyectos'), 'a' => 'Proyectos asignados'])
-    <div class="tz-head">
-        <div>
+    <x-page-header :title="($modo === 'Intermedia' ? 'Revisión intermedia (referencial)' : ($proyecto->etapa === 'Tesis' ? 'Revisar tesis con la rúbrica' : 'Revisar proyecto con la rúbrica'))">
+        <x-slot:beforeTitle>
             <p class="tz-crumb"><a href="{{ route('tesis-proyecto-tesis.jurado.proyectos') }}">Proyectos asignados</a> › {{ $proyecto->codigo }}</p>
-            <h1>{{ $modo === 'Intermedia' ? 'Revisión intermedia (referencial)' : ($proyecto->etapa === 'Tesis' ? 'Revisar tesis con la rúbrica' : 'Revisar proyecto con la rúbrica') }}</h1>
-            <p>{{ $proyecto->titulo }} · {{ collect($integrantes)->pluck('nombre')->implode(' y ') }}</p>
-        </div>
-        @if ($entrega)
-            <a class="tz-btn tz-btn-secondary" href="{{ route('tesis-proyecto-tesis.archivos.descargar', ['entrega', $entrega->uuid]) }}" target="_blank" rel="noopener">Ver documento (v{{ $entrega->version }})</a>
-        @endif
-    </div>
+        </x-slot:beforeTitle>
+        <p>{{ $proyecto->titulo }} · {{ collect($integrantes)->pluck('nombre')->implode(' y ') }}</p>
+        <x-slot:actions>
+            @if ($entrega)
+                <a class="tz-btn tz-btn-secondary" href="{{ route('tesis-proyecto-tesis.archivos.descargar', ['entrega', $entrega->uuid]) }}" target="_blank" rel="noopener">Ver documento (v{{ $entrega->version }})</a>
+            @endif
+        </x-slot:actions>
+    </x-page-header>
 
     <div class="tz-grid">
         @foreach ($miembros as $m)

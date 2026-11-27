@@ -54,7 +54,7 @@
             <section class="if-panel if-stack" style="margin-top: 22px; padding: 22px;" aria-labelledby="titulo-grupo">
                 <div class="if-section-heading" style="margin: 0;">
                     <div>
-                        <h1 id="titulo-grupo" class="if-heading"> {{ $detalle->grupo->nombre }}</h1>
+                        <x-page-header title-only id="titulo-grupo" class="if-heading" :title="($detalle->grupo->nombre)" />
                         <p class="if-lead">
                             Sección {{ $seccion->codigo }} · {{ $detalle->entregados }} de 3 avances entregados
                         </p>

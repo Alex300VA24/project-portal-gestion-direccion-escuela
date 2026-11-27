@@ -1,13 +1,12 @@
 @extends('modules.tesis-proyecto-tesis.layout')
 
 @section('contenido')
-    <div class="tz-head">
-        <div>
+    <x-page-header title="Registrar resolución de asesor">
+        <x-slot:beforeTitle>
             <p class="tz-crumb">Resoluciones</p>
-            <h1>Registrar resolución de asesor</h1>
-            <p>Registra la resolución que envió el Decanato. Al guardarla, el asesor queda oficialmente designado.</p>
-        </div>
-    </div>
+        </x-slot:beforeTitle>
+        <p>Registra la resolución que envió el Decanato. Al guardarla, el asesor queda oficialmente designado.</p>
+    </x-page-header>
 
     <div class="tz-grid-2 is-lista-detalle">
         <section class="tz-panel">

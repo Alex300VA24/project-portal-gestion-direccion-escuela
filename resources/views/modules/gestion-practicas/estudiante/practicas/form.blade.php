@@ -8,12 +8,9 @@
 @section('page-label', $titulo)
 
 @section('content')
-    <header class="quality-page-heading">
-        <div>
-            <h1>{{ $titulo }}</h1>
-            <p>@if ($convocatoria)Convocatoria: {{ $convocatoria->titulo }}. @endif{{ $editando ? 'Corrija los datos y vuelva a enviarlos a revisión.' : 'Adjunte la carta de aceptación de la empresa para que el administrador pueda validarla.' }}</p>
-        </div>
-    </header>
+    <x-page-header :title="($titulo)">
+        <p>@if ($convocatoria)Convocatoria: {{ $convocatoria->titulo }}. @endif{{ $editando ? 'Corrija los datos y vuelva a enviarlos a revisión.' : 'Adjunte la carta de aceptación de la empresa para que el administrador pueda validarla.' }}</p>
+    </x-page-header>
 
     <form method="POST" enctype="multipart/form-data"
           action="{{ $editando ? route('gestion-practicas.estudiante.practicas.update', $practica) : route('gestion-practicas.estudiante.practicas.store', $postulacion) }}">

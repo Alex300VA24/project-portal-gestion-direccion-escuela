@@ -4,10 +4,12 @@
 @section('page-label', 'Empresas')
 
 @section('content')
-    <header class="quality-page-heading">
-        <div><h1>Empresas</h1><p>Empresas con cuenta de acceso al módulo. Solo ellas pueden publicar convocatorias.</p></div>
-        <a class="institutional-primary" href="{{ route('gestion-practicas.empresas.create') }}">Registrar empresa</a>
-    </header>
+    <x-page-header title="Empresas">
+        <p>Empresas con cuenta de acceso al módulo. Solo ellas pueden publicar convocatorias.</p>
+        <x-slot:actions>
+            <a class="institutional-primary" href="{{ route('gestion-practicas.empresas.create') }}">Registrar empresa</a>
+        </x-slot:actions>
+    </x-page-header>
 
     <section class="quality-panel" aria-labelledby="empresas-titulo">
         <header class="quality-panel-heading">

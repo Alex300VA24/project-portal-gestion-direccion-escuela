@@ -4,9 +4,9 @@
 @section('page-label', 'Perfil de la empresa')
 
 @section('content')
-    <header class="quality-page-heading">
-        <div><h1>Perfil de la empresa</h1><p>Mantenga actualizados los datos de contacto y la contraseña de su cuenta.</p></div>
-    </header>
+    <x-page-header title="Perfil de la empresa">
+        <p>Mantenga actualizados los datos de contacto y la contraseña de su cuenta.</p>
+    </x-page-header>
 
     @if ($debeCambiarPassword)
         <div class="quality-alert gp-aviso" role="status">

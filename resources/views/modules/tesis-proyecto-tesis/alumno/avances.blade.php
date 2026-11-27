@@ -1,13 +1,12 @@
 @extends('modules.tesis-proyecto-tesis.layout')
 
 @section('contenido')
-    <div class="tz-head">
-        <div>
+    <x-page-header title="Subir avance">
+        <x-slot:beforeTitle>
             <p class="tz-crumb"><a href="{{ route('tesis-proyecto-tesis.alumno.panel') }}">Inicio</a> › Avances</p>
-            <h1>Subir avance</h1>
-            <p>Tu revisor recibe un aviso al instante. Cada entrega queda guardada como una nueva versión.</p>
-        </div>
-    </div>
+        </x-slot:beforeTitle>
+        <p>Tu revisor recibe un aviso al instante. Cada entrega queda guardada como una nueva versión.</p>
+    </x-page-header>
 
     <div class="tz-grid">
         <article class="tz-card"><span class="tz-eyebrow">Semana actual</span><strong style="font-size: 1.6rem; color: var(--tz-navy)">{{ $semana }}</strong></article>

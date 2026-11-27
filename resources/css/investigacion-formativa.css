@@ -2,8 +2,6 @@
    These rules only apply to surfaces that carry the .if-* prefix, so the global
    layout and other modules keep their own appearance. */
 
-.if-shell { min-height: 100dvh; }
-
 /* Color preferences. The shared portal tokens are overridden on the module body
    only, so the dashboard and the other modules keep their own appearance. The
    sidebar stays on the navy rail in every theme. */
@@ -70,108 +68,6 @@ html[data-contrast="alto"][data-theme="dark"] .if-body {
     --portal-focus: #ffd24a;
 }
 
-.if-sidebar {
-    position: fixed;
-    z-index: 70;
-    inset: 0 auto 0 0;
-    display: flex;
-    width: min(86vw, 248px);
-    flex-direction: column;
-    padding: 24px 20px 26px;
-    color: #eef2ff;
-    background: #17224d;
-    transform: translateX(-103%);
-    transition: transform 200ms var(--portal-ease);
-}
-
-.if-sidebar.is-open { transform: none; }
-
-.if-brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 0 10px 26px;
-    border-bottom: 1px solid rgba(255, 255, 255, .14);
-}
-
-.if-brand > span { display: block; }
-.if-brand-mark { width: 60px; height: 60px; flex: none; padding: 6px; object-fit: contain; background: #fff; border-radius: 12px; }
-.if-brand strong { display: block; font-family: var(--portal-font-display) !important; font-size: 18px; line-height: 1.2; }
-.if-brand small { display: block; margin-top: 3px; color: #aeb9dc; font-size: 12px; line-height: 1.35; }
-
-.if-nav { display: grid; gap: 8px; margin-top: 30px; }
-
-.if-nav-link,
-.if-module-switch {
-    display: flex;
-    min-height: 54px;
-    align-items: center;
-    gap: 14px;
-    padding: 10px 18px;
-    color: #bec7e2 !important;
-    border-radius: 999px;
-    font-size: 14px;
-    font-weight: 600;
-}
-
-.if-nav-link svg,
-.if-module-switch svg { width: 21px; height: 21px; flex: none; }
-
-.if-nav-link:hover { color: #fff !important; background: rgba(255, 255, 255, .08); }
-.if-nav-link.is-active { color: #fff !important; background: #0f8a5f; }
-.if-nav-link.is-active svg { color: #fff; }
-
-.if-module-switch {
-    min-height: 58px;
-    margin-top: auto;
-    border: 1px solid rgba(255, 255, 255, .18);
-}
-
-.if-module-switch:hover { color: #fff !important; background: rgba(255, 255, 255, .08); }
-
-.if-main-shell { min-height: 100dvh; }
-
-@media (min-width: 900px) {
-    .if-sidebar { width: 248px; transform: none; }
-    .if-main-shell { margin-left: 248px; }
-    .if-menu-button,
-    .if-overlay { display: none !important; }
-}
-
-.if-topbar {
-    position: sticky;
-    z-index: 40;
-    top: 0;
-    display: flex;
-    height: 86px;
-    align-items: center;
-    gap: 12px;
-    padding: 0 16px;
-    background: var(--portal-surface);
-    border-bottom: 1px solid var(--portal-border);
-    border-left: 1px solid #17224d;
-}
-
-@media (min-width: 900px) {
-    .if-topbar { padding: 0 50px; }
-}
-
-.if-breadcrumb {
-    display: flex;
-    min-width: 0;
-    align-items: center;
-    gap: 12px;
-    color: var(--portal-muted);
-    font-size: 14px;
-}
-
-.if-breadcrumb a:hover { color: var(--portal-green); }
-.if-breadcrumb strong { color: var(--portal-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.if-breadcrumb svg { width: 14px; flex: none; }
-
-.if-topbar-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-.if-topbar-actions > .if-icon-button { display: none; }
-
 .if-icon-button {
     display: inline-grid;
     width: 44px;
@@ -189,34 +85,6 @@ html[data-contrast="alto"][data-theme="dark"] .if-body {
 .if-icon-button:hover { color: var(--portal-green); border-color: var(--portal-green); }
 .if-icon-button svg { width: 20px; }
 
-.if-user-menu { position: relative; }
-
-.if-user-trigger {
-    display: inline-flex;
-    min-height: 52px;
-    align-items: center;
-    gap: 12px;
-    padding: 3px 6px 3px 3px;
-    color: var(--portal-ink);
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: 10px;
-    cursor: pointer;
-}
-
-.if-user-trigger:hover,
-.if-user-trigger[aria-expanded="true"] { background: var(--portal-surface-alt); border-color: var(--portal-border); }
-.if-user-trigger > span:nth-child(2) { display: none; text-align: left; }
-.if-user-trigger strong,
-.if-user-trigger small { display: block; }
-.if-user-trigger strong { font-size: 16px; line-height: 1.2; }
-.if-user-trigger small { color: var(--portal-muted); font-size: 13px; line-height: 1.25; text-transform: capitalize; }
-.if-user-trigger > svg { width: 16px; }
-
-@media (min-width: 900px) {
-    .if-user-trigger > span:nth-child(2) { display: block; }
-}
-
 .if-avatar {
     display: grid;
     width: 48px;
@@ -227,52 +95,6 @@ html[data-contrast="alto"][data-theme="dark"] .if-body {
     border-radius: 50%;
     font: 750 13px var(--portal-font-sans);
 }
-
-.if-user-panel {
-    position: absolute;
-    z-index: 90;
-    top: calc(100% + 8px);
-    right: 0;
-    width: 210px;
-    padding: 6px;
-    background: var(--portal-surface);
-    border: 1px solid var(--portal-border);
-    border-radius: 10px;
-    box-shadow: 0 12px 34px rgba(15, 23, 42, .16);
-}
-
-.if-user-panel a,
-.if-user-panel button {
-    display: flex;
-    width: 100%;
-    min-height: 42px;
-    align-items: center;
-    padding: 0 12px;
-    color: var(--portal-ink);
-    background: transparent;
-    border: 0;
-    border-radius: 8px;
-    cursor: pointer;
-}
-
-.if-user-panel a:hover,
-.if-user-panel button:hover { background: var(--portal-surface-alt); }
-.if-user-panel form { margin: 0; border-top: 1px solid var(--portal-border); }
-.if-user-panel button { color: var(--portal-danger); }
-
-.if-overlay {
-    position: fixed;
-    z-index: 60;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    padding: 0;
-    background: rgba(8, 15, 35, .58);
-    border: 0;
-    cursor: pointer;
-}
-
-.if-content { width: 100%; max-width: 1500px; margin: 0 auto; padding: 26px 16px 70px; }
 
 .if-page { width: 100%; max-width: 1180px; margin: 0 auto; }
 
@@ -287,7 +109,7 @@ html[data-contrast="alto"][data-theme="dark"] .if-body {
 .if-section-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin: 28px 0 14px; }
 .if-section-title { margin: 0; color: var(--portal-ink); font-size: 18px; }
 .if-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
-.if-grid-wide { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.if-grid-wide { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
 .if-card { padding: 18px 20px; background: var(--portal-surface); border: 1px solid var(--portal-border); border-radius: 14px; }
 .if-card-title { margin: 0; color: var(--portal-ink); font-size: 16px; font-weight: 700; }
 .if-card-text { margin: 6px 0 0; color: var(--portal-muted); font-size: 14px; }
@@ -333,7 +155,7 @@ html[data-contrast="alto"][data-theme="dark"] .if-body {
 .if-text-warning { color: #7b3906; }
 .if-text-danger { color: #8e1a11; }
 .if-text-neutral { color: #4a5170; }
-.if-mono { font-family: 'Fira Code', monospace; }
+.if-mono { font-family: var(--font-sans); }
 
 .if-page-heading {
     display: flex;
@@ -357,7 +179,7 @@ html[data-contrast="alto"][data-theme="dark"] .if-body {
 
 .if-eyebrow {
     color: var(--portal-green);
-    font: 600 12px 'Fira Code', monospace;
+    font: 600 12px var(--font-sans);
     text-transform: uppercase;
     letter-spacing: .06em;
 }
@@ -431,7 +253,7 @@ html[data-contrast="alto"][data-theme="dark"] .if-body {
 .if-inline-stats div { display: flex; flex-direction: column-reverse; padding: 9px 16px; border-right: 1px solid var(--portal-border); }
 .if-inline-stats div:last-child { border: 0; }
 .if-inline-stats dt { color: var(--portal-muted); font-size: 11px; }
-.if-inline-stats dd { margin: 0; font: 600 18px 'Fira Code', monospace; }
+.if-inline-stats dd { margin: 0; font: 600 18px var(--font-sans); }
 
 @media (max-width: 760px) {
     .if-inline-stats { flex-wrap: wrap; }
@@ -441,7 +263,7 @@ html[data-contrast="alto"][data-theme="dark"] .if-body {
 .if-chart { display: grid; gap: 14px; margin-top: 14px; }
 .if-chart-row { display: grid; gap: 4px; }
 .if-chart-label { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; color: var(--portal-ink); font-size: 13px; }
-.if-chart-value { font-family: 'Fira Code', monospace; font-weight: 600; }
+.if-chart-value { font-family: var(--font-sans); font-weight: 600; }
 .if-chart-track { height: 10px; overflow: hidden; background: var(--portal-surface-alt); border: 1px solid var(--portal-border); border-radius: 999px; }
 .if-chart-fill { display: block; height: 100%; background: var(--portal-green); border-radius: 999px; }
 .if-chart-fill.is-secondary { background: var(--portal-navy); }
@@ -583,7 +405,6 @@ html[data-contrast="alto"][data-theme="dark"] .if-button-ghost-danger { color: #
 
 @media (max-width: 480px) {
     .if-page-heading h1 { font-size: 1.9rem; }
-    .if-content { padding: 18px 12px 60px; }
 }
 
 /* Dark and high-contrast variants of the surfaces that carry a fixed color. */

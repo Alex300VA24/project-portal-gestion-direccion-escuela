@@ -7,14 +7,13 @@
 
 @section('contenido')
     @include('modules.tesis-proyecto-tesis.partials.volver', ['url' => route('tesis-proyecto-tesis.director.panel'), 'a' => 'Panel general'])
-    <div class="tz-head">
-        <div>
+    <x-page-header title="Solicitar asesor al Decanato">
+        <x-slot:beforeTitle>
             <p class="tz-crumb"><a href="{{ route('tesis-proyecto-tesis.director.panel') }}">Panel general</a> › Solicitar asesor</p>
-            <h1>Solicitar asesor al Decanato</h1>
-            <p>El Decanato busca al docente en el departamento académico del área y emite la resolución. La Secretaría la registra al recibirla.</p>
-            <p class="tz-alert is-info tz-small" role="note"><span><strong>El sistema registra la solicitud; el envío al Decanato se hace por el canal oficial.</strong> Al registrarla se genera el oficio dirigido al Decano para que lo imprimas, firmes y envíes.</span></p>
-        </div>
-    </div>
+        </x-slot:beforeTitle>
+        <p>El Decanato busca al docente en el departamento académico del área y emite la resolución. La Secretaría la registra al recibirla.</p>
+        <p class="tz-alert is-info tz-small" role="note"><span><strong>El sistema registra la solicitud; el envío al Decanato se hace por el canal oficial.</strong> Al registrarla se genera el oficio dirigido al Decano para que lo imprimas, firmes y envíes.</span></p>
+    </x-page-header>
 
     @include('modules.tesis-proyecto-tesis.partials.ficha')
 

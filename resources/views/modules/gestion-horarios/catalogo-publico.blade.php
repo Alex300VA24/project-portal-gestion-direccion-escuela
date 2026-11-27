@@ -3,7 +3,7 @@
     @include('modules.gestion-horarios.ui-estilos')
         <nav aria-label="Ruta actual"><a href="{{ route('gestion-horarios.index') }}">Gestión de Horarios</a> / Publicaciones</nav>
         <header style="margin:1.25rem 0">
-            <h1 style="font-size:clamp(1.8rem,4vw,2.75rem);font-weight:700">Horarios publicados</h1>
+            <x-page-header title-only style="font-size:clamp(1.8rem,4vw,2.75rem);font-weight:700" title="Horarios publicados" />
             <p>Consulte las versiones publicadas por la Escuela. El detalle semanal está disponible con su cuenta del portal.</p>
         </header>
         @if ($horarios === null)

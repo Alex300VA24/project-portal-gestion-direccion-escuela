@@ -28,7 +28,7 @@
 
 @section('content')
 <section class="sg-heading" aria-labelledby="sg-campanias-title">
-  <h1 id="sg-campanias-title">Campañas e invitaciones</h1>
+  <x-page-header title-only id="sg-campanias-title" title="Campañas e invitaciones" />
   <div style="margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
     <button type="button" class="sg-button" onclick="abrirNuevaCampania()">+ Nueva campaña</button>
     <a class="sg-button sg-button-secondary" href="{{ route('seguimiento-egresado.reportes.campanias.csv', request()->query()) }}">Descargar lista (CSV)</a>

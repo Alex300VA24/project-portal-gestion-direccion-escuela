@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\Portal\PortalAccessService;
+use App\Services\Portal\PortalActivity;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -11,7 +12,18 @@ class PortalController extends Controller
 {
     public function __construct(private readonly PortalAccessService $portal) {}
 
-    public function home(Request $request): View
+    public function home(Request $request, PortalActivity $activity): View
+    {
+        $roles = $this->portal->rolesFor($request->user());
+
+        return view('portal.home', [
+            'roles' => $roles,
+            'activeRole' => $this->portal->activeRole($request->user(), $request->session()->get('portal.active_role')),
+            'activity' => $activity->forRoles($request->user(), $roles),
+        ]);
+    }
+
+    public function modules(Request $request): View
     {
         $user = $request->user();
         $roles = $this->portal->rolesFor($user);
@@ -28,13 +40,10 @@ class PortalController extends Controller
             ];
         }
 
-        return view('portal.home', [
-            'user' => $user,
+        return view('portal.modules', [
             'roles' => $roles,
             'activeRole' => $active,
             'byRole' => $byRole,
-            'initials' => collect(preg_split('/\s+/', trim($user->name)))->filter()->take(2)
-                ->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))->implode(''),
             'total' => count(config('portal.modules')),
         ]);
     }

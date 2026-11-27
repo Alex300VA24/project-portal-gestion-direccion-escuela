@@ -29,14 +29,16 @@
 
   const estilos = getComputedStyle(document.body);
   const token = (nombre) => estilos.getPropertyValue(`--sg-${nombre}`).trim();
+  // Paleta común de gráficos (resources/css/unt-theme.css).
+  const unt = (nombre) => getComputedStyle(document.documentElement).getPropertyValue(`--unt-g-${nombre}`).trim();
   const colores = {
-    navy: token('navy'),
-    verde: token('success'),
-    indigo: token('accent'),
-    ambar: token('warning'),
-    rojo: token('danger'),
-    gris: token('muted'),
-    dorado: token('gold'),
+    navy: unt('azul'),
+    verde: unt('dorado'),
+    indigo: unt('celeste'),
+    ambar: unt('dorado-oscuro'),
+    rojo: unt('rojo'),
+    gris: unt('gris'),
+    dorado: unt('dorado'),
   };
 
   // Rayas diagonales: la serie se distingue también por su patrón, no solo por el color.

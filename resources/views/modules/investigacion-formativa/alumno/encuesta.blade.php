@@ -12,11 +12,7 @@
             <span>Encuesta de la sección {{ $seccion->codigo }}</span>
         </nav>
 
-        <div class="if-page-heading">
-            <div>
-                <h1 class="if-heading">Encuesta de la sección {{ $seccion->codigo }}</h1>
-            </div>
-        </div>
+        <x-page-header :title="'Encuesta de la sección '.($seccion->codigo)" />
 
         @if (session('status'))
             <div class="if-flash-success" role="status">

@@ -13,10 +13,9 @@
         $officialExpected = (int) ($frameworkInfo['alcance']['indicadores'] ?? 0);
     @endphp
     <div class="quality-page">
-        <header class="quality-page-heading">
-            <div><h1>Indicadores</h1><p>{{ $isSineace ? 'Estándares SINEACE y su apoyo.' : 'Criterios ICACIT y sus mediciones.' }}</p></div>
-            @include('modules.calidad.partials.period-form')
-        </header>
+        <x-page-header title="Indicadores" :description="$isSineace ? 'Estándares SINEACE y su apoyo.' : 'Criterios ICACIT y sus mediciones.'">
+            <x-slot:actions>@include('modules.calidad.partials.period-form')</x-slot:actions>
+        </x-page-header>
 
         @include('modules.calidad.partials.frame-tabs', ['route' => 'calidad.indicators.framework', 'withExtras' => true])
 

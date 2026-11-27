@@ -11,6 +11,8 @@ Route::get('/', fn () => auth()->check()
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', [PortalController::class, 'home'])->name('dashboard');
+    Route::get('/portal/modulos', [PortalController::class, 'modules'])->name('portal.modules');
+    Route::get('/portal/ayuda', fn () => view('portal.help'))->name('portal.help');
     Route::post('/portal/rol', [PortalController::class, 'setRole'])->name('portal.role');
 });
 

@@ -18,14 +18,15 @@
 @endphp
 
 @section('content')
-    <header class="quality-page-heading">
-        <div>
+    <x-page-header title="Mi prematrícula">
+        <x-slot:beforeTitle>
             <span class="quality-eyebrow">{{ $estudiante->codigo_universitario }}</span>
-            <h1>Mi prematrícula</h1>
-            <p>{{ trim(($persona?->nombres ?? '').' '.($persona?->apellido_paterno ?? '').' '.($persona?->apellido_materno ?? '')) }}. Elige los cursos que piensas llevar el próximo período. No es la matrícula definitiva: sirve para planificar la oferta.</p>
-        </div>
-        @if ($periodo)<span class="quality-period">Período {{ $periodo->codigo }}</span>@endif
-    </header>
+        </x-slot:beforeTitle>
+        <p>{{ trim(($persona?->nombres ?? '').' '.($persona?->apellido_paterno ?? '').' '.($persona?->apellido_materno ?? '')) }}. Elige los cursos que piensas llevar el próximo período. No es la matrícula definitiva: sirve para planificar la oferta.</p>
+        <x-slot:actions>
+            @if ($periodo)<span class="quality-period">Período {{ $periodo->codigo }}</span>@endif
+        </x-slot:actions>
+    </x-page-header>
 
     @if ($aviso ?? null)
         <div class="pm-flash is-warning" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 17h.01"/></svg><div><strong>No se puede abrir la prematrícula</strong>{{ $aviso }}</div></div>

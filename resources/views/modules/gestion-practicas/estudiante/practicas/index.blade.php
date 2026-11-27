@@ -4,9 +4,9 @@
 @section('page-label', 'Mis prácticas')
 
 @section('content')
-    <header class="quality-page-heading">
-        <div><h1>Mis prácticas</h1><p>Registre su práctica cuando sea seleccionado, suba los documentos y siga su avance.</p></div>
-    </header>
+    <x-page-header title="Mis prácticas">
+        <p>Registre su práctica cuando sea seleccionado, suba los documentos y siga su avance.</p>
+    </x-page-header>
 
     <section class="quality-panel" aria-labelledby="lista-titulo">
         <header class="quality-panel-heading">

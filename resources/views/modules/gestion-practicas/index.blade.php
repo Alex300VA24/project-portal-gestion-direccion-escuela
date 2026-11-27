@@ -1,5 +1,5 @@
 <x-portal.module-gateway
-    :module="$module"
+    code="PRA"
     :schema="$schema"
     path="/gestion-practicas"
     description="Convocatorias, postulaciones, seguimiento y evaluación de las prácticas preprofesionales."

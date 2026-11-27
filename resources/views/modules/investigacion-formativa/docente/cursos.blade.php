@@ -4,15 +4,12 @@
 
 @section('content')
 
-        <div class="if-page-heading">
-            <div>
-                <h1 class="if-heading">Mis cursos asignados</h1>
-                <p class="if-lead">
-                    Secciones activas donde figuras como docente responsable. Configura competencias,
-                    rúbrica y cronograma antes de habilitar el trabajo con estudiantes.
-                </p>
-            </div>
-        </div>
+        <x-page-header title="Mis cursos asignados">
+            <p class="if-lead">
+                Secciones activas donde figuras como docente responsable. Configura competencias,
+                rúbrica y cronograma antes de habilitar el trabajo con estudiantes.
+            </p>
+        </x-page-header>
 
         @if (session('status'))
             <div class="if-flash-success" role="status">

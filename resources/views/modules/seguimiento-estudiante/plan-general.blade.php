@@ -1,7 +1,5 @@
 <x-app-layout module="seguimiento-estudiante">
-    <x-slot name="header">
-        <h1 class="text-xl font-semibold text-gray-800">Plan general de Tutoría</h1>
-    </x-slot>
+    <x-page-header title="Plan general de Tutoría" />
 
     <div class="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
         @isset($ambitos)

@@ -3,6 +3,9 @@
 @import './investigacion-formativa.css';
 @import './bienestar.css';
 @import './typography.css';
+@import './institutional.css';
+@import './calidad.css';
+@import './unt-theme.css';
 
 @tailwind base;
 @tailwind components;

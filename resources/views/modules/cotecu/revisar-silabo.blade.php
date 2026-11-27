@@ -5,29 +5,28 @@
 
 @section('content')
     <div class="quality-page">
-        <header class="quality-page-heading">
-            <div>
-                <h1>Revisar sílabo</h1>
-                <p>
-                    <span class="quality-period">{{ $revision->periodo_codigo ?? '—' }}</span>
-                    {{ $revision->curso_codigo ?? '' }} · {{ $revision->curso_nombre ?? '' }} · Ciclo {{ $revision->ciclo ?? '—' }} ·
-                    Versión {{ $revision->version ?? '—' }} · Profesor: {{ $revision->profesor_nombre ?? '—' }}
-                </p>
-            </div>
-            <div class="quality-period-form">
-                @if ($cerrada)
-                    @if ($revision->estado_final === 'Validado')
-                        <span class="quality-status is-success">Revisión: {{ $revision->estado_final }}</span>
-                    @else
-                        <span class="quality-status is-danger">Revisión: {{ $revision->estado_final }}</span>
+        <x-page-header title="Revisar sílabo">
+            <p>
+                <span class="quality-period">{{ $revision->periodo_codigo ?? '—' }}</span>
+                {{ $revision->curso_codigo ?? '' }} · {{ $revision->curso_nombre ?? '' }} · Ciclo {{ $revision->ciclo ?? '—' }} ·
+                Versión {{ $revision->version ?? '—' }} · Profesor: {{ $revision->profesor_nombre ?? '—' }}
+            </p>
+            <x-slot:actions>
+                <div class="quality-period-form">
+                    @if ($cerrada)
+                        @if ($revision->estado_final === 'Validado')
+                            <span class="quality-status is-success">Revisión: {{ $revision->estado_final }}</span>
+                        @else
+                            <span class="quality-status is-danger">Revisión: {{ $revision->estado_final }}</span>
+                        @endif
                     @endif
-                @endif
-                <a class="quality-open-link" href="{{ route('cotecu.silabos.revisiones') }}">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>
-                    Volver al listado
-                </a>
-            </div>
-        </header>
+                    <a class="quality-open-link" href="{{ route('cotecu.silabos.revisiones') }}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>
+                        Volver al listado
+                    </a>
+                </div>
+            </x-slot:actions>
+        </x-page-header>
 
         @if ($errors->any())
             <div class="quality-alert" role="alert">

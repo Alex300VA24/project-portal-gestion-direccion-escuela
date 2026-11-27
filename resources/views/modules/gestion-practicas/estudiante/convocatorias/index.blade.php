@@ -5,9 +5,9 @@
 @section('page-label', 'Convocatorias')
 
 @section('content')
-    <header class="quality-page-heading">
-        <div><h1>Convocatorias de prácticas</h1><p>Postule primero en el enlace de la empresa y luego registre aquí su postulación.</p></div>
-    </header>
+    <x-page-header title="Convocatorias de prácticas">
+        <p>Postule primero en el enlace de la empresa y luego registre aquí su postulación.</p>
+    </x-page-header>
 
     @if ($practicaActiva)
         <div class="quality-alert gp-aviso" role="status">

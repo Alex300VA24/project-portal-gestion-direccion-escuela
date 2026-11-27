@@ -28,9 +28,11 @@ final class ModularRouteTest extends TestCase
         string $name,
         string $schema,
     ): void {
+        $visibleName = $slug === 'gestion-matriculas' ? 'Matrícula no Regular' : $name;
+
         $this->get('/'.$slug)
             ->assertOk()
-            ->assertSee($name)
+            ->assertSee($visibleName)
             ->assertSee($schema);
 
         $this->assertSame(url('/'.$slug), route($slug.'.index'));

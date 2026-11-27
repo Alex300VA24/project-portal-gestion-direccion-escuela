@@ -7,10 +7,9 @@
 
 @section('content')
     <div class="quality-page">
-        <header class="quality-page-heading">
-            <div><h1>Brechas</h1><p>Lo que falta para sustentar cada requisito.</p></div>
-            @include('modules.calidad.partials.period-form')
-        </header>
+        <x-page-header title="Brechas" description="Lo que falta para sustentar cada requisito.">
+            <x-slot:actions>@include('modules.calidad.partials.period-form')</x-slot:actions>
+        </x-page-header>
 
         <section class="quality-kpis quality-kpis-static" aria-label="Resumen de brechas">
             <div class="is-warning"><span>{{ $requirementGaps->count() }}</span><strong>Requisitos con brecha</strong></div>

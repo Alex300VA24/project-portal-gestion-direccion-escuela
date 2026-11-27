@@ -1,14 +1,15 @@
 @extends('modules.bienestar.layout')
 
 @section('title', 'Revisión de Solicitud #' . $solicitud->id_solicitud . ' · Secretaría')
-@section('migas')@include('modules.bienestar.partials.miga', ['url' => route('bienestar.secretaria.solicitudes'), 'texto' => 'Solicitudes'])@endsection
+@section('breadcrumb-url', route('bienestar.secretaria.solicitudes'))
+@section('breadcrumb-label', 'Solicitudes')
 @section('page-label', 'Revisión de Requisitos')
 
 @section('content')
 <div class="space-y-6 max-w-5xl">
     <div class="flex items-center justify-between pb-4 border-b border-[var(--unt-borde)]">
         <div>
-            <h1 class="text-2xl font-bold mt-1" style="color: var(--unt-azul-tinta); font-family: var(--portal-font-display);">Verificación Documental de Requisitos</h1>
+            <x-page-header title-only class="text-2xl font-bold mt-1" style="color: var(--unt-azul-tinta); font-family: var(--portal-font-display);" title="Verificación Documental de Requisitos" />
         </div>
         <div>
             <span class="px-3 py-1 rounded-full text-xs font-bold

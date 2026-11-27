@@ -10,12 +10,9 @@
 @section('page-label', $titulo)
 
 @section('content')
-    <header class="quality-page-heading">
-        <div>
-            <h1>{{ $titulo }}</h1>
-            <p>{{ $editando ? 'Corrija lo que indicó el administrador y vuelva a enviarla a revisión.' : 'Se guarda como borrador; podrá enviarla a revisión cuando esté lista.' }}</p>
-        </div>
-    </header>
+    <x-page-header :title="($titulo)">
+        <p>{{ $editando ? 'Corrija lo que indicó el administrador y vuelva a enviarla a revisión.' : 'Se guarda como borrador; podrá enviarla a revisión cuando esté lista.' }}</p>
+    </x-page-header>
 
     <form method="POST" action="{{ $editando ? route('gestion-practicas.empresa.convocatorias.update', $convocatoria) : route('gestion-practicas.empresa.convocatorias.store') }}">
         @csrf

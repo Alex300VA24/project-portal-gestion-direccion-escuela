@@ -5,29 +5,28 @@
 
 @section('content')
     <div class="quality-page" x-data="{ subirOpen: {{ $errors->any() ? 'true' : 'false' }}, avisoArchivo: false }">
-        <header class="quality-page-heading">
-            <div>
-                <h1>Mis sílabos</h1>
-                <p>Sílabos subidos, en revisión, aprobados y observados, con el detalle de cada revisión.</p>
-            </div>
-            @if ($periodos->isNotEmpty())
-                <form class="quality-period-form" method="GET" action="{{ route('cotecu.mis-silabos') }}">
-                    <label for="periodo">Semestre</label>
-                    <span class="quality-select">
-                        <select id="periodo" name="periodo" onchange="this.form.submit()">
-                            @foreach ($periodos as $periodo)
-                                <option value="{{ $periodo->codigo }}" @selected($periodoSeleccionado?->codigo === $periodo->codigo)>{{ $periodo->codigo }}</option>
-                            @endforeach
-                        </select>
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                    </span>
-                    <button class="institutional-primary" type="button" @disabled(! $hayPeriodoActivo || $secciones->isEmpty() || $periodoSeleccionado?->codigo !== $periodoActivo?->codigo) @click="subirOpen = true">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
-                        Subir sílabo
-                    </button>
-                </form>
-            @endif
-        </header>
+        <x-page-header title="Mis sílabos">
+            <p>Sílabos subidos, en revisión, aprobados y observados, con el detalle de cada revisión.</p>
+            <x-slot:actions>
+                @if ($periodos->isNotEmpty())
+                    <form class="quality-period-form" method="GET" action="{{ route('cotecu.mis-silabos') }}">
+                        <label for="periodo">Semestre</label>
+                        <span class="quality-select">
+                            <select id="periodo" name="periodo" onchange="this.form.submit()">
+                                @foreach ($periodos as $periodo)
+                                    <option value="{{ $periodo->codigo }}" @selected($periodoSeleccionado?->codigo === $periodo->codigo)>{{ $periodo->codigo }}</option>
+                                @endforeach
+                            </select>
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                        </span>
+                        <button class="institutional-primary" type="button" @disabled(! $hayPeriodoActivo || $secciones->isEmpty() || $periodoSeleccionado?->codigo !== $periodoActivo?->codigo) @click="subirOpen = true">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+                            Subir sílabo
+                        </button>
+                    </form>
+                @endif
+            </x-slot:actions>
+        </x-page-header>
 
         @if (session('exito'))
             <div class="quality-alert" role="status">

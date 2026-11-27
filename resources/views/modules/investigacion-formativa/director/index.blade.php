@@ -4,14 +4,11 @@
 
 @section('content')
 
-        <div class="if-page-heading">
-            <div>
-                <h1 class="if-heading">Dirección de escuela</h1>
-                <p class="if-lead">
-                    Resumen de las secciones de sus escuelas asignadas. Incluye secciones cerradas y deshabilitadas de los periodos seleccionados.
-                </p>
-            </div>
-        </div>
+        <x-page-header title="Dirección de escuela">
+            <p class="if-lead">
+                Resumen de las secciones de sus escuelas asignadas. Incluye secciones cerradas y deshabilitadas de los periodos seleccionados.
+            </p>
+        </x-page-header>
 
         @if ($escuelas === [])
             <div class="if-alert" role="status">

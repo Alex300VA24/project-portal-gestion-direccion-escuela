@@ -4,10 +4,15 @@
 @section('page-label', 'Bitácora')
 
 @section('content')
-    <header class="quality-page-heading">
-        <div><span class="quality-eyebrow">Bitácora de seguimiento</span><h1>{{ $estudiante->nombre }}</h1><p>Código {{ $estudiante->codigo }}. {{ $resumen['entradas'] }} entrada(s) de seguimiento · {{ $resumen['pendientes'] }} revisión(es) pendiente(s).</p></div>
-        <a class="pm-button is-secondary" href="{{ route('gestion-matriculas.coordinacion.casos', ['buscar' => $estudiante->codigo, 'periodo' => 0]) }}">Volver a la lista</a>
-    </header>
+    <x-page-header :title="($estudiante->nombre)">
+        <x-slot:beforeTitle>
+            <span class="quality-eyebrow">Bitácora de seguimiento</span>
+        </x-slot:beforeTitle>
+        <p>Código {{ $estudiante->codigo }}. {{ $resumen['entradas'] }} entrada(s) de seguimiento · {{ $resumen['pendientes'] }} revisión(es) pendiente(s).</p>
+        <x-slot:actions>
+            <a class="pm-button is-secondary" href="{{ route('gestion-matriculas.coordinacion.casos', ['buscar' => $estudiante->codigo, 'periodo' => 0]) }}">Volver a la lista</a>
+        </x-slot:actions>
+    </x-page-header>
 
     <section class="quality-panel" aria-labelledby="casos-titulo">
         <header class="quality-panel-heading"><div><h2 id="casos-titulo">Cursos en matrícula no regular</h2></div></header>

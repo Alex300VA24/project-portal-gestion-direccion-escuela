@@ -4,12 +4,9 @@
 
 @section('content')
     <div class="quality-page">
-        <header class="quality-page-heading">
-            <div>
-                <h1>Inicio</h1>
-                <p>Coordinación técnica curricular. Desde aquí se administrarán las listas de cotejo, los planes curriculares, los sílabos y sus revisiones.</p>
-            </div>
-        </header>
+        <x-page-header title="COTECU">
+            <p>Coordinación técnica curricular. Desde aquí se administrarán las listas de cotejo, los planes curriculares, los sílabos y sus revisiones.</p>
+        </x-page-header>
 
         @if ($indicador)
             <div class="quality-panel-heading">

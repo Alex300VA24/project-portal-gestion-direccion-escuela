@@ -1,7 +1,5 @@
 <x-app-layout module="seguimiento-estudiante">
-    <x-slot name="header">
-        <h1 class="text-xl font-semibold text-gray-800">Seguimiento al Estudiante</h1>
-    </x-slot>
+    <x-page-header title="Seguimiento al Estudiante" />
 
     <section class="student-directory mx-auto max-w-5xl px-4 py-8 sm:px-6" aria-labelledby="expedientes">
         <div class="student-directory-heading">

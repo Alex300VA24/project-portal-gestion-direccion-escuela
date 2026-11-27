@@ -7,10 +7,9 @@
 
 @section('content')
     <div class="quality-page">
-        <header class="quality-page-heading">
-            <div><h1>Evidencias</h1><p>Repositorio de evidencias de acreditación.</p></div>
-            @include('modules.calidad.partials.period-form')
-        </header>
+        <x-page-header title="Evidencias" description="Repositorio de evidencias de acreditación.">
+            <x-slot:actions>@include('modules.calidad.partials.period-form')</x-slot:actions>
+        </x-page-header>
 
         @can('calidad.cargar-evidencias')
             <section class="quality-panel" aria-labelledby="upload-title">

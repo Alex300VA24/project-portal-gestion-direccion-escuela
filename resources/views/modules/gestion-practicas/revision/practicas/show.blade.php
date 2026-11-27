@@ -5,13 +5,15 @@
 @section('page-label', 'Práctica de '.$estudiante)
 
 @section('content')
-    <header class="quality-page-heading">
-        <div><h1>Práctica de {{ $estudiante }}</h1><p>{{ $empresa }}</p></div>
-        <div class="gp-actions">
-            @include('modules.gestion-practicas.partials.volver', ['ruta' => route('gestion-practicas.revision.practicas.index'), 'texto' => 'validar prácticas'])
-            @include('modules.gestion-practicas.partials.estado', ['estado' => $practica->estado])
-        </div>
-    </header>
+    <x-page-header :title="'Práctica de '.($estudiante)">
+        <p>{{ $empresa }}</p>
+        <x-slot:actions>
+            <div class="gp-actions">
+                @include('modules.gestion-practicas.partials.volver', ['ruta' => route('gestion-practicas.revision.practicas.index'), 'texto' => 'validar prácticas'])
+                @include('modules.gestion-practicas.partials.estado', ['estado' => $practica->estado])
+            </div>
+        </x-slot:actions>
+    </x-page-header>
 
     <div class="gp-stack">
         <section class="quality-panel gp-compact" aria-labelledby="detalle-titulo">

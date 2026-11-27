@@ -19,11 +19,12 @@
         .gh-docente a:focus-visible,.gh-docente select:focus-visible{outline:3px solid #16a273;outline-offset:3px}
     </style>
     <nav aria-label="Ruta actual"><a href="{{ route('gestion-horarios.index') }}">Gestión de Horarios Académicos</a> / Mi espacio docente</nav>
-    <header class="quality-page-heading">
-        <span class="quality-eyebrow">Gestión de Horarios</span>
-        <h1>Mi disponibilidad</h1>
+    <x-page-header title="Mi disponibilidad">
+        <x-slot:beforeTitle>
+            <span class="quality-eyebrow">Gestión de Horarios</span>
+        </x-slot:beforeTitle>
         <p>Sus cursos, declaración de disponibilidad y horario académico en un solo lugar.</p>
-    </header>
+    </x-page-header>
     @include('modules.gestion-horarios.navegacion-lectura')
     @if ($error_consulta)
         <div class="quality-alert" role="alert">No se pudo consultar la información. Intente nuevamente o contacte con soporte.</div>

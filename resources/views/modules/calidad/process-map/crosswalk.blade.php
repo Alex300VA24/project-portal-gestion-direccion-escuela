@@ -7,14 +7,13 @@
 
 @section('content')
     <div class="quality-page">
-        <header class="quality-page-heading">
-            <div>
+        <x-page-header title="Comparador de correspondencias">
+            <x-slot:beforeTitle>
                 <a class="quality-back" href="{{ route('calidad.process-map.show', ['marco' => 'unt', 'periodo' => $period?->id_periodo]) }}">← Mapa de procesos</a>
-                <h1>Comparador de correspondencias</h1>
-                <p>Qué indicadores apoyan a cada requisito.</p>
-            </div>
-            @include('modules.calidad.partials.period-form')
-        </header>
+            </x-slot:beforeTitle>
+            <p>Qué indicadores apoyan a cada requisito.</p>
+            <x-slot:actions>@include('modules.calidad.partials.period-form')</x-slot:actions>
+        </x-page-header>
 
         <div class="q-hint" role="note">
             <x-calidad.icon name="warning" /><span>Correspondencias preliminares.</span>

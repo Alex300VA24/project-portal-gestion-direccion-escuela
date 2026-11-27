@@ -1,10 +1,11 @@
 <section class="quality-page gh-ui gh-lectura-page">
     @include('modules.gestion-horarios.ui-estilos')
-    <header class="quality-page-heading">
-        <span class="quality-eyebrow">Gestión de Horarios</span>
-        <h1>{{ auth()->user()->hasRole('profesor','web') ? 'Mi espacio docente' : 'Consulta académica' }}</h1>
+    <x-page-header :title="(auth()->user()->hasRole('profesor','web') ? 'Mi espacio docente' : 'Consulta académica')">
+        <x-slot:beforeTitle>
+            <span class="quality-eyebrow">Gestión de Horarios</span>
+        </x-slot:beforeTitle>
         <p>Consulte los horarios publicados por la Escuela y la programación de aulas y laboratorios.</p>
-    </header>
+    </x-page-header>
     @include('modules.gestion-horarios.navegacion-lectura')
     <div class="gh-lectura-cards">
         @php

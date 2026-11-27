@@ -4,9 +4,9 @@
 @section('page-label', 'Cuentas')
 
 @section('content')
-    <header class="quality-page-heading">
-        <div><h1>Cuentas de estudiantes</h1><p>Crea cuentas, cambia el correo, la contraseña o desactiva el acceso. Una cuenta inactiva no puede usar la prematrícula.</p></div>
-    </header>
+    <x-page-header title="Cuentas de estudiantes">
+        <p>Crea cuentas, cambia el correo, la contraseña o desactiva el acceso. Una cuenta inactiva no puede usar la prematrícula.</p>
+    </x-page-header>
 
     <form class="pm-filters" method="GET" action="{{ route('pre-matricula.coordinacion.cuentas') }}" role="search">
         <label class="pm-field"><span>Buscar</span><input type="search" name="buscar" value="{{ $buscar }}" maxlength="100" placeholder="Código, nombre o correo"></label>

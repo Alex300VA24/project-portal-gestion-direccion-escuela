@@ -5,10 +5,15 @@
 @php $formato = fn ($fecha) => $fecha?->timezone('America/Lima')->translatedFormat('d M Y, H:i'); @endphp
 
 @section('content')
-    <header class="quality-page-heading">
-        <div><span class="quality-eyebrow">Coordinación académica</span><h1>Pre Matrícula</h1><p>Ventanas, registros de estudiantes y estimación de demanda del período.</p></div>
-        @if ($periodos->isNotEmpty())@include('modules.pre-matricula.coordinacion._periodo', ['accion' => route('pre-matricula.coordinacion.index')])@endif
-    </header>
+    <x-page-header title="Pre Matrícula">
+        <x-slot:beforeTitle>
+            <span class="quality-eyebrow">Coordinación académica</span>
+        </x-slot:beforeTitle>
+        <p>Ventanas, registros de estudiantes y estimación de demanda del período.</p>
+        <x-slot:actions>
+            @if ($periodos->isNotEmpty())@include('modules.pre-matricula.coordinacion._periodo', ['accion' => route('pre-matricula.coordinacion.index')])@endif
+        </x-slot:actions>
+    </x-page-header>
 
     @if ($aviso)
         <div class="pm-flash is-warning" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 17h.01"/></svg><div><strong>Revisa los períodos</strong>{{ $aviso }}</div></div>

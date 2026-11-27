@@ -1,5 +1,5 @@
 @props([
-    'module',
+    'code',
     'schema',
     'path',
     'description',
@@ -8,47 +8,33 @@
     'secondaryHref' => null,
     'secondaryAction' => null,
 ])
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#17224d">
-    <title>{{ $module }} · Portal Gestión Dirección</title>
-    <link rel="icon" type="image/png" href="{{ asset('img/logo-informatica.png') }}">
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="quality-gateway-body">
-    <x-portal.redes-defs />
-    <main class="quality-gateway">
-        <x-portal.brand :href="url('/')" variant="module" on-navy />
 
-        <section class="quality-gateway-panel" aria-labelledby="module-title">
-            <x-portal.redes-layer color="rgba(125,229,186,.10)" mask="linear-gradient(90deg, transparent, #000 45%)" />
-            <div class="quality-gateway-copy">
-                <h1 id="module-title">{{ $module }}</h1>
-                <p>{{ $description }}</p>
+@php
+    $module = config('portal.modules.'.$code);
+    $navigation = [['items' => [[
+        'route' => $module['route'],
+        'label' => 'Inicio',
+        'icon' => $module['icon'],
+    ]]]];
+@endphp
 
-                @if (session('status'))
-                    <p class="quality-gateway-status" role="status">{{ session('status') }}</p>
-                @endif
+<x-app.module :code="$code" :navigation="$navigation">
+    <x-page-header :title="$module['name']" :description="$description" />
 
-                {{ $slot }}
-
-                <a class="quality-gateway-action" href="{{ $href }}">
-                    <span>{{ $action }}</span>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                </a>
-                @if ($secondaryHref && $secondaryAction)
-                    <a class="quality-gateway-secondary" href="{{ $secondaryHref }}">{{ $secondaryAction }}</a>
-                @endif
-            </div>
-
-            <dl class="quality-gateway-meta">
-                <div><dt>Ruta</dt><dd><code>{{ $path }}</code></dd></div>
-                <div><dt>Esquema</dt><dd><code>{{ $schema }}</code></dd></div>
-            </dl>
-        </section>
-    </main>
-</body>
-</html>
+    <section class="institution-panel institution-module-entry" aria-label="Acceso al módulo">
+        @if (session('status'))
+            <p class="institution-notice" role="status">{{ session('status') }}</p>
+        @endif
+        {{ $slot }}
+        <div class="institution-actions">
+            <x-btn :href="$href">{{ $action }}</x-btn>
+            @if ($secondaryHref && $secondaryAction)
+                <x-btn :href="$secondaryHref" variant="secondary">{{ $secondaryAction }}</x-btn>
+            @endif
+        </div>
+        <dl class="institution-entry-meta">
+            <div><dt>Ruta</dt><dd><code>{{ $path }}</code></dd></div>
+            <div><dt>Esquema</dt><dd><code>{{ $schema }}</code></dd></div>
+        </dl>
+    </section>
+</x-app.module>

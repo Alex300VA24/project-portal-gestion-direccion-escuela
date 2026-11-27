@@ -2,468 +2,340 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Mis módulos · Portal EII-UNT</title>
+<title>Inicio · Portal de Gestión de Escuela</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;600&family=Fira+Sans:wght@400;500;600;700;800&display=swap">
 <style>
-body{margin:0;background:#f1f2ee}
+body{margin:0;background:#f6f5f0}
 a{color:#09613f}a:hover{color:#17224d}
 ::selection{background:#17224d;color:#fff}
-:focus-visible{outline:3px solid #f2a900;outline-offset:3px}
-
-@keyframes rise{from{opacity:0;transform:translateY(16px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
-@keyframes tileInA{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
-@keyframes tileInB{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
-@keyframes swapA{from{opacity:0;filter:blur(6px);transform:translateX(10px)}to{opacity:1;filter:none;transform:none}}
-@keyframes swapB{from{opacity:0;filter:blur(6px);transform:translateX(10px)}to{opacity:1;filter:none;transform:none}}
-.in{animation:rise 560ms cubic-bezier(.16,1,.3,1) both}
-.d1{animation-delay:60ms}.d2{animation-delay:120ms}.d3{animation-delay:180ms}.d4{animation-delay:240ms}.d5{animation-delay:300ms}.d6{animation-delay:360ms}
-.sw-a{animation:swapA 420ms cubic-bezier(.16,1,.3,1) both}
-.sw-b{animation:swapB 420ms cubic-bezier(.16,1,.3,1) both}
-
-.bento{display:grid;gap:20px;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"perfil principal principal cobertura" "acceso modulos modulos modulos" "pref modulos modulos modulos";align-items:start}
-.a-perfil{grid-area:perfil}.a-principal{grid-area:principal}.a-cobertura{grid-area:cobertura}.a-acceso{grid-area:acceso}.a-pref{grid-area:pref}.a-modulos{grid-area:modulos}
-.a-perfil,.a-principal,.a-cobertura{align-self:stretch}
-@media (max-width:1180px){.bento{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"perfil principal" "cobertura cobertura" "modulos modulos" "acceso pref"}}
-@media (max-width:720px){.bento{grid-template-columns:minmax(0,1fr);grid-template-areas:"perfil" "principal" "cobertura" "modulos" "acceso" "pref"}}
-@media (max-width:760px){.hide-sm{display:none !important}}
-
-.navpill{transition:background 160ms cubic-bezier(.2,.8,.2,1),color 160ms}
-.navpill:hover{background:#eef0f3 !important;color:#17224d !important}
-.navpill.is-current:hover{background:#17224d !important;color:#fff !important}
-.round-btn{transition:background 160ms,color 160ms}
-.round-btn:hover{background:#17224d !important;color:#fff !important}
-.role{transition:background 220ms cubic-bezier(.16,1,.3,1),color 220ms,border-color 220ms,transform 220ms cubic-bezier(.16,1,.3,1)}
-.role:hover{border-color:#0d7a50 !important;color:#0d7a50 !important}
-.role.is-on{background:#17224d !important;color:#fff !important;border-color:#17224d !important}
-.role.is-on .role-n{background:rgba(125,229,186,.2) !important;color:#7de5ba !important}
-
-.feat-go{transition:background 160ms,transform 160ms cubic-bezier(.16,1,.3,1),box-shadow 160ms}
-.feat-go:hover{background:#09613f !important;color:#fff !important;transform:translateY(-1px);box-shadow:0 14px 30px rgba(15,24,56,.16) !important}
-.arrow-btn{transition:background 200ms,color 200ms,transform 260ms cubic-bezier(.16,1,.3,1)}
-.arrow-btn:hover{background:#0d7a50 !important;color:#fff !important;transform:rotate(45deg)}
-.also{transition:background 160ms,border-color 160ms}
-.also:hover{border-color:#0d7a50 !important;background:#e3f3ea !important}
-
-.seg{display:block;height:10px;border-radius:5px;background:rgba(255,255,255,.12);transition:background 420ms cubic-bezier(.16,1,.3,1)}
-.seg.on{background:#7de5ba}
-
-.m-tile{transition:background 220ms cubic-bezier(.16,1,.3,1),box-shadow 220ms cubic-bezier(.16,1,.3,1),transform 220ms cubic-bezier(.16,1,.3,1)}
-.m-tile.in-a{animation:tileInA 460ms cubic-bezier(.16,1,.3,1) both}
-.m-tile.in-b{animation:tileInB 460ms cubic-bezier(.16,1,.3,1) both}
-.m-tile:hover{background:#fff !important;box-shadow:0 18px 40px rgba(15,24,56,.10);transform:translateY(-3px)}
-.m-tile .m-arrow{transition:background 200ms,color 200ms,transform 260ms cubic-bezier(.16,1,.3,1)}
-.m-tile:hover .m-arrow{background:#0d7a50 !important;color:#fff !important;transform:rotate(45deg)}
+:focus-visible{outline:3px solid #f2a900;outline-offset:2px}
+.serif{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+.side-a{color:#dfe4f5;text-decoration:none;transition:background 160ms cubic-bezier(.2,.8,.2,1),color 160ms}
+.side-a:hover{background:rgba(255,255,255,.06) !important;color:#fff !important}
+.side-a.on{background:rgba(125,229,186,.12) !important;color:#fff !important}
+.side-a.on .ind{opacity:1 !important}
+.side-a.on .ic{color:#7de5ba !important}
+.top-btn{transition:background 160ms,border-color 160ms}
+.top-btn:hover{background:#f6f5f0 !important;border-color:#bbc2ce !important}
+.seg{transition:background 180ms cubic-bezier(.2,.8,.2,1),color 180ms,border-color 180ms}
+.seg:hover{border-color:#17224d !important}
+.seg.on{background:#17224d !important;color:#fff !important;border-color:#17224d !important}
+.seg.on .seg-n{background:rgba(255,255,255,.16) !important;color:#fff !important}
+.mod{transition:border-color 180ms cubic-bezier(.2,.8,.2,1),box-shadow 180ms cubic-bezier(.2,.8,.2,1)}
+.mod:hover{border-color:#0d7a50 !important;box-shadow:0 8px 24px rgba(15,24,56,.07)}
+.mod:hover .go{background:#0d7a50 !important;color:#fff !important;border-color:#0d7a50 !important}
+.go{transition:background 180ms,color 180ms,border-color 180ms}
+.btn-m:hover{background:#a6f0d2 !important;color:#17224d !important}
+.lnk-btn:hover{background:#f6f5f0 !important}
 .search:focus{outline:none;border-color:#0d7a50 !important;box-shadow:0 0 0 3px rgba(13,122,80,.15)}
 .search::placeholder{color:#6b7289}
-
-.acc-btn{transition:background 160ms}
-.acc-btn:hover{background:#f4f4ef !important}
-.acc-chev{transition:transform 280ms cubic-bezier(.16,1,.3,1)}
-.acc-chev.open{transform:rotate(180deg)}
-.acc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows 320ms cubic-bezier(.16,1,.3,1)}
-.acc-body.open{grid-template-rows:1fr}
-
-.switch{transition:background 200ms}
-.switch .knob{transition:transform 240ms cubic-bezier(.16,1,.3,1)}
-.switch.on{background:#0d7a50 !important}
-.switch.on .knob{transform:translateX(20px)}
-.size{transition:background 160ms,color 160ms}
-.size.on{background:#17224d !important;color:#fff !important}
-
-@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
+.bar{display:block;height:8px;border-radius:2px;background:#e9ebef;transition:background 380ms cubic-bezier(.16,1,.3,1)}
+.bar.on{background:#0d7a50}
+.chev{transition:transform 260ms cubic-bezier(.16,1,.3,1)}
+.chev.open{transform:rotate(180deg)}
+.acc{display:grid;grid-template-rows:0fr;transition:grid-template-rows 300ms cubic-bezier(.16,1,.3,1)}
+.acc.open{grid-template-rows:1fr}
+.sw{transition:background 200ms}
+.sw .k{transition:transform 220ms cubic-bezier(.16,1,.3,1)}
+.sw.on{background:#0d7a50 !important}
+.sw.on .k{transform:translateX(18px)}
+.sz{transition:background 160ms,color 160ms}
+.sz.on{background:#17224d !important;color:#fff !important}
+@keyframes inA{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes inB{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.in-a{animation:inA 360ms cubic-bezier(.16,1,.3,1) both}
+.in-b{animation:inB 360ms cubic-bezier(.16,1,.3,1) both}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+@media (max-width:760px){.hide-sm{display:none !important}}
 </style>
 </helmet>
-<div style="font-family:'Fira Sans',sans-serif;color:#141a33;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;min-width:320px;min-height:100vh;background:radial-gradient(900px 520px at 0% 0%,#dff0e6 0%,transparent 70%),radial-gradient(900px 620px at 100% 8%,#e4e8f3 0%,transparent 70%),#f1f2ee;position:relative;overflow-x:clip">
+<div style="font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14.5px;line-height:1.5;color:#141a33;background:#f6f5f0;min-width:320px;min-height:100vh;display:flex;flex-wrap:wrap;align-items:stretch;-webkit-font-smoothing:antialiased">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
-<pattern id="redes-p" width="28" height="28" patternUnits="userSpaceOnUse">
-<path d="M14 1L27 14L14 27L1 14Z" fill="none" stroke="currentColor" stroke-width="1.1"></path>
-<rect x="11.5" y="11.5" width="5" height="5" fill="currentColor"></rect>
+<pattern id="friso-p" width="20" height="12" patternUnits="userSpaceOnUse">
+<path d="M10 1L19 6L10 11L1 6Z" fill="none" stroke="currentColor" stroke-width="1"></path>
+<rect x="8.5" y="4.5" width="3" height="3" fill="currentColor"></rect>
 </pattern>
 </defs>
 </svg>
 
-<div style="width:min(100% - 32px,1360px);margin:0 auto;padding:22px 0 56px">
+<aside aria-label="Navegación del portal" style="flex:1 0 256px;min-width:0;background:#17224d;color:#dfe4f5;display:flex;flex-direction:column">
+<a href="Portal.dc.html" style="display:flex;align-items:center;gap:12px;padding:20px 20px 18px;text-decoration:none;color:#fff">
+<sc-if value="{{hasCrest}}" hint-placeholder-val="{{ false }}"><img src="{{crest}}" alt="Escudo de la Universidad Nacional de Trujillo" style="width:44px;height:44px;object-fit:contain;flex:none"></sc-if>
+<sc-if value="{{noCrest}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" class="serif" style="flex:none;width:42px;height:42px;border-radius:50%;border:1.5px solid #fff;box-shadow:inset 0 0 0 3px #17224d,inset 0 0 0 4px #fff;display:grid;place-items:center;font-size:12px;font-weight:700">UNT</span></sc-if>
+<span style="display:flex;flex-direction:column;line-height:1.25;min-width:0">
+<span class="serif" style="font-size:16px;font-weight:700">Portal de Gestión</span>
+<span style="font-size:12px;color:#b9c2e0">Dirección de Escuela</span>
+</span>
+</a>
+<svg aria-hidden="true" style="display:block;width:100%;height:12px;color:rgba(125,229,186,.35)"><rect width="100%" height="12" fill="url(#friso-p)"></rect></svg>
 
-<header class="in" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
-<a href="Portal.dc.html" aria-label="Portal EII, inicio" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:#141a33">
-<span aria-hidden="true" style="position:relative;width:50px;height:50px;border-radius:15px 15px 4px 15px;background:#17224d;color:#fff;display:grid;place-items:center;font-family:'Fira Code',monospace;font-weight:600;font-size:15px;overflow:hidden">
-<svg width="50" height="50" style="position:absolute;inset:0;color:rgba(125,229,186,.22)"><rect width="50" height="50" fill="url(#redes-p)"></rect></svg>
-<span style="position:relative">EII</span>
-</span>
-<span style="display:flex;flex-direction:column;line-height:1.2">
-<span style="font-size:20px;font-weight:800;letter-spacing:-.02em">Portal EII</span>
-<span style="font-size:13px;color:#4a5170">Dirección de Escuela · UNT</span>
-</span>
-</a>
-<nav aria-label="Principal" class="hide-sm" style="display:flex;gap:4px;padding:6px;border-radius:999px;background:rgba(255,255,255,.8);box-shadow:0 8px 24px rgba(15,24,56,.06)">
-<a class="navpill is-current" href="#inicio" aria-current="page" style="padding:11px 22px;border-radius:999px;background:#17224d;color:#fff;font-size:14px;font-weight:600;text-decoration:none">Inicio</a>
-<a class="navpill" href="#modulos" style="padding:11px 22px;border-radius:999px;color:#4a5170;font-size:14px;font-weight:600;text-decoration:none">Mis módulos</a>
-<a class="navpill" href="#preferencias" style="padding:11px 22px;border-radius:999px;color:#4a5170;font-size:14px;font-weight:600;text-decoration:none">Preferencias</a>
-<a class="navpill" href="#" style="padding:11px 22px;border-radius:999px;color:#4a5170;font-size:14px;font-weight:600;text-decoration:none">Ayuda</a>
+<nav aria-label="Portal" style="padding:16px 12px 8px;display:flex;flex-direction:column;gap:2px;font-size:14px;font-weight:600">
+<a class="side-a on" href="Portal.dc.html" aria-current="page" style="position:relative;display:flex;align-items:center;gap:12px;min-height:42px;padding:0 12px;border-radius:8px">
+<span class="ind" aria-hidden="true" style="position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:2px;background:#7de5ba;opacity:0"></span>
+<svg class="ic" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"></path></svg>Inicio</a>
+<a class="side-a" href="#modulos" style="position:relative;display:flex;align-items:center;gap:12px;min-height:42px;padding:0 12px;border-radius:8px"><span class="ind" aria-hidden="true" style="position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:2px;background:#7de5ba;opacity:0"></span><svg class="ic" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"></path></svg>Mis módulos</a>
+<a class="side-a" href="#preferencias" style="position:relative;display:flex;align-items:center;gap:12px;min-height:42px;padding:0 12px;border-radius:8px"><span class="ind" aria-hidden="true" style="position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:2px;background:#7de5ba;opacity:0"></span><svg class="ic" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"></path></svg>Preferencias</a>
+<a class="side-a" href="#" style="position:relative;display:flex;align-items:center;gap:12px;min-height:42px;padding:0 12px;border-radius:8px"><span class="ind" aria-hidden="true" style="position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:2px;background:#7de5ba;opacity:0"></span><svg class="ic" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17v.5"></path></svg>Ayuda</a>
 </nav>
+
+<p style="margin:14px 24px 6px;font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#7de5ba">Módulos de tu rol</p>
+<nav aria-label="Accesos a módulos" style="padding:0 12px;display:flex;flex-direction:column;gap:1px;font-size:13.5px">
+<sc-for list="{{allowed}}" as="m" hint-placeholder-count="6">
+<a class="side-a" href="{{m.href}}" style="display:flex;align-items:center;gap:12px;min-height:36px;padding:0 12px;border-radius:8px">
+<span style="width:34px;font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#7de5ba">{{m.code}}</span>{{m.short}}</a>
+</sc-for>
+</nav>
+
+<div style="margin-top:auto;padding:20px 16px;border-top:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:12px">
+<a class="side-a" href="Main.dc.html" style="display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border-radius:8px;font-size:13.5px;font-weight:600">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>Página de inicio pública</a>
+</div>
+</aside>
+
+<div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+<header style="background:#fff;border-bottom:1px solid #dcdfe6">
+<div style="min-height:64px;padding:0 clamp(16px,3vw,32px);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+<nav aria-label="Ruta" style="font-size:13.5px;color:#4a5170;display:flex;align-items:center;gap:8px"><a href="Portal.dc.html" style="color:#4a5170;text-decoration:none">Portal</a><span aria-hidden="true">›</span><span aria-current="page" style="color:#141a33;font-weight:600">Inicio</span></nav>
 <div style="display:flex;align-items:center;gap:8px">
-<button type="button" aria-haspopup="menu" style="display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 16px 4px 4px;border:0;border-radius:999px;background:#fff;box-shadow:0 8px 24px rgba(15,24,56,.06);font:inherit;color:#141a33;cursor:pointer">
-<span aria-hidden="true" style="width:44px;height:44px;border-radius:50%;background:#17224d;color:#fff;display:grid;place-items:center;font-family:'Fira Code',monospace;font-size:14px;font-weight:600">LP</span>
-<span class="hide-sm" style="font-size:14px;font-weight:700">Lucía Paredes</span>
-<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#4a5170" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+<button class="top-btn" type="button" aria-label="Cambiar tema" style="width:40px;height:40px;border-radius:8px;border:1px solid #dcdfe6;background:#fff;color:#4a5170;display:grid;place-items:center;cursor:pointer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></button>
+<button class="top-btn" type="button" aria-haspopup="menu" style="display:flex;align-items:center;gap:10px;min-height:44px;padding:2px 10px 2px 3px;border-radius:999px;border:1px solid #dcdfe6;background:#fff;font:inherit;color:#141a33;cursor:pointer">
+<span aria-hidden="true" style="width:36px;height:36px;border-radius:50%;background:#17224d;color:#fff;display:grid;place-items:center;font-size:12.5px;font-weight:700">DD</span>
+<span class="hide-sm" style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.2"><span style="font-size:13.5px;font-weight:600">Director de Escuela</span><span style="font-size:12px;color:#4a5170">{{roleName}}</span></span>
+<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#4a5170" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
 </button>
-<a class="round-btn" href="Main.dc.html" aria-label="Cerrar sesión" style="width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 8px 24px rgba(15,24,56,.06);color:#4a5170;display:grid;place-items:center">
-<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"></path></svg>
-</a>
+<a class="top-btn" href="Main.dc.html" aria-label="Cerrar sesión" style="width:40px;height:40px;border-radius:8px;border:1px solid #dcdfe6;background:#fff;color:#4a5170;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"></path></svg></a>
+</div>
 </div>
 </header>
 
-<main id="inicio" style="display:flex;flex-direction:column;gap:28px;margin-top:44px">
+<main style="width:min(100% - clamp(32px,6vw,64px),1200px);margin:0 auto;padding:32px 0 48px;display:flex;flex-direction:column;gap:24px">
 
-<section aria-labelledby="hola" class="in d1" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:28px">
-<div style="display:flex;flex-direction:column;gap:22px;min-width:0;flex:1 1 560px">
-<h1 id="hola" style="margin:0;font-size:clamp(2.6rem,5vw,4.2rem);line-height:1;letter-spacing:-.035em;font-weight:800">Hola, <span style="color:#0d7a50">Lucía</span></h1>
-<div style="display:flex;flex-direction:column;gap:10px">
-<span id="rol-label" style="font-size:13px;font-weight:600;color:#4a5170">Rol activo</span>
-<div role="group" aria-labelledby="rol-label" style="display:flex;flex-wrap:wrap;gap:8px">
-<sc-for list="{{roleItems}}" as="r" hint-placeholder-count="4">
-<button class="{{r.cls}}" type="button" aria-pressed="{{r.active}}" onClick="{{r.pick}}" style="display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 8px 0 18px;border-radius:999px;border:1px solid #dfe3ea;background:#fff;color:#141a33;font:inherit;font-size:14px;font-weight:700;cursor:pointer">{{r.label}}<span class="role-n" style="min-width:32px;height:32px;padding:0 8px;box-sizing:border-box;border-radius:999px;background:#eef0f3;color:#4a5170;display:grid;place-items:center;font-family:'Fira Code',monospace;font-size:12px;font-weight:600">{{r.count}}</span></button>
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px;padding-bottom:20px;border-bottom:1px solid #dcdfe6">
+<div style="display:flex;flex-direction:column;gap:4px">
+<h1 class="serif" style="margin:0;font-size:30px;line-height:1.2;font-weight:700">Hola, Director</h1>
+<p style="margin:0;font-size:14.5px;color:#4a5170">director@portal.local · {{countText}}</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<span id="rol-l" style="font-size:12.5px;color:#4a5170">Rol activo</span>
+<div role="group" aria-labelledby="rol-l" style="display:flex;flex-wrap:wrap;gap:6px">
+<sc-for list="{{roleItems}}" as="r" hint-placeholder-count="2">
+<button class="{{r.cls}}" type="button" aria-pressed="{{r.on}}" onClick="{{r.pick}}" style="display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 6px 0 14px;border-radius:8px;border:1px solid #bbc2ce;background:#fff;color:#141a33;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer">{{r.label}}<span class="seg-n" style="min-width:26px;height:26px;padding:0 6px;box-sizing:border-box;border-radius:6px;background:#eef0f3;color:#4a5170;display:grid;place-items:center;font-size:12px;font-weight:700">{{r.count}}</span></button>
 </sc-for>
 </div>
 </div>
 </div>
-<div style="display:flex;flex-wrap:wrap;gap:12px 36px">
-<div style="display:flex;align-items:center;gap:14px">
-<span aria-hidden="true" style="width:44px;height:44px;border-radius:14px;background:#e3f3ea;color:#0d7a50;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"></path></svg></span>
-<span style="display:flex;flex-direction:column;line-height:1.1"><span class="{{swap}}" style="font-size:44px;font-weight:700;letter-spacing:-.03em">{{count}}</span><span style="font-size:14px;color:#4a5170">Habilitados</span></span>
-</div>
-<div style="display:flex;align-items:center;gap:14px">
-<span aria-hidden="true" style="width:44px;height:44px;border-radius:14px;background:#e7eaf4;color:#17224d;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM8 11V8a4 4 0 0 1 8 0v3"></path></svg></span>
-<span style="display:flex;flex-direction:column;line-height:1.1"><span class="{{swap}}" style="font-size:44px;font-weight:700;letter-spacing:-.03em">{{lockedCount}}</span><span style="font-size:14px;color:#4a5170">Sin acceso</span></span>
-</div>
-<div style="display:flex;align-items:center;gap:14px">
-<span aria-hidden="true" style="width:44px;height:44px;border-radius:14px;background:#fcefdf;color:#8a3f06;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 4.5-9 4.5-9-4.5zM3 12l9 4.5 9-4.5M3 16.5l9 4.5 9-4.5"></path></svg></span>
-<span style="display:flex;flex-direction:column;line-height:1.1"><span class="{{swap}}" style="font-size:44px;font-weight:700;letter-spacing:-.03em">{{areasUsed}}</span><span style="font-size:14px;color:#4a5170">Áreas con acceso</span></span>
-</div>
-</div>
-</section>
 
-<div class="bento">
+<dl style="margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));border:1px solid #dcdfe6;border-radius:12px;background:#fff;overflow:hidden">
+<div style="padding:18px 22px;display:flex;flex-direction:column;gap:2px"><dt style="font-size:12.5px;color:#4a5170">Módulos habilitados</dt><dd class="serif {{swap}}" style="margin:0;font-size:34px;font-weight:700;line-height:1.1;color:#0d7a50">{{count}}<span style="font-size:18px;color:#4a5170"> / 11</span></dd></div>
+<div style="padding:18px 22px;display:flex;flex-direction:column;gap:2px;border-left:1px solid #dcdfe6"><dt style="font-size:12.5px;color:#4a5170">Sin acceso con este rol</dt><dd class="serif {{swap}}" style="margin:0;font-size:34px;font-weight:700;line-height:1.1;color:#17224d">{{lockedCount}}</dd></div>
+<div style="padding:18px 22px;display:flex;flex-direction:column;gap:2px;border-left:1px solid #dcdfe6"><dt style="font-size:12.5px;color:#4a5170">Áreas con acceso</dt><dd class="serif {{swap}}" style="margin:0;font-size:34px;font-weight:700;line-height:1.1;color:#17224d">{{areasUsed}}<span style="font-size:18px;color:#4a5170"> / 4</span></dd></div>
+</dl>
 
-<section class="a-perfil in d2" aria-label="Tu perfil" style="position:relative;overflow:hidden;min-height:340px;border-radius:26px;background:#17224d;color:#fff;padding:24px;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:0 24px 50px rgba(23,34,77,.22)">
-<svg aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;color:rgba(125,229,186,.12)"><rect width="100%" height="100%" fill="url(#redes-p)"></rect></svg>
-<div aria-hidden="true" style="position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,rgba(13,122,80,.55),transparent 62%)"></div>
-<sc-if value="{{hasPhoto}}" hint-placeholder-val="{{ false }}">
-<img src="{{photo}}" alt="Foto de Lucía Paredes" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
-<div aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(15,24,56,.85) 100%)"></div>
-</sc-if>
-<sc-if value="{{noPhoto}}" hint-placeholder-val="{{ true }}">
-<div aria-hidden="true" style="position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:132px;height:132px;border-radius:50%;background:#fff;color:#17224d;display:grid;place-items:center;font-family:'Fira Code',monospace;font-size:40px;font-weight:600;box-shadow:0 0 0 12px rgba(125,229,186,.18),0 0 0 26px rgba(125,229,186,.08)">LP</div>
-</sc-if>
-<div style="position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap">
-<div style="display:flex;flex-direction:column;gap:2px;min-width:0">
-<span style="font-size:22px;font-weight:700;letter-spacing:-.01em">Lucía Paredes</span>
-<span style="font-family:'Fira Code',monospace;font-size:12px;color:#c9d1ec;overflow-wrap:anywhere">lucia.paredes@unitru.edu.pe</span>
-</div>
-<span class="{{swap}}" style="display:flex;flex-direction:column;padding:10px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:rgba(15,24,56,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);line-height:1.2">
-<span style="font-size:14px;font-weight:700">{{roleName}}</span>
-<span style="font-size:11.5px;color:#c9d1ec">Rol activo</span>
-</span>
-</div>
-</section>
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
 
-<section class="a-principal in d3" aria-labelledby="feat-title" style="position:relative;overflow:hidden;border-radius:26px;background:#fff;padding:28px;display:flex;flex-direction:column;gap:18px;box-shadow:0 18px 44px rgba(15,24,56,.06)">
-<svg aria-hidden="true" viewBox="0 0 24 24" width="230" height="230" fill="none" stroke="#e3f3ea" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;right:-30px;bottom:-40px"><path d="{{feat.d}}"></path></svg>
-<div style="position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
-<span style="display:flex;align-items:center;gap:12px">
-<span aria-hidden="true" style="width:52px;height:52px;border-radius:16px;background:#0d7a50;color:#fff;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{feat.d}}"></path></svg></span>
-<span style="display:flex;flex-direction:column;line-height:1.25"><span style="font-size:15px;font-weight:700">Módulo principal</span><span style="font-size:13px;color:#4a5170">de tu rol de {{roleShort}}</span></span>
-</span>
-<a class="arrow-btn" href="#" aria-label="{{featAria}}" style="width:46px;height:46px;border-radius:50%;background:#f1f2ee;color:#141a33;display:grid;place-items:center">
-<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"></path></svg>
-</a>
-</div>
-<div class="{{swap}}" style="position:relative;display:flex;flex-direction:column;gap:8px;max-width:520px">
-<span style="font-family:'Fira Code',monospace;font-size:12px;font-weight:600;letter-spacing:.08em;color:#0d7a50">{{feat.code}}</span>
-<h2 id="feat-title" style="margin:0;font-size:clamp(2rem,3.4vw,3rem);line-height:1.02;letter-spacing:-.035em;font-weight:800;text-wrap:balance">{{feat.name}}</h2>
-<p style="margin:0;font-size:16px;color:#4a5170">{{feat.desc}}</p>
-</div>
-<div style="position:relative;margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;gap:16px 20px">
-<a class="feat-go" href="#" style="display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 22px;border-radius:14px;background:#0d7a50;color:#fff;font-weight:700;font-size:15px;text-decoration:none">Ingresar al módulo
-<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-</a>
-<sc-if value="{{hasAlso}}" hint-placeholder-val="{{ true }}">
-<span style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
-<span style="font-size:13px;color:#4a5170">También:</span>
-<sc-for list="{{also}}" as="a" hint-placeholder-count="3">
-<a class="also" href="#" style="display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px 0 6px;border-radius:999px;border:1px solid #dfe3ea;color:#141a33;font-size:13px;font-weight:600;text-decoration:none">
-<span aria-hidden="true" style="width:28px;height:28px;border-radius:50%;background:#e3f3ea;color:#0d7a50;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{a.d}}"></path></svg></span>
-{{a.short}}
-</a>
-</sc-for>
-</span>
-</sc-if>
-</div>
-</section>
-
-<section class="a-cobertura in d4" aria-labelledby="cob-title" style="position:relative;overflow:hidden;border-radius:26px;background:#17224d;color:#fff;padding:26px;display:flex;flex-direction:column;gap:20px;box-shadow:0 24px 50px rgba(23,34,77,.22)">
-<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
-<h2 id="cob-title" style="margin:0;font-size:19px;font-weight:700">Tu acceso por área</h2>
-<span class="{{swap}}" style="font-size:30px;font-weight:700;letter-spacing:-.02em">{{count}}<span style="font-size:18px;color:#b9c2e0">/11</span></span>
-</div>
-<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:18px">
-<sc-for list="{{coverage}}" as="c" hint-placeholder-count="4">
-<li style="display:flex;flex-direction:column;gap:9px">
-<span style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-<span style="display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600">
-<span aria-hidden="true" style="width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.08);color:#7de5ba;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{c.d}}"></path></svg></span>
-{{c.name}}
-</span>
-<span style="font-family:'Fira Code',monospace;font-size:12px;font-weight:600;color:#c9d1ec">{{c.label}}</span>
-</span>
-<span role="img" aria-label="{{c.aria}}" style="display:grid;grid-template-columns:repeat({{c.total}},minmax(0,1fr));gap:5px">
-<sc-for list="{{c.segs}}" as="s" hint-placeholder-count="4">
-<span class="{{s.cls}}" style="transition-delay:{{s.delay}}"></span>
-</sc-for>
-</span>
-</li>
-</sc-for>
-</ul>
-<p style="margin:auto 0 0;padding-top:16px;border-top:1px solid rgba(255,255,255,.1);font-size:13px;color:#c9d1ec">Cambia el rol activo para ver cómo se reparte tu acceso.</p>
-</section>
-
-<section id="modulos" class="a-modulos in d5" aria-labelledby="mods-title" style="border-radius:26px;background:rgba(255,255,255,.9);padding:26px;display:flex;flex-direction:column;gap:20px;box-shadow:0 18px 44px rgba(15,24,56,.06);scroll-margin-top:20px">
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px">
-<div style="display:flex;align-items:center;gap:12px">
-<h2 id="mods-title" style="margin:0;font-size:24px;line-height:1.2;letter-spacing:-.02em;font-weight:800">Tus módulos</h2>
-<span class="{{swap}}" style="font-family:'Fira Code',monospace;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:#e3f3ea;color:#0a5f3f">{{count}} habilitados</span>
-</div>
-<div style="position:relative;flex:0 1 320px;min-width:0">
+<section id="modulos" aria-labelledby="mods-t" style="flex:2 1 560px;min-width:0;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-bottom:10px">
+<h2 id="mods-t" class="serif" style="margin:0;font-size:19px;font-weight:700">Tus módulos</h2>
+<div style="position:relative;flex:0 1 280px;min-width:0">
 <label for="buscar" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Buscar entre tus módulos</label>
-<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#4a5170" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position:absolute;left:16px;top:14px;pointer-events:none"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"></path></svg>
-<input class="search" id="buscar" type="search" placeholder="Buscar módulo" value="{{query}}" onChange="{{onSearch}}" style="width:100%;box-sizing:border-box;min-height:48px;padding:0 16px 0 44px;border-radius:999px;border:1px solid #dfe3ea;background:#fff;font:inherit;font-size:15px;color:#141a33">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#4a5170" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position:absolute;left:12px;top:12px;pointer-events:none"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"></path></svg>
+<input class="search" id="buscar" type="search" placeholder="Buscar módulo" value="{{query}}" onChange="{{onSearch}}" style="width:100%;box-sizing:border-box;min-height:40px;padding:0 12px 0 38px;border-radius:8px;border:1px solid #bbc2ce;background:#fff;font:inherit;font-size:14px;color:#141a33">
 </div>
 </div>
-<sc-if value="{{hasResults}}" hint-placeholder-val="{{ true }}">
-<ul style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,236px),1fr));gap:14px">
-<sc-for list="{{visible}}" as="m" hint-placeholder-count="6">
-<li style="display:flex;min-width:0">
-<a class="{{m.cls}}" href="#" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:20px;background:#f4f5f1;color:#141a33;text-decoration:none;min-height:196px;box-sizing:border-box;animation-delay:{{m.delay}}">
-<span style="display:flex;justify-content:space-between;align-items:flex-start">
-<span aria-hidden="true" style="width:50px;height:50px;border-radius:50%;background:#fff;color:#0d7a50;display:grid;place-items:center;box-shadow:0 6px 16px rgba(15,24,56,.06)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{m.d}}"></path></svg></span>
-<span class="m-arrow" aria-hidden="true" style="width:38px;height:38px;border-radius:50%;background:#fff;color:#141a33;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"></path></svg></span>
+
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+<div style="display:flex;flex-direction:column;gap:10px;padding:14px 0 18px;border-top:1px solid #dcdfe6">
+<h3 style="margin:0;display:flex;align-items:baseline;gap:8px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#17224d">{{g.name}}<span style="font-weight:400;letter-spacing:0;text-transform:none;color:#4a5170">{{g.label}}</span></h3>
+<ul style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px">
+<sc-for list="{{g.mods}}" as="m" hint-placeholder-count="3">
+<li class="{{m.anim}}" style="display:flex;min-width:0;animation-delay:{{m.delay}}">
+<a class="mod" href="{{m.href}}" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;padding:16px;border:1px solid #dcdfe6;border-radius:12px;background:#fff;color:#141a33;text-decoration:none;min-height:150px;box-sizing:border-box">
+<span style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+<span aria-hidden="true" style="width:36px;height:36px;border-radius:8px;background:#e3f3ea;color:#0d7a50;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{m.d}}"></path></svg></span>
+<span style="font-size:11px;font-weight:700;letter-spacing:.1em;color:#4a5170">{{m.code}}</span>
 </span>
-<span style="display:flex;flex-direction:column;gap:4px;flex:1">
-<span style="font-size:17px;font-weight:700;line-height:1.25">{{m.name}}</span>
-<span style="font-size:13.5px;line-height:1.45;color:#4a5170">{{m.desc}}</span>
-</span>
-<span style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px">
-<span style="color:#4a5170">{{m.area}}</span>
-<span style="font-family:'Fira Code',monospace;font-weight:600;letter-spacing:.06em;color:#0d7a50">{{m.code}}</span>
-</span>
+<span style="font-size:15px;font-weight:700;line-height:1.3">{{m.name}}</span>
+<span style="font-size:13px;color:#4a5170;flex:1">{{m.desc}}</span>
+<span class="go" style="align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border-radius:6px;border:1px solid #dcdfe6;font-size:12.5px;font-weight:600;color:#09613f">Ingresar<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
 </a>
 </li>
 </sc-for>
 </ul>
-</sc-if>
-<sc-if value="{{noResults}}" hint-placeholder-val="{{ false }}">
-<div style="min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:32px;border-radius:20px;background:#f4f5f1">
-<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#4a5170" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"></path></svg>
-<h3 style="margin:0;font-size:18px;font-weight:700">Ningún módulo coincide con «{{query}}»</h3>
-<p style="margin:0;max-width:420px;font-size:15px;color:#4a5170">Prueba con otra palabra o revisa los módulos sin acceso para tu rol.</p>
 </div>
-</sc-if>
-</section>
+</sc-for>
 
-<section class="a-acceso in d5" aria-labelledby="sin-title" style="border-radius:26px;background:#fff;padding:22px;display:flex;flex-direction:column;gap:6px;box-shadow:0 18px 44px rgba(15,24,56,.06)">
-<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:2px 4px 10px">
-<h2 id="sin-title" style="margin:0;font-size:17px;font-weight:700">Sin acceso con este rol</h2>
-<span class="{{swap}}" style="font-family:'Fira Code',monospace;font-size:12px;font-weight:600;color:#4a5170">{{lockedCount}}</span>
-</div>
-<sc-if value="{{allAccess}}" hint-placeholder-val="{{ false }}">
-<div style="display:flex;gap:12px;align-items:center;padding:16px;border-radius:16px;background:#e3f3ea;color:#0a5f3f">
-<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
-<span style="font-size:14px;font-weight:600">Tu rol tiene acceso a los 11 módulos.</span>
+<sc-if value="{{noResults}}" hint-placeholder-val="{{ false }}">
+<div style="min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:28px;border:1px dashed #bbc2ce;border-radius:12px;background:#fff">
+<svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#4a5170" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"></path></svg>
+<h3 class="serif" style="margin:0;font-size:19px;font-weight:700">Ningún módulo coincide con «{{query}}»</h3>
+<p style="margin:0;max-width:420px;font-size:13.5px;color:#4a5170">Prueba con otra palabra o revisa los módulos sin acceso para tu rol.</p>
 </div>
 </sc-if>
-<sc-for list="{{lockedGroups}}" as="g" hint-placeholder-count="3">
-<div style="border-top:1px solid #eef0f3">
-<button class="acc-btn" type="button" onClick="{{g.toggle}}" aria-expanded="{{g.open}}" aria-controls="{{g.id}}" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:0 8px;border:0;border-radius:12px;background:transparent;font:inherit;font-size:15px;font-weight:600;color:#141a33;cursor:pointer;text-align:left">
-<span>{{g.name}} <span style="font-family:'Fira Code',monospace;font-size:12px;color:#4a5170">({{g.count}})</span></span>
-<svg class="{{g.chevCls}}" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#4a5170" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+
+<div style="border:1px solid #dcdfe6;border-radius:12px;background:#fff;margin-top:6px">
+<sc-if value="{{allAccess}}" hint-placeholder-val="{{ true }}">
+<p style="margin:0;padding:14px 18px;display:flex;align-items:center;gap:10px;font-size:13.5px;color:#0a5f3f"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Tu rol tiene acceso a los 11 módulos.</p>
+</sc-if>
+<sc-if value="{{hasLocked}}" hint-placeholder-val="{{ false }}">
+<button class="lnk-btn" type="button" onClick="{{toggleLocked}}" aria-expanded="{{showLocked}}" aria-controls="bloq" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:0 18px;border:0;border-radius:12px;background:#fff;font:inherit;color:#141a33;cursor:pointer;text-align:left">
+<span style="display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#4a5170" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM8 11V8a4 4 0 0 1 8 0v3"></path></svg>Sin acceso con este rol ({{lockedCount}})</span>
+<svg class="{{chevCls}}" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#4a5170" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
 </button>
-<div class="{{g.bodyCls}}" id="{{g.id}}">
-<div style="overflow:hidden">
-<ul style="list-style:none;margin:0;padding:2px 8px 12px;display:flex;flex-direction:column;gap:10px">
-<sc-for list="{{g.items}}" as="l" hint-placeholder-count="2">
-<li style="display:flex;gap:12px;align-items:flex-start">
-<span aria-hidden="true" style="width:36px;height:36px;flex:none;border-radius:12px;background:#eef0f3;color:#4a5170;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{l.d}}"></path></svg></span>
-<span style="display:flex;flex-direction:column;gap:2px;min-width:0">
-<span style="font-size:14px;font-weight:700">{{l.name}}</span>
-<span style="font-size:12px;color:#4a5170">Disponible para: {{l.availableFor}}</span>
-</span>
+<div class="{{accCls}}" id="bloq"><div style="overflow:hidden">
+<ul style="list-style:none;margin:0;padding:0 18px 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:8px 20px">
+<sc-for list="{{locked}}" as="l" hint-placeholder-count="4">
+<li style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #e9ebef">
+<span style="width:34px;flex:none;font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#4a5170;padding-top:2px">{{l.code}}</span>
+<span style="display:flex;flex-direction:column;min-width:0"><span style="font-size:13.5px;font-weight:600">{{l.name}}</span><span style="font-size:12px;color:#4a5170">Disponible para: {{l.availableFor}}</span></span>
 </li>
 </sc-for>
 </ul>
+<p style="margin:0;padding:0 18px 14px;font-size:12.5px;color:#4a5170">Si necesitas uno, solicítalo a la Dirección de Escuela.</p>
+</div></div>
+</sc-if>
 </div>
-</div>
-</div>
-</sc-for>
-<p style="margin:8px 4px 0;font-size:12.5px;color:#4a5170">¿Necesitas uno? Solicítalo a la Dirección de Escuela.</p>
 </section>
 
-<section id="preferencias" class="a-pref in d6" aria-labelledby="pref-title" style="border-radius:26px;background:#fff;padding:22px;display:flex;flex-direction:column;gap:4px;box-shadow:0 18px 44px rgba(15,24,56,.06)">
-<h2 id="pref-title" style="margin:2px 4px 10px;font-size:17px;font-weight:700">Preferencias de lectura</h2>
-<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:0 4px;border-top:1px solid #eef0f3">
-<span id="lbl-tema" style="font-size:14px;font-weight:600">Tema oscuro</span>
-<button class="{{darkCls}}" type="button" role="switch" aria-checked="{{dark}}" aria-labelledby="lbl-tema" onClick="{{toggleDark}}" style="position:relative;width:48px;height:28px;flex:none;border:0;border-radius:999px;background:#c9cfdb;cursor:pointer;padding:0"><span class="knob" style="position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)"></span></button>
+<aside aria-label="Resumen de tu rol" style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:16px">
+<section aria-labelledby="feat-t" style="border-radius:12px;background:#17224d;color:#fff;overflow:hidden">
+<svg aria-hidden="true" style="display:block;width:100%;height:12px;color:rgba(125,229,186,.35)"><rect width="100%" height="12" fill="url(#friso-p)"></rect></svg>
+<div class="{{swap}}" style="padding:20px;display:flex;flex-direction:column;gap:10px">
+<span style="font-size:12.5px;color:#b9c2e0">Módulo principal de tu rol</span>
+<span style="display:flex;align-items:center;gap:12px">
+<span aria-hidden="true" style="width:42px;height:42px;border-radius:8px;background:rgba(125,229,186,.14);color:#7de5ba;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{feat.d}}"></path></svg></span>
+<h2 id="feat-t" class="serif" style="margin:0;font-size:24px;line-height:1.15;font-weight:700">{{feat.name}}</h2>
+</span>
+<p style="margin:0;font-size:13.5px;color:#c9d1ec">{{feat.desc}}</p>
+<a class="btn-m" href="{{feat.href}}" style="align-self:flex-start;margin-top:4px;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:8px;background:#7de5ba;color:#17224d;font-size:14px;font-weight:700;text-decoration:none">Ingresar<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
 </div>
-<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:0 4px;border-top:1px solid #eef0f3">
-<span id="lbl-contraste" style="font-size:14px;font-weight:600">Alto contraste</span>
-<button class="{{contrastCls}}" type="button" role="switch" aria-checked="{{contrast}}" aria-labelledby="lbl-contraste" onClick="{{toggleContrast}}" style="position:relative;width:48px;height:28px;flex:none;border:0;border-radius:999px;background:#c9cfdb;cursor:pointer;padding:0"><span class="knob" style="position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)"></span></button>
+</section>
+
+<section aria-labelledby="cov-t" style="border:1px solid #dcdfe6;border-radius:12px;background:#fff;padding:18px 20px;display:flex;flex-direction:column;gap:14px">
+<h2 id="cov-t" class="serif" style="margin:0;font-size:19px;font-weight:700">Acceso por área</h2>
+<sc-for list="{{coverage}}" as="c" hint-placeholder-count="4">
+<div style="display:flex;flex-direction:column;gap:6px">
+<span style="display:flex;justify-content:space-between;gap:8px;font-size:13.5px"><span style="font-weight:600">{{c.name}}</span><span class="serif" style="font-weight:700;color:#17224d">{{c.label}}</span></span>
+<span role="img" aria-label="{{c.aria}}" style="display:grid;grid-template-columns:repeat({{c.total}},minmax(0,1fr));gap:3px">
+<sc-for list="{{c.segs}}" as="s" hint-placeholder-count="4"><span class="{{s.cls}}" style="transition-delay:{{s.delay}}"></span></sc-for>
+</span>
 </div>
-<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:0 4px;border-top:1px solid #eef0f3">
-<span id="lbl-size" style="font-size:14px;font-weight:600">Tamaño de texto</span>
-<span role="group" aria-labelledby="lbl-size" style="display:flex;gap:4px;padding:4px;border-radius:999px;background:#eef0f3">
-<sc-for list="{{sizes}}" as="z" hint-placeholder-count="3">
-<button class="{{z.cls}}" type="button" aria-pressed="{{z.on}}" aria-label="{{z.aria}}" onClick="{{z.pick}}" style="min-width:40px;height:34px;border:0;border-radius:999px;background:transparent;color:#4a5170;font:inherit;font-size:13px;font-weight:700;cursor:pointer">{{z.label}}</button>
 </sc-for>
+</section>
+
+<section id="preferencias" aria-labelledby="pref-t" style="border:1px solid #dcdfe6;border-radius:12px;background:#fff;padding:18px 20px;display:flex;flex-direction:column">
+<h2 id="pref-t" class="serif" style="margin:0 0 8px;font-size:19px;font-weight:700">Preferencias de lectura</h2>
+<div style="display:flex;justify-content:space-between;align-items:center;min-height:48px;border-top:1px solid #e9ebef">
+<span id="l-tema" style="font-size:13.5px;font-weight:600">Tema oscuro</span>
+<button class="{{darkCls}}" type="button" role="switch" aria-checked="{{dark}}" aria-labelledby="l-tema" onClick="{{toggleDark}}" style="position:relative;width:44px;height:26px;border:0;padding:0;border-radius:999px;background:#bbc2ce;cursor:pointer"><span class="k" style="position:absolute;left:4px;top:4px;width:18px;height:18px;border-radius:50%;background:#fff"></span></button>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;min-height:48px;border-top:1px solid #e9ebef">
+<span id="l-con" style="font-size:13.5px;font-weight:600">Alto contraste</span>
+<button class="{{conCls}}" type="button" role="switch" aria-checked="{{con}}" aria-labelledby="l-con" onClick="{{toggleCon}}" style="position:relative;width:44px;height:26px;border:0;padding:0;border-radius:999px;background:#bbc2ce;cursor:pointer"><span class="k" style="position:absolute;left:4px;top:4px;width:18px;height:18px;border-radius:50%;background:#fff"></span></button>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;min-height:52px;border-top:1px solid #e9ebef">
+<span id="l-sz" style="font-size:13.5px;font-weight:600">Tamaño de texto</span>
+<span role="group" aria-labelledby="l-sz" style="display:flex;gap:2px;padding:3px;border-radius:8px;border:1px solid #dcdfe6">
+<sc-for list="{{sizes}}" as="z" hint-placeholder-count="3"><button class="{{z.cls}}" type="button" aria-pressed="{{z.on}}" aria-label="{{z.aria}}" onClick="{{z.pick}}" style="min-width:38px;height:32px;border:0;border-radius:6px;background:transparent;color:#4a5170;font:inherit;font-size:13px;font-weight:700;cursor:pointer">{{z.label}}</button></sc-for>
 </span>
 </div>
 </section>
-
+</aside>
 </div>
 </main>
-
-<footer style="margin-top:40px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:13px;color:#4a5170">
-<span>Portal EII · Escuela de Ingeniería Informática – Universidad Nacional de Trujillo</span>
-<span style="display:flex;gap:20px"><a href="#" style="color:#4a5170">Ayuda y soporte</a><a href="#preferencias" style="color:#4a5170">Accesibilidad</a></span>
-</footer>
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"rolInicial":{"editor":"enum","options":["Director de Escuela","Docente","Estudiante","Comité de Calidad"],"default":"Docente","section":"Prototipo"},"fotoUsuario":{"editor":"text","default":"","section":"Imágenes"},"$preview":{"width":1440,"height":1900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"rolInicial":{"editor":"enum","options":["Director de Escuela","Administrador de Prácticas"],"default":"Director de Escuela","section":"Prototipo"},"escudo":{"editor":"text","default":"","section":"Marca"},"$preview":{"width":1440,"height":1500}}'>
 class Component extends DCLogic {
-  constructor(props) {
-    super(props);
-    this.state = { role: null, query: '', open: {}, flip: false, dark: false, contrast: false, size: 0 };
-  }
+  constructor(props) { super(props); this.state = { role: null, query: '', showLocked: false, flip: false, dark: false, con: false, size: 0 }; }
   renderVals() {
     var self = this;
     var MODS = [
-      { n: 1, code: 'CAL', name: 'Calidad', short: 'Calidad', desc: 'Procesos, indicadores, evidencias y mejora continua.', area: 'Calidad', d: 'M12 3l7 3v5c0 4.5-3 8.2-7 9.5C8 19.2 5 15.5 5 11V6l7-3zM9 12l2 2 4-4' },
-      { n: 2, code: 'PMA', name: 'Pre Matrícula', short: 'Pre Matrícula', desc: 'Solicitudes y planificación de la matrícula.', area: 'Gestión académica', d: 'M9 4h6v3H9zM9 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3M9 12h6M9 16h4' },
-      { n: 3, code: 'BIE', name: 'Bienestar', short: 'Bienestar', desc: 'Atención, servicios y acompañamiento.', area: 'Estudiantes', d: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10zM8.5 11h2l1-2 1.5 4 1-2h1.5' },
-      { n: 4, code: 'INV', name: 'Investigación Formativa', short: 'Investigación', desc: 'Proyectos, líneas y competencias de investigación.', area: 'Investigación', d: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M7.5 15h9' },
-      { n: 5, code: 'SES', name: 'Seguimiento al Estudiante', short: 'Seguimiento', desc: 'Tutoría, alertas y avance académico.', area: 'Estudiantes', d: 'M4 20h16M5 16l4-4 3 3 6-6M14 9h4v4' },
-      { n: 6, code: 'HOR', name: 'Gestión de Horarios', short: 'Horarios', desc: 'Oferta, disponibilidad y programación académica.', area: 'Gestión académica', d: 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 3v4M16 3v4M3 10h18M12 13v3l2 1.5' },
-      { n: 7, code: 'COT', name: 'COTECU', short: 'COTECU', desc: 'Coordinación técnica curricular.', area: 'Gestión académica', d: 'M12 3l9 4.5-9 4.5-9-4.5zM3 12l9 4.5 9-4.5M3 16.5l9 4.5 9-4.5' },
-      { n: 8, code: 'PRA', name: 'Gestión de Prácticas', short: 'Prácticas', desc: 'Prácticas preprofesionales y convenios.', area: 'Estudiantes', d: 'M5 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18' },
-      { n: 9, code: 'TES', name: 'Tesis y Proyecto de Tesis', short: 'Tesis', desc: 'Seguimiento de proyectos y tesis.', area: 'Investigación', d: 'M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z' },
-      { n: 10, code: 'MAT', name: 'Gestión de Matrículas', short: 'Matrículas', desc: 'Matrícula e historial académico.', area: 'Gestión académica', d: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6' },
-      { n: 11, code: 'EGR', name: 'Seguimiento al Egresado', short: 'Egresados', desc: 'Trayectoria y empleabilidad del egresado.', area: 'Estudiantes', d: 'M2 9l10-5 10 5-10 5-10-5zM6 11v5c3 2 9 2 12 0v-5M22 9v6' }
-    ];
-    var byN = {};
-    MODS.forEach(function (m) { byN[m.n] = m; });
-    var ROLES = [
-      { label: 'Director de Escuela', short: 'Director', mods: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] },
-      { label: 'Docente', short: 'Docente', mods: [5, 4, 9, 6, 1] },
-      { label: 'Estudiante', short: 'Estudiante', mods: [10, 2, 9, 8, 3] },
-      { label: 'Comité de Calidad', short: 'Comité de Calidad', mods: [1, 11, 7] }
+      { n: 1, code: 'CAL', name: 'Calidad', short: 'Calidad', desc: 'Procesos, indicadores, evidencias y mejora continua.', area: 'cal', href: 'Modulo.dc.html', d: 'M12 3l7 3v5c0 4.5-3 8.2-7 9.5C8 19.2 5 15.5 5 11V6l7-3zM9 12l2 2 4-4' },
+      { n: 2, code: 'PMA', name: 'Pre Matrícula', short: 'Pre Matrícula', desc: 'Solicitudes y planificación de la matrícula.', area: 'aca', href: '#', d: 'M9 4h6v3H9zM9 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3M9 12h6M9 16h4' },
+      { n: 3, code: 'BIE', name: 'Bienestar', short: 'Bienestar', desc: 'Atención, servicios y acompañamiento.', area: 'est', href: '#', d: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10zM8.5 11h2l1-2 1.5 4 1-2h1.5' },
+      { n: 4, code: 'INV', name: 'Investigación Formativa', short: 'Investigación', desc: 'Proyectos, líneas y competencias de investigación.', area: 'inv', href: '#', d: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M7.5 15h9' },
+      { n: 5, code: 'SES', name: 'Seguimiento al Estudiante', short: 'Seguimiento', desc: 'Tutoría, alertas y avance académico.', area: 'est', href: '#', d: 'M4 20h16M5 16l4-4 3 3 6-6M14 9h4v4' },
+      { n: 6, code: 'HOR', name: 'Gestión de Horarios', short: 'Horarios', desc: 'Oferta, disponibilidad y programación académica.', area: 'aca', href: '#', d: 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 3v4M16 3v4M3 10h18M12 13v3l2 1.5' },
+      { n: 7, code: 'COT', name: 'COTECU', short: 'COTECU', desc: 'Coordinación técnica curricular.', area: 'aca', href: '#', d: 'M12 3l9 4.5-9 4.5-9-4.5zM3 12l9 4.5 9-4.5M3 16.5l9 4.5 9-4.5' },
+      { n: 8, code: 'PRA', name: 'Gestión de Prácticas', short: 'Prácticas', desc: 'Prácticas preprofesionales y convenios.', area: 'est', href: '#', d: 'M5 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18' },
+      { n: 9, code: 'TES', name: 'Tesis y Proyecto de Tesis', short: 'Tesis', desc: 'Seguimiento de proyectos y tesis.', area: 'inv', href: '#', d: 'M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z' },
+      { n: 10, code: 'MAT', name: 'Matrícula no Regular', short: 'Matrícula no Regular', desc: 'Matrícula no regular e historial académico.', area: 'aca', href: '#', d: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6' },
+      { n: 11, code: 'EGR', name: 'Seguimiento al Egresado', short: 'Egresados', desc: 'Trayectoria y empleabilidad del egresado.', area: 'est', href: '#', d: 'M2 9l10-5 10 5-10 5-10-5zM6 11v5c3 2 9 2 12 0v-5M22 9v6' }
     ];
     var AREAS = [
-      { name: 'Gestión académica', d: 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 3v4M16 3v4M3 10h18' },
-      { name: 'Estudiantes', d: 'M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM22 20v-1a4 4 0 0 0-3-3.9M16 4.1a3.5 3.5 0 0 1 0 6.8' },
-      { name: 'Investigación', d: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M7.5 15h9' },
-      { name: 'Calidad', d: 'M12 3l7 3v5c0 4.5-3 8.2-7 9.5C8 19.2 5 15.5 5 11V6l7-3zM9 12l2 2 4-4' }
+      { key: 'aca', name: 'Gestión académica' },
+      { key: 'est', name: 'Estudiantes y egresados' },
+      { key: 'inv', name: 'Investigación' },
+      { key: 'cal', name: 'Calidad' }
     ];
-
-    var current = this.state.role || (this.props.rolInicial ?? 'Docente');
-    var role = ROLES.find(function (r) { return r.label === current; }) || ROLES[1];
+    var ROLES = [
+      { label: 'Director de Escuela', mods: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] },
+      { label: 'Administrador de Prácticas', mods: [8] }
+    ];
+    var cur = this.state.role || (this.props.rolInicial ?? 'Director de Escuela');
+    var role = ROLES.find(function (r) { return r.label === cur; }) || ROLES[0];
     var has = function (n) { return role.mods.indexOf(n) !== -1; };
-    var flip = this.state.flip;
-
-    var allowed = MODS.filter(function (m) { return has(m.n); });
+    var byN = {}; MODS.forEach(function (m) { byN[m.n] = m; });
+    var anim = this.state.flip ? 'in-a' : 'in-b';
     var q = (this.state.query || '').trim().toLowerCase();
-    var visible = (q ? allowed.filter(function (m) { return (m.name + ' ' + m.code + ' ' + m.desc + ' ' + m.area).toLowerCase().indexOf(q) !== -1; }) : allowed)
-      .map(function (m, i) { return Object.assign({}, m, { cls: flip ? 'm-tile in-a' : 'm-tile in-b', delay: (i * 45) + 'ms' }); });
-
+    var allowed = MODS.filter(function (m) { return has(m.n); });
+    var shown = q ? allowed.filter(function (m) { return (m.name + ' ' + m.code + ' ' + m.desc).toLowerCase().indexOf(q) !== -1; }) : allowed;
+    var k = 0;
+    var groups = AREAS.map(function (a) {
+      var mods = shown.filter(function (m) { return m.area === a.key; }).map(function (m) { return Object.assign({}, m, { anim: anim, delay: (k++ * 35) + 'ms' }); });
+      var total = MODS.filter(function (m) { return m.area === a.key; }).length;
+      return { name: a.name, mods: mods, label: mods.length + ' de ' + total };
+    }).filter(function (g) { return g.mods.length > 0; });
     var coverage = AREAS.map(function (a) {
-      var inArea = MODS.filter(function (m) { return m.area === a.name; });
-      var got = inArea.filter(function (m) { return has(m.n); }).length;
-      return {
-        name: a.name, d: a.d, total: inArea.length,
-        label: got + '/' + inArea.length,
-        aria: a.name + ': ' + got + ' de ' + inArea.length + ' módulos habilitados',
-        segs: inArea.map(function (m, i) { return { cls: has(m.n) ? 'seg on' : 'seg', delay: (i * 70) + 'ms' }; })
-      };
+      var inA = MODS.filter(function (m) { return m.area === a.key; });
+      var got = inA.filter(function (m) { return has(m.n); }).length;
+      return { name: a.name, total: inA.length, label: got + '/' + inA.length, got: got,
+        aria: a.name + ': ' + got + ' de ' + inA.length + ' módulos',
+        segs: inA.map(function (m, i) { return { cls: has(m.n) ? 'bar on' : 'bar', delay: (i * 60) + 'ms' }; }) };
     });
-    var areasUsed = coverage.filter(function (c) { return c.label.charAt(0) !== '0'; }).length;
-
-    var lockedMods = MODS.filter(function (m) { return !has(m.n); });
-    var openMap = this.state.open || {};
-    var lockedGroups = AREAS.map(function (a, gi) {
-      var items = lockedMods.filter(function (m) { return m.area === a.name; }).map(function (m) {
-        var who = ROLES.filter(function (r) { return r.mods.indexOf(m.n) !== -1; }).map(function (r) { return r.label; });
-        return Object.assign({}, m, { availableFor: who.join(', ') });
-      });
-      var isOpen = !!openMap[a.name];
-      return {
-        name: a.name, count: items.length, items: items, open: isOpen, id: 'grp-' + gi,
-        chevCls: isOpen ? 'acc-chev open' : 'acc-chev',
-        bodyCls: isOpen ? 'acc-body open' : 'acc-body',
-        toggle: function () { var o = Object.assign({}, self.state.open); o[a.name] = !o[a.name]; self.setState({ open: o }); }
-      };
-    }).filter(function (g) { return g.count > 0; });
-
-    var feat = byN[role.mods[0]];
-    var also = role.mods.slice(1, 4).map(function (n) { return byN[n]; });
-    var photo = (this.props.fotoUsuario || '').trim();
-    var SIZES = [{ label: 'A', aria: 'Texto normal' }, { label: 'A+', aria: 'Texto grande' }, { label: 'A++', aria: 'Texto extra grande' }];
-
+    var locked = MODS.filter(function (m) { return !has(m.n); }).map(function (m) {
+      return Object.assign({}, m, { availableFor: ROLES.filter(function (r) { return r.mods.indexOf(m.n) !== -1; }).map(function (r) { return r.label; }).join(', ') });
+    });
+    var showLocked = !!this.state.showLocked;
+    var crest = (this.props.escudo || '').trim();
+    var SZ = [{ l: 'A', a: 'Texto normal' }, { l: 'A+', a: 'Texto grande' }, { l: 'A++', a: 'Texto extra grande' }];
     return {
       roleName: role.label,
-      roleShort: role.short.toLowerCase() === 'comité de calidad' ? 'Comité de Calidad' : role.short.toLowerCase(),
       count: allowed.length,
-      lockedCount: lockedMods.length,
-      areasUsed: areasUsed,
-      allAccess: lockedMods.length === 0,
-      swap: flip ? 'sw-a' : 'sw-b',
+      countText: allowed.length === 11 ? 'Acceso a los 11 módulos' : 'Acceso a ' + allowed.length + (allowed.length === 1 ? ' módulo' : ' módulos'),
+      lockedCount: locked.length,
+      areasUsed: coverage.filter(function (c) { return c.got > 0; }).length,
+      swap: anim,
       roleItems: ROLES.map(function (r) {
         var on = r.label === role.label;
-        return {
-          label: r.label, count: r.mods.length, active: on,
-          cls: on ? 'role is-on' : 'role',
-          pick: function () { if (!on) self.setState({ role: r.label, query: '', open: {}, flip: !self.state.flip }); }
-        };
+        return { label: r.label, count: r.mods.length, on: on, cls: on ? 'seg on' : 'seg',
+          pick: function () { if (!on) self.setState({ role: r.label, query: '', showLocked: false, flip: !self.state.flip }); } };
       }),
-      feat: feat,
-      featAria: 'Abrir ' + feat.name,
-      also: also,
-      hasAlso: also.length > 0,
-      coverage: coverage,
-      visible: visible,
-      hasResults: visible.length > 0,
-      noResults: visible.length === 0,
+      allowed: allowed,
+      groups: groups,
+      noResults: shown.length === 0,
       query: this.state.query || '',
       onSearch: function (e) { self.setState({ query: e.target.value }); },
-      lockedGroups: lockedGroups,
-      hasPhoto: photo.length > 0,
-      noPhoto: photo.length === 0,
-      photo: photo,
-      dark: this.state.dark,
-      darkCls: this.state.dark ? 'switch on' : 'switch',
-      toggleDark: function () { self.setState({ dark: !self.state.dark }); },
-      contrast: this.state.contrast,
-      contrastCls: this.state.contrast ? 'switch on' : 'switch',
-      toggleContrast: function () { self.setState({ contrast: !self.state.contrast }); },
-      sizes: SIZES.map(function (z, i) {
-        var on = i === self.state.size;
-        return { label: z.label, aria: z.aria, on: on, cls: on ? 'size on' : 'size', pick: function () { self.setState({ size: i }); } };
-      })
+      coverage: coverage,
+      feat: byN[role.mods[0]],
+      locked: locked,
+      hasLocked: locked.length > 0,
+      allAccess: locked.length === 0,
+      showLocked: showLocked,
+      chevCls: showLocked ? 'chev open' : 'chev',
+      accCls: showLocked ? 'acc open' : 'acc',
+      toggleLocked: function () { self.setState({ showLocked: !showLocked }); },
+      dark: this.state.dark, darkCls: this.state.dark ? 'sw on' : 'sw', toggleDark: function () { self.setState({ dark: !self.state.dark }); },
+      con: this.state.con, conCls: this.state.con ? 'sw on' : 'sw', toggleCon: function () { self.setState({ con: !self.state.con }); },
+      sizes: SZ.map(function (z, i) { var on = i === self.state.size; return { label: z.l, aria: z.a, on: on, cls: on ? 'sz on' : 'sz', pick: function () { self.setState({ size: i }); } }; }),
+      hasCrest: crest.length > 0, noCrest: crest.length === 0, crest: crest
     };
   }
 }

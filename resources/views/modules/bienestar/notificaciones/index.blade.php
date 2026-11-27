@@ -4,7 +4,7 @@
 @section('content')
 <div class="space-y-6 max-w-3xl">
     <div class="encabezado">
-        <div><h1>Notificaciones</h1><p>Avisos de tus trámites y bandejas. No incluyen datos sensibles.</p></div>
+        <div><x-page-header title-only title="Notificaciones" /><p>Avisos de tus trámites y bandejas. No incluyen datos sensibles.</p></div>
         @if ($avisosSinLeer)
             <form method="POST" action="{{ route('bienestar.notificaciones.leer-todas') }}">@csrf<button class="btn-unt-outline">Marcar todas como leídas</button></form>
         @endif

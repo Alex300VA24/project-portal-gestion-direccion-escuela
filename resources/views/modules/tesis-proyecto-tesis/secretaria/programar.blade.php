@@ -2,13 +2,12 @@
 
 @section('contenido')
     @include('modules.tesis-proyecto-tesis.partials.volver', ['url' => route('tesis-proyecto-tesis.secretaria.sustentaciones'), 'a' => 'Sustentaciones'])
-    <div class="tz-head">
-        <div>
+    <x-page-header title="Programar sustentación">
+        <x-slot:beforeTitle>
             <p class="tz-crumb"><a href="{{ route('tesis-proyecto-tesis.secretaria.sustentaciones') }}">Sustentaciones</a> › Programar</p>
-            <h1>Programar sustentación</h1>
-            <p>Sustentación presencial. Se verifica que el aula, los jurados y el asesor no tengan otra sustentación en el mismo horario.</p>
-        </div>
-    </div>
+        </x-slot:beforeTitle>
+        <p>Sustentación presencial. Se verifica que el aula, los jurados y el asesor no tengan otra sustentación en el mismo horario.</p>
+    </x-page-header>
 
     @include('modules.tesis-proyecto-tesis.partials.ficha')
 

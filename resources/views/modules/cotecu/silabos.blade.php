@@ -5,37 +5,36 @@
 
 @section('content')
     <div class="quality-page" x-data="{ avisoArchivo: false }">
-        <header class="quality-page-heading">
-            <div>
-                <h1>Sílabos</h1>
-                <p>Sílabos ya validados por la dirección de escuela, filtrados por semestre académico.</p>
-            </div>
-            @if ($periodos->isNotEmpty())
-                <form class="quality-period-form" method="GET" action="{{ route('cotecu.silabos.index') }}">
-                    <label for="periodo">Semestre</label>
-                    <span class="quality-select">
-                        <select id="periodo" name="periodo" onchange="this.form.submit()">
-                            @foreach ($periodos as $periodo)
-                                <option value="{{ $periodo->codigo }}" @selected($periodoSeleccionado?->codigo === $periodo->codigo)>{{ $periodo->codigo }}</option>
-                            @endforeach
-                        </select>
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                    </span>
-                    <label for="ciclo">Ciclo</label>
-                    <span class="quality-select">
-                        <select id="ciclo" name="ciclo" onchange="this.form.submit()">
-                            @foreach ($ciclos as $valor => $etiqueta)
-                                {{-- PHP guarda como int las claves numéricas del array de
-                                     opciones: se compara como texto para que el ciclo
-                                     elegido en la URL quede marcado en el combobox. --}}
-                                <option value="{{ $valor }}" @selected((string) $cicloSeleccionado === (string) $valor)>{{ $etiqueta }}</option>
-                            @endforeach
-                        </select>
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                    </span>
-                </form>
-            @endif
-        </header>
+        <x-page-header title="Sílabos">
+            <p>Sílabos ya validados por la dirección de escuela, filtrados por semestre académico.</p>
+            <x-slot:actions>
+                @if ($periodos->isNotEmpty())
+                    <form class="quality-period-form" method="GET" action="{{ route('cotecu.silabos.index') }}">
+                        <label for="periodo">Semestre</label>
+                        <span class="quality-select">
+                            <select id="periodo" name="periodo" onchange="this.form.submit()">
+                                @foreach ($periodos as $periodo)
+                                    <option value="{{ $periodo->codigo }}" @selected($periodoSeleccionado?->codigo === $periodo->codigo)>{{ $periodo->codigo }}</option>
+                                @endforeach
+                            </select>
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                        </span>
+                        <label for="ciclo">Ciclo</label>
+                        <span class="quality-select">
+                            <select id="ciclo" name="ciclo" onchange="this.form.submit()">
+                                @foreach ($ciclos as $valor => $etiqueta)
+                                    {{-- PHP guarda como int las claves numéricas del array de
+                                         opciones: se compara como texto para que el ciclo
+                                         elegido en la URL quede marcado en el combobox. --}}
+                                    <option value="{{ $valor }}" @selected((string) $cicloSeleccionado === (string) $valor)>{{ $etiqueta }}</option>
+                                @endforeach
+                            </select>
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                        </span>
+                    </form>
+                @endif
+            </x-slot:actions>
+        </x-page-header>
 
         @if ($periodoSeleccionado?->fecha_inicio)
             @php

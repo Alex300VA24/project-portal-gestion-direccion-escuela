@@ -6,15 +6,17 @@
 @php $reporte = session('reporte_malla'); @endphp
 
 @section('content')
-    <header class="quality-page-heading">
-        <div><h1>Cursos y malla curricular</h1><p>@if ($plan) Malla del plan {{ $plan->codigo }}. Puedes importarla o exportarla en Excel y corregir cada curso. Un curso usado en historial o prematrícula conserva sus datos académicos, salvo una corrección confirmada. @else {{ $aviso }} @endif</p></div>
-        @if ($plan)
-            <div class="pm-actions">
-                <a class="pm-button is-secondary" href="{{ route('pre-matricula.coordinacion.plan.plantilla') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>Plantilla</a>
-                <a class="pm-button is-secondary" href="{{ route('pre-matricula.coordinacion.plan.exportar') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>Exportar malla</a>
-            </div>
-        @endif
-    </header>
+    <x-page-header title="Cursos y malla curricular">
+        <p>@if ($plan) Malla del plan {{ $plan->codigo }}. Puedes importarla o exportarla en Excel y corregir cada curso. Un curso usado en historial o prematrícula conserva sus datos académicos, salvo una corrección confirmada. @else {{ $aviso }} @endif</p>
+        <x-slot:actions>
+            @if ($plan)
+                <div class="pm-actions">
+                    <a class="pm-button is-secondary" href="{{ route('pre-matricula.coordinacion.plan.plantilla') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>Plantilla</a>
+                    <a class="pm-button is-secondary" href="{{ route('pre-matricula.coordinacion.plan.exportar') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>Exportar malla</a>
+                </div>
+            @endif
+        </x-slot:actions>
+    </x-page-header>
 
     @if ($plan)
         <form class="pm-filters" method="GET" action="{{ route('pre-matricula.coordinacion.plan') }}" role="search">

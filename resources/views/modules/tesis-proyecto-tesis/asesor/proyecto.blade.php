@@ -2,20 +2,21 @@
 
 @section('contenido')
     @include('modules.tesis-proyecto-tesis.partials.volver', ['url' => route('tesis-proyecto-tesis.asesor.proyectos'), 'a' => 'Mis proyectos'])
-    <div class="tz-head">
-        <div>
+    <x-page-header title="Detalle del proyecto">
+        <x-slot:beforeTitle>
             <p class="tz-crumb"><a href="{{ route('tesis-proyecto-tesis.asesor.proyectos') }}">Mis proyectos</a> › {{ $proyecto->codigo }}</p>
-            <h1>Detalle del proyecto</h1>
-        </div>
-        <div class="tz-actions">
-            @if (app('router')->has('tesis-proyecto-tesis.asesor.verificar') && in_array($proyecto->estado, \App\Modules\TesisProyectoTesis\Support\Estados::DESARROLLO, true))
-                <a class="tz-btn tz-btn-navy" href="{{ route('tesis-proyecto-tesis.asesor.verificar', $proyecto) }}">Verificar con rúbrica</a>
-            @endif
-            @if (app('router')->has('tesis-proyecto-tesis.asesor.similitud') && in_array($proyecto->estado, \App\Modules\TesisProyectoTesis\Support\Estados::DESARROLLO, true))
-                <a class="tz-btn tz-btn-secondary" href="{{ route('tesis-proyecto-tesis.asesor.similitud', $proyecto) }}">Turnitin y conformidad</a>
-            @endif
-        </div>
-    </div>
+        </x-slot:beforeTitle>
+        <x-slot:actions>
+            <div class="tz-actions">
+                @if (app('router')->has('tesis-proyecto-tesis.asesor.verificar') && in_array($proyecto->estado, \App\Modules\TesisProyectoTesis\Support\Estados::DESARROLLO, true))
+                    <a class="tz-btn tz-btn-navy" href="{{ route('tesis-proyecto-tesis.asesor.verificar', $proyecto) }}">Verificar con rúbrica</a>
+                @endif
+                @if (app('router')->has('tesis-proyecto-tesis.asesor.similitud') && in_array($proyecto->estado, \App\Modules\TesisProyectoTesis\Support\Estados::DESARROLLO, true))
+                    <a class="tz-btn tz-btn-secondary" href="{{ route('tesis-proyecto-tesis.asesor.similitud', $proyecto) }}">Turnitin y conformidad</a>
+                @endif
+            </div>
+        </x-slot:actions>
+    </x-page-header>
 
     @include('modules.tesis-proyecto-tesis.partials.ficha')
 

@@ -10,7 +10,7 @@
 @endphp
 <div>
   <span class="sg-kicker">Mi seguimiento</span>
-  <h1 class="sg-heading">Encuesta de seguimiento a egresados</h1>
+  <x-page-header title-only class="sg-heading" title="Encuesta de seguimiento a egresados" />
   <p class="sgs-intro">Campaña <strong>{{ $invitacion->campania }}</strong> ({{ $invitacion->periodo }}). Puedes responder hasta el {{ $fecha($invitacion->expira_en) }}. Los campos con * son obligatorios y tu respuesta no se podrá modificar después de enviarla.</p>
 
   @include('modules.seguimiento-egresado.egresado._resumen-errores', ['titulo' => 'Revisa los datos marcados antes de enviar:'])

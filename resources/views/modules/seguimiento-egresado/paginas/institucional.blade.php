@@ -34,7 +34,7 @@
 @endphp
 
 <section class="sg-heading" aria-labelledby="sg-inst-title">
-  <h1 id="sg-inst-title">Evaluación institucional</h1>
+  <x-page-header title-only id="sg-inst-title" title="Evaluación institucional" />
   <p>Aquí se registra si se lograron los objetivos del programa y qué cambios se hacen a partir de los resultados. Lo que prepara la Secretaría lo valida la Dirección.</p>
 </section>
 

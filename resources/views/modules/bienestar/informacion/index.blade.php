@@ -7,9 +7,7 @@
 <div class="space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[color:var(--unt-borde)]">
         <div>
-            <h1 class="text-2xl font-bold text-[color:var(--unt-azul-tinta)] tracking-tight" style="font-family: var(--portal-font-display);">
-                Información Académica y Bienestar
-            </h1>
+            <x-page-header title-only class="text-2xl font-bold text-[color:var(--unt-azul-tinta)] tracking-tight" style="font-family: var(--portal-font-display);" title="Información Académica y Bienestar" />
             <p class="text-xs text-[color:var(--unt-texto-suave)] mt-1">Normativas de permanencia, régimen disciplinario y orientaciones clave de la Escuela de Informática.</p>
         </div>
         @if ($puedeGestionar)

@@ -6,10 +6,15 @@
 @php $p = $estudiante->persona; @endphp
 
 @section('content')
-    <header class="quality-page-heading">
-        <div><span class="quality-eyebrow">{{ $estudiante->codigo_universitario }}</span><h1>{{ trim(($p?->nombres ?? '').' '.($p?->apellido_paterno ?? '').' '.($p?->apellido_materno ?? '')) }}</h1><p>Situación académica para orientar la prematrícula.</p></div>
-        @if ($periodos->isNotEmpty())@include('modules.pre-matricula.coordinacion._periodo', ['accion' => route('pre-matricula.coordinacion.estudiantes.show', $estudiante->codigo_universitario)])@endif
-    </header>
+    <x-page-header :title="(trim(($p?->nombres ?? '').' '.($p?->apellido_paterno ?? '').' '.($p?->apellido_materno ?? '')))">
+        <x-slot:beforeTitle>
+            <span class="quality-eyebrow">{{ $estudiante->codigo_universitario }}</span>
+        </x-slot:beforeTitle>
+        <p>Situación académica para orientar la prematrícula.</p>
+        <x-slot:actions>
+            @if ($periodos->isNotEmpty())@include('modules.pre-matricula.coordinacion._periodo', ['accion' => route('pre-matricula.coordinacion.estudiantes.show', $estudiante->codigo_universitario)])@endif
+        </x-slot:actions>
+    </x-page-header>
 
     <div class="pm-grid">
         <div class="pm-stack">

@@ -4,7 +4,9 @@
 @section('page-label', 'Mis constancias')
 
 @section('content')
-    <header class="quality-page-heading"><div><h1>Mis constancias</h1><p>Cada vez que registras o corriges tu prematrícula se emite una constancia nueva. Las anteriores se conservan como historial.</p></div></header>
+    <x-page-header title="Mis constancias">
+        <p>Cada vez que registras o corriges tu prematrícula se emite una constancia nueva. Las anteriores se conservan como historial.</p>
+    </x-page-header>
 
     @forelse ($solicitudes as $solicitud)
         <section class="quality-panel pm-mt">

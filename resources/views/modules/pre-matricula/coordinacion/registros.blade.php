@@ -9,10 +9,12 @@
 @endphp
 
 @section('content')
-    <header class="quality-page-heading">
-        <div><h1>Registros de prematrícula</h1><p>Consulta de lo que registró cada estudiante y sus constancias. La prematrícula no se aprueba ni se rechaza.</p></div>
-        @if ($periodos->isNotEmpty())@include('modules.pre-matricula.coordinacion._periodo', ['accion' => route('pre-matricula.coordinacion.registros')])@endif
-    </header>
+    <x-page-header title="Registros de prematrícula">
+        <p>Consulta de lo que registró cada estudiante y sus constancias. La prematrícula no se aprueba ni se rechaza.</p>
+        <x-slot:actions>
+            @if ($periodos->isNotEmpty())@include('modules.pre-matricula.coordinacion._periodo', ['accion' => route('pre-matricula.coordinacion.registros')])@endif
+        </x-slot:actions>
+    </x-page-header>
 
     @if ($periodo === null)
         <section class="quality-panel"><div class="quality-empty"><h2>No hay períodos con registros</h2></div></section>

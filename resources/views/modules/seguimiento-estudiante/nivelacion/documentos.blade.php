@@ -1,7 +1,5 @@
 <x-app-layout module="seguimiento-estudiante">
-    <x-slot name="header">
-        <h1 class="text-xl font-semibold text-gray-800">Documentos de Nivelación</h1>
-    </x-slot>
+    <x-page-header title="Documentos de Nivelación" />
     <section class="mx-auto max-w-5xl space-y-4 px-4 py-8 sm:px-6">
         <a class="text-indigo-700 underline" href="{{ route('seguimiento-estudiante.index') }}">Volver a expedientes</a>
         @if (session('status'))

@@ -5,28 +5,27 @@
 
 @section('content')
     <div class="quality-page">
-        <header class="quality-page-heading">
-            <div>
-                <h1>Revisar plan curricular</h1>
-                <p>
-                    <span class="quality-period">{{ $revision->plan_codigo ?? '—' }}</span>
-                    {{ $revision->nombre ?? '' }} · Versión {{ $revision->version ?? '—' }} · Año {{ $revision->plan_anio ?? '—' }}
-                </p>
-            </div>
-            <div class="quality-period-form">
-                @if ($cerrada)
-                    @if ($revision->estado_final === 'Validado')
-                        <span class="quality-status is-success">Revisión: {{ $revision->estado_final }}</span>
-                    @else
-                        <span class="quality-status is-danger">Revisión: {{ $revision->estado_final }}</span>
+        <x-page-header title="Revisar plan curricular">
+            <p>
+                <span class="quality-period">{{ $revision->plan_codigo ?? '—' }}</span>
+                {{ $revision->nombre ?? '' }} · Versión {{ $revision->version ?? '—' }} · Año {{ $revision->plan_anio ?? '—' }}
+            </p>
+            <x-slot:actions>
+                <div class="quality-period-form">
+                    @if ($cerrada)
+                        @if ($revision->estado_final === 'Validado')
+                            <span class="quality-status is-success">Revisión: {{ $revision->estado_final }}</span>
+                        @else
+                            <span class="quality-status is-danger">Revisión: {{ $revision->estado_final }}</span>
+                        @endif
                     @endif
-                @endif
-                <a class="quality-open-link" href="{{ route('cotecu.planes.revisiones') }}">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>
-                    Volver al listado
-                </a>
-            </div>
-        </header>
+                    <a class="quality-open-link" href="{{ route('cotecu.planes.revisiones') }}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>
+                        Volver al listado
+                    </a>
+                </div>
+            </x-slot:actions>
+        </x-page-header>
 
         @if ($errors->any())
             <div class="quality-alert" role="alert">

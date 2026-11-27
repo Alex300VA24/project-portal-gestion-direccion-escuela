@@ -5,9 +5,9 @@
 @section('page-label', 'Mis postulaciones')
 
 @section('content')
-    <header class="quality-page-heading">
-        <div><h1>Mis postulaciones</h1><p>Cuando la empresa le responda, informe aquí si fue seleccionado para continuar con su práctica.</p></div>
-    </header>
+    <x-page-header title="Mis postulaciones">
+        <p>Cuando la empresa le responda, informe aquí si fue seleccionado para continuar con su práctica.</p>
+    </x-page-header>
 
     @if ($practicaActiva)
         <div class="quality-alert gp-aviso" role="status">

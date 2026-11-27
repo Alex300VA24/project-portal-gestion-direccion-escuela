@@ -10,29 +10,27 @@
             <span>Encuesta de la sección {{ $seccion->codigo }}</span>
         </nav>
 
-        <div class="if-page-heading">
-            <div>
-                <h1 class="if-heading">Encuesta de la sección {{ $seccion->codigo }}</h1>
-                <p class="if-lead">
-                    Prepare las preguntas, publíquelas una sola vez y cierre la encuesta cuando termine el periodo de respuesta.
-                </p>
-            </div>
+        <x-page-header :title="'Encuesta de la sección '.($seccion->codigo)">
+            <p class="if-lead">
+                Prepare las preguntas, publíquelas una sola vez y cierre la encuesta cuando termine el periodo de respuesta.
+            </p>
+            <x-slot:actions>
+                @php
+                    $estadoEncuesta = match ($encuesta->estado) {
+                        'publicada' => 'Publicada',
+                        'cerrada' => 'Cerrada',
+                        default => 'Borrador',
+                    };
+                    $estadoClase = match ($encuesta->estado) {
+                        'publicada' => 'is-success',
+                        'cerrada' => 'is-neutral',
+                        default => 'is-warning',
+                    };
+                @endphp
 
-            @php
-                $estadoEncuesta = match ($encuesta->estado) {
-                    'publicada' => 'Publicada',
-                    'cerrada' => 'Cerrada',
-                    default => 'Borrador',
-                };
-                $estadoClase = match ($encuesta->estado) {
-                    'publicada' => 'is-success',
-                    'cerrada' => 'is-neutral',
-                    default => 'is-warning',
-                };
-            @endphp
-
-            <span class="if-status {{ $estadoClase }}">{{ $estadoEncuesta }}</span>
-        </div>
+                <span class="if-status {{ $estadoClase }}">{{ $estadoEncuesta }}</span>
+            </x-slot:actions>
+        </x-page-header>
 
         @if (session('status'))
             <div class="if-flash-success" role="status">

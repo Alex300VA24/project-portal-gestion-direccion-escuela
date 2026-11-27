@@ -6,15 +6,17 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="@yield('description', 'Portal institucional para la gestión de la Dirección de Escuela de Ingeniería Informática.')">
     <title>@yield('title', config('portal.name'))</title>
-    <link rel="icon" type="image/png" href="{{ asset('img/logo-informatica.png') }}">
-    <script>
-        (() => { const d = document.documentElement.dataset, s = localStorage; d.theme = s.getItem('portal-theme') || 'light'; d.contrast = s.getItem('portal-contrast') || 'normal'; d.fontSize = s.getItem('portal-font-size') || 'normal'; })();
-    </script>
+    @if ($escudo = config('portal.images.escudo'))
+        <link rel="icon" href="{{ asset($escudo) }}">
+    @endif
+    @include('components.app.reading-preferences')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
-<body class="site-body @yield('body-class')">
-    <x-portal.redes-defs />
+<body class="@yield('site-body-class', 'site-body') @yield('body-class')">
+    @section('site-pattern')
+        <x-portal.redes-defs />
+    @show
     @yield('body')
 @livewireScriptConfig
 </body>

@@ -24,7 +24,7 @@
       @endif
     </svg>
   </span>
-  <h1>{{ $titulo }}</h1>
+  <x-page-header title-only :title="($titulo)" />
   <p>{{ $mensaje }}</p>
 </div>
 @endsection

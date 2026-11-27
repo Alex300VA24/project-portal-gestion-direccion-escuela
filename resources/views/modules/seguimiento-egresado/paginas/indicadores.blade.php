@@ -21,7 +21,7 @@
 @endpush
 @section('content')
 <section class="sg-heading">
-  <h1>Indicadores I1 a I6</h1>
+  <x-page-header title-only title="Indicadores I1 a I6" />
 </section>
 
 <form class="sg-panel sg-bloque" method="get" action="{{ route('seguimiento-egresado.indicadores') }}" aria-label="Filtros del tablero">

@@ -6,10 +6,12 @@
 @php $etiquetas = ['PLANIFICACION' => 'Planificación', 'PREMATRICULA' => 'Prematrícula', 'EN_CURSO' => 'En curso', 'CERRADO' => 'Cerrado']; @endphp
 
 @section('content')
-    <header class="quality-page-heading">
-        <div><h1>Período {{ $periodo->codigo }}</h1><p>@if ($referenciado) Tiene prematrículas o resultados: solo puedes cambiar su estado. @else Puedes cambiar código, fechas y estado. @endif</p></div>
-        <a class="pm-button is-secondary" href="{{ route('pre-matricula.coordinacion.periodos') }}">Volver</a>
-    </header>
+    <x-page-header :title="'Período '.($periodo->codigo)">
+        <p>@if ($referenciado) Tiene prematrículas o resultados: solo puedes cambiar su estado. @else Puedes cambiar código, fechas y estado. @endif</p>
+        <x-slot:actions>
+            <a class="pm-button is-secondary" href="{{ route('pre-matricula.coordinacion.periodos') }}">Volver</a>
+        </x-slot:actions>
+    </x-page-header>
 
     <div class="pm-grid">
         <section class="quality-panel" aria-labelledby="editar-titulo">

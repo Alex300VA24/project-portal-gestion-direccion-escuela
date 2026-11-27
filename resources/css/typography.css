@@ -1,6 +1,7 @@
 :root {
-    --portal-font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --portal-font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --portal-font-sans: var(--font-sans);
+    --portal-font-display: var(--font-serif);
+    --portal-title-weight: 800;
 }
 
 html { font-size: 14.5px; }
@@ -30,7 +31,11 @@ h2 {
     text-wrap: balance;
 }
 
-h1 { font-size: 30px !important; }
+h1 {
+    font-size: 2.069rem !important;
+    font-weight: var(--portal-title-weight) !important;
+    -webkit-text-stroke: .2px currentColor;
+}
 h2 { font-size: 19px !important; }
 
 :is(.portal-brand-copy strong, .quality-brand strong, .auth-brand strong, .sg-brand strong, .if-brand strong, .gp-brand strong) {
@@ -49,5 +54,5 @@ small,
 .quality-nav-heading { font-size: clamp(12px, .86rem, 13px); }
 
 @media (max-width: 640px) {
-    h1 { font-size: 25px !important; }
+    h1 { font-size: 1.724rem !important; }
 }

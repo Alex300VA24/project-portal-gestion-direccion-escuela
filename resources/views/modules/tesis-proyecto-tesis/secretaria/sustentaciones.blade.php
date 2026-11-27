@@ -1,13 +1,12 @@
 @extends('modules.tesis-proyecto-tesis.layout')
 
 @section('contenido')
-    <div class="tz-head">
-        <div>
+    <x-page-header title="Sustentaciones">
+        <x-slot:beforeTitle>
             <p class="tz-crumb">Sustentaciones</p>
-            <h1>Sustentaciones</h1>
-            <p>Solo se programan las tesis con la conformidad de los tres jurados en la revisión final, o las que deben volver a sustentarse.</p>
-        </div>
-    </div>
+        </x-slot:beforeTitle>
+        <p>Solo se programan las tesis con la conformidad de los tres jurados en la revisión final, o las que deben volver a sustentarse.</p>
+    </x-page-header>
 
     <section class="tz-panel">
         <div class="tz-panel-head"><h2>Por programar</h2></div>

@@ -1,12 +1,13 @@
 @extends('modules.bienestar.layout')
 @section('title', 'Alerta #'.$alerta->id_alerta.' · Bienestar')
-@section('migas')@include('modules.bienestar.partials.miga', ['url' => route('bienestar.panel.index'), 'texto' => 'Panel de alertas'])@endsection
+@section('breadcrumb-url', route('bienestar.panel.index'))
+@section('breadcrumb-label', 'Panel de alertas')
 @section('page-label', 'Alerta #'.$alerta->id_alerta)
 @section('content')
 <div class="space-y-6">
     <div class="encabezado">
         <div>
-            <h1>{{ $alerta->estudiante?->persona?->nombres }} {{ $alerta->estudiante?->persona?->apellido_paterno }} {{ $alerta->estudiante?->persona?->apellido_materno }}</h1>
+            <x-page-header title-only :title="($alerta->estudiante?->persona?->nombres).' '.($alerta->estudiante?->persona?->apellido_paterno).' '.($alerta->estudiante?->persona?->apellido_materno)" />
             <p>Código {{ $alerta->estudiante?->codigo_universitario }} · periodo {{ $alerta->periodo }}</p>
         </div>
         @if ($alerta->puedeAtenderse() && ! $alerta->caso)

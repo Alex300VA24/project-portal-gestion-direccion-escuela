@@ -3,7 +3,7 @@
 @section('page-label', 'Casos y citas')
 @section('content')
 <div class="space-y-6">
-    <div class="encabezado"><div><h1>Casos y citas</h1><p>Acompañamiento abierto y concluido, desde alertas o solicitudes aprobadas.</p></div></div>
+    <div class="encabezado"><div><x-page-header title-only title="Casos y citas" /><p>Acompañamiento abierto y concluido, desde alertas o solicitudes aprobadas.</p></div></div>
     <form method="GET" class="card-unt filtros">
         <label class="campo">Estado<select name="estado" onchange="this.form.submit()">
             @foreach (['' => 'Todos', 'abierto' => 'Abiertos', 'cerrado' => 'Cerrados'] as $v => $t)<option value="{{ $v }}" @selected(($filtros['estado'] ?? '') === $v)>{{ $t }}</option>@endforeach

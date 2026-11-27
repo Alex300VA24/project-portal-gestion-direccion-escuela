@@ -4,10 +4,15 @@
 @section('page-label', $seccion->curso)
 
 @section('content')
-    <header class="quality-page-heading">
-        <div><span class="quality-eyebrow">{{ $seccion->codigo_curso }} · Sección {{ $seccion->seccion }} · {{ $seccion->periodo }}</span><h1>{{ $seccion->curso }}</h1><p>{{ $estudiantes->count() }} estudiante(s) matriculado(s).</p></div>
-        <div class="pm-actions">@include('modules.gestion-matriculas.partials.estado', ['valor' => $seccion->acta])<a class="pm-button is-secondary" href="{{ route('gestion-matriculas.profesor.secciones') }}">Mis secciones</a></div>
-    </header>
+    <x-page-header :title="($seccion->curso)">
+        <x-slot:beforeTitle>
+            <span class="quality-eyebrow">{{ $seccion->codigo_curso }} · Sección {{ $seccion->seccion }} · {{ $seccion->periodo }}</span>
+        </x-slot:beforeTitle>
+        <p>{{ $estudiantes->count() }} estudiante(s) matriculado(s).</p>
+        <x-slot:actions>
+            <div class="pm-actions">@include('modules.gestion-matriculas.partials.estado', ['valor' => $seccion->acta])<a class="pm-button is-secondary" href="{{ route('gestion-matriculas.profesor.secciones') }}">Mis secciones</a></div>
+        </x-slot:actions>
+    </x-page-header>
 
     @if ($componentes->isEmpty())
         <section class="quality-panel">

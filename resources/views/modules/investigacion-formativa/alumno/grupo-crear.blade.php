@@ -12,15 +12,12 @@
             <span>Formar grupo en la sección {{ $seccion->codigo }}</span>
         </nav>
 
-        <div class="if-page-heading">
-            <div>
-                <h1 class="if-heading">Formar grupo de investigación</h1>
-                <p class="if-lead">
-                    El grupo y sus integrantes quedan fijos al guardar. Tú serás el coordinador y el
-                    único integrante que podrá editar el título.
-                </p>
-            </div>
-        </div>
+        <x-page-header title="Formar grupo de investigación">
+            <p class="if-lead">
+                El grupo y sus integrantes quedan fijos al guardar. Tú serás el coordinador y el
+                único integrante que podrá editar el título.
+            </p>
+        </x-page-header>
 
         @if ($errors->any())
             <div class="if-flash-danger" role="alert">

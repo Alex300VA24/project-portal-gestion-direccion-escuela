@@ -1,13 +1,12 @@
 @extends('modules.tesis-proyecto-tesis.layout')
 
 @section('contenido')
-    <div class="tz-head">
-        <div>
+    <x-page-header title="Actas y dictámenes">
+        <x-slot:beforeTitle>
             <p class="tz-crumb">Actas y dictámenes</p>
-            <h1>Actas y dictámenes</h1>
-            <p>El sistema genera el documento. Imprímelo para la firma, sube el escaneo e informa al Director.</p>
-        </div>
-    </div>
+        </x-slot:beforeTitle>
+        <p>El sistema genera el documento. Imprímelo para la firma, sube el escaneo e informa al Director.</p>
+    </x-page-header>
 
     <section class="tz-panel">
         @if ($actas->isEmpty())

@@ -7,10 +7,9 @@
 
 @section('content')
     <div class="quality-page">
-        <header class="quality-page-heading">
-            <div><h1>Requisitos de acreditación</h1><p>Criterios, atributos y estándares ICACIT y SINEACE.</p></div>
-            @include('modules.calidad.partials.period-form')
-        </header>
+        <x-page-header title="Requisitos de acreditación" description="Criterios, atributos y estándares ICACIT y SINEACE.">
+            <x-slot:actions>@include('modules.calidad.partials.period-form')</x-slot:actions>
+        </x-page-header>
 
         <div class="q-hint" role="note"><x-calidad.icon name="warning" /><span>Catálogos preliminares.</span><x-calidad.detail title="Catálogos preliminares" eyebrow="Requisitos" label="Más info"><p>Provienen de la matriz de trabajo. Los criterios, evidencias e indicadores oficiales de SINEACE 2026 y el cuestionario ICACIT 2027 aún no están cargados.</p></x-calidad.detail></div>
 

@@ -5,7 +5,7 @@
 @php $fecha = fn ($v) => $v ? \Carbon\Carbon::parse($v)->format('d/m/Y H:i') : '—'; @endphp
 <div>
   <span class="sg-kicker">Mi expediente</span>
-  <h1 class="sg-heading">Mis datos de contacto</h1>
+  <x-page-header title-only class="sg-heading" title="Mis datos de contacto" />
   <p class="sgs-intro">Revisa que tus datos estén al día. Los campos con * son obligatorios.</p>
   @if (empty($contacto))
     <div class="sg-alert sg-alert-warning" role="note">

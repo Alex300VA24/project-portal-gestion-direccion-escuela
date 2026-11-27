@@ -52,7 +52,7 @@ final class SeguimientoNoRegularTest extends TestCase
 
     public function test_la_portada_es_publica_y_los_paneles_piden_sesion(): void
     {
-        $this->get('/gestion-matriculas')->assertOk()->assertSee('Matricular no Regular')->assertSee('gestion_matriculas');
+        $this->get('/gestion-matriculas')->assertOk()->assertSee('Matrícula no Regular')->assertSee('gestion_matriculas');
         $this->get(route('gestion-matriculas.entrada'))->assertRedirect(route('login'));
         $this->get(route('gestion-matriculas.coordinacion.casos'))->assertRedirect(route('login'));
         $this->get(route('gestion-matriculas.alumno.notas'))->assertRedirect(route('login'));

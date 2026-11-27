@@ -36,7 +36,7 @@ class PortalAccessService
     public function modulesFor(string $role): Collection
     {
         return collect(config("portal.roles.{$role}.modules", []))
-            ->map(fn (string $code) => $this->module($code))
+            ->map(fn (string $code) => $this->module($code, $role))
             ->filter()
             ->values();
     }
@@ -84,7 +84,7 @@ class PortalAccessService
         return $coverage;
     }
 
-    public function module(string $code): ?array
+    public function module(string $code, ?string $role = null): ?array
     {
         $module = config("portal.modules.{$code}");
 
@@ -95,7 +95,7 @@ class PortalAccessService
         return $module + [
             'code' => $code,
             'area_name' => config("portal.areas.{$module['area']}.name"),
-            'url' => $this->url($module['route'] ?? null),
+            'url' => $this->url($module['role_routes'][$role] ?? $module['route'] ?? null),
         ];
     }
 

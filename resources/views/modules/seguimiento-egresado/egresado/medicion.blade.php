@@ -11,7 +11,7 @@
 @endphp
 <div>
   <span class="sg-kicker">Mi historial</span>
-  <h1 class="sg-heading">Mi respuesta · {{ $m['campania'] }}</h1>
+  <x-page-header title-only class="sg-heading" :title="'Mi respuesta · '.($m['campania'])" />
   <p class="sgs-intro">Periodo {{ $m['periodo'] }}. Respondida el {{ $fecha($m['fecha_respuesta']) }}.</p>
 
   <section class="sg-panel" aria-labelledby="t-lab">

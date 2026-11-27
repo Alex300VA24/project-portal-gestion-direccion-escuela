@@ -12,15 +12,12 @@
             <span>Competencias de la sección {{ $seccion->codigo }}</span>
         </nav>
 
-        <div class="if-page-heading">
-            <div>
-                <h1 class="if-heading">Competencias de la sección</h1>
-                <p class="if-lead">
-                    Selecciona las competencias que se evaluarán en esta sección. La lista proviene
-                    de la importación del sílabo aprobado.
-                </p>
-            </div>
-        </div>
+        <x-page-header title="Competencias de la sección">
+            <p class="if-lead">
+                Selecciona las competencias que se evaluarán en esta sección. La lista proviene
+                de la importación del sílabo aprobado.
+            </p>
+        </x-page-header>
 
         @if (session('status'))
             <div class="if-flash-success" role="status">

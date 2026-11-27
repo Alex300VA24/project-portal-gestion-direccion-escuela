@@ -2,168 +2,82 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Portal Institucional EII-UNT · Inicio</title>
+<title>Portal de Gestión de Escuela · Inicio</title>
 <script src="./support.js"></script>
 </head>
 <body>
-<!--
-THESIS: El portal es una puerta que se abre hacia 11 sistemas; la portada lo demuestra con una órbita viva de módulos alrededor de la Dirección de Escuela, no con un hero plano y una grilla de tarjetas.
-OWN-WORLD: navy #17224d y verde #0d7a50 sobre canvas cálido; entramado de rombos de Chan Chan como textura; formas orgánicas suaves; tarjetas blancas de 20 px con insignia circular superpuesta; Fira Sans + Fira Code para códigos.
-STORY: entiendo qué es el portal, veo los 11 módulos, entiendo que mi rol decide qué abro, inicio sesión.
-FIRST VIEWPORT: barra institucional, cabecera con píldoras, titular a la izquierda con acción principal, órbita de módulos a la derecha sobre fondo con formas y entramado.
-MOTION: apertura del portal (anillos que se expanden), deriva lenta en órbita, demo de acceso en 3 pasos; todo en pausa fuera de pantalla y con movimiento reducido.
--->
 <x-dc>
 <helmet>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;600&family=Fira+Sans:wght@400;500;600;700;800&display=swap">
 <style>
-body{margin:0;background:#f4f4ef}
+body{margin:0;background:#f6f5f0}
 a{color:#09613f}a:hover{color:#17224d}
 ::selection{background:#17224d;color:#fff}
-:focus-visible{outline:3px solid #f2a900;outline-offset:3px}
+:focus-visible{outline:3px solid #f2a900;outline-offset:2px}
 html{scroll-behavior:smooth}
-
-/* entrada del hero: el portal se abre */
-@keyframes rise{from{opacity:0;transform:translateY(18px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
-@keyframes ringOpen{from{opacity:0;transform:scale(.55) rotate(-40deg)}to{opacity:1;transform:none}}
-@keyframes coreOpen{from{opacity:0;transform:translate(-50%,-50%) scale(.6)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
-@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes spinRev{to{transform:rotate(-360deg)}}
-@keyframes ripple{from{transform:scale(1);opacity:.55}to{transform:scale(1.75);opacity:0}}
-@keyframes floaty{from{transform:translateY(0)}to{transform:translateY(-10px)}}
-@keyframes morph{0%,100%{border-radius:58% 42% 52% 48%/46% 54% 46% 54%}50%{border-radius:44% 56% 40% 60%/58% 40% 60% 42%}}
-
-.h-in{animation:rise 800ms cubic-bezier(.16,1,.3,1) both}
-.h-d1{animation-delay:80ms}.h-d2{animation-delay:160ms}.h-d3{animation-delay:240ms}.h-d4{animation-delay:320ms}
-.ring-enter{animation:ringOpen 1200ms cubic-bezier(.16,1,.3,1) both}
-.ring-enter.r2{animation-delay:180ms;animation-duration:1400ms}
-.core{animation:coreOpen 900ms cubic-bezier(.16,1,.3,1) both}
-.link-line{stroke-dasharray:1;animation:draw 1100ms cubic-bezier(.16,1,.3,1) 500ms both}
-.spin-a{animation:spin 80s linear infinite}
-.cspin-a{animation:spinRev 80s linear infinite}
-.spin-b{animation:spinRev 120s linear infinite}
-.cspin-b{animation:spin 120s linear infinite}
-.ripple{animation:ripple 3.2s cubic-bezier(.16,1,.3,1) infinite}
-.ripple.r2{animation-delay:1.6s}
-.floaty{animation:floaty 5s ease-in-out infinite alternate}
-.floaty.f2{animation-delay:-2.5s}
-.morph{animation:morph 18s ease-in-out infinite}
-.is-paused .spin-a,.is-paused .cspin-a,.is-paused .spin-b,.is-paused .cspin-b,.is-paused .ripple,.is-paused .floaty,.is-paused .morph{animation-play-state:paused}
-
-.node{transition:transform 200ms cubic-bezier(.16,1,.3,1),box-shadow 200ms cubic-bezier(.16,1,.3,1)}
-.node:hover{transform:scale(1.08);box-shadow:0 14px 30px rgba(15,24,56,.16) !important}
-
-/* navegación */
-.pill{transition:background 160ms cubic-bezier(.2,.8,.2,1),color 160ms cubic-bezier(.2,.8,.2,1)}
-.pill:hover{background:#e7ebf3 !important;color:#17224d !important}
-.pill.is-current:hover{background:#17224d !important;color:#fff !important}
-.btn-green{transition:background 160ms cubic-bezier(.2,.8,.2,1),transform 160ms cubic-bezier(.2,.8,.2,1),box-shadow 160ms cubic-bezier(.2,.8,.2,1)}
-.btn-green:hover{background:#09613f !important;color:#fff !important;transform:translateY(-1px);box-shadow:0 16px 34px rgba(15,24,56,.16) !important}
-.btn-mint{transition:background 160ms cubic-bezier(.2,.8,.2,1),transform 160ms cubic-bezier(.2,.8,.2,1)}
-.btn-mint:hover{background:#a6f0d2 !important;color:#17224d !important;transform:translateY(-1px)}
-.play-link:hover .play-dot{background:#17224d !important;color:#fff !important}
-.play-link:hover{color:#17224d !important}
-.top-link{color:#c9d1ec !important;text-decoration:none}
-.top-link:hover{color:#fff !important}
-
-/* pestañas por perfil */
-.tab{transition:background 200ms cubic-bezier(.16,1,.3,1),color 200ms cubic-bezier(.16,1,.3,1)}
-.tab:hover{color:#17224d !important}
-.tab.is-on{background:#17224d !important;color:#fff !important}
-.panel{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(10px);filter:blur(4px);transition:opacity 360ms cubic-bezier(.16,1,.3,1),transform 360ms cubic-bezier(.16,1,.3,1),filter 360ms cubic-bezier(.16,1,.3,1),visibility 0s 360ms}
-.panel.is-on{opacity:1;visibility:visible;transform:none;filter:none;transition-delay:0s}
-
-/* módulos */
-.chip{transition:background 180ms cubic-bezier(.16,1,.3,1),color 180ms cubic-bezier(.16,1,.3,1),border-color 180ms cubic-bezier(.16,1,.3,1)}
-.chip:hover{border-color:#7de5ba !important;color:#fff !important}
-.chip.is-on{background:#7de5ba !important;color:#17224d !important;border-color:#7de5ba !important}
-.mod-card{transition:transform 280ms cubic-bezier(.16,1,.3,1),box-shadow 280ms cubic-bezier(.16,1,.3,1),opacity 320ms cubic-bezier(.16,1,.3,1),filter 320ms cubic-bezier(.16,1,.3,1)}
-.mod-card:hover{transform:translateY(-6px);box-shadow:0 28px 56px rgba(15,24,56,.14) !important}
-.mod-card .badge{transition:background 240ms cubic-bezier(.16,1,.3,1),box-shadow 240ms cubic-bezier(.16,1,.3,1)}
-.mod-card:hover .badge{background:#17224d !important;box-shadow:0 0 0 7px #fff,0 0 0 16px rgba(23,34,77,.12) !important}
-.mod-card:hover .go{background:#0d7a50 !important;color:#fff !important;border-color:#0d7a50 !important}
-.mod-card.is-dim{opacity:.38;filter:saturate(.3)}
-.mod-card.is-dim:hover{opacity:.7}
-
-/* demo de acceso */
-.step{transition:background 280ms cubic-bezier(.16,1,.3,1),box-shadow 280ms cubic-bezier(.16,1,.3,1)}
-.step:hover{background:rgba(255,255,255,.6) !important}
-.step.is-on{background:#fff !important;box-shadow:0 18px 40px rgba(15,24,56,.08) !important}
-.step .bar{transform:scaleX(0);transform-origin:left}
-.step.is-on .bar{animation:fillBar 4200ms linear both}
-.is-paused .step.is-on .bar{animation-play-state:paused}
-@keyframes fillBar{to{transform:scaleX(1)}}
-.step .step-dot{transition:background 280ms,color 280ms}
-.step.is-on .step-dot{background:#0d7a50 !important;color:#fff !important}
-.stage{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(14px) scale(.98);filter:blur(6px);transition:opacity 420ms cubic-bezier(.16,1,.3,1),transform 420ms cubic-bezier(.16,1,.3,1),filter 420ms cubic-bezier(.16,1,.3,1),visibility 0s 420ms}
-.stage.is-on{opacity:1;visibility:visible;transform:none;filter:none;transition-delay:0s}
-@keyframes typing{from{max-width:0}to{max-width:27ch}}
-@keyframes caret{50%{border-color:transparent}}
-.typing{display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:bottom;max-width:27ch;border-right:2px solid #0d7a50}
-.stage.is-on .typing{animation:typing 1500ms steps(27) 300ms both,caret 900ms step-end infinite}
-@keyframes popIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
-.stage.is-on .pop{animation:popIn 420ms cubic-bezier(.16,1,.3,1) 500ms both}
-.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:72px;border-radius:14px;border:1px dashed #c9cfdb;color:#8a91a8;font-family:'Fira Code',monospace;font-size:11px;font-weight:600;letter-spacing:.04em}
-.tile.on{border:1px solid transparent;background:#e3f3ea;color:#0a5f3f}
-.stage.is-on .tile.on{animation:popIn 460ms cubic-bezier(.16,1,.3,1) both}
-
-.foot-link{color:#c9d1ec !important;text-decoration:none}
-.foot-link:hover{color:#7de5ba !important}
-
-@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none !important;transition:none !important}html{scroll-behavior:auto}}
-@media (max-width:760px){.hide-sm{display:none !important}}
-@media (max-width:980px){.hide-md{display:none !important}}
+.serif{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+.nav-a{color:#4a5170;text-decoration:none;transition:color 160ms cubic-bezier(.2,.8,.2,1),border-color 160ms}
+.nav-a:hover{color:#17224d !important;border-color:#bbc2ce !important}
+.btn-p{transition:background 160ms cubic-bezier(.2,.8,.2,1)}
+.btn-p:hover{background:#09613f !important;color:#fff !important}
+.btn-s{transition:border-color 160ms,background 160ms}
+.btn-s:hover{border-color:#17224d !important;background:#fff !important;color:#17224d !important}
+.btn-w:hover{background:#eef0f3 !important;color:#17224d !important}
+.mod{transition:border-color 180ms cubic-bezier(.2,.8,.2,1),box-shadow 180ms cubic-bezier(.2,.8,.2,1)}
+.mod:hover{border-color:#0d7a50 !important;box-shadow:0 8px 24px rgba(15,24,56,.07)}
+.mod:hover .mod-go{color:#0d7a50 !important;transform:translateX(3px)}
+.mod-go{transition:transform 180ms cubic-bezier(.2,.8,.2,1),color 180ms}
+.skip:focus{left:16px !important}
+.foot-a{color:#c9d1ec !important;text-decoration:none}
+.foot-a:hover{color:#fff !important;text-decoration:underline}
+@keyframes seat{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.seat{animation:seat 520ms cubic-bezier(.16,1,.3,1) both}
+.up{animation:up 600ms cubic-bezier(.16,1,.3,1) both}
+.u1{animation-delay:80ms}.u2{animation-delay:160ms}.u3{animation-delay:240ms}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}html{scroll-behavior:auto}}
+@media (max-width:900px){.hide-md{display:none !important}}
+@media (max-width:640px){.hide-sm{display:none !important}}
 </style>
 </helmet>
-<div style="font-family:'Fira Sans',sans-serif;color:#141a33;background:#f4f4ef;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;min-width:320px;overflow-x:clip">
+<div style="font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14.5px;line-height:1.5;color:#141a33;background:#f6f5f0;min-width:320px;-webkit-font-smoothing:antialiased">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
-<pattern id="redes" width="28" height="28" patternUnits="userSpaceOnUse">
-<path d="M14 1L27 14L14 27L1 14Z" fill="none" stroke="currentColor" stroke-width="1.1"></path>
-<rect x="11.5" y="11.5" width="5" height="5" fill="currentColor"></rect>
+<pattern id="friso" width="20" height="12" patternUnits="userSpaceOnUse">
+<path d="M10 1L19 6L10 11L1 6Z" fill="none" stroke="currentColor" stroke-width="1"></path>
+<rect x="8.5" y="4.5" width="3" height="3" fill="currentColor"></rect>
 </pattern>
 </defs>
 </svg>
 
-<div style="background:#17224d;color:#c9d1ec;font-size:13px">
-<div style="width:min(100% - 32px,1240px);margin:0 auto;min-height:42px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
-<div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap">
-<span style="display:inline-flex;align-items:center;gap:8px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#7de5ba" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"></path></svg>Ciudad Universitaria · Trujillo, Perú</span>
-<span class="hide-sm" style="display:inline-flex;align-items:center;gap:8px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#7de5ba" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM3.5 7l8.5 6 8.5-6"></path></svg>[correo de la Dirección de Escuela]</span>
-</div>
-<div style="display:flex;gap:20px">
-<a class="top-link" href="#contacto">Ayuda</a>
-<a class="top-link" href="#contacto">Accesibilidad</a>
-</div>
-</div>
-</div>
+<a href="#modulos" class="skip" style="position:absolute;left:-9999px;top:8px;z-index:10;padding:10px 14px;border-radius:6px;background:#17224d;color:#fff">Saltar a los módulos</a>
 
-<header style="position:sticky;top:0;z-index:20;background:rgba(244,244,239,.86);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid rgba(23,34,77,.07)">
-<div style="width:min(100% - 32px,1240px);margin:0 auto;min-height:84px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:10px 0;box-sizing:border-box">
-<a href="Main.dc.html" aria-label="Escuela de Ingeniería Informática, inicio" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:#141a33">
-<span aria-hidden="true" style="position:relative;width:46px;height:46px;border-radius:14px 14px 4px 14px;background:#17224d;color:#fff;display:grid;place-items:center;font-family:'Fira Code',monospace;font-weight:600;font-size:14px;overflow:hidden">
-<svg width="46" height="46" style="position:absolute;inset:0;color:rgba(125,229,186,.22)"><rect width="46" height="46" fill="url(#redes)"></rect></svg>
-<span style="position:relative">EII</span>
-</span>
-<span style="display:flex;flex-direction:column;line-height:1.2">
-<span style="font-size:16px;font-weight:800;letter-spacing:-.01em">Portal EII</span>
-<span style="font-size:12.5px;color:#4a5170">Universidad Nacional de Trujillo</span>
+<div style="background:#17224d;color:#c9d1ec;font-size:12.5px">
+<div style="width:min(100% - 40px,1200px);margin:0 auto;min-height:36px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+<span>Universidad Nacional de Trujillo<span class="hide-sm"> · Facultad de Ingeniería · Escuela de Ingeniería Informática</span></span>
+<span style="display:flex;gap:20px"><a class="foot-a" href="#contacto">Ayuda</a><a class="foot-a" href="#contacto">Accesibilidad</a></span>
+</div>
+</div>
+<svg aria-hidden="true" style="display:block;width:100%;height:12px;background:#17224d;color:rgba(125,229,186,.35)"><rect width="100%" height="12" fill="url(#friso)"></rect></svg>
+
+<header style="position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid #dcdfe6">
+<div style="width:min(100% - 40px,1200px);margin:0 auto;min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap">
+<a href="Main.dc.html" aria-label="Portal de Gestión de Escuela, inicio" style="display:flex;align-items:center;gap:14px;text-decoration:none;color:#141a33">
+<sc-if value="{{hasCrest}}" hint-placeholder-val="{{ false }}"><img src="{{crest}}" alt="Escudo de la Universidad Nacional de Trujillo" style="width:48px;height:48px;object-fit:contain"></sc-if>
+<sc-if value="{{noCrest}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" class="serif" style="width:46px;height:46px;border-radius:50%;border:1.5px solid #17224d;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 4px #17224d;display:grid;place-items:center;color:#17224d;font-size:13px;font-weight:700;letter-spacing:.04em">UNT</span></sc-if>
+<span style="display:flex;flex-direction:column;line-height:1.25">
+<span class="serif" style="font-size:18px;font-weight:700;color:#17224d">Portal de Gestión de Escuela</span>
+<span style="font-size:12.5px;color:#4a5170">Escuela de Ingeniería Informática</span>
 </span>
 </a>
-<nav class="hide-md" aria-label="Principal" style="display:flex;align-items:center;gap:4px;padding:5px;border-radius:999px;background:#fff;box-shadow:0 8px 24px rgba(15,24,56,.06)">
-<a class="pill is-current" href="#inicio" aria-current="page" style="padding:10px 18px;border-radius:999px;background:#17224d;color:#fff;font-size:14px;font-weight:600;text-decoration:none">Inicio</a>
-<a class="pill" href="#portal" style="padding:10px 18px;border-radius:999px;color:#4a5170;font-size:14px;font-weight:600;text-decoration:none">El portal</a>
-<a class="pill" href="#modulos" style="padding:10px 18px;border-radius:999px;color:#4a5170;font-size:14px;font-weight:600;text-decoration:none">Módulos</a>
-<a class="pill" href="#acceso" style="padding:10px 18px;border-radius:999px;color:#4a5170;font-size:14px;font-weight:600;text-decoration:none">Cómo funciona</a>
-<a class="pill" href="#contacto" style="padding:10px 18px;border-radius:999px;color:#4a5170;font-size:14px;font-weight:600;text-decoration:none">Contacto</a>
+<nav class="hide-md" aria-label="Principal" style="display:flex;gap:28px;font-size:14px;font-weight:600;align-self:stretch">
+<a class="nav-a" href="#inicio" aria-current="page" style="display:flex;align-items:center;color:#17224d;border-bottom:2px solid #0d7a50">Inicio</a>
+<a class="nav-a" href="#modulos" style="display:flex;align-items:center;border-bottom:2px solid transparent">Módulos</a>
+<a class="nav-a" href="#acceso" style="display:flex;align-items:center;border-bottom:2px solid transparent">Acceso por rol</a>
+<a class="nav-a" href="#contacto" style="display:flex;align-items:center;border-bottom:2px solid transparent">Contacto</a>
 </nav>
-<a class="btn-green" href="Login.dc.html" style="display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 20px 0 8px;border-radius:999px;background:#0d7a50;color:#fff;font-weight:700;font-size:14px;text-decoration:none;box-shadow:0 10px 24px rgba(15,24,56,.16)">
-<span aria-hidden="true" style="width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center">
-<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"></path></svg>
-</span>
+<a class="btn-p" href="Login.dc.html" style="display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 18px;border-radius:8px;background:#0d7a50;color:#fff;font-weight:600;font-size:14px;text-decoration:none">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"></path></svg>
 Iniciar sesión
 </a>
 </div>
@@ -171,528 +85,239 @@ Iniciar sesión
 
 <main id="inicio">
 
-<section ref="{{heroRef}}" class="{{heroClass}}" aria-labelledby="hero-title" style="position:relative;overflow:hidden;background:linear-gradient(180deg,#eef1ec 0%,#f4f4ef 100%)">
-<div aria-hidden="true" class="morph" style="position:absolute;right:-180px;top:-140px;width:760px;height:760px;background:#e4e8f3;border-radius:58% 42% 52% 48%/46% 54% 46% 54%"></div>
-<div aria-hidden="true" class="morph" style="position:absolute;left:-220px;bottom:-260px;width:560px;height:560px;background:#dff0e6;animation-delay:-9s;border-radius:44% 56% 40% 60%/58% 40% 60% 42%"></div>
-<svg aria-hidden="true" style="position:absolute;right:0;top:0;width:58%;height:100%;color:rgba(23,34,77,.10);-webkit-mask-image:radial-gradient(ellipse 70% 70% at 70% 40%,#000 0%,transparent 75%);mask-image:radial-gradient(ellipse 70% 70% at 70% 40%,#000 0%,transparent 75%)"><rect width="100%" height="100%" fill="url(#redes)"></rect></svg>
-<svg aria-hidden="true" viewBox="0 0 200 200" style="position:absolute;left:4%;top:12%;width:120px;height:120px;color:rgba(13,122,80,.35)"><circle cx="100" cy="100" r="96" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 7"></circle></svg>
-
-<div style="position:relative;width:min(100% - 32px,1240px);margin:0 auto;padding:72px 0 104px;display:flex;flex-wrap:wrap;gap:48px;align-items:center">
-<div style="flex:1 1 440px;min-width:0;display:flex;flex-direction:column;gap:26px">
-<h1 id="hero-title" class="h-in" style="margin:0;font-size:clamp(2.8rem,5.4vw,4.9rem);line-height:1;letter-spacing:-.035em;font-weight:800;text-wrap:balance;color:#141a33">La Dirección de Escuela, conectada en <span style="color:#0d7a50">un solo portal</span>.</h1>
-<p class="h-in h-d1" style="margin:0;max-width:540px;font-size:19px;line-height:1.6;color:#4a5170">Calidad, matrícula, horarios, tesis, prácticas y el seguimiento de estudiantes y egresados: once sistemas de la Escuela de Ingeniería Informática que se abren con una sola cuenta, según tu rol.</p>
-<div class="h-in h-d2" style="display:flex;flex-wrap:wrap;align-items:center;gap:22px 28px">
-<a class="btn-green" href="Login.dc.html" style="display:inline-flex;align-items:center;gap:10px;min-height:58px;padding:0 28px;border-radius:14px;background:#0d7a50;color:#fff;font-weight:700;font-size:16px;text-decoration:none;box-shadow:0 14px 32px rgba(15,24,56,.16)">
-Iniciar sesión
-<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+<section aria-labelledby="hero-t" style="border-bottom:1px solid #dcdfe6">
+<div style="width:min(100% - 40px,1200px);margin:0 auto;padding:72px 0 80px;display:flex;flex-wrap:wrap;gap:56px;align-items:center">
+<div style="flex:1 1 460px;min-width:0;display:flex;flex-direction:column;gap:22px">
+<h1 id="hero-t" class="serif up" style="margin:0;font-size:clamp(2.4rem,4.4vw,3.6rem);line-height:1.08;letter-spacing:-.01em;font-weight:700;color:#141a33;text-wrap:balance">Los sistemas de la escuela, en <span style="color:#0d7a50">un solo portal</span>.</h1>
+<p class="up u1" style="margin:0;max-width:540px;font-size:16.5px;line-height:1.6;color:#4a5170">Un solo acceso para coordinar los procesos académicos, la calidad, el seguimiento y los servicios de la Dirección de Escuela de Ingeniería Informática.</p>
+<div class="up u2" style="display:flex;flex-wrap:wrap;gap:12px">
+<a class="btn-p" href="Login.dc.html" style="display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:8px;background:#0d7a50;color:#fff;font-weight:600;font-size:15px;text-decoration:none">Iniciar sesión
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
 </a>
-<a class="play-link" href="#acceso" style="display:inline-flex;align-items:center;gap:14px;color:#141a33;text-decoration:none">
-<span class="play-dot" aria-hidden="true" style="position:relative;width:54px;height:54px;border-radius:50%;background:#fff;color:#0d7a50;display:grid;place-items:center;box-shadow:0 0 0 8px rgba(13,122,80,.10),0 12px 28px rgba(15,24,56,.10);transition:background 200ms,color 200ms">
-<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"></path></svg>
-</span>
-<span style="display:flex;flex-direction:column;line-height:1.25">
-<span style="font-size:15px;font-weight:700">Cómo funciona</span>
-<span style="font-size:13px;color:#4a5170">El acceso por rol, en 3 pasos</span>
-</span>
-</a>
+<a class="btn-s" href="#modulos" style="display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:8px;border:1px solid #bbc2ce;color:#17224d;font-weight:600;font-size:15px;text-decoration:none">Conocer los módulos</a>
 </div>
-<p class="h-in h-d3" style="margin:6px 0 0;display:inline-flex;align-items:center;gap:10px;font-size:14px;color:#4a5170">
-<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#0d7a50" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM8 11V8a4 4 0 0 1 8 0v3"></path></svg>
-Ingresa con tu correo institucional <span style="font-family:'Fira Code',monospace;font-size:13px;font-weight:600;color:#17224d">@unitru.edu.pe</span>
-</p>
+<dl class="up u3" style="margin:14px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #dcdfe6;max-width:540px">
+<div style="padding:16px 16px 0 0"><dt style="font-size:12.5px;color:#4a5170">Módulos</dt><dd class="serif" style="margin:2px 0 0;font-size:30px;font-weight:700;color:#17224d;line-height:1.1">11</dd></div>
+<div style="padding:16px 16px 0;border-left:1px solid #dcdfe6"><dt style="font-size:12.5px;color:#4a5170">Áreas</dt><dd class="serif" style="margin:2px 0 0;font-size:30px;font-weight:700;color:#17224d;line-height:1.1">4</dd></div>
+<div style="padding:16px 0 0 16px;border-left:1px solid #dcdfe6"><dt style="font-size:12.5px;color:#4a5170">Acceso</dt><dd class="serif" style="margin:2px 0 0;font-size:30px;font-weight:700;color:#17224d;line-height:1.1">Por rol</dd></div>
+</dl>
 </div>
 
-<div style="flex:1 1 500px;min-width:0;display:flex;justify-content:center">
-<figure aria-label="Los 11 módulos del portal giran alrededor de la Dirección de Escuela" style="margin:0;position:relative;width:min(100%,560px);aspect-ratio:1/1">
-
-<div class="ring-enter r2" style="position:absolute;inset:0">
-<div class="spin-b" style="position:absolute;inset:0">
-<svg viewBox="0 0 100 100" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible">
-<circle cx="50" cy="50" r="45" fill="none" stroke="rgba(23,34,77,.16)" stroke-width=".25" stroke-dasharray=".8 1.6"></circle>
-<sc-for list="{{outer}}" as="n" hint-placeholder-count="7">
-<line class="link-line" x1="50" y1="50" x2="{{n.x}}" y2="{{n.y}}" pathLength="1" stroke="rgba(13,122,80,.22)" stroke-width=".22"></line>
+<div style="flex:1 1 440px;min-width:0;display:flex;justify-content:center">
+<figure aria-label="Sello del portal: los 11 módulos alrededor de la Dirección de Escuela" style="margin:0;position:relative;width:min(100%,480px);aspect-ratio:1/1">
+<svg viewBox="0 0 400 400" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%">
+<defs><path id="sello-txt" d="M200,200 m-172,0 a172,172 0 1,1 344,0 a172,172 0 1,1 -344,0"></path></defs>
+<circle cx="200" cy="200" r="196" fill="#fff" stroke="#17224d" stroke-width="1.2"></circle>
+<circle cx="200" cy="200" r="190" fill="none" stroke="#17224d" stroke-width=".6"></circle>
+<text style="font-family:ui-sans-serif,system-ui,'Segoe UI',Arial,sans-serif;font-size:11px;font-weight:600;letter-spacing:2px;fill:#17224d"><textPath href="#sello-txt" textLength="1060" lengthAdjust="spacing">UNIVERSIDAD NACIONAL DE TRUJILLO · ESCUELA DE INGENIERÍA INFORMÁTICA · DIRECCIÓN DE ESCUELA ·</textPath></text>
+<circle cx="200" cy="200" r="156" fill="#f6f5f0" stroke="#17224d" stroke-width=".6"></circle>
+<circle cx="200" cy="200" r="150" fill="none" stroke="rgba(13,122,80,.35)" stroke-width="6" stroke-dasharray="3 5"></circle>
+<circle cx="200" cy="200" r="118" fill="none" stroke="rgba(23,34,77,.18)" stroke-width=".8"></circle>
+<sc-for list="{{nodes}}" as="n" hint-placeholder-count="11">
+<line x1="200" y1="200" x2="{{n.sx}}" y2="{{n.sy}}" stroke="rgba(23,34,77,.10)" stroke-width=".8"></line>
 </sc-for>
 </svg>
-<sc-for list="{{outer}}" as="n" hint-placeholder-count="7">
-<div style="position:absolute;left:{{n.x}}%;top:{{n.y}}%;width:11.5%;aspect-ratio:1/1;transform:translate(-50%,-50%)">
-<div class="cspin-b" style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:6px">
-<span class="node" style="width:100%;height:100%;flex:none;border-radius:50%;background:#fff;color:#0d7a50;display:grid;place-items:center;box-shadow:0 10px 24px rgba(15,24,56,.12)">
-<svg viewBox="0 0 24 24" width="46%" height="46%" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"></path></svg>
+<sc-for list="{{nodes}}" as="n" hint-placeholder-count="11">
+<div class="seat" style="position:absolute;left:{{n.x}}%;top:{{n.y}}%;width:12%;aspect-ratio:1/1;transform:translate(-50%,-50%);animation-delay:{{n.delay}}">
+<span style="position:absolute;inset:0;border-radius:50%;background:#fff;border:1px solid #c9cfdb;color:#0d7a50;display:grid;place-items:center">
+<svg viewBox="0 0 24 24" width="44%" height="44%" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"></path></svg>
 </span>
-<span style="font-family:'Fira Code',monospace;font-size:10.5px;font-weight:600;letter-spacing:.06em;color:#17224d;background:rgba(255,255,255,.85);padding:1px 6px;border-radius:6px">{{n.code}}</span>
-</div>
+<span style="position:absolute;left:50%;top:100%;transform:translate(-50%,3px);font-size:9.5px;font-weight:700;letter-spacing:.08em;color:#17224d;background:#f6f5f0;padding:0 3px">{{n.code}}</span>
 </div>
 </sc-for>
-</div>
-</div>
-
-<div class="ring-enter" style="position:absolute;inset:0">
-<div class="spin-a" style="position:absolute;inset:0">
-<svg viewBox="0 0 100 100" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible">
-<circle cx="50" cy="50" r="28" fill="none" stroke="rgba(13,122,80,.28)" stroke-width=".25"></circle>
-<sc-for list="{{inner}}" as="n" hint-placeholder-count="4">
-<line class="link-line" x1="50" y1="50" x2="{{n.x}}" y2="{{n.y}}" pathLength="1" stroke="rgba(23,34,77,.18)" stroke-width=".22"></line>
-</sc-for>
-</svg>
-<sc-for list="{{inner}}" as="n" hint-placeholder-count="4">
-<div style="position:absolute;left:{{n.x}}%;top:{{n.y}}%;width:11.5%;aspect-ratio:1/1;transform:translate(-50%,-50%)">
-<div class="cspin-a" style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:6px">
-<span class="node" style="width:100%;height:100%;flex:none;border-radius:50%;background:#0d7a50;color:#fff;display:grid;place-items:center;box-shadow:0 10px 24px rgba(15,24,56,.16)">
-<svg viewBox="0 0 24 24" width="46%" height="46%" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"></path></svg>
-</span>
-<span style="font-family:'Fira Code',monospace;font-size:10.5px;font-weight:600;letter-spacing:.06em;color:#17224d;background:rgba(255,255,255,.85);padding:1px 6px;border-radius:6px">{{n.code}}</span>
-</div>
-</div>
-</sc-for>
-</div>
-</div>
-
-<div class="core" style="position:absolute;left:50%;top:50%;width:30%;aspect-ratio:1/1;transform:translate(-50%,-50%)">
-<span class="ripple" aria-hidden="true" style="position:absolute;inset:0;border-radius:50%;border:2px solid rgba(125,229,186,.9)"></span>
-<span class="ripple r2" aria-hidden="true" style="position:absolute;inset:0;border-radius:50%;border:2px solid rgba(13,122,80,.5)"></span>
-<div style="position:absolute;inset:0;border-radius:50%;background:#17224d;box-shadow:0 24px 60px rgba(23,34,77,.35),inset 0 0 0 6px rgba(255,255,255,.08);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff;text-align:center">
-<svg aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;color:rgba(125,229,186,.16)"><rect width="100%" height="100%" fill="url(#redes)"></rect></svg>
-<svg viewBox="0 0 24 24" width="26%" height="26%" fill="none" stroke="#7de5ba" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position:relative"><path d="M3 21h18M5 21V10M19 21V10M9 21v-6h6v6M2 10l10-6 10 6"></path></svg>
-<span style="position:relative;font-size:clamp(11px,2.6vw,15px);font-weight:700;line-height:1.15">Dirección<br>de Escuela</span>
-</div>
-</div>
-
-<div class="hide-sm floaty" style="position:absolute;left:-4%;top:9%;display:flex;align-items:center;gap:12px;padding:12px 16px 12px 12px;border-radius:16px;background:#fff;box-shadow:0 18px 40px rgba(15,24,56,.12)">
-<span aria-hidden="true" style="width:40px;height:40px;border-radius:12px;background:#e3f3ea;color:#0d7a50;display:grid;place-items:center">
-<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 9.5C8 19.2 5 15.5 5 11V6l7-3zM9 12l2 2 4-4"></path></svg>
-</span>
-<span style="display:flex;flex-direction:column;line-height:1.25"><span style="font-size:14px;font-weight:700">Un solo acceso</span><span style="font-size:12px;color:#4a5170">Cuenta institucional</span></span>
-</div>
-<div class="hide-sm floaty f2" style="position:absolute;right:-2%;bottom:6%;display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:16px;background:#17224d;color:#fff;box-shadow:0 18px 40px rgba(23,34,77,.3)">
-<span style="font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1;color:#7de5ba">11</span>
-<span style="display:flex;flex-direction:column;line-height:1.25"><span style="font-size:14px;font-weight:700">módulos</span><span style="font-size:12px;color:#c9d1ec">en 4 áreas</span></span>
+<div style="position:absolute;left:50%;top:50%;width:31%;aspect-ratio:1/1;transform:translate(-50%,-50%);border-radius:50%;background:#17224d;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;box-shadow:0 0 0 5px #f6f5f0,0 0 0 6px #17224d;overflow:hidden">
+<svg aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;color:rgba(125,229,186,.14)"><rect width="100%" height="100%" fill="url(#friso)"></rect></svg>
+<sc-if value="{{hasCrest}}" hint-placeholder-val="{{ false }}"><img src="{{crest}}" alt="" style="position:relative;width:46%;height:46%;object-fit:contain"></sc-if>
+<sc-if value="{{noCrest}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 24 24" width="30%" height="30%" fill="none" stroke="#7de5ba" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position:relative"><path d="M3 21h18M5 21V10M19 21V10M9 21v-6h6v6M2 10l10-6 10 6"></path></svg></sc-if>
+<span class="serif" style="position:relative;font-size:clamp(11px,2.4vw,14px);font-weight:700;line-height:1.15">Dirección<br>de Escuela</span>
 </div>
 </figure>
 </div>
 </div>
 </section>
 
-<section id="portal" aria-labelledby="portal-title" style="position:relative;background:#fff;scroll-margin-top:90px">
-<div style="width:min(100% - 32px,1240px);margin:0 auto;padding:110px 0;display:flex;flex-wrap:wrap;gap:64px;align-items:center">
-<div style="flex:1 1 460px;min-width:0;position:relative;display:flex;justify-content:center">
-<div style="position:relative;width:min(100%,520px);aspect-ratio:1/1">
-<sc-if value="{{hasPhoto}}" hint-placeholder-val="{{ false }}">
-<img src="{{photo}}" alt="Escuela de Ingeniería Informática, Universidad Nacional de Trujillo" class="morph" style="position:absolute;inset:4% 8% 10% 0;width:92%;height:86%;object-fit:cover;border-radius:58% 42% 52% 48%/46% 54% 46% 54%">
-</sc-if>
-<sc-if value="{{noPhoto}}" hint-placeholder-val="{{ true }}">
-<div aria-hidden="true" class="morph" style="position:absolute;inset:4% 8% 10% 0;overflow:hidden;background:#17224d;border-radius:58% 42% 52% 48%/46% 54% 46% 54%">
-<svg style="position:absolute;inset:0;width:100%;height:100%;color:rgba(125,229,186,.18)"><rect width="100%" height="100%" fill="url(#redes)"></rect></svg>
-<div style="position:absolute;inset:0;background:radial-gradient(circle at 70% 30%,rgba(13,122,80,.55),transparent 60%)"></div>
+<section id="modulos" aria-labelledby="mod-t" style="scroll-margin-top:80px">
+<div style="width:min(100% - 40px,1200px);margin:0 auto;padding:80px 0 72px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px;padding-bottom:22px;border-bottom:2px solid #17224d">
+<div style="display:flex;flex-direction:column;gap:8px;max-width:640px">
+<h2 id="mod-t" class="serif" style="margin:0;font-size:clamp(1.9rem,3vw,2.4rem);line-height:1.15;font-weight:700;color:#141a33">Módulos de gestión</h2>
+<p style="margin:0;font-size:15.5px;color:#4a5170">Once sistemas organizados en cuatro áreas. Cada uno es independiente y se abre con la misma cuenta institucional.</p>
 </div>
-</sc-if>
-<div aria-hidden="true" style="position:absolute;left:-2%;bottom:4%;width:26%;aspect-ratio:1/1;border-radius:50%;background:#7de5ba;opacity:.55"></div>
-<div aria-hidden="true" style="position:absolute;right:2%;top:2%;width:9%;aspect-ratio:1/1;border-radius:50%;background:#0d7a50"></div>
+<nav aria-label="Áreas" style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;font-weight:600">
+<sc-for list="{{areas}}" as="a" hint-placeholder-count="4">
+<a href="#{{a.id}}" style="color:#17224d;text-decoration:none;border-bottom:1px solid #bbc2ce">{{a.name}} <span style="color:#4a5170;font-weight:400">({{a.count}})</span></a>
+</sc-for>
+</nav>
+</div>
 
-<div aria-hidden="true" style="position:absolute;right:0;bottom:0;width:72%;border-radius:20px;background:#fff;box-shadow:0 30px 70px rgba(15,24,56,.22);padding:18px;display:flex;flex-direction:column;gap:14px;transform:rotate(-2deg)">
-<div style="display:flex;align-items:center;justify-content:space-between">
-<span style="display:flex;align-items:center;gap:8px"><span style="width:26px;height:26px;border-radius:8px 8px 3px 8px;background:#17224d;color:#fff;display:grid;place-items:center;font-family:'Fira Code',monospace;font-size:9px;font-weight:600">EII</span><span style="font-size:12px;font-weight:700">Portal EII</span></span>
-<span style="width:26px;height:26px;border-radius:50%;background:#17224d;color:#fff;display:grid;place-items:center;font-family:'Fira Code',monospace;font-size:9px">LP</span>
+<sc-for list="{{areas}}" as="a" hint-placeholder-count="4">
+<section id="{{a.id}}" aria-labelledby="{{a.hid}}" style="display:flex;flex-wrap:wrap;gap:20px 40px;padding:32px 0;border-bottom:1px solid #dcdfe6;scroll-margin-top:90px">
+<div style="flex:0 1 260px;min-width:200px;display:flex;flex-direction:column;gap:8px">
+<span aria-hidden="true" style="width:40px;height:40px;border-radius:8px;background:#17224d;color:#7de5ba;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{a.d}}"></path></svg></span>
+<h3 id="{{a.hid}}" class="serif" style="margin:4px 0 0;font-size:21px;line-height:1.2;font-weight:700;color:#17224d">{{a.name}}</h3>
+<p style="margin:0;font-size:13.5px;color:#4a5170">{{a.desc}}</p>
 </div>
-<div style="font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.1">Hola, <span style="color:#0d7a50">Lucía</span></div>
-<div style="display:flex;gap:6px;flex-wrap:wrap">
-<span style="padding:4px 10px;border-radius:999px;background:#17224d;color:#fff;font-size:10.5px;font-weight:700">Docente</span>
-<span style="padding:4px 10px;border-radius:999px;background:#eef0f3;color:#4a5170;font-size:10.5px;font-weight:600">Comité de Calidad</span>
-</div>
-<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
-<sc-for list="{{miniTiles}}" as="t" hint-placeholder-count="6">
-<span style="display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:12px;background:#f4f4ef">
-<span style="width:24px;height:24px;border-radius:8px;background:#e3f3ea;color:#0d7a50;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{t.d}}"></path></svg></span>
-<span style="font-size:10.5px;font-weight:700;line-height:1.2;color:#141a33">{{t.short}}</span>
+<ul style="flex:1 1 560px;min-width:0;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px">
+<sc-for list="{{a.mods}}" as="m" hint-placeholder-count="4">
+<li style="display:flex;min-width:0">
+<a class="mod" href="Login.dc.html" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;padding:18px;border:1px solid #dcdfe6;border-radius:12px;background:#fff;color:#141a33;text-decoration:none;min-height:150px;box-sizing:border-box">
+<span style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+<span aria-hidden="true" style="width:38px;height:38px;border-radius:8px;background:#e3f3ea;color:#0d7a50;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{m.d}}"></path></svg></span>
+<span style="font-size:11.5px;font-weight:700;letter-spacing:.1em;color:#4a5170">{{m.code}}</span>
 </span>
-</sc-for>
-</div>
-</div>
-<div style="position:absolute;left:4%;top:16%;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:#fff;box-shadow:0 16px 36px rgba(15,24,56,.14)">
-<span aria-hidden="true" style="width:30px;height:30px;border-radius:50%;background:#0d7a50;color:#fff;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
-<span style="font-size:13px;font-weight:700">Módulos según tu rol</span>
-</div>
-</div>
-</div>
-
-<div style="flex:1 1 460px;min-width:0;display:flex;flex-direction:column;gap:22px">
-<h2 id="portal-title" style="margin:0;font-size:clamp(2.1rem,3.8vw,3.3rem);line-height:1.06;letter-spacing:-.03em;font-weight:800;text-wrap:balance">Todos los sistemas de la escuela, con <span style="color:#0d7a50">el mismo acceso</span></h2>
-<p style="margin:0;font-size:17px;color:#4a5170;max-width:560px">El portal reúne los 11 módulos de la Dirección de Escuela. Cada persona entra con su cuenta y encuentra los sistemas que corresponden a su rol, sin buscar enlaces sueltos.</p>
-
-<div style="border-radius:20px;background:#fff;box-shadow:0 24px 60px rgba(15,24,56,.10);overflow:hidden;margin-top:6px">
-<div role="tablist" aria-label="Perfiles del portal" style="display:flex;gap:4px;padding:6px;background:#eef0f3;overflow-x:auto">
-<sc-for list="{{profiles}}" as="p" hint-placeholder-count="5">
-<button class="{{p.tabCls}}" role="tab" type="button" id="{{p.tabId}}" aria-selected="{{p.on}}" aria-controls="{{p.panelId}}" onClick="{{p.pick}}" style="flex:1 0 auto;min-height:44px;padding:0 16px;border:0;border-radius:14px;background:transparent;color:#4a5170;font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap">{{p.name}}</button>
-</sc-for>
-</div>
-<div style="display:grid;padding:24px">
-<sc-for list="{{profiles}}" as="p" hint-placeholder-count="5">
-<div class="{{p.panelCls}}" role="tabpanel" id="{{p.panelId}}" aria-labelledby="{{p.tabId}}" style="display:flex;flex-direction:column;gap:16px">
-<p style="margin:0;font-size:16px;line-height:1.55;color:#141a33">{{p.desc}}</p>
-<ul style="list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px">
-<sc-for list="{{p.mods}}" as="m" hint-placeholder-count="4">
-<li style="display:inline-flex;align-items:center;gap:8px;padding:8px 12px 8px 8px;border-radius:12px;background:#f4f4ef;font-size:13px;font-weight:600">
-<span aria-hidden="true" style="width:26px;height:26px;border-radius:8px;background:#e3f3ea;color:#0d7a50;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{m.d}}"></path></svg></span>
-{{m.name}}
+<span style="font-size:15.5px;font-weight:700;line-height:1.3">{{m.name}}</span>
+<span style="font-size:13.5px;color:#4a5170;flex:1">{{m.desc}}</span>
+<span class="mod-go" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#17224d">Ingresar<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+</a>
 </li>
 </sc-for>
 </ul>
-<a href="Login.dc.html" style="align-self:flex-start;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#09613f;text-decoration:none">Entrar como {{p.as}}
-<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-</a>
-</div>
+</section>
 </sc-for>
-</div>
-</div>
-</div>
 </div>
 </section>
 
-<section id="modulos" aria-labelledby="modulos-title" style="position:relative;scroll-margin-top:90px">
-<div style="width:min(100% - 32px,1280px);margin:0 auto;position:relative;border-radius:32px;background:#17224d;color:#fff;overflow:hidden;padding:84px clamp(24px,5vw,64px) 230px;box-sizing:border-box">
-<svg aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;color:rgba(125,229,186,.09);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 55%);mask-image:linear-gradient(90deg,transparent 0%,#000 55%)"><rect width="100%" height="100%" fill="url(#redes)"></rect></svg>
-<div aria-hidden="true" style="position:absolute;right:-10%;top:-40%;width:60%;aspect-ratio:1/1;border-radius:50%;background:radial-gradient(circle,rgba(13,122,80,.55) 0%,transparent 65%)"></div>
-<svg aria-hidden="true" viewBox="0 0 400 400" style="position:absolute;left:-120px;bottom:-160px;width:420px;height:420px;color:rgba(125,229,186,.22)">
-<circle cx="200" cy="200" r="190" fill="none" stroke="currentColor" stroke-width="1"></circle>
-<circle cx="200" cy="200" r="150" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 6"></circle>
-<circle cx="200" cy="200" r="110" fill="none" stroke="currentColor" stroke-width="1"></circle>
-</svg>
-<div style="position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:28px">
-<div style="display:flex;flex-direction:column;gap:16px;max-width:620px">
-<h2 id="modulos-title" style="margin:0;font-size:clamp(2.2rem,4.2vw,3.6rem);line-height:1.04;letter-spacing:-.03em;font-weight:800;text-wrap:balance">Once sistemas, <span style="color:#7de5ba">un solo portal</span></h2>
-<p style="margin:0;font-size:17px;color:#c9d1ec">Cada módulo es un sistema propio de la Dirección de Escuela. Filtra por área para conocerlos; para abrirlos, inicia sesión.</p>
+<section id="acceso" aria-labelledby="acc-t" style="background:#fff;border-top:1px solid #dcdfe6;border-bottom:1px solid #dcdfe6;scroll-margin-top:80px">
+<div style="width:min(100% - 40px,1200px);margin:0 auto;padding:80px 0;display:flex;flex-direction:column;gap:36px">
+<div style="display:flex;flex-wrap:wrap;gap:24px 56px;align-items:flex-start">
+<div style="flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:10px">
+<h2 id="acc-t" class="serif" style="margin:0;font-size:clamp(1.9rem,3vw,2.4rem);line-height:1.15;font-weight:700">Acceso por rol</h2>
+<p style="margin:0;font-size:15.5px;color:#4a5170;max-width:480px">El portal muestra a cada persona los módulos que corresponden a su función en la escuela.</p>
 </div>
-<a class="btn-mint" href="Login.dc.html" style="display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:0 24px;border-radius:14px;background:#7de5ba;color:#17224d;font-weight:700;font-size:15px;text-decoration:none">Iniciar sesión
-<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-</a>
-</div>
-<div role="group" aria-label="Filtrar módulos por área" style="position:relative;display:flex;flex-wrap:wrap;gap:10px;margin-top:36px">
-<sc-for list="{{areas}}" as="a" hint-placeholder-count="5">
-<button class="{{a.cls}}" type="button" aria-pressed="{{a.on}}" onClick="{{a.pick}}" style="display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.04);color:#c9d1ec;font:inherit;font-size:14px;font-weight:600;cursor:pointer">{{a.name}}<span style="font-family:'Fira Code',monospace;font-size:11px;font-weight:600;opacity:.8">{{a.count}}</span></button>
-</sc-for>
-</div>
-</div>
-
-<ul aria-live="polite" style="list-style:none;position:relative;width:min(100% - 32px,1240px);margin:-170px auto 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,272px),1fr));gap:56px 22px">
-<sc-for list="{{modules}}" as="m" hint-placeholder-count="11">
-<li style="display:flex;min-width:0;padding-top:36px">
-<a class="{{m.cls}}" href="Login.dc.html" aria-label="{{m.aria}}" style="flex:1;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:56px 24px 24px;border-radius:20px;background:#fff;box-shadow:0 18px 44px rgba(15,24,56,.09);color:#141a33;text-decoration:none">
-<span class="badge" aria-hidden="true" style="position:absolute;top:-36px;left:calc(50% - 36px);width:72px;height:72px;border-radius:50%;background:#0d7a50;color:#fff;display:grid;place-items:center;box-shadow:0 0 0 7px #fff,0 0 0 16px rgba(125,229,186,.28)">
-<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{m.d}}"></path></svg>
-</span>
-<span style="font-family:'Fira Code',monospace;font-size:11px;font-weight:600;letter-spacing:.08em;color:#0d7a50">{{m.code}}</span>
-<h3 style="margin:0;font-size:19px;line-height:1.25;font-weight:700;text-wrap:balance">{{m.name}}</h3>
-<p style="margin:0;font-size:14px;line-height:1.5;color:#4a5170;flex:1">{{m.desc}}</p>
-<span class="go" style="margin-top:8px;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px;border-radius:10px;border:1px solid #dfe3ea;color:#09613f;font-size:13px;font-weight:700;transition:background 200ms,color 200ms,border-color 200ms">Ingresar
-<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-</span>
-</a>
-</li>
-</sc-for>
-<li style="display:flex;min-width:0;padding-top:36px">
-<a class="mod-card" href="Login.dc.html" style="flex:1;min-width:0;position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;padding:28px;border-radius:20px;background:#0d7a50;color:#fff;text-decoration:none;overflow:hidden;box-shadow:0 18px 44px rgba(15,24,56,.16);min-height:260px">
-<svg aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;color:rgba(255,255,255,.10)"><rect width="100%" height="100%" fill="url(#redes)"></rect></svg>
-<span aria-hidden="true" style="position:relative;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;margin-bottom:auto">
-<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM8 11V8a4 4 0 0 1 8 0v3"></path></svg>
-</span>
-<h3 style="position:relative;margin:0;font-size:21px;line-height:1.2;font-weight:800">Tus módulos dependen de tu rol</h3>
-<p style="position:relative;margin:0;font-size:14px;line-height:1.5;color:#d7f5e8">Inicia sesión y verás solo los sistemas habilitados para ti.</p>
-<span style="position:relative;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:10px;background:#fff;color:#0a5f3f;font-size:14px;font-weight:700">Iniciar sesión
-<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-</span>
-</a>
-</li>
-</ul>
-</section>
-
-<section id="acceso" ref="{{flowRef}}" class="{{flowClass}}" aria-labelledby="acceso-title" style="position:relative;overflow:hidden;scroll-margin-top:90px">
-<div aria-hidden="true" class="morph" style="position:absolute;right:-160px;top:80px;width:620px;height:620px;background:#e4e8f3;animation-delay:-4s"></div>
-<div style="position:relative;width:min(100% - 32px,1240px);margin:0 auto;padding:120px 0 110px;display:flex;flex-wrap:wrap;gap:56px;align-items:center">
-<div style="flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:20px">
-<h2 id="acceso-title" style="margin:0;font-size:clamp(2.1rem,3.8vw,3.3rem);line-height:1.06;letter-spacing:-.03em;font-weight:800;text-wrap:balance">Entras una vez. <span style="color:#0d7a50">El portal hace el resto.</span></h2>
-<p style="margin:0;font-size:17px;color:#4a5170;max-width:520px">El acceso a los módulos no depende de enlaces ni de contraseñas distintas: depende de tu rol en la escuela.</p>
-<ol style="list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px">
-<sc-for list="{{steps}}" as="s" hint-placeholder-count="3">
-<li>
-<button class="{{s.cls}}" type="button" aria-pressed="{{s.on}}" onClick="{{s.pick}}" style="position:relative;width:100%;display:flex;gap:16px;align-items:flex-start;padding:18px 20px;border:0;border-radius:18px;background:transparent;font:inherit;color:#141a33;text-align:left;cursor:pointer;overflow:hidden">
-<span class="step-dot" aria-hidden="true" style="width:44px;height:44px;flex:none;border-radius:50%;background:#e3f3ea;color:#0d7a50;display:grid;place-items:center">
-<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{s.d}}"></path></svg>
-</span>
-<span style="display:flex;flex-direction:column;gap:4px">
-<span style="font-size:17px;font-weight:700">{{s.title}}</span>
-<span style="font-size:14.5px;color:#4a5170;line-height:1.5">{{s.text}}</span>
-</span>
-<span aria-hidden="true" style="position:absolute;left:20px;right:20px;bottom:0;height:3px;border-radius:3px;background:rgba(13,122,80,.10)"><span class="bar" style="display:block;height:100%;border-radius:3px;background:#0d7a50"></span></span>
-</button>
-</li>
-</sc-for>
+<ol style="flex:2 1 560px;min-width:0;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:20px">
+<li style="display:flex;gap:14px;align-items:flex-start"><span class="serif" aria-hidden="true" style="flex:none;width:36px;height:36px;border-radius:50%;border:1.5px solid #17224d;display:grid;place-items:center;font-size:17px;font-weight:700;color:#17224d">1</span><span><strong style="display:block;font-size:15px">Inicia sesión</strong><span style="font-size:13.5px;color:#4a5170">Con tu correo institucional @unitru.edu.pe.</span></span></li>
+<li style="display:flex;gap:14px;align-items:flex-start"><span class="serif" aria-hidden="true" style="flex:none;width:36px;height:36px;border-radius:50%;border:1.5px solid #17224d;display:grid;place-items:center;font-size:17px;font-weight:700;color:#17224d">2</span><span><strong style="display:block;font-size:15px">Se reconoce tu rol</strong><span style="font-size:13.5px;color:#4a5170">Si tienes más de uno, eliges con cuál trabajar.</span></span></li>
+<li style="display:flex;gap:14px;align-items:flex-start"><span class="serif" aria-hidden="true" style="flex:none;width:36px;height:36px;border-radius:50%;background:#0d7a50;color:#fff;display:grid;place-items:center;font-size:17px;font-weight:700">3</span><span><strong style="display:block;font-size:15px">Abres tus módulos</strong><span style="font-size:13.5px;color:#4a5170">Cada sistema se abre con tu sesión iniciada.</span></span></li>
 </ol>
 </div>
 
-<div aria-hidden="true" style="flex:1 1 480px;min-width:0;display:flex;justify-content:center">
-<div style="position:relative;width:min(100%,540px)">
-<div style="position:absolute;inset:-18px -18px auto auto;width:120px;height:120px;border-radius:50%;background:#7de5ba;opacity:.45"></div>
-<div style="position:relative;border-radius:26px;background:#fff;box-shadow:0 34px 80px rgba(15,24,56,.16);padding:22px;display:flex;flex-direction:column;gap:18px">
-<div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid #eef0f3">
-<span style="display:flex;align-items:center;gap:10px"><span style="width:30px;height:30px;border-radius:9px 9px 3px 9px;background:#17224d;color:#fff;display:grid;place-items:center;font-family:'Fira Code',monospace;font-size:10px;font-weight:600">EII</span><span style="font-size:14px;font-weight:700">Portal EII</span></span>
-<span style="display:flex;gap:6px"><span style="width:28px;height:6px;border-radius:3px;background:{{bar1}};transition:background 300ms"></span><span style="width:28px;height:6px;border-radius:3px;background:{{bar2}};transition:background 300ms"></span><span style="width:28px;height:6px;border-radius:3px;background:{{bar3}};transition:background 300ms"></span></span>
-</div>
-<div style="display:grid;min-height:330px">
-
-<div class="{{stage1}}" style="display:flex;flex-direction:column;justify-content:center;gap:16px;padding:8px 10px">
-<span style="font-size:24px;font-weight:800;letter-spacing:-.02em">Iniciar sesión</span>
-<span style="display:flex;flex-direction:column;gap:8px">
-<span style="font-size:13px;font-weight:700">Correo institucional</span>
-<span style="display:flex;align-items:center;gap:10px;min-height:52px;padding:0 16px;border-radius:12px;border:1px solid #0d7a50;box-shadow:0 0 0 3px rgba(13,122,80,.15);font-family:'Fira Code',monospace;font-size:14px;color:#141a33">
-<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#4a5170" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM3.5 7l8.5 6 8.5-6"></path></svg>
-<span class="typing">lucia.paredes@unitru.edu.pe</span>
-</span>
-</span>
-<span style="display:flex;flex-direction:column;gap:8px">
-<span style="font-size:13px;font-weight:700">Contraseña</span>
-<span style="display:flex;align-items:center;gap:10px;min-height:52px;padding:0 16px;border-radius:12px;border:1px solid #bbc2ce;font-size:18px;letter-spacing:.2em;color:#4a5170">••••••••••</span>
-</span>
-<span style="display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:12px;background:#0d7a50;color:#fff;font-weight:700;font-size:15px">Ingresar al portal</span>
-</div>
-
-<div class="{{stage2}}" style="display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;padding:8px 10px;text-align:center">
-<span class="pop" style="position:relative;width:96px;height:96px;border-radius:50%;background:#17224d;color:#fff;display:grid;place-items:center;font-family:'Fira Code',monospace;font-size:26px;font-weight:600;box-shadow:0 0 0 10px #e3f3ea">LP
-<span style="position:absolute;right:-4px;bottom:-4px;width:34px;height:34px;border-radius:50%;background:#0d7a50;display:grid;place-items:center;box-shadow:0 0 0 4px #fff"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
-</span>
-<span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:22px;font-weight:800;letter-spacing:-.02em">Lucía Paredes</span><span style="font-size:14px;color:#4a5170">Rol reconocido por el portal</span></span>
-<span style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px">
-<span style="padding:8px 14px;border-radius:999px;background:#eef0f3;color:#4a5170;font-size:13px;font-weight:600">Director de Escuela</span>
-<span class="pop" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:#17224d;color:#fff;font-size:13px;font-weight:700"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#7de5ba" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Docente</span>
-<span style="padding:8px 14px;border-radius:999px;background:#eef0f3;color:#4a5170;font-size:13px;font-weight:600">Estudiante</span>
-<span style="padding:8px 14px;border-radius:999px;background:#eef0f3;color:#4a5170;font-size:13px;font-weight:600">Comité de Calidad</span>
-</span>
-</div>
-
-<div class="{{stage3}}" style="display:flex;flex-direction:column;justify-content:center;gap:16px;padding:8px 10px">
-<span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-size:20px;font-weight:800;letter-spacing:-.02em">Tus módulos</span><span style="font-family:'Fira Code',monospace;font-size:12px;font-weight:600;color:#0a5f3f;background:#e3f3ea;padding:3px 10px;border-radius:999px">5 / 11</span></span>
-<span style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
-<sc-for list="{{tiles}}" as="t" hint-placeholder-count="11">
-<span class="{{t.cls}}" style="animation-delay:{{t.delay}}">
-<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{t.d}}"></path></svg>
-{{t.code}}
-</span>
+<div style="border:1px solid #dcdfe6;border-radius:12px;overflow-x:auto">
+<table style="width:100%;min-width:720px;border-collapse:collapse;font-size:13.5px">
+<caption style="caption-side:bottom;text-align:left;padding:12px 16px;font-size:12.5px;color:#4a5170;border-top:1px solid #dcdfe6">Asignación referencial. La Dirección de Escuela define los permisos de cada rol.</caption>
+<thead>
+<tr style="background:#17224d;color:#fff">
+<th scope="col" style="text-align:left;padding:12px 16px;font-weight:600">Módulo</th>
+<sc-for list="{{roleCols}}" as="r" hint-placeholder-count="5">
+<th scope="col" style="padding:12px 10px;font-weight:600;text-align:center">{{r}}</th>
 </sc-for>
-<span class="tile" style="border-style:solid;border-color:#17224d;background:#17224d;color:#7de5ba">ROL<br>DOC</span>
-</span>
-</div>
-
-</div>
-</div>
-</div>
+</tr>
+</thead>
+<tbody>
+<sc-for list="{{matrix}}" as="row" hint-placeholder-count="11">
+<tr style="border-top:1px solid #e9ebef;background:{{row.bg}}">
+<th scope="row" style="text-align:left;padding:10px 16px;font-weight:600"><span style="display:inline-block;width:42px;font-size:11px;letter-spacing:.1em;color:#4a5170">{{row.code}}</span>{{row.name}}</th>
+<sc-for list="{{row.cells}}" as="c" hint-placeholder-count="5">
+<td style="text-align:center;padding:10px">
+<sc-if value="{{c.on}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#0d7a50" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Con acceso"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>
+<sc-if value="{{c.off}}" hint-placeholder-val="{{ false }}"><span aria-label="Sin acceso" style="display:inline-block;width:10px;height:1.5px;background:#bbc2ce;vertical-align:middle"></span></sc-if>
+</td>
+</sc-for>
+</tr>
+</sc-for>
+</tbody>
+</table>
 </div>
 </div>
 </section>
 
-<section aria-labelledby="cta-title" style="width:min(100% - 32px,1240px);margin:0 auto 96px">
-<div style="position:relative;overflow:hidden;border-radius:32px;background:#0d7a50;color:#fff;padding:clamp(40px,6vw,72px);display:flex;flex-wrap:wrap;gap:32px;align-items:center;justify-content:space-between">
-<svg aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;color:rgba(255,255,255,.12);-webkit-mask-image:linear-gradient(90deg,transparent 30%,#000 100%);mask-image:linear-gradient(90deg,transparent 30%,#000 100%)"><rect width="100%" height="100%" fill="url(#redes)"></rect></svg>
-<div aria-hidden="true" style="position:absolute;left:-80px;top:-120px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(125,229,186,.45),transparent 65%)"></div>
-<div style="position:relative;display:flex;flex-direction:column;gap:14px;max-width:640px">
-<h2 id="cta-title" style="margin:0;font-size:clamp(2rem,3.6vw,3rem);line-height:1.06;letter-spacing:-.03em;font-weight:800;text-wrap:balance">Tu acceso a la escuela empieza aquí</h2>
-<p style="margin:0;font-size:17px;color:#d7f5e8">Inicia sesión con tu correo <span style="font-family:'Fira Code',monospace;font-size:15px;font-weight:600;color:#fff">@unitru.edu.pe</span> y abre los módulos de tu rol.</p>
+<section aria-labelledby="cta-t" style="background:#17224d;color:#fff">
+<svg aria-hidden="true" style="display:block;width:100%;height:12px;color:rgba(125,229,186,.35)"><rect width="100%" height="12" fill="url(#friso)"></rect></svg>
+<div style="width:min(100% - 40px,1200px);margin:0 auto;padding:56px 0;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between">
+<div style="display:flex;flex-direction:column;gap:6px;max-width:640px">
+<h2 id="cta-t" class="serif" style="margin:0;font-size:clamp(1.7rem,2.6vw,2.2rem);line-height:1.15;font-weight:700">Ingresa con tu cuenta institucional</h2>
+<p style="margin:0;font-size:15px;color:#c9d1ec">Estudiantes, docentes, comités y Dirección de Escuela usan el mismo acceso.</p>
 </div>
-<div style="position:relative;display:flex;flex-wrap:wrap;gap:12px">
-<a class="btn-mint" href="Login.dc.html" style="display:inline-flex;align-items:center;gap:10px;min-height:58px;padding:0 28px;border-radius:14px;background:#fff;color:#0a5f3f;font-weight:700;font-size:16px;text-decoration:none;box-shadow:0 16px 34px rgba(8,40,26,.25)">Iniciar sesión
-<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+<a class="btn-w" href="Login.dc.html" style="display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:8px;background:#fff;color:#17224d;font-weight:700;font-size:15px;text-decoration:none">Iniciar sesión
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
 </a>
-<a href="#contacto" style="display:inline-flex;align-items:center;min-height:58px;padding:0 22px;border-radius:14px;border:1px solid rgba(255,255,255,.4);color:#fff;font-weight:700;font-size:15px;text-decoration:none">¿Problemas para ingresar?</a>
-</div>
 </div>
 </section>
 
 </main>
 
-<footer id="contacto" style="position:relative;overflow:hidden;background:#0f1838;color:#c9d1ec">
-<svg aria-hidden="true" style="position:absolute;right:0;top:0;width:45%;height:100%;color:rgba(125,229,186,.06);-webkit-mask-image:linear-gradient(90deg,transparent,#000);mask-image:linear-gradient(90deg,transparent,#000)"><rect width="100%" height="100%" fill="url(#redes)"></rect></svg>
-<div style="position:relative;width:min(100% - 32px,1240px);margin:0 auto;padding:72px 0 28px">
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:40px">
-<div style="display:flex;flex-direction:column;gap:16px">
-<div style="display:flex;align-items:center;gap:12px">
-<span aria-hidden="true" style="width:46px;height:46px;border-radius:14px 14px 4px 14px;background:#7de5ba;color:#17224d;display:grid;place-items:center;font-family:'Fira Code',monospace;font-weight:600;font-size:14px">EII</span>
-<span style="display:flex;flex-direction:column;line-height:1.25"><span style="font-size:16px;font-weight:800;color:#fff">Portal EII</span><span style="font-size:12.5px">Universidad Nacional de Trujillo</span></span>
+<footer id="contacto" style="background:#0f1838;color:#c9d1ec;font-size:13.5px">
+<div style="width:min(100% - 40px,1200px);margin:0 auto;padding:56px 0 24px">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:36px">
+<div style="display:flex;flex-direction:column;gap:10px">
+<span class="serif" style="font-size:18px;font-weight:700;color:#fff">Portal de Gestión de Escuela</span>
+<span>Dirección de Escuela de Ingeniería Informática, Universidad Nacional de Trujillo.</span>
 </div>
-<p style="margin:0;font-size:14px;line-height:1.6;max-width:300px">Portal institucional para la gestión de la Dirección de Escuela de Ingeniería Informática.</p>
+<div style="display:flex;flex-direction:column;gap:8px">
+<h2 class="serif" style="margin:0 0 4px;font-size:16px;font-weight:700;color:#fff">Portal</h2>
+<a class="foot-a" href="#modulos">Módulos</a><a class="foot-a" href="#acceso">Acceso por rol</a><a class="foot-a" href="Login.dc.html">Iniciar sesión</a>
 </div>
-<div style="display:flex;flex-direction:column;gap:12px;font-size:14px">
-<h2 style="margin:0 0 4px;font-size:15px;font-weight:700;color:#fff">Portal</h2>
-<a class="foot-link" href="#portal">El portal</a>
-<a class="foot-link" href="#modulos">Módulos</a>
-<a class="foot-link" href="#acceso">Cómo funciona</a>
-<a class="foot-link" href="Login.dc.html">Iniciar sesión</a>
+<div style="display:flex;flex-direction:column;gap:8px">
+<h2 class="serif" style="margin:0 0 4px;font-size:16px;font-weight:700;color:#fff">Escuela</h2>
+<span>Facultad de Ingeniería</span><span>Ciudad Universitaria · Trujillo, Perú</span>
 </div>
-<div style="display:flex;flex-direction:column;gap:12px;font-size:14px">
-<h2 style="margin:0 0 4px;font-size:15px;font-weight:700;color:#fff">Escuela</h2>
-<span>Escuela de Ingeniería Informática</span>
-<span>Facultad de Ingeniería</span>
-<span>Ciudad Universitaria · Trujillo, Perú</span>
-</div>
-<div style="display:flex;flex-direction:column;gap:12px;font-size:14px">
-<h2 style="margin:0 0 4px;font-size:15px;font-weight:700;color:#fff">Contacto</h2>
-<span>[Correo de la Dirección de Escuela]</span>
-<span>[Teléfono o anexo]</span>
-<span>[Ubicación de la oficina]</span>
+<div style="display:flex;flex-direction:column;gap:8px">
+<h2 class="serif" style="margin:0 0 4px;font-size:16px;font-weight:700;color:#fff">Contacto</h2>
+<span>[Correo de la Dirección de Escuela]</span><span>[Teléfono o anexo]</span><span>[Ubicación de la oficina]</span>
 </div>
 </div>
-<div style="margin-top:56px;padding-top:22px;border-top:1px solid rgba(255,255,255,.1);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:13px">
+<div style="margin-top:40px;padding-top:18px;border-top:1px solid rgba(255,255,255,.12);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:12.5px">
 <span>© 2026 Escuela de Ingeniería Informática · Universidad Nacional de Trujillo</span>
-<span style="display:flex;gap:22px"><a class="foot-link" href="#contacto">Accesibilidad</a><a class="foot-link" href="#contacto">Ayuda</a></span>
+<span style="display:flex;gap:18px"><a class="foot-a" href="#contacto">Accesibilidad</a><a class="foot-a" href="#contacto">Ayuda</a></span>
 </div>
 </div>
 </footer>
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"fotoEscuela":{"editor":"text","default":"","section":"Imágenes"},"$preview":{"width":1440,"height":4600}}'>
+<script type="text/x-dc" data-dc-script data-props='{"escudo":{"editor":"text","default":"","section":"Marca"},"$preview":{"width":1440,"height":3500}}'>
 class Component extends DCLogic {
-  constructor(props) {
-    super(props);
-    this.state = { area: 'Todos', profile: 0, step: 0, heroVisible: true, flowVisible: false };
-    this._last = 0;
-    this.heroRef = (el) => { this._hero = el; };
-    this.flowRef = (el) => { this._flow = el; };
-  }
-  componentDidMount() {
-    var self = this;
-    var reduce = false;
-    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-    try {
-      this._io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) {
-          if (en.target === self._hero) self.setState({ heroVisible: en.isIntersecting });
-          if (en.target === self._flow) self.setState({ flowVisible: en.isIntersecting });
-        });
-      }, { threshold: 0.15 });
-      if (this._hero) this._io.observe(this._hero);
-      if (this._flow) this._io.observe(this._flow);
-    } catch (e) {}
-    if (!this._io || !this._flow) this.setState({ flowVisible: true });
-    if (!reduce) {
-      this._timer = setInterval(function () {
-        if (!self.state.flowVisible) return;
-        if (Date.now() - self._last < 9000) return;
-        self.setState({ step: (self.state.step + 1) % 3 });
-      }, 4200);
-    }
-  }
-  componentWillUnmount() {
-    if (this._timer) clearInterval(this._timer);
-    if (this._io) this._io.disconnect();
-  }
   renderVals() {
-    var self = this;
     var MODS = [
-      { n: 1, code: 'CAL', name: 'Calidad', short: 'Calidad', desc: 'Procesos, indicadores, evidencias y mejora continua.', area: 'Calidad', d: 'M12 3l7 3v5c0 4.5-3 8.2-7 9.5C8 19.2 5 15.5 5 11V6l7-3zM9 12l2 2 4-4' },
-      { n: 2, code: 'PMA', name: 'Pre Matrícula', short: 'Pre Matrícula', desc: 'Solicitudes y planificación de la matrícula.', area: 'Gestión académica', d: 'M9 4h6v3H9zM9 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3M9 12h6M9 16h4' },
-      { n: 3, code: 'BIE', name: 'Bienestar', short: 'Bienestar', desc: 'Atención, servicios y acompañamiento.', area: 'Estudiantes', d: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10zM8.5 11h2l1-2 1.5 4 1-2h1.5' },
-      { n: 4, code: 'INV', name: 'Investigación Formativa', short: 'Investigación', desc: 'Proyectos, líneas y competencias de investigación.', area: 'Investigación', d: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M7.5 15h9' },
-      { n: 5, code: 'SES', name: 'Seguimiento al Estudiante', short: 'Seguimiento', desc: 'Tutoría, alertas y avance académico.', area: 'Estudiantes', d: 'M4 20h16M5 16l4-4 3 3 6-6M14 9h4v4' },
-      { n: 6, code: 'HOR', name: 'Gestión de Horarios', short: 'Horarios', desc: 'Oferta, disponibilidad y programación académica.', area: 'Gestión académica', d: 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 3v4M16 3v4M3 10h18M12 13v3l2 1.5' },
-      { n: 7, code: 'COT', name: 'COTECU', short: 'COTECU', desc: 'Coordinación técnica curricular.', area: 'Gestión académica', d: 'M12 3l9 4.5-9 4.5-9-4.5zM3 12l9 4.5 9-4.5M3 16.5l9 4.5 9-4.5' },
-      { n: 8, code: 'PRA', name: 'Gestión de Prácticas', short: 'Prácticas', desc: 'Prácticas preprofesionales y convenios.', area: 'Estudiantes', d: 'M5 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18' },
-      { n: 9, code: 'TES', name: 'Tesis y Proyecto de Tesis', short: 'Tesis', desc: 'Seguimiento de proyectos y tesis.', area: 'Investigación', d: 'M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z' },
-      { n: 10, code: 'MAT', name: 'Gestión de Matrículas', short: 'Matrículas', desc: 'Matrícula e historial académico.', area: 'Gestión académica', d: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6' },
-      { n: 11, code: 'EGR', name: 'Seguimiento al Egresado', short: 'Egresados', desc: 'Trayectoria y empleabilidad del egresado.', area: 'Estudiantes', d: 'M2 9l10-5 10 5-10 5-10-5zM6 11v5c3 2 9 2 12 0v-5M22 9v6' }
+      { n: 1, code: 'CAL', name: 'Calidad', desc: 'Procesos, indicadores, evidencias y mejora continua.', area: 'cal', d: 'M12 3l7 3v5c0 4.5-3 8.2-7 9.5C8 19.2 5 15.5 5 11V6l7-3zM9 12l2 2 4-4' },
+      { n: 2, code: 'PMA', name: 'Pre Matrícula', desc: 'Solicitudes y planificación de la matrícula.', area: 'aca', d: 'M9 4h6v3H9zM9 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3M9 12h6M9 16h4' },
+      { n: 3, code: 'BIE', name: 'Bienestar', desc: 'Atención, servicios y acompañamiento.', area: 'est', d: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10zM8.5 11h2l1-2 1.5 4 1-2h1.5' },
+      { n: 4, code: 'INV', name: 'Investigación Formativa', desc: 'Proyectos, líneas y competencias de investigación.', area: 'inv', d: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M7.5 15h9' },
+      { n: 5, code: 'SES', name: 'Seguimiento al Estudiante', desc: 'Tutoría, alertas y avance académico.', area: 'est', d: 'M4 20h16M5 16l4-4 3 3 6-6M14 9h4v4' },
+      { n: 6, code: 'HOR', name: 'Gestión de Horarios', desc: 'Oferta, disponibilidad y programación académica.', area: 'aca', d: 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 3v4M16 3v4M3 10h18M12 13v3l2 1.5' },
+      { n: 7, code: 'COT', name: 'COTECU', desc: 'Coordinación técnica curricular.', area: 'aca', d: 'M12 3l9 4.5-9 4.5-9-4.5zM3 12l9 4.5 9-4.5M3 16.5l9 4.5 9-4.5' },
+      { n: 8, code: 'PRA', name: 'Gestión de Prácticas', desc: 'Prácticas preprofesionales y convenios.', area: 'est', d: 'M5 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18' },
+      { n: 9, code: 'TES', name: 'Tesis y Proyecto de Tesis', desc: 'Seguimiento de proyectos y tesis.', area: 'inv', d: 'M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z' },
+      { n: 10, code: 'MAT', name: 'Matrícula no Regular', desc: 'Matrícula no regular e historial académico.', area: 'aca', d: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6' },
+      { n: 11, code: 'EGR', name: 'Seguimiento al Egresado', desc: 'Trayectoria y empleabilidad del egresado.', area: 'est', d: 'M2 9l10-5 10 5-10 5-10-5zM6 11v5c3 2 9 2 12 0v-5M22 9v6' }
     ];
-    var byN = {};
-    MODS.forEach(function (m) { byN[m.n] = m; });
-
-    function ring(list, r, start) {
-      return list.map(function (n, i) {
-        var a = (start + (360 / list.length) * i) * Math.PI / 180;
-        var m = byN[n];
-        return { code: m.code, d: m.d, x: +(50 + r * Math.cos(a)).toFixed(2), y: +(50 + r * Math.sin(a)).toFixed(2) };
-      });
-    }
-
-    var area = this.state.area;
-    var AREAS = ['Todos', 'Gestión académica', 'Estudiantes', 'Investigación', 'Calidad'];
+    var AREAS = [
+      { key: 'aca', name: 'Gestión académica', desc: 'Planificación de la matrícula, los horarios y el currículo.', d: 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 3v4M16 3v4M3 10h18' },
+      { key: 'est', name: 'Estudiantes y egresados', desc: 'Acompañamiento durante la carrera y después de egresar.', d: 'M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM22 20v-1a4 4 0 0 0-3-3.9M16 4.1a3.5 3.5 0 0 1 0 6.8' },
+      { key: 'inv', name: 'Investigación', desc: 'Formación en investigación y desarrollo de la tesis.', d: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M7.5 15h9' },
+      { key: 'cal', name: 'Calidad', desc: 'Procesos, indicadores y acreditación del programa.', d: 'M12 3l7 3v5c0 4.5-3 8.2-7 9.5C8 19.2 5 15.5 5 11V6l7-3zM9 12l2 2 4-4' }
+    ];
+    var ROLES = [
+      { name: 'Dirección', mods: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] },
+      { name: 'Docentes', mods: [1, 4, 5, 6, 9] },
+      { name: 'Estudiantes', mods: [2, 3, 8, 9, 10] },
+      { name: 'Comités', mods: [1, 7, 11] },
+      { name: 'Egresados', mods: [11] }
+    ];
+    var nodes = MODS.map(function (m, i) {
+      var a = (-90 + (360 / 11) * i) * Math.PI / 180;
+      var r = 29.5;
+      return {
+        code: m.code, d: m.d,
+        x: +(50 + r * Math.cos(a)).toFixed(2), y: +(50 + r * Math.sin(a)).toFixed(2),
+        sx: +(200 + 118 * Math.cos(a)).toFixed(1), sy: +(200 + 118 * Math.sin(a)).toFixed(1),
+        delay: (120 + i * 55) + 'ms'
+      };
+    });
     var areas = AREAS.map(function (a) {
-      var on = a === area;
+      var mods = MODS.filter(function (m) { return m.area === a.key; });
+      return Object.assign({}, a, { id: 'area-' + a.key, hid: 'area-t-' + a.key, mods: mods, count: mods.length });
+    });
+    var matrix = MODS.map(function (m, i) {
       return {
-        name: a,
-        count: a === 'Todos' ? 11 : MODS.filter(function (m) { return m.area === a; }).length,
-        on: on,
-        cls: on ? 'chip is-on' : 'chip',
-        pick: function () { self.setState({ area: a }); }
+        code: m.code, name: m.name, bg: i % 2 ? '#fafaf7' : '#fff',
+        cells: ROLES.map(function (r) { var on = r.mods.indexOf(m.n) !== -1; return { on: on, off: !on }; })
       };
     });
-    var modules = MODS.map(function (m) {
-      var match = area === 'Todos' || m.area === area;
-      return Object.assign({}, m, {
-        cls: match ? 'mod-card' : 'mod-card is-dim',
-        aria: m.name + ': ' + m.desc + ' Requiere iniciar sesión.'
-      });
-    });
-
-    var PROFILES = [
-      { name: 'Dirección', as: 'Dirección de Escuela', desc: 'La Dirección de Escuela supervisa los 11 módulos y la información consolidada de toda la escuela.', mods: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] },
-      { name: 'Docentes', as: 'docente', desc: 'Los docentes registran tutorías, disponibilidad horaria y evidencias de calidad, y asesoran proyectos de tesis.', mods: [1, 4, 5, 6, 9] },
-      { name: 'Estudiantes', as: 'estudiante', desc: 'Los estudiantes gestionan su matrícula, sus prácticas y su tesis, y acceden a los servicios de bienestar.', mods: [2, 3, 8, 9, 10] },
-      { name: 'Comités', as: 'miembro de comité', desc: 'Los comités de Calidad y COTECU dan seguimiento a indicadores, procesos, currículo y egresados.', mods: [1, 7, 11] },
-      { name: 'Egresados', as: 'egresado', desc: 'Los egresados actualizan su trayectoria profesional y su situación laboral.', mods: [11] }
-    ];
-    var profiles = PROFILES.map(function (p, i) {
-      var on = i === self.state.profile;
-      return {
-        name: p.name, as: p.as, desc: p.desc, on: on,
-        tabId: 'tab-' + i, panelId: 'panel-' + i,
-        tabCls: on ? 'tab is-on' : 'tab',
-        panelCls: on ? 'panel is-on' : 'panel',
-        mods: p.mods.map(function (n) { return byN[n]; }),
-        pick: function () { self.setState({ profile: i }); }
-      };
-    });
-
-    var STEPS = [
-      { title: 'Inicia sesión', text: 'Con tu correo institucional. Una sola cuenta sirve para todos los sistemas.', d: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0' },
-      { title: 'El portal reconoce tu rol', text: 'Dirección, docente, estudiante o comité: tu rol define qué módulos se habilitan.', d: 'M12 3l7 3v5c0 4.5-3 8.2-7 9.5C8 19.2 5 15.5 5 11V6l7-3zM9 12l2 2 4-4' },
-      { title: 'Abre tus módulos', text: 'Cada módulo abre su propio sistema con tu sesión ya iniciada.', d: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' }
-    ];
-    var step = this.state.step;
-    var steps = STEPS.map(function (s, i) {
-      return Object.assign({}, s, {
-        on: i === step,
-        cls: i === step ? 'step is-on' : 'step',
-        pick: function () { self._last = Date.now(); self.setState({ step: i }); }
-      });
-    });
-    var DOC = [1, 4, 5, 6, 9];
-    var k = 0;
-    var tiles = MODS.map(function (m) {
-      var on = DOC.indexOf(m.n) !== -1;
-      var delay = on ? (120 + 110 * (k++)) + 'ms' : '0ms';
-      return { code: m.code, d: m.d, cls: on ? 'tile on' : 'tile', delay: delay };
-    });
-
-    var photo = (this.props.fotoEscuela || '').trim();
-    var paused = !this.state.heroVisible;
-
+    var crest = (this.props.escudo || '').trim();
     return {
-      heroRef: this.heroRef,
-      flowRef: this.flowRef,
-      heroClass: paused ? 'is-paused' : '',
-      flowClass: this.state.flowVisible ? '' : 'is-paused',
-      inner: ring([1, 4, 9, 7], 28, -45),
-      outer: ring([2, 3, 5, 6, 8, 10, 11], 45, -90),
-      miniTiles: [5, 4, 9, 6, 1, 7].map(function (n) { return byN[n]; }),
-      hasPhoto: photo.length > 0,
-      noPhoto: photo.length === 0,
-      photo: photo,
-      profiles: profiles,
-      areas: areas,
-      modules: modules,
-      steps: steps,
-      stage1: step === 0 ? 'stage is-on' : 'stage',
-      stage2: step === 1 ? 'stage is-on' : 'stage',
-      stage3: step === 2 ? 'stage is-on' : 'stage',
-      bar1: '#0d7a50',
-      bar2: step >= 1 ? '#0d7a50' : '#e3f3ea',
-      bar3: step >= 2 ? '#0d7a50' : '#e3f3ea',
-      tiles: tiles
+      nodes: nodes, areas: areas, matrix: matrix,
+      roleCols: ROLES.map(function (r) { return r.name; }),
+      hasCrest: crest.length > 0, noCrest: crest.length === 0, crest: crest
     };
   }
 }

@@ -13,24 +13,15 @@
     .pm-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 0 0 18px; }
     .pm-facts div { padding: 14px 16px; background: var(--quality-surface); border: 1px solid var(--quality-border); border-radius: 12px; }
     .pm-facts dt { color: var(--quality-muted); font-size: 12px; font-weight: 700; }
-    .pm-facts dd { margin: 4px 0 0; font: 600 22px 'Fira Code', monospace; }
-    .pm-facts dd small { color: var(--quality-muted); font: 500 12px 'Fira Sans', sans-serif; }
+    .pm-facts dd { margin: 4px 0 0; font: 600 22px var(--font-sans); }
+    .pm-facts dd small { color: var(--quality-muted); font: 500 12px var(--font-sans); }
     .pm-table-wrap { overflow-x: auto; }
     .pm-table { width: 100%; border-collapse: collapse; font-size: 14px; }
     .pm-table th { padding: 10px 14px; color: var(--quality-muted); background: var(--quality-surface-alt); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-align: left; text-transform: uppercase; white-space: nowrap; }
     .pm-table td { padding: 12px 14px; border-top: 1px solid var(--quality-border); vertical-align: top; }
-    .pm-table td.pm-num, .pm-table th.pm-num { text-align: right; font-family: 'Fira Code', monospace; }
+    .pm-table td.pm-num, .pm-table th.pm-num { text-align: right; font-family: var(--font-sans); }
     .pm-table small { display: block; color: var(--quality-muted); font-size: 12px; }
-    .pm-code { font: 600 12px 'Fira Code', monospace; color: var(--quality-green); }
-    .quality-body .pm-button { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; color: #fff; background: var(--quality-navy, #17224d); border: 1px solid transparent; border-radius: 10px; font-weight: 700; cursor: pointer; text-decoration: none; white-space: nowrap; }
-    html[data-theme="dark"] .quality-body .pm-button { color: #101724; }
-    .quality-body .pm-button:hover { filter: brightness(1.1); }
-    .quality-body .pm-button:disabled { opacity: .5; cursor: not-allowed; }
-    .quality-body .pm-button.is-secondary { color: var(--quality-ink); background: var(--quality-surface); border-color: var(--quality-border); }
-    .quality-body .pm-button.is-secondary:hover { border-color: var(--quality-green); color: var(--quality-green); }
-    .quality-body .pm-button.is-danger { color: #8e1a11; background: transparent; border-color: #f1b0a8; }
-    .quality-body .pm-button.is-small { min-height: 44px; padding: 0 12px; font-size: 13px; }
-    .quality-body .pm-button svg { width: 18px; }
+    .pm-code { font: 600 12px var(--font-sans); color: var(--quality-green); }
     .pm-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .pm-form { display: grid; gap: 14px; }
     .pm-form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; align-items: start; }

@@ -1,11 +1,12 @@
 @extends('modules.bienestar.layout')
 @section('title', 'Caso #'.$caso->id_caso.' · Bienestar')
-@section('migas')@include('modules.bienestar.partials.miga', ['url' => route('bienestar.panel.casos.index'), 'texto' => 'Casos'])@endsection
+@section('breadcrumb-url', route('bienestar.panel.casos.index'))
+@section('breadcrumb-label', 'Casos')
 @section('page-label', 'Caso #'.$caso->id_caso)
 @section('content')
 <div class="space-y-6">
     <div class="encabezado"><div>
-        <h1>{{ $caso->estudiante?->persona?->nombres }} {{ $caso->estudiante?->persona?->apellido_paterno }} {{ $caso->estudiante?->persona?->apellido_materno }}</h1>
+        <x-page-header title-only :title="($caso->estudiante?->persona?->nombres).' '.($caso->estudiante?->persona?->apellido_paterno).' '.($caso->estudiante?->persona?->apellido_materno)" />
         <p>Código {{ $caso->estudiante?->codigo_universitario }} · {{ $caso->tipoCaso?->nombre }}</p>
     </div></div>
     <div class="card-unt-editorial p-4 text-sm">{{ $caso->descripcion }}</div>

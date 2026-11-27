@@ -680,7 +680,7 @@
 <!-- Encabezado Institucional de Página -->
 <section class="sg-heading">
   <div class="sg-kicker"><a class="sg-link" href="{{ route('seguimiento-egresado.padron') }}">← Todas las promociones</a></div>
-  <h1>Consultar alumnos y grados</h1>
+  <x-page-header title-only title="Consultar alumnos y grados" />
   <p style="max-width: 100%;">Busca a cualquier alumno, revisa su ficha y su grado, y confirma su egreso. Para cargar alumnos o enviar enlaces de contacto, entra a la promoción desde la lista.</p>
 </section>
 

@@ -4,9 +4,9 @@
 @section('page-label', 'Historial académico')
 
 @section('content')
-    <header class="quality-page-heading">
-        <div><h1>Historial académico</h1><p>Tus resultados oficiales registrados por la escuela. Con ellos se validan los prerrequisitos de tu prematrícula.</p></div>
-    </header>
+    <x-page-header title="Historial académico">
+        <p>Tus resultados oficiales registrados por la escuela. Con ellos se validan los prerrequisitos de tu prematrícula.</p>
+    </x-page-header>
 
     <section class="quality-panel" aria-labelledby="historial-titulo">
         <header class="quality-panel-heading"><div><h2 id="historial-titulo">{{ $estudiante->codigo_universitario }}</h2><p>{{ $historial->count() }} {{ Str::plural('resultado', $historial->count()) }}</p></div></header>

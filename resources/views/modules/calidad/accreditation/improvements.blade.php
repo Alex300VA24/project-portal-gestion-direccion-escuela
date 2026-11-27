@@ -5,9 +5,7 @@
 
 @section('content')
     <div class="quality-page">
-        <header class="quality-page-heading">
-            <div><h1>Mejora continua</h1><p>Planes de mejora y su avance.</p></div>
-        </header>
+        <x-page-header title="Mejora continua" description="Planes de mejora y su avance." />
 
         <section class="quality-panel quality-repository" aria-labelledby="plans-title">
             <header><div class="q-group-title"><span class="q-tile"><x-calidad.icon name="cycle" /></span><div><h2 id="plans-title">Planes de mejora</h2><small>{{ $plans->count() }} registrados</small></div></div></header>

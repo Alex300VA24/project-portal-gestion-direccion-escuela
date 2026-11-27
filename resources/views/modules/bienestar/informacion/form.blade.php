@@ -1,10 +1,11 @@
 @extends('modules.bienestar.layout')
 @section('title', $isEditing ? 'Editar artículo' : 'Nuevo artículo')
-@section('migas')@include('modules.bienestar.partials.miga', ['url' => route('bienestar.informacion.index'), 'texto' => 'Normativa'])@endsection
+@section('breadcrumb-url', route('bienestar.informacion.index'))
+@section('breadcrumb-label', 'Normativa')
 @section('page-label', $isEditing ? 'Editar artículo' : 'Nuevo artículo')
 @section('content')
 <div class="space-y-6 max-w-4xl">
-    <div class="encabezado"><div><h1>{{ $isEditing ? 'Editar artículo' : 'Redactar artículo' }}</h1><p>Información pública para la comunidad estudiantil.</p></div></div>
+    <div class="encabezado"><div><x-page-header title-only :title="($isEditing ? 'Editar artículo' : 'Redactar artículo')" /><p>Información pública para la comunidad estudiantil.</p></div></div>
 
 
         <form action="{{ $isEditing ? route('bienestar.informacion.update', $articulo) : route('bienestar.informacion.store') }}" method="POST" class="card-unt p-8 space-y-6">

@@ -159,13 +159,33 @@ final class BaseModuloTest extends TesisTestCase
         $idDirector = $this->idUsuario('director@portal.local');
 
         app(HistorialService::class)->cambiarEstado($p, Estados::CON_ASESOR, $idDirector, 'Prueba');
-        app(NotificacionService::class)->notificar([$this->idUsuario('alumno@portal.local')], 'prueba', 'Título', 'Mensaje', $p);
+        app(NotificacionService::class)->notificar([$this->idUsuario('alumno@portal.local')], 'prueba', 'Actualización de tu proyecto', 'El estado del proyecto cambió.', $p);
+        app(NotificacionService::class)->notificar([$idDirector], 'prueba', 'Aviso privado de Dirección', 'Mensaje de Dirección.', $p);
 
         $this->assertDatabaseHas('tesis.historial_estado', ['id_proyecto' => $p->id_proyecto, 'estado_anterior' => Estados::REGISTRADO, 'estado_nuevo' => Estados::CON_ASESOR, 'cambiado_por' => $idDirector]);
         $this->assertSame(1, app(NotificacionService::class)->noLeidas($this->idUsuario('alumno@portal.local')));
 
+        $this->como('alumno@portal.local')->get(route('dashboard'))->assertOk()
+            ->assertSee('Actualización de tu proyecto')
+            ->assertDontSee('Aviso privado de Dirección');
+
         $this->como('alumno@portal.local')->from('/tesis-proyecto-tesis')->post(route('tesis-proyecto-tesis.notificaciones.leer'))->assertRedirect();
         $this->assertSame(0, app(NotificacionService::class)->noLeidas($this->idUsuario('alumno@portal.local')));
+    }
+
+    public function test_actualizar_perfil_conserva_la_identidad_academica(): void
+    {
+        $correo = 'alumno@portal.local';
+        $idUsuario = $this->idUsuario($correo);
+        $nuevoCorreo = 'alumno-nuevo@portal.local';
+
+        $this->como($correo)->patchJson(route('profile.update'), [
+            'name' => 'Nombre Actualizado',
+            'email' => $nuevoCorreo,
+        ])->assertOk()->assertExactJson(['name' => 'Nombre Actualizado', 'email' => $nuevoCorreo]);
+
+        $this->assertSame($idUsuario, $this->idUsuario($nuevoCorreo));
+        $this->como($nuevoCorreo)->get(route('tesis-proyecto-tesis.alumno.panel'))->assertOk();
     }
 
     public function test_api_del_modulo_solo_expone_nombre_y_esquema(): void

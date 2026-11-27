@@ -5,16 +5,15 @@
 
 @section('content')
     <div class="quality-page">
-        <header class="quality-page-heading">
-            <div>
-                <h1>Revisar planes curriculares</h1>
-                <p>Planes subidos a revisión junto con su lista de cotejo.</p>
-            </div>
-            <div class="quality-period-form">
-                <span>Plan Curricular:</span>
-                <span class="quality-period">{{ $anioPlan ?? '—' }}</span>
-            </div>
-        </header>
+        <x-page-header title="Revisar planes curriculares">
+            <p>Planes subidos a revisión junto con su lista de cotejo.</p>
+            <x-slot:actions>
+                <div class="quality-period-form">
+                    <span>Plan Curricular:</span>
+                    <span class="quality-period">{{ $anioPlan ?? '—' }}</span>
+                </div>
+            </x-slot:actions>
+        </x-page-header>
 
         @if ($errors->any())
             <div class="quality-alert" role="alert">

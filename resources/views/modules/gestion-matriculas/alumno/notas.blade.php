@@ -4,9 +4,12 @@
 @section('page-label', 'Mis notas')
 
 @section('content')
-    <header class="quality-page-heading">
-        <div><span class="quality-eyebrow">Estudiante</span><h1>Mis notas</h1><p>Tus notas por componente, la nota final de cada curso y tu asistencia.</p></div>
-    </header>
+    <x-page-header title="Mis notas">
+        <x-slot:beforeTitle>
+            <span class="quality-eyebrow">Estudiante</span>
+        </x-slot:beforeTitle>
+        <p>Tus notas por componente, la nota final de cada curso y tu asistencia.</p>
+    </x-page-header>
 
     @foreach ($casos as $caso)
         <div class="pm-flash is-warning" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 17h.01"/></svg><div><strong>{{ $caso->curso }}: matrícula n.º {{ $caso->veces }}</strong>Llevas este curso por {{ $caso->veces === 2 ? 'segunda' : 'tercera' }} vez en {{ $caso->periodo }}. Consulta con la dirección de escuela cualquier duda sobre tu seguimiento.</div></div>

@@ -3,7 +3,7 @@
 @section('section_name', 'Inicio')
 @section('content')
 <section class="sg-heading sg-home-heading" aria-labelledby="sg-home-title" data-esquema="{{ $schema ?? 'seguimiento_egresado' }}">
-  <h1 id="sg-home-title">Seguimiento al Egresado</h1>
+  <x-page-header title-only id="sg-home-title" title="Seguimiento al Egresado" />
   <p>Consulta expedientes, organiza campañas y revisa la formación profesional.</p>
   @guest
     <p class="sg-help">Las opciones de Secretaría y Dirección requieren iniciar sesión en el portal. Los egresados entran con el enlace personal que recibieron de la Escuela.</p>

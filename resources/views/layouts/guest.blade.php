@@ -7,11 +7,17 @@
     <meta name="description" content="Acceso seguro al {{ config('portal.name') }}.">
     <title>Acceso · {{ config('portal.name') }}</title>
     <link rel="icon" type="image/png" href="{{ asset('img/logo-informatica.png') }}">
+    @if ($institutional)
+        <x-app.reading-preferences />
+    @endif
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
-<body class="auth-body">
+<body @class(['institution-page' => $institutional, 'auth-body' => !$institutional])>
     <a class="skip-link" href="#contenido">Saltar al formulario</a>
+    @if ($institutional)
+        @include('layouts.partials.institutional-login')
+    @else
     <main id="contenido" class="auth-shell">
         <aside class="auth-context" aria-label="Portal Gestión Dirección">
             <a class="auth-brand" href="{{ route('landing') }}" aria-label="Volver a la web institucional">
@@ -46,6 +52,7 @@
             </div>
         </section>
     </main>
+    @endif
 @livewireScriptConfig
 </body>
 </html>

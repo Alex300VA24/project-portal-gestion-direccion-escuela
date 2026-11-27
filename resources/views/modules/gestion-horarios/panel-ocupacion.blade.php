@@ -2,7 +2,9 @@
 <section class="quality-page gh-ui" style="max-width:100rem;margin:auto;padding:1.5rem">
     @include('modules.gestion-horarios.ui-estilos')
     <nav aria-label="Ruta actual"><a href="{{ route('gestion-horarios.index') }}">Gestión de Horarios</a> / Panel</nav>
-    <header class="quality-page-heading"><h1>Panel de ambientes</h1><p>Ocupación programada de aulas y laboratorios.</p></header>
+    <x-page-header title="Panel de ambientes">
+        <p>Ocupación programada de aulas y laboratorios.</p>
+    </x-page-header>
     @include('modules.gestion-horarios.navegacion-lectura')
     <form method="get" action="{{ route('gestion-horarios.panel') }}" class="gh-ui-context">
         <label>Periodo académico<select class="quality-select" name="periodo"><option value="">Periodo vigente automáticamente</option>@foreach($periodos as $p)<option value="{{ $p->id_periodo }}" @selected((string)request('periodo')===(string)$p->id_periodo)>{{ $p->codigo }}</option>@endforeach</select></label>

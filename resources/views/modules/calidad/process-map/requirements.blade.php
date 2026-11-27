@@ -17,10 +17,9 @@
         ];
     @endphp
     <div class="quality-page">
-        <header class="quality-page-heading">
-            <div><h1>Mapa de procesos</h1><p>Requisitos de {{ $label }} y su avance, de indicador a evaluación.</p></div>
-            @include('modules.calidad.partials.period-form')
-        </header>
+        <x-page-header title="Mapa de procesos" :description="'Requisitos de '.$label.' y su avance, de indicador a evaluación.'">
+            <x-slot:actions>@include('modules.calidad.partials.period-form')</x-slot:actions>
+        </x-page-header>
 
         @include('modules.calidad.partials.frame-tabs', ['route' => 'calidad.process-map.show'])
 

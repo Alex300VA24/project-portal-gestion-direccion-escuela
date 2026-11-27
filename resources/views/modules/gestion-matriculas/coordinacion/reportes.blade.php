@@ -4,13 +4,18 @@
 @section('page-label', 'Reportes')
 
 @section('content')
-    <header class="quality-page-heading">
-        <div><span class="quality-eyebrow">{{ $escuela }}</span><h1>Reportes</h1><p>Período: {{ $periodo }}. Generado el {{ $generado }}.</p></div>
-        <div class="pm-actions">
-            <a class="pm-button is-secondary" href="{{ route('gestion-matriculas.coordinacion.reportes.exportar', ['formato' => 'pdf', ...array_filter($filtros, fn ($v) => $v !== null && $v !== '')]) }}">Descargar PDF</a>
-            <a class="pm-button" href="{{ route('gestion-matriculas.coordinacion.reportes.exportar', ['formato' => 'excel', ...array_filter($filtros, fn ($v) => $v !== null && $v !== '')]) }}">Descargar Excel</a>
-        </div>
-    </header>
+    <x-page-header title="Reportes">
+        <x-slot:beforeTitle>
+            <span class="quality-eyebrow">{{ $escuela }}</span>
+        </x-slot:beforeTitle>
+        <p>Período: {{ $periodo }}. Generado el {{ $generado }}.</p>
+        <x-slot:actions>
+            <div class="pm-actions">
+                <a class="pm-button is-secondary" href="{{ route('gestion-matriculas.coordinacion.reportes.exportar', ['formato' => 'pdf', ...array_filter($filtros, fn ($v) => $v !== null && $v !== '')]) }}">Descargar PDF</a>
+                <a class="pm-button" href="{{ route('gestion-matriculas.coordinacion.reportes.exportar', ['formato' => 'excel', ...array_filter($filtros, fn ($v) => $v !== null && $v !== '')]) }}">Descargar Excel</a>
+            </div>
+        </x-slot:actions>
+    </x-page-header>
 
     <form class="pm-filters" method="GET" action="{{ route('gestion-matriculas.coordinacion.reportes') }}">
         <label class="pm-field"><span>Período</span>

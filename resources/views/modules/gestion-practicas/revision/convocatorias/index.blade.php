@@ -7,9 +7,9 @@
     @php
         $filtros = ['en_revision' => 'En revisión', 'observada' => 'Observadas', 'publicada' => 'Publicadas', 'cerrada' => 'Cerradas', 'todas' => 'Todas'];
     @endphp
-    <header class="quality-page-heading">
-        <div><h1>Revisar convocatorias</h1><p>Apruebe las convocatorias conformes o devuélvalas a la empresa con observaciones.</p></div>
-    </header>
+    <x-page-header title="Revisar convocatorias">
+        <p>Apruebe las convocatorias conformes o devuélvalas a la empresa con observaciones.</p>
+    </x-page-header>
 
     <section class="quality-doc-filters" aria-label="Filtros">
         <div>

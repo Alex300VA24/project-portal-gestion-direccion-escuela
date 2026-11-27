@@ -7,9 +7,9 @@
     @php
         $filtros = ['en_revision' => 'En revisión', 'observada' => 'Observadas', 'en_curso' => 'En curso', 'finalizada' => 'Finalizadas', 'todas' => 'Todas'];
     @endphp
-    <header class="quality-page-heading">
-        <div><h1>Validar prácticas</h1><p>Valide la información de cada práctica y asigne al docente supervisor.</p></div>
-    </header>
+    <x-page-header title="Validar prácticas">
+        <p>Valide la información de cada práctica y asigne al docente supervisor.</p>
+    </x-page-header>
 
     <section class="quality-doc-filters" aria-label="Filtros">
         <div>

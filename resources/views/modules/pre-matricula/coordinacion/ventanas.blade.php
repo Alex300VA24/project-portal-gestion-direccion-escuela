@@ -6,10 +6,12 @@
 @php $formato = fn ($fecha) => $fecha?->timezone('America/Lima')->translatedFormat('d M Y, H:i'); @endphp
 
 @section('content')
-    <header class="quality-page-heading">
-        <div><h1>Ventanas de prematrícula</h1><p>Una ventana ordinaria por período; las extraordinarias van después y no se solapan. Solo en una extraordinaria los estudiantes pueden corregir.</p></div>
-        @if ($periodos->isNotEmpty())@include('modules.pre-matricula.coordinacion._periodo', ['accion' => route('pre-matricula.coordinacion.ventanas')])@endif
-    </header>
+    <x-page-header title="Ventanas de prematrícula">
+        <p>Una ventana ordinaria por período; las extraordinarias van después y no se solapan. Solo en una extraordinaria los estudiantes pueden corregir.</p>
+        <x-slot:actions>
+            @if ($periodos->isNotEmpty())@include('modules.pre-matricula.coordinacion._periodo', ['accion' => route('pre-matricula.coordinacion.ventanas')])@endif
+        </x-slot:actions>
+    </x-page-header>
 
     <div class="pm-grid">
         <section class="quality-panel" aria-labelledby="lista-titulo">

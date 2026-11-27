@@ -1,12 +1,11 @@
 @extends('modules.tesis-proyecto-tesis.layout')
 
 @section('contenido')
-    <div class="tz-head">
-        <div>
+    <x-page-header title="Todos los proyectos">
+        <x-slot:beforeTitle>
             <p class="tz-crumb"><a href="{{ route('tesis-proyecto-tesis.director.panel') }}">Panel general</a> › Todos los proyectos</p>
-            <h1>Todos los proyectos</h1>
-        </div>
-    </div>
+        </x-slot:beforeTitle>
+    </x-page-header>
 
     <form method="GET" class="tz-panel tz-panel-body tz-fields" style="align-items: end">
         <div class="tz-field">

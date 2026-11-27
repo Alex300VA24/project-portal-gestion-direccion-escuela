@@ -4,15 +4,12 @@
 
 @section('content')
 
-        <div class="if-page-heading">
-            <div>
-                <h1 class="if-heading">Cursos de mis escuelas</h1>
-                <p class="if-lead">
-                    Habilita las secciones que ya tienen la configuración completa. El alcance
-                    se limita a las escuelas asignadas a tu cuenta.
-                </p>
-            </div>
-        </div>
+        <x-page-header title="Cursos de mis escuelas">
+            <p class="if-lead">
+                Habilita las secciones que ya tienen la configuración completa. El alcance
+                se limita a las escuelas asignadas a tu cuenta.
+            </p>
+        </x-page-header>
 
         @if (session('status'))
             <div class="if-flash-success" role="status">

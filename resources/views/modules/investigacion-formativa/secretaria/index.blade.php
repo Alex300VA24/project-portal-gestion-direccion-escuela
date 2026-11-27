@@ -4,7 +4,7 @@
 
 @section('content')
 
-        <h1 class="text-2xl font-bold text-gray-900">Secciones asignadas</h1>
+        <x-page-header title-only class="text-2xl font-bold text-gray-900" title="Secciones asignadas" />
         <p class="mt-2 max-w-3xl text-sm text-gray-600">
             Prepare y publique la encuesta de las secciones habilitadas de sus escuelas. El alcance se define por
             asignación explícita y no por el correo del usuario.

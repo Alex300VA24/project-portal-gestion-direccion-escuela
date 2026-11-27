@@ -21,19 +21,18 @@
         </div>
     @endunless
 
-    <header class="quality-page-heading">
-        <div>
-            <h1>Hola, {{ $actor->user->name }}</h1>
-            <p>Gestión de Prácticas · {{ $roles !== '' ? 'Rol: '.$roles : 'Sin rol asignado' }}</p>
-        </div>
-        @if ($resumen !== [])
-            <dl class="quality-inline-stats" aria-label="Resumen de su actividad">
-                @foreach ($resumen as $titulo => $valor)
-                    <div><dt>{{ $titulo }}</dt><dd>{{ $valor }}</dd></div>
-                @endforeach
-            </dl>
-        @endif
-    </header>
+    <x-page-header :title="'Hola, '.($actor->user->name)">
+        <p>Gestión de Prácticas · {{ $roles !== '' ? 'Rol: '.$roles : 'Sin rol asignado' }}</p>
+        <x-slot:actions>
+            @if ($resumen !== [])
+                <dl class="quality-inline-stats" aria-label="Resumen de su actividad">
+                    @foreach ($resumen as $titulo => $valor)
+                        <div><dt>{{ $titulo }}</dt><dd>{{ $valor }}</dd></div>
+                    @endforeach
+                </dl>
+            @endif
+        </x-slot:actions>
+    </x-page-header>
 
     <section class="quality-panel" aria-labelledby="acceso-titulo">
         <header class="quality-panel-heading">

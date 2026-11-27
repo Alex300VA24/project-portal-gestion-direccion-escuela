@@ -19,7 +19,7 @@
 @section('content')
 <section class="sg-heading" aria-labelledby="sg-promociones-title">
   <div class="sg-kicker">PADRÓN Y PROMOCIONES</div>
-  <h1 id="sg-promociones-title">Padrón y promociones</h1>
+  <x-page-header title-only id="sg-promociones-title" title="Padrón y promociones" />
   <p>Cada promoción avanza por cuatro pasos: <strong>registrarla, cargar a sus alumnos, enviarles el enlace de contacto y ver quién lo completó</strong>. Elige una para continuar donde la dejaste.</p>
   <div style="margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
     @if($puedeGestionar)<button type="button" class="sg-button" onclick="abrirNuevaPromocion()">+ Nueva promoción</button>@endif

@@ -4,7 +4,7 @@
 @section('content')
 <div class="space-y-6">
     <div class="encabezado">
-        <div><h1>Catálogo de trámites UNT</h1><p>Tipos de solicitud, requisitos y plantillas. Pendiente de verificar con la Dirección de Bienestar de la UNT.</p></div>
+        <div><x-page-header title-only title="Catálogo de trámites UNT" /><p>Tipos de solicitud, requisitos y plantillas. Pendiente de verificar con la Dirección de Bienestar de la UNT.</p></div>
         <button type="button" class="btn-unt-primary" data-abrir-modal="m-tramite">Nuevo trámite</button>
     </div>
     <div class="catalogo">

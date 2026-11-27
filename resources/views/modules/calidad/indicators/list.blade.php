@@ -18,10 +18,9 @@
         ];
     @endphp
     <div class="quality-page">
-        <header class="quality-page-heading">
-            <div><h1>Indicadores</h1><p>{{ $isExtra ? 'Mediciones complementarias propuestas internamente.' : 'Resultado del periodo por indicador del compendio.' }}</p></div>
-            @include('modules.calidad.partials.period-form')
-        </header>
+        <x-page-header title="Indicadores" :description="$isExtra ? 'Mediciones complementarias propuestas internamente.' : 'Resultado del periodo por indicador del compendio.'">
+            <x-slot:actions>@include('modules.calidad.partials.period-form')</x-slot:actions>
+        </x-page-header>
 
         @include('modules.calidad.partials.frame-tabs', ['route' => 'calidad.indicators.framework', 'withExtras' => true])
 

@@ -7,7 +7,7 @@
 <div class="space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[var(--unt-borde)]">
         <div>
-            <h1 class="text-2xl font-bold tracking-tight" style="color: var(--unt-azul-tinta); font-family: var(--portal-font-display);">Bandeja de Filtrado de Alertas</h1>
+            <x-page-header title-only class="text-2xl font-bold tracking-tight" style="color: var(--unt-azul-tinta); font-family: var(--portal-font-display);" title="Bandeja de Filtrado de Alertas" />
             <p class="text-xs mt-1" style="color: var(--unt-texto-suave);">
                 Secretaría: Evaluación administrativa inicial. Las alertas válidas se remiten a Bienestar y las inconsistentes se descartan con justificación en bitácora.
             </p>

@@ -1,13 +1,12 @@
 @extends('modules.tesis-proyecto-tesis.layout')
 
 @section('contenido')
-    <div class="tz-head">
-        <div>
+    <x-page-header title="Levantar observaciones">
+        <x-slot:beforeTitle>
             <p class="tz-crumb"><a href="{{ route('tesis-proyecto-tesis.alumno.panel') }}">Inicio</a> › Observaciones</p>
-            <h1>Levantar observaciones</h1>
-            <p>Responde cada observación indicando cómo la corregiste y en qué versión. El revisor confirma si queda levantada.</p>
-        </div>
-    </div>
+        </x-slot:beforeTitle>
+        <p>Responde cada observación indicando cómo la corregiste y en qué versión. El revisor confirma si queda levantada.</p>
+    </x-page-header>
 
     <div x-data="{ tab: 'Pendiente' }" style="display: grid; gap: 16px">
         <div class="tz-actions" role="tablist" aria-label="Estado de las observaciones">

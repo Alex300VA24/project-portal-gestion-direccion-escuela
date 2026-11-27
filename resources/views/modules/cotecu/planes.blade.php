@@ -5,12 +5,9 @@
 
 @section('content')
     <div class="quality-page" x-data="{ avisoArchivo: false }">
-        <header class="quality-page-heading">
-            <div>
-                <h1>Planes curriculares</h1>
-                <p>Planes curriculares de la Escuela de Ingeniería Informática, indicando el año en que entraron en vigencia.</p>
-            </div>
-        </header>
+        <x-page-header title="Planes curriculares">
+            <p>Planes curriculares de la Escuela de Ingeniería Informática, indicando el año en que entraron en vigencia.</p>
+        </x-page-header>
 
         @if ($porRevisar)
             <div class="quality-alert" role="status">

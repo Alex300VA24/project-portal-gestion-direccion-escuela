@@ -1,10 +1,12 @@
 <?php
 
+use App\Modules\GestionMatriculas\Support\Paneles;
+
 return [
     'name' => 'Portal de Gestión de Escuela',
     'institution' => 'Universidad Nacional de Trujillo',
 
-    // Imágenes opcionales. Con null se usa la marca «EII» y la mancha navy con entramado.
+    // Imágenes opcionales. Sin escudo, la marca compartida muestra el sello «UNT».
     'images' => [
         'escudo' => 'img/logo-informatica.png',
         'escuela' => null,
@@ -28,27 +30,28 @@ return [
 
     // Catálogo de los 11 módulos. `route` es el nombre de ruta real de la pantalla de entrada.
     'modules' => [
-        'CAL' => ['name' => 'Calidad', 'desc' => 'Procesos, indicadores, evidencias y mejora continua.', 'area' => 'calidad', 'route' => 'calidad.home',
+        'CAL' => ['schema' => 'calidad', 'name' => 'Calidad', 'desc' => 'Procesos, indicadores, evidencias y mejora continua.', 'area' => 'calidad', 'route' => 'calidad.home',
             'icon' => 'M12 3l7 3v5c0 4.5-3 8.2-7 9.5C8 19.2 5 15.5 5 11V6l7-3zM9 12l2 2 4-4'],
-        'PMA' => ['name' => 'Pre Matrícula', 'desc' => 'Solicitudes y planificación de la matrícula.', 'area' => 'academica', 'route' => 'pre-matricula.index',
+        'PMA' => ['schema' => 'prematricula', 'name' => 'Pre Matrícula', 'desc' => 'Solicitudes y planificación de la matrícula.', 'area' => 'academica', 'route' => 'pre-matricula.index',
             'icon' => 'M9 4h6v3H9zM9 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3M9 12h6M9 16h4'],
-        'BIE' => ['name' => 'Bienestar', 'desc' => 'Atención, servicios y acompañamiento.', 'area' => 'estudiantes', 'route' => 'bienestar.index',
+        'BIE' => ['schema' => 'bienestar', 'name' => 'Bienestar', 'desc' => 'Atención, servicios y acompañamiento.', 'area' => 'estudiantes', 'route' => 'bienestar.index',
             'icon' => 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10zM8.5 11h2l1-2 1.5 4 1-2h1.5'],
-        'INV' => ['name' => 'Investigación Formativa', 'desc' => 'Proyectos, líneas y competencias de investigación.', 'area' => 'investigacion', 'route' => 'investigacion-formativa.index',
+        'INV' => ['schema' => 'investigacion_formativa', 'name' => 'Investigación Formativa', 'desc' => 'Proyectos, líneas y competencias de investigación.', 'area' => 'investigacion', 'route' => 'investigacion-formativa.index',
             'icon' => 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M7.5 15h9'],
-        'SES' => ['name' => 'Seguimiento al Estudiante', 'desc' => 'Tutoría, alertas y avance académico.', 'area' => 'estudiantes', 'route' => 'seguimiento-estudiante.index',
+        'SES' => ['schema' => 'seguimiento_estudiante', 'name' => 'Seguimiento al Estudiante', 'desc' => 'Tutoría, alertas y avance académico.', 'area' => 'estudiantes', 'route' => 'seguimiento-estudiante.index',
             'icon' => 'M4 20h16M5 16l4-4 3 3 6-6M14 9h4v4'],
-        'HOR' => ['name' => 'Gestión de Horarios', 'desc' => 'Oferta, disponibilidad y programación académica.', 'area' => 'academica', 'route' => 'gestion-horarios.index',
+        'HOR' => ['schema' => 'gestion_horarios', 'name' => 'Gestión de Horarios', 'desc' => 'Oferta, disponibilidad y programación académica.', 'area' => 'academica', 'route' => 'gestion-horarios.index',
             'icon' => 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 3v4M16 3v4M3 10h18M12 13v3l2 1.5'],
-        'COT' => ['name' => 'COTECU', 'desc' => 'Coordinación técnica curricular.', 'area' => 'academica', 'route' => 'cotecu.index',
+        'COT' => ['schema' => 'cotecu', 'name' => 'COTECU', 'desc' => 'Planes de estudio y seguimiento de la gestión curricular.', 'area' => 'academica', 'route' => 'cotecu.index',
             'icon' => 'M12 3l9 4.5-9 4.5-9-4.5zM3 12l9 4.5 9-4.5M3 16.5l9 4.5 9-4.5'],
-        'PRA' => ['name' => 'Gestión de Prácticas', 'desc' => 'Prácticas preprofesionales y convenios.', 'area' => 'estudiantes', 'route' => 'gestion-practicas.index',
+        'PRA' => ['schema' => 'gestion_practicas', 'name' => 'Gestión de Prácticas', 'desc' => 'Prácticas preprofesionales y convenios.', 'area' => 'estudiantes', 'route' => 'gestion-practicas.index',
             'icon' => 'M5 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18'],
-        'TES' => ['name' => 'Tesis y Proyecto de Tesis', 'desc' => 'Seguimiento de proyectos y tesis.', 'area' => 'investigacion', 'route' => 'tesis-proyecto-tesis.index',
+        'TES' => ['schema' => 'tesis', 'name' => 'Tesis y Proyecto de Tesis', 'desc' => 'Registro, revisión y seguimiento de proyectos hasta la sustentación.', 'area' => 'investigacion', 'route' => 'tesis-proyecto-tesis.index',
             'icon' => 'M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z'],
-        'MAT' => ['name' => 'Matricular no Regular', 'desc' => 'Matrícula no regular e historial académico.', 'area' => 'academica', 'route' => 'gestion-matriculas.index',
+        'MAT' => ['schema' => 'gestion_matriculas', 'name' => 'Matrícula no Regular', 'desc' => 'Matrícula no regular e historial académico.', 'area' => 'academica', 'route' => 'gestion-matriculas.index',
+            'role_routes' => Paneles::RUTAS,
             'icon' => 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6'],
-        'EGR' => ['name' => 'Seguimiento al Egresado', 'desc' => 'Trayectoria y empleabilidad del egresado.', 'area' => 'estudiantes', 'route' => 'seguimiento-egresado.index',
+        'EGR' => ['schema' => 'seguimiento_egresado', 'name' => 'Seguimiento al Egresado', 'desc' => 'Trayectoria y empleabilidad del egresado.', 'area' => 'estudiantes', 'route' => 'seguimiento-egresado.index',
             'icon' => 'M2 9l10-5 10 5-10 5-10-5zM6 11v5c3 2 9 2 12 0v-5M22 9v6'],
     ],
 

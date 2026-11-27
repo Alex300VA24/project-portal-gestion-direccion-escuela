@@ -10,13 +10,18 @@
 @endphp
 
 @section('content')
-    <header class="quality-page-heading">
-        <div><span class="quality-eyebrow">{{ $solicitud->estudiante?->codigo_universitario }} · {{ $solicitud->periodo?->codigo }}</span><h1>{{ trim(($p?->nombres ?? '').' '.($p?->apellido_paterno ?? '').' '.($p?->apellido_materno ?? '')) }}</h1><p>Detalle de la prematrícula y de sus constancias.</p></div>
-        <div class="pm-actions">
-            @include('modules.pre-matricula.partials.estado', ['valor' => $solicitud->id_cronograma_correccion ? 'CORRECCION' : $solicitud->estado])
-            @include('modules.pre-matricula.partials.estado', ['valor' => $solicitud->validacion?->estado])
-        </div>
-    </header>
+    <x-page-header :title="(trim(($p?->nombres ?? '').' '.($p?->apellido_paterno ?? '').' '.($p?->apellido_materno ?? '')))">
+        <x-slot:beforeTitle>
+            <span class="quality-eyebrow">{{ $solicitud->estudiante?->codigo_universitario }} · {{ $solicitud->periodo?->codigo }}</span>
+        </x-slot:beforeTitle>
+        <p>Detalle de la prematrícula y de sus constancias.</p>
+        <x-slot:actions>
+            <div class="pm-actions">
+                @include('modules.pre-matricula.partials.estado', ['valor' => $solicitud->id_cronograma_correccion ? 'CORRECCION' : $solicitud->estado])
+                @include('modules.pre-matricula.partials.estado', ['valor' => $solicitud->validacion?->estado])
+            </div>
+        </x-slot:actions>
+    </x-page-header>
 
     <div class="pm-grid">
         <section class="quality-panel" aria-labelledby="vigente-titulo">

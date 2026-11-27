@@ -47,7 +47,7 @@
 @endpush
 @section('content')
 <section class="sg-heading">
-  <h1>Encuesta empresarial</h1>
+  <x-page-header title-only title="Encuesta empresarial" />
   <p>Las empresas responden con un enlace, sin crear cuenta. Elige la campaña y entrega a cada empresa su enlace.</p>
 </section>
 

@@ -13,7 +13,7 @@
         $periodId = $activePeriod?->id_periodo;
     @endphp
     <div class="quality-page" x-data="{ query: '' }">
-        <header class="quality-page-heading"><div><h1>Documentos</h1><p>Sílabos, documentos institucionales y de calidad.</p></div></header>
+        <x-page-header title="Documentos" description="Sílabos, documentos institucionales y de calidad." />
 
         <nav class="quality-doctabs" aria-label="Tipo de documento">
             @foreach ($tabs as $key => [$label, $hint])

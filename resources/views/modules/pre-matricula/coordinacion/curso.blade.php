@@ -5,7 +5,7 @@
 
 @section('content')
     <header class="quality-page-heading">
-        <div><h1><span class="pm-code">{{ $curso->codigo }}</span> {{ $curso->nombre }}</h1><p>@if ($curso->en_uso) Ya se usa en historial o prematrícula: para cambiar sus datos académicos debes confirmar la corrección. El estado se puede cambiar siempre. @else Los cambios se aplican a la malla y revalidan las prematrículas que incluyen el curso. @endif</p></div>
+        <div><x-page-header title-only><span class="pm-code">{{ $curso->codigo }}</span> {{ $curso->nombre }}</x-page-header><p>@if ($curso->en_uso) Ya se usa en historial o prematrícula: para cambiar sus datos académicos debes confirmar la corrección. El estado se puede cambiar siempre. @else Los cambios se aplican a la malla y revalidan las prematrículas que incluyen el curso. @endif</p></div>
         <a class="pm-button is-secondary" href="{{ route('pre-matricula.coordinacion.plan') }}">Volver</a>
     </header>
 

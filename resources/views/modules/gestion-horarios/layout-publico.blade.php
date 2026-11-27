@@ -1,14 +1,5 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Gestión de Horarios Académicos</title>
-    @vite('resources/css/app.css')
-</head>
-<body class="portal-body quality-body">
-    <main id="contenido-horarios">
-        {{ $slot }}
-    </main>
-</body>
-</html>
+@php($navigation = require app_path('Modules/GestionHorarios/navigation.php'))
+
+<x-app.module code="HOR" :navigation="$navigation" class="horarios-module">
+    <div id="contenido-horarios">{{ $slot }}</div>
+</x-app.module>

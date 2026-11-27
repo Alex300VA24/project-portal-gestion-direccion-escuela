@@ -28,4 +28,17 @@ class ProfileUpdateRequest extends FormRequest
             ],
         ];
     }
+
+    public function messages(): array
+    {
+        return [
+            'name.required' => 'Ingresa tu nombre completo.',
+            'name.max' => 'El nombre puede tener hasta :max caracteres.',
+            'email.required' => 'Ingresa tu correo electrónico.',
+            'email.email' => 'Ingresa un correo electrónico válido.',
+            'email.lowercase' => 'Escribe el correo en minúsculas.',
+            'email.max' => 'El correo puede tener hasta :max caracteres.',
+            'email.unique' => 'El correo ya está asociado a otra cuenta.',
+        ];
+    }
 }

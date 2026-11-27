@@ -1,5 +1,5 @@
 <x-portal.module-gateway
-    :module="$module"
+    code="MAT"
     :schema="$schema"
     path="/gestion-matriculas"
     description="Gestión institucional de matrículas no regulares dentro del portal integrado de la escuela."
@@ -9,6 +9,6 @@
     :secondary-action="auth()->check() ? 'Volver al portal' : null"
 >
     @isset($creating)
-        <p class="quality-gateway-note">Formulario base de creación.</p>
+        <p>Formulario base de creación.</p>
     @endisset
 </x-portal.module-gateway>

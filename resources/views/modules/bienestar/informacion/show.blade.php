@@ -1,6 +1,7 @@
 @extends('modules.bienestar.layout')
 @section('title', Str::limit($articulo->titulo, 45))
-@section('migas')@include('modules.bienestar.partials.miga', ['url' => route('bienestar.informacion.index'), 'texto' => 'Normativa'])@endsection
+@section('breadcrumb-url', route('bienestar.informacion.index'))
+@section('breadcrumb-label', 'Normativa')
 @section('page-label', Str::limit($articulo->titulo, 45))
 @section('content')
 <div class="space-y-6 max-w-4xl">
@@ -22,9 +23,7 @@
                 </span>
             </div>
 
-            <h1 class="text-3xl font-bold text-[color:var(--unt-azul-tinta)] tracking-tight leading-tight" style="font-family: var(--portal-font-display);">
-                {{ $articulo->titulo }}
-            </h1>
+            <x-page-header title-only class="text-3xl font-bold text-[color:var(--unt-azul-tinta)] tracking-tight leading-tight" style="font-family: var(--portal-font-display);" :title="($articulo->titulo)" />
 
             <div class="mt-4 p-4 rounded-xl bg-[color:var(--unt-fondo-suave)] border border-[color:var(--unt-azul-tinta)] text-[color:var(--unt-texto)] text-sm font-medium">
                 {{ $articulo->resumen }}

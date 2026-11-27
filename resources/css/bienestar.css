@@ -125,7 +125,7 @@ html[data-modulo="bienestar"] {
 
 /* Módulo Calidad */
 :where(html[data-modulo="bienestar"]) .quality-body { --quality-ink: #222222; --quality-muted: #5F6670; --quality-navy: #0B1F44; --quality-green: #12377B; --quality-canvas: #F5F7FA; --quality-surface-alt: #F5F7FA; --quality-border: #E3E6EA; --quality-focus: #E6AD09; }
-html[data-modulo="bienestar"][data-theme="dark"] .quality-body { --quality-navy: #C7D9F8; --quality-green: #E6AD09; --quality-surface: #0B1F44; --quality-canvas: #081630; --quality-focus: #E6AD09; }:where(html[data-modulo="bienestar"]) .quality-sidebar { color: #eef2ff; background: #17224d; }:where(html[data-modulo="bienestar"]) .quality-brand small { color: #aeb9dc; }:where(html[data-modulo="bienestar"]) .quality-nav-link, :where(html[data-modulo="bienestar"]) .quality-module-switch { color: #bec7e2 !important; }
+html[data-modulo="bienestar"][data-theme="dark"] .quality-body { --quality-navy: #C7D9F8; --quality-green: #E6AD09; --quality-surface: #0B1F44; --quality-canvas: #081630; --quality-focus: #E6AD09; }
 :where(html[data-modulo="bienestar"]) .quality-overlay { background: rgba(11, 31, 68, .58); }:where(html[data-modulo="bienestar"]) .quality-period { color: #12377B; background: #EBF3FF; }
 :where(html[data-modulo="bienestar"]) .quality-summary { background: #0B1F44; }:where(html[data-modulo="bienestar"]) .quality-score { background: conic-gradient(#E6AD09 calc(var(--score) * 1%), rgba(255, 255, 255, .14) 0); }:where(html[data-modulo="bienestar"]) .quality-score::before { background: #0B1F44; }:where(html[data-modulo="bienestar"]) .quality-primary-action { color: #0B1F44 !important; }:where(html[data-modulo="bienestar"]) .quality-panel, :where(html[data-modulo="bienestar"]) .quality-indicator-panel, :where(html[data-modulo="bienestar"]) .quality-repository { box-shadow: 0 3px 14px rgba(11, 31, 68, .035); }:where(html[data-modulo="bienestar"]) .quality-code { color: #12377B; background: #EBF3FF; }:where(html[data-modulo="bienestar"]) .quality-status.is-success { color: #12377B; background: #EBF3FF; }:where(html[data-modulo="bienestar"]) .quality-status.is-neutral { color: #5F6670; }:where(html[data-modulo="bienestar"]) .quality-tabs button[aria-selected="true"] { background: #0B1F44; }:where(html[data-modulo="bienestar"]) .quality-tabs button[aria-selected="true"] span { color: #0B1F44; }
 
@@ -136,8 +136,6 @@ html[data-modulo="bienestar"][data-theme="dark"] .quality-body { --quality-navy:
 /* Accesibilidad de Calidad */
 html[data-modulo="bienestar"][data-contrast="alto"] .quality-body { --quality-green: #092C6C; }
 html[data-modulo="bienestar"][data-contrast="alto"][data-theme="dark"] .quality-body { --quality-green: #ffd24a; }
-:where(html[data-modulo="bienestar"]) .quality-modal-backdrop { background: rgba(11, 31, 68, .6); }
-:where(html[data-modulo="bienestar"]) .quality-dialog { box-shadow: 0 24px 64px rgba(11, 31, 68, .35); }
 
 /* Estados vacíos dentro de listas y rejillas */
 
@@ -170,7 +168,6 @@ html[data-modulo="bienestar"][data-theme="dark"] .card-unt, html[data-modulo="bi
 html[data-modulo="bienestar"][data-theme="dark"] .btn-unt-outline { color: var(--unt-azul-tinta) !important; border-color: var(--unt-azul-tinta) !important; }
 html[data-modulo="bienestar"][data-theme="dark"] .btn-unt-outline:hover { background-color: var(--unt-azul) !important; color: #fff !important; }
 html[data-modulo="bienestar"][data-theme="dark"] .btn-unt-primary { border-color: #3F66B3 !important; }
-html[data-modulo="bienestar"][data-theme="dark"] .quality-sidebar { background: #17224d !important; }
 html[data-modulo="bienestar"][data-theme="dark"] .bg-slate-50, html[data-modulo="bienestar"][data-theme="dark"] .hover\:bg-slate-50:hover { background-color: var(--unt-fondo-alt) !important; }
 html[data-modulo="bienestar"][data-theme="dark"] .bg-slate-100, html[data-modulo="bienestar"][data-theme="dark"] .bg-slate-200, html[data-modulo="bienestar"][data-theme="dark"] .hover\:bg-slate-100:hover { background-color: #1B3461 !important; }
 html[data-modulo="bienestar"][data-theme="dark"] .text-slate-900, html[data-modulo="bienestar"][data-theme="dark"] .text-slate-800, html[data-modulo="bienestar"][data-theme="dark"] .text-slate-700, html[data-modulo="bienestar"][data-theme="dark"] .hover\:text-slate-800:hover { color: var(--unt-texto) !important; }
@@ -261,11 +258,6 @@ html[data-modulo="bienestar"][data-theme="dark"] .quality-kpis button.is-success
 :where(html[data-modulo="bienestar"]) .tabla td { padding: 13px 18px; border-bottom: 1px solid var(--unt-borde); }
 :where(html[data-modulo="bienestar"]) .tabla tr:last-child td { border-bottom: 0; }
 :where(html[data-modulo="bienestar"]) .tabla td small { display: block; color: var(--unt-texto-suave); }
-:where(html[data-modulo="bienestar"]) .portada { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 34px 38px; overflow: hidden; color: #fff; background: linear-gradient(115deg, #0B1F44, #12377B 70%); border-bottom: 1px solid #E6AD09; border-radius: 16px; }
-:where(html[data-modulo="bienestar"]) .portada span { color: #E6AD09; font-size: .85rem; font-weight: 600; }
-:where(html[data-modulo="bienestar"]) .quality-body .portada h1 { margin-top: 4px; color: #fff !important; font: 700 30px/1.2 var(--portal-font-display); }
-:where(html[data-modulo="bienestar"]) .portada p { max-width: 58ch; margin-top: 8px; color: #E3E6EA; }
-:where(html[data-modulo="bienestar"]) .portada img { flex: none; }
 :where(html[data-modulo="bienestar"]) .kpis { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 :where(html[data-modulo="bienestar"]) .kpi { padding: 20px 22px; color: var(--unt-texto); background: var(--unt-superficie); border: 1px solid var(--unt-borde); border-radius: 12px; box-shadow: 0 2px 10px rgba(0, 0, 0, .06); transition: transform 160ms, box-shadow 160ms; }
 :where(html[data-modulo="bienestar"]) .kpi:hover, :where(html[data-modulo="bienestar"]) .acceso:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(18, 55, 123, .16); }
@@ -319,9 +311,9 @@ html[data-modulo="bienestar"][data-theme="dark"] .quality-kpis button.is-success
 :where(html[data-modulo="bienestar"]) .lista-avisos small, :where(html[data-modulo="bienestar"]) .campana-panel small { color: var(--unt-texto-suave); }
 :where(html[data-modulo="bienestar"]) .lista-avisos .sin-leer, :where(html[data-modulo="bienestar"]) .campana-panel .sin-leer { background: var(--unt-azul-suave); }
 :where(html[data-modulo="bienestar"]) .campana { position: relative; }
-:where(html[data-modulo="bienestar"]) .campana summary { position: relative; display: grid; width: 42px; height: 42px; place-items: center; color: #fff; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .16); border-radius: 10px; cursor: pointer; list-style: none; }
+:where(html[data-modulo="bienestar"]) .campana summary { position: relative; display: grid; width: 44px; height: 44px; place-items: center; color: var(--ink); background: var(--surface); border: 1px solid var(--field); border-radius: var(--radius-control); cursor: pointer; list-style: none; }
 :where(html[data-modulo="bienestar"]) .campana summary::-webkit-details-marker { display: none; }
-:where(html[data-modulo="bienestar"]) .campana summary:hover { color: #E6AD09; border-color: #E6AD09; }
+:where(html[data-modulo="bienestar"]) .campana summary:hover { border-color: var(--green); }
 :where(html[data-modulo="bienestar"]) .campana summary svg { width: 20px; }
 :where(html[data-modulo="bienestar"]) .campana summary span { position: absolute; top: -6px; right: -6px; min-width: 20px; padding: 1px 5px; color: #1B1811; background: #E6AD09; border-radius: 99px; font-size: .7rem; font-weight: 700; text-align: center; }
 :where(html[data-modulo="bienestar"]) .campana-panel { position: absolute; z-index: 60; top: 52px; right: 0; width: min(340px, calc(100vw - 32px)); overflow: hidden; color: var(--unt-texto); background: var(--unt-superficie); border: 1px solid var(--unt-borde); border-radius: 12px; box-shadow: 0 18px 50px rgba(6, 17, 41, .28); }
@@ -330,7 +322,7 @@ html[data-modulo="bienestar"][data-theme="dark"] .quality-kpis button.is-success
 html[data-modulo="bienestar"][data-theme="dark"] .kpi-rojo strong, html[data-modulo="bienestar"][data-theme="dark"] .pendiente-rojo b, html[data-modulo="bienestar"][data-theme="dark"] .texto-rojo { color: #FCA5A5 !important; }
 html[data-modulo="bienestar"][data-theme="dark"] :is(.aviso-error, .etiqueta-rojo) { color: #FCA5A5; background: #3B1518; border-color: #7F1D1D; }
 html[data-modulo="bienestar"][data-theme="dark"] .etapas .hecha span { background: #3F66B3; border-color: #3F66B3; }
-@media (max-width: 640px) { :where(html[data-modulo="bienestar"]) .portada { padding: 24px 20px; } :where(html[data-modulo="bienestar"]) .portada img { width: 72px; height: auto; } :where(html[data-modulo="bienestar"]) .modal-unt footer > * { flex: 1; } :where(html[data-modulo="bienestar"]) .campana-panel { position: fixed; top: 66px; right: 16px; } :where(html[data-modulo="bienestar"]) .fila .acciones { justify-content: flex-start; } }
+@media (max-width: 640px) { :where(html[data-modulo="bienestar"]) .modal-unt footer > * { flex: 1; } :where(html[data-modulo="bienestar"]) .campana-panel { position: fixed; top: 66px; right: 16px; } :where(html[data-modulo="bienestar"]) .fila .acciones { justify-content: flex-start; } }
 @media (prefers-reduced-motion: reduce) { :where(html[data-modulo="bienestar"]) .modal-unt[open] { animation: none; } :where(html[data-modulo="bienestar"]) .kpi, :where(html[data-modulo="bienestar"]) .acceso { transition: none; } }
 @media (max-width: 640px) { :where(html[data-modulo="bienestar"]) .kpis { grid-template-columns: 1fr 1fr; } :where(html[data-modulo="bienestar"]) .kpi { padding: 16px; } }
 

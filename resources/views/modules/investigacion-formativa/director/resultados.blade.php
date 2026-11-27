@@ -3,29 +3,26 @@
 @section('page-label', 'Resultados')
 
 @section('content')
-        <div class="if-page-heading">
-            <div>
-                <h1 class="if-heading">{{ $seccion->cursoPlan->curso->nombre }} · {{ $seccion->codigo }}</h1>
-                <p class="if-lead">
-                    Periodo {{ $seccion->periodo->codigo }} · Estado académico: {{ $seccion->estado }}
-                </p>
-                <p class="if-actions" style="margin-top: 14px;">
-                    <a class="if-link" href="{{ route('investigacion-formativa.director.index', request()->only(['escuela', 'periodo', 'curso', 'linea'])) }}">
-                        Volver al resumen e historial por periodo
-                    </a>
-                    <a
-                        class="if-button"
-                        href="{{ route('investigacion-formativa.director.resultados.pdf', $seccion) }}@if (request()->filled('linea'))?linea={{ (int) request('linea') }}@endif"
-                        download
-                    >
-                        Descargar PDF
-                    </a>
-                </p>
-                <p class="if-note" style="margin-top: 8px;">
-                    El PDF incluye los resultados visibles con los filtros activos. No incluye los comentarios confidenciales de la encuesta.
-                </p>
-            </div>
-        </div>
+        <x-page-header :title="($seccion->cursoPlan->curso->nombre).' · '.($seccion->codigo)">
+            <p class="if-lead">
+                Periodo {{ $seccion->periodo->codigo }} · Estado académico: {{ $seccion->estado }}
+            </p>
+            <p class="if-actions" style="margin-top: 14px;">
+                <a class="if-link" href="{{ route('investigacion-formativa.director.index', request()->only(['escuela', 'periodo', 'curso', 'linea'])) }}">
+                    Volver al resumen e historial por periodo
+                </a>
+                <a
+                    class="if-button"
+                    href="{{ route('investigacion-formativa.director.resultados.pdf', $seccion) }}@if (request()->filled('linea'))?linea={{ (int) request('linea') }}@endif"
+                    download
+                >
+                    Descargar PDF
+                </a>
+            </p>
+            <p class="if-note" style="margin-top: 8px;">
+                El PDF incluye los resultados visibles con los filtros activos. No incluye los comentarios confidenciales de la encuesta.
+            </p>
+        </x-page-header>
 
         <nav class="if-actions" aria-label="Secciones de resultados">
             <a class="if-link" href="#encuesta">Encuesta</a>

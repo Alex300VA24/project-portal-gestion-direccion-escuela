@@ -2,13 +2,12 @@
 
 @section('contenido')
     @include('modules.tesis-proyecto-tesis.partials.volver', ['url' => route('tesis-proyecto-tesis.jurado.sustentaciones'), 'a' => 'Sustentaciones'])
-    <div class="tz-head">
-        <div>
+    <x-page-header title="Resultado de la sustentación">
+        <x-slot:beforeTitle>
             <p class="tz-crumb"><a href="{{ route('tesis-proyecto-tesis.jurado.sustentaciones') }}">Sustentaciones</a> › {{ $proyecto->codigo }}</p>
-            <h1>Resultado de la sustentación</h1>
-            <p>{{ $proyecto->titulo }} · {{ collect($integrantes)->pluck('nombre')->map(fn ($n) => 'Br. '.$n)->implode(' y ') }}</p>
-        </div>
-    </div>
+        </x-slot:beforeTitle>
+        <p>{{ $proyecto->titulo }} · {{ collect($integrantes)->pluck('nombre')->map(fn ($n) => 'Br. '.$n)->implode(' y ') }}</p>
+    </x-page-header>
 
     <div class="tz-grid">
         <article class="tz-card"><span class="tz-eyebrow">Fecha</span><strong>{{ ucfirst($sustentacion->fecha_hora->translatedFormat('D d M Y')) }}</strong></article>

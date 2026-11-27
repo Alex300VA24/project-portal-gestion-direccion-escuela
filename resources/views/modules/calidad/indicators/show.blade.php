@@ -14,16 +14,15 @@
         $usesDenominator = $indicator->tipo_calculo !== 'conteo';
     @endphp
     <div class="quality-page">
-        <header class="quality-page-heading">
-            <div>
+        <x-page-header :title="$indicator->nombre">
+            <x-slot:beforeTitle>
                 <a class="quality-back" href="{{ route('calidad.indicators.framework', ['marco' => $slug, 'periodo' => $period?->id_periodo]) }}">← Indicadores · {{ Labels::marco($marco)['label'] }}</a>
-                <h1>{{ $indicator->nombre }}</h1>
-                <p><span class="quality-code">{{ $indicator->codigo }}</span>
-                    <span class="quality-chip is-{{ $isExtra ? 'proposed' : 'unt' }}">{{ $isExtra ? 'Propuesto, no oficial' : 'Origen: '.Labels::marco($marco)['short'] }}</span>
-                    @include('modules.calidad.partials.status', ['pair' => Labels::verification($indicator->estado_validacion)])</p>
-            </div>
-            @include('modules.calidad.partials.period-form')
-        </header>
+            </x-slot:beforeTitle>
+            <p><span class="quality-code">{{ $indicator->codigo }}</span>
+                <span class="quality-chip is-{{ $isExtra ? 'proposed' : 'unt' }}">{{ $isExtra ? 'Propuesto, no oficial' : 'Origen: '.Labels::marco($marco)['short'] }}</span>
+                @include('modules.calidad.partials.status', ['pair' => Labels::verification($indicator->estado_validacion)])</p>
+            <x-slot:actions>@include('modules.calidad.partials.period-form')</x-slot:actions>
+        </x-page-header>
 
         <div class="quality-detail-grid">
             <section class="quality-panel" aria-labelledby="sheet-title">

@@ -5,12 +5,9 @@
 
 @section('content')
     <div class="quality-page" x-data="{ abierto: null }">
-        <header class="quality-page-heading">
-            <div>
-                <h1>Documentos oficiales</h1>
-                <p>Documentos oficiales que respaldan los flujos de COTECU, con acceso a la fuente oficial en Google Docs o Google Sheets.</p>
-            </div>
-        </header>
+        <x-page-header title="Documentos oficiales">
+            <p>Documentos oficiales que respaldan los flujos de COTECU, con acceso a la fuente oficial en Google Docs o Google Sheets.</p>
+        </x-page-header>
 
         @if ($documentos->isEmpty())
             <section class="quality-empty">

@@ -7,14 +7,13 @@
 
 @section('content')
     <div class="quality-page">
-        <header class="quality-page-heading">
-            <div>
+        <x-page-header :title="$process['name']">
+            <x-slot:beforeTitle>
                 <a class="quality-back" href="{{ route('calidad.process-map.show', ['marco' => 'unt', 'periodo' => $period?->id_periodo]) }}">← Mapa de Calidad UNT</a>
-                <h1>{{ $process['name'] }}</h1>
-                <p><span class="quality-code">{{ $process['code'] }}</span> @include('modules.calidad.partials.status', ['pair' => Labels::nodeState($process['state'])]) @if ($process['verification'] !== 'verificado')@include('modules.calidad.partials.status', ['pair' => Labels::verification($process['verification'])])@endif</p>
-            </div>
-            @include('modules.calidad.partials.period-form')
-        </header>
+            </x-slot:beforeTitle>
+            <p><span class="quality-code">{{ $process['code'] }}</span> @include('modules.calidad.partials.status', ['pair' => Labels::nodeState($process['state'])]) @if ($process['verification'] !== 'verificado')@include('modules.calidad.partials.status', ['pair' => Labels::verification($process['verification'])])@endif</p>
+            <x-slot:actions>@include('modules.calidad.partials.period-form')</x-slot:actions>
+        </x-page-header>
 
         <div class="quality-detail-grid">
             <section class="quality-panel">

@@ -4,9 +4,9 @@
 @section('page-label', 'Registrar empresa')
 
 @section('content')
-    <header class="quality-page-heading">
-        <div><h1>Registrar empresa</h1><p>Se crea la empresa y la cuenta con la que su representante inicia sesión.</p></div>
-    </header>
+    <x-page-header title="Registrar empresa">
+        <p>Se crea la empresa y la cuenta con la que su representante inicia sesión.</p>
+    </x-page-header>
 
     <form method="POST" action="{{ route('gestion-practicas.empresas.store') }}" class="gp-stack">
         @csrf

@@ -4,9 +4,12 @@
 @section('page-label', 'Mis secciones')
 
 @section('content')
-    <header class="quality-page-heading">
-        <div><span class="quality-eyebrow">Docente</span><h1>Mis secciones</h1><p>Registra las notas de cada componente de evaluación y cierra el acta al terminar.</p></div>
-    </header>
+    <x-page-header title="Mis secciones">
+        <x-slot:beforeTitle>
+            <span class="quality-eyebrow">Docente</span>
+        </x-slot:beforeTitle>
+        <p>Registra las notas de cada componente de evaluación y cierra el acta al terminar.</p>
+    </x-page-header>
 
     <section class="quality-panel" aria-labelledby="secciones-titulo">
         <header class="quality-panel-heading"><div><h2 id="secciones-titulo">{{ $secciones->count() }} sección(es) a tu cargo</h2></div></header>

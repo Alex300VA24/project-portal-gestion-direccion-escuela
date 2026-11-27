@@ -5,19 +5,19 @@
 
 @section('content')
 <div class="space-y-8">
-    <header class="portada">
-        <div>
-            <span>{{ now('America/Lima')->locale('es')->isoFormat('dddd D [de] MMMM') }}</span>
-            @auth
-                <h1>Hola, {{ auth()->user()->name }}</h1>
-                <p>{{ $resumen['pendientes'] ? 'Esto es lo que necesita tu atención hoy.' : 'Estás al día: no tienes pendientes.' }}</p>
-            @else
-                <h1>Gestión de Bienestar Estudiantil</h1>
-                <p>Acompañamiento, trámites de apoyo y orientación para permanecer y avanzar en la Escuela de Informática.</p>
-            @endauth
-        </div>
-        <img src="{{ asset('img/logo-informatica.png') }}" alt="" width="112" height="112">
-    </header>
+    @auth
+        <x-page-header :title="'Hola, '.auth()->user()->name"
+            :description="$resumen['pendientes'] ? 'Esto es lo que necesita tu atención hoy.' : 'Estás al día: no tienes pendientes.'">
+            <x-slot:actions>
+                <time class="institution-page-date" datetime="{{ now('America/Lima')->toDateString() }}">
+                    {{ now('America/Lima')->locale('es')->isoFormat('dddd D [de] MMMM') }}
+                </time>
+            </x-slot:actions>
+        </x-page-header>
+    @else
+        <x-page-header title="Gestión de Bienestar Estudiantil"
+            description="Acompañamiento, trámites de apoyo y orientación para permanecer y avanzar en la Escuela de Informática." />
+    @endauth
 
     @if ($resumen['kpis'])
         <section class="kpis" aria-label="Indicadores">

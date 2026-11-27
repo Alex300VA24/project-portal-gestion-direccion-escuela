@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('gestion-matriculas')
     ->name('gestion-matriculas.')
     ->group(function () {
-        Route::get('/', [MatriculaController::class, 'index'])->name('index');
+        Route::get('/', [MatriculaController::class, 'webIndex'])->name('index');
 
         Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/entrada', [PanelController::class, 'entrada'])->name('entrada');

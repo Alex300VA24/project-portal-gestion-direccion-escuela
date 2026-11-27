@@ -36,7 +36,7 @@
 
 <section class="sg-heading" aria-labelledby="sg-promocion-title">
   <div class="sg-kicker"><a class="sg-link" href="{{ route('seguimiento-egresado.padron') }}">← Todas las promociones</a></div>
-  <h1 id="sg-promocion-title">Promoción {{ $promocion->anio_ingreso }}</h1>
+  <x-page-header title-only id="sg-promocion-title" :title="'Promoción '.($promocion->anio_ingreso)" />
   <p>Sigue los pasos en orden. Puedes salir y volver cuando quieras: la lista de promociones te deja en el paso que toca.</p>
 </section>
 

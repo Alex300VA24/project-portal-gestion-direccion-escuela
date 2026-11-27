@@ -4,7 +4,9 @@
 @section('page-label', 'Estudiantes')
 
 @section('content')
-    <header class="quality-page-heading"><div><h1>Situación de estudiantes</h1><p>Busca un estudiante para ver su historial, su prematrícula y los cursos que puede llevar.</p></div></header>
+    <x-page-header title="Situación de estudiantes">
+        <p>Busca un estudiante para ver su historial, su prematrícula y los cursos que puede llevar.</p>
+    </x-page-header>
     <form class="pm-filters" method="GET" action="{{ route('pre-matricula.coordinacion.estudiantes') }}" role="search">
         <label class="pm-field"><span>Código universitario o nombre</span><input type="search" name="buscar" value="{{ $buscar }}" minlength="2" autofocus></label>
         <button class="pm-button" type="submit">Buscar</button>

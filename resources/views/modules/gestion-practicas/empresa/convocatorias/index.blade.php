@@ -4,10 +4,12 @@
 @section('page-label', 'Mis convocatorias')
 
 @section('content')
-    <header class="quality-page-heading">
-        <div><h1>Mis convocatorias</h1><p>Cree una convocatoria y envíela a revisión del administrador para que se publique.</p></div>
-        <a class="institutional-primary" href="{{ route('gestion-practicas.empresa.convocatorias.create') }}">Nueva convocatoria</a>
-    </header>
+    <x-page-header title="Mis convocatorias">
+        <p>Cree una convocatoria y envíela a revisión del administrador para que se publique.</p>
+        <x-slot:actions>
+            <a class="institutional-primary" href="{{ route('gestion-practicas.empresa.convocatorias.create') }}">Nueva convocatoria</a>
+        </x-slot:actions>
+    </x-page-header>
 
     <section class="quality-panel" aria-labelledby="lista-titulo">
         <header class="quality-panel-heading">

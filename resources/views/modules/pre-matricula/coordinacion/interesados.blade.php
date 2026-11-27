@@ -4,10 +4,15 @@
 @section('page-label', $curso->codigo)
 
 @section('content')
-    <header class="quality-page-heading">
-        <div><span class="quality-eyebrow">{{ $curso->codigo }} · Ciclo {{ $curso->ciclo }} · {{ $periodo->codigo }}</span><h1>{{ $curso->nombre }}</h1><p>{{ $estudiantes->count() }} estudiantes lo incluyen en su constancia vigente.</p></div>
-        <a class="pm-button is-secondary" href="{{ route('pre-matricula.coordinacion.demanda', ['periodo' => $periodo->id_periodo]) }}">Volver a demanda</a>
-    </header>
+    <x-page-header :title="($curso->nombre)">
+        <x-slot:beforeTitle>
+            <span class="quality-eyebrow">{{ $curso->codigo }} · Ciclo {{ $curso->ciclo }} · {{ $periodo->codigo }}</span>
+        </x-slot:beforeTitle>
+        <p>{{ $estudiantes->count() }} estudiantes lo incluyen en su constancia vigente.</p>
+        <x-slot:actions>
+            <a class="pm-button is-secondary" href="{{ route('pre-matricula.coordinacion.demanda', ['periodo' => $periodo->id_periodo]) }}">Volver a demanda</a>
+        </x-slot:actions>
+    </x-page-header>
     <section class="quality-panel">
         <div class="pm-table-wrap">
             <table class="pm-table">
