@@ -76,13 +76,14 @@ final class AsesorController extends BaseController
     {
         $id = $this->identidad($request);
         $entrega = $rubrica->entregaObjetivo($proyecto);
-        $criterios = $rubrica->criterios($proyecto->etapa);
+        $criterios = $rubrica->criteriosDe($proyecto);
 
         return $this->vista($request, 'asesor.verificar', [
             ...$this->seguimiento->ficha($proyecto),
             'entrega' => $entrega,
             'criterios' => $criterios,
-            'rubrica' => $rubrica->vigente(),
+            'rubrica' => $rubrica->rubricaDe($proyecto),
+            'vigente' => $rubrica->vigente(),
             'registrada' => $entrega ? $rubrica->revisionDe($entrega, (int) $id->idDocente, 'Verificacion') : null,
             'anterior' => $rubrica->ultimaVerificacion($proyecto, (int) $id->idDocente),
             'abiertas' => $this->revisiones->observacionesAbiertasDe($proyecto, (int) $id->idDocente),

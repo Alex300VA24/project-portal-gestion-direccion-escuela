@@ -69,7 +69,7 @@ final class SecretariaController extends BaseController
             'intento' => $proyecto->sustentaciones()->count() + 1,
             'programable' => in_array($proyecto->estado, SustentacionService::PROGRAMABLES, true),
             'reporte' => $similitud->historial($proyecto)->firstWhere('resultado', 'Apto'),
-            'totalCriterios' => $rubrica->criterios($proyecto->etapa)->count(),
+            'totalCriterios' => $rubrica->criteriosDe($proyecto)->count(),
         ], 'secretaria', 'sustentaciones');
     }
 

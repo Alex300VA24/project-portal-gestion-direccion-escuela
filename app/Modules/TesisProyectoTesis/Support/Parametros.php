@@ -20,6 +20,9 @@ final class Parametros
     /** Resultados aprobatorios mínimos para aprobar la sustentación. */
     public const APROBATORIOS_MINIMOS = 2;
 
+    /** Máximo de criterios activos en una versión de la rúbrica (lo que admite el formulario de verificación). */
+    public const RUBRICA_CRITERIOS_MAXIMOS = 40;
+
     /** Miembros del jurado. */
     public const MIEMBROS_JURADO = 3;
 
