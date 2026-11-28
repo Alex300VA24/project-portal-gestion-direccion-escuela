@@ -4,6 +4,7 @@ namespace App\Modules\TesisProyectoTesis\Controllers;
 
 use App\Modules\TesisProyectoTesis\Models\CriterioRubrica;
 use App\Modules\TesisProyectoTesis\Models\Rubrica;
+use App\Modules\TesisProyectoTesis\Requests\AccionRubricaRequest;
 use App\Modules\TesisProyectoTesis\Requests\GuardarCriterioRequest;
 use App\Modules\TesisProyectoTesis\Requests\MoverCriterioRequest;
 use App\Modules\TesisProyectoTesis\Requests\PublicarRubricaRequest;
@@ -55,7 +56,7 @@ final class RubricaController extends BaseController
         ], 'director', 'rubrica');
     }
 
-    public function crearBorrador(Request $request): RedirectResponse
+    public function crearBorrador(AccionRubricaRequest $request): RedirectResponse
     {
         $b = $this->gestion->crearBorrador($this->identidad($request));
 
@@ -109,25 +110,23 @@ final class RubricaController extends BaseController
         return $this->alBorrador('Orden actualizado.', $criterio);
     }
 
-    public function quitar(Request $request, CriterioRubrica $criterio): RedirectResponse
+    public function quitar(AccionRubricaRequest $request, CriterioRubrica $criterio): RedirectResponse
     {
         $this->identidad($request);
-        Gate::authorize('editar', $criterio->rubrica);
         $this->gestion->quitar($criterio);
 
         return redirect()->route(self::RUTA.'.borrador')->with('status', 'Criterio quitado de la versión nueva. Puedes restaurarlo desde «Criterios quitados».');
     }
 
-    public function restaurar(Request $request, CriterioRubrica $criterio): RedirectResponse
+    public function restaurar(AccionRubricaRequest $request, CriterioRubrica $criterio): RedirectResponse
     {
         $this->identidad($request);
-        Gate::authorize('editar', $criterio->rubrica);
         $this->gestion->restaurar($criterio);
 
         return $this->alBorrador('Criterio restaurado al final de la lista.', $criterio);
     }
 
-    public function descartar(Request $request): RedirectResponse
+    public function descartar(AccionRubricaRequest $request): RedirectResponse
     {
         $this->identidad($request);
         $borrador = $this->borradorActual();
