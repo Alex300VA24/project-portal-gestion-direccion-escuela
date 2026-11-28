@@ -92,6 +92,7 @@ final class EscenariosTesisSeeder extends Seeder
 
         DB::transaction(function () {
             $this->limpiar();
+            $this->reiniciarRubrica();
             $this->e01();
             $this->e02();
             $this->e03();
@@ -154,6 +155,35 @@ final class EscenariosTesisSeeder extends Seeder
             ->whereNotExists(fn ($q) => $q->select(DB::raw(1))->from('tesis.solicitud as s')->whereColumn('s.id_archivo', 'a.id_archivo'))
             ->pluck('a.id_archivo')->map(fn ($v) => (int) $v)->all();
         $this->archivos->eliminar($huerfanos);
+    }
+
+    /**
+     * SOLO local/testing (lo garantiza run()). Deja la rúbrica como recién instalada: versión 1 vigente con los
+     * criterios de RubricaSeeder. Borra el borrador y las versiones que ninguna revisión usa; las que aún usa
+     * alguna revisión fuera de la demo quedan como historial. Las versiones publicadas no cambian sus criterios,
+     * así que la versión 1 sigue siendo la original.
+     */
+    public function reiniciarRubrica(): void
+    {
+        Rubrica::query()->where('estado', Rubrica::BORRADOR)->delete();
+
+        $v1 = Rubrica::query()->where('nombre', RubricaSeeder::NOMBRE)->where('version', 1)->first();
+        if ($v1 === null) {
+            $this->call(RubricaSeeder::class);
+            $v1 = Rubrica::query()->where('nombre', RubricaSeeder::NOMBRE)->where('version', 1)->first();
+        }
+        if ($v1 === null) {
+            return; // hay otras rúbricas y ninguna es la v1: no se inventa una
+        }
+
+        $usadas = Revision::query()->whereNotNull('id_rubrica')->distinct()->pluck('id_rubrica')->map(fn ($v) => (int) $v)->all();
+        $otras = Rubrica::query()->whereKeyNot($v1->id_rubrica);
+        (clone $otras)->whereNotIn('id_rubrica', $usadas)->delete(); // criterios en cascada
+        (clone $otras)->update(['estado' => Rubrica::HISTORICA]);
+        $v1->update(['estado' => Rubrica::VIGENTE, 'publicada_en' => $v1->publicada_en ?? Carbon::now()]);
+
+        DB::table('comun.notificacion')->where('id_modulo', app(CatalogoService::class)->idModulo())
+            ->where('tipo_evento', 'rubrica.publicada')->delete();
     }
 
     // ----- Escenarios -----
@@ -427,12 +457,12 @@ final class EscenariosTesisSeeder extends Seeder
     /** Verificación conforme con la rúbrica (todos los criterios de la etapa en «cumple»). */
     private function verificacion(Entrega $e, string $codigo, string $rol, string $etapa): Revision
     {
-        $rubrica = Rubrica::query()->where('estado', 'Vigente')->firstOrFail();
+        $rubrica = Rubrica::query()->where('estado', Rubrica::VIGENTE)->firstOrFail();
         $r = Revision::create(['id_entrega' => $e->id_entrega, 'id_docente' => $this->docente($codigo), 'id_rubrica' => $rubrica->id_rubrica,
             'tipo' => 'Verificacion', 'rol_revisor' => $rol, 'dictamen' => 'Conforme', 'cumple_todo' => true, 'conforme' => true,
             'revisado_en' => Carbon::parse($e->entregado_en)->addDays(2)]);
 
-        CriterioRubrica::query()->where('id_rubrica', $rubrica->id_rubrica)->whereIn('aplica_a', ['Ambas', $etapa])
+        CriterioRubrica::query()->where('id_rubrica', $rubrica->id_rubrica)->where('estado', CriterioRubrica::ACTIVO)->whereIn('aplica_a', ['Ambas', $etapa])
             ->pluck('id_criterio')->each(fn ($id) => DetalleEvaluacion::create(['id_revision' => $r->id_revision, 'id_criterio' => $id, 'cumple' => true, 'no_aplica' => false]));
 
         return $r;
