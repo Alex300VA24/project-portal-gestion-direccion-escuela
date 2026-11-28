@@ -63,7 +63,7 @@ class SeguimientoShellTest extends TestCase
         );
 
         $respuesta->assertOk()
-            ->assertSee('Inicio · Portal de Gestión de Escuela')
+            ->assertSee('Inicio · Portal de Gestión de Dirección de Escuela')
             ->assertSee('Iniciar sesión')
             ->assertDontSee('esquema de datos');
     }

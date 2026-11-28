@@ -20,7 +20,7 @@ final class PostulacionController extends Controller
     public function index(): View
     {
         $postulaciones = Postulacion::where('id_estudiante', Actor::actual()->requiereEstudiante())
-            ->orderByDesc('postulado_en')->get();
+            ->orderByDesc('postulado_en')->orderByDesc('id_postulacion')->paginate(20)->withQueryString();
 
         $convocatorias = Convocatoria::whereIn('id_convocatoria', $postulaciones->pluck('id_convocatoria'))
             ->get()->keyBy('id_convocatoria');

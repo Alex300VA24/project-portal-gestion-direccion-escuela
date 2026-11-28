@@ -8,6 +8,7 @@ use App\Modules\Calidad\Services\CalidadReadService;
 use App\Modules\Calidad\Services\CalidadService;
 use App\Modules\Calidad\Services\DashboardService;
 use App\Shared\Controllers\ModuleController;
+use App\Shared\Pagination\CollectionPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -47,14 +48,17 @@ final class CalidadController extends ModuleController
 
     public function documents(Request $request, CalidadReadService $service): View
     {
+        $data = $service->documents(
+            $request->string('tipo')->toString() ?: 'silabo',
+            $request->integer('periodo') ?: null,
+            $request->integer('ciclo') ?: null,
+        );
+
         return view('modules.calidad.documents', [
             'module' => self::MODULE,
             'schema' => self::SCHEMA,
-            ...$service->documents(
-                $request->string('tipo')->toString() ?: 'silabo',
-                $request->integer('periodo') ?: null,
-                $request->integer('ciclo') ?: null,
-            ),
+            ...$data,
+            'documents' => CollectionPage::make($data['documents']),
         ]);
     }
 

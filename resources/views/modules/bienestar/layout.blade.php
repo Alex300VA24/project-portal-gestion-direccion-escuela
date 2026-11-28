@@ -8,18 +8,18 @@
 @push('styles')
     <style>
         :root {
-            --unt-azul: #17224d;
-            --unt-azul-oscuro: #0f1838;
-            --u-noche: #17224d;
-            --unt-dorado: #7de5ba;
-            --unt-dorado-oscuro: #0d7a50;
-            --u-dorado-texto: #09613f;
-            --unt-negro: #0f1838;
-            --unt-fondo-suave: #f4f4ef;
+            --unt-azul: #142342;
+            --unt-azul-oscuro: #101b33;
+            --u-noche: #142342;
+            --unt-dorado: #e5b958;
+            --unt-dorado-oscuro: #a66d0a;
+            --u-dorado-texto: #865500;
+            --unt-negro: #101b33;
+            --unt-fondo-suave: #f7f3ec;
             --u-papel: #f4f5f1;
-            --unt-texto: #141a33;
-            --unt-texto-suave: #4a5170;
-            --unt-borde: #dfe3ea;
+            --unt-texto: #142342;
+            --unt-texto-suave: #46536a;
+            --unt-borde: #dadde3;
         }
 
         body.quality-body {

@@ -6,8 +6,11 @@
 
 @section('content')
     <div class="calidad-home">
-        <x-page-header title="Calidad y Acreditación"
+        <x-page-header title="Calidad y Acreditación" :class="config('portal.images.escuela') ? 'has-photo' : ''"
             description="Indicadores, evidencias y mejora continua de Ingeniería Informática UNT.">
+            @if (config('portal.images.escuela'))
+                <x-slot:beforeTitle><x-banner-escuela class="calidad-banner" /></x-slot:beforeTitle>
+            @endif
             <x-slot:actions>@include('modules.calidad.partials.period-form')</x-slot:actions>
         </x-page-header>
 

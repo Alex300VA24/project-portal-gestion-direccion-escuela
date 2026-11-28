@@ -23,6 +23,14 @@
 /storage/*.key
 /storage/pail
 /vendor
+/output/
+/portal_rediseño/
+/referencias-diseno/
+/referencias_diseno/
+/docs/*
+!/docs/architecture.md
+!/docs/DESING.md
+!/docs/PC-Convenciones-Git.md
 Homestead.json
 Homestead.yaml
 Thumbs.db

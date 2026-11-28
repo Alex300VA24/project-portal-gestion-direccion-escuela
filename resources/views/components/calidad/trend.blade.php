@@ -20,4 +20,12 @@
     </svg>
     <div class="q-trend-axis">@foreach ($points as $p)<span>{{ $p[0] }}</span>@endforeach</div>
     @if ($target !== null)<small><i class="q-dot is-target"></i>Meta {{ $target }}{{ $unit }}</small>@endif
+    <details class="q-chart-data">
+        <summary>Ver datos</summary>
+        <div><table>
+            <caption>{{ $caption ?: 'Datos de tendencia' }}</caption>
+            <thead><tr><th scope="col">Periodo</th><th scope="col">Resultado</th>@if ($target !== null)<th scope="col">Meta</th>@endif</tr></thead>
+            <tbody>@foreach ($points as $point)<tr><th scope="row">{{ $point[0] }}</th><td>{{ $point[1] }}{{ $unit }}</td>@if ($target !== null)<td>{{ $target }}{{ $unit }}</td>@endif</tr>@endforeach</tbody>
+        </table></div>
+    </details>
 </figure>

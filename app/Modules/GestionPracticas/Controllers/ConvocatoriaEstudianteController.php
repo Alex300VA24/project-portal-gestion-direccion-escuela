@@ -24,7 +24,7 @@ final class ConvocatoriaEstudianteController extends Controller
 
     public function index(): View
     {
-        $convocatorias = $this->convocatorias->vigentes()->orderBy('fecha_cierre')->get();
+        $convocatorias = $this->convocatorias->vigentes()->orderBy('fecha_cierre')->orderBy('id_convocatoria')->paginate(20)->withQueryString();
         $idEstudiante = Actor::actual()->estudianteId;
         $activa = Practica::activaDe($idEstudiante);
 

@@ -8,6 +8,7 @@ use App\Modules\SeguimientoEgresado\Models\Egresado;
 use App\Modules\SeguimientoEgresado\Models\PlanCurricular;
 use App\Modules\SeguimientoEgresado\Services\Accesos\SesionAcceso;
 use App\Modules\SeguimientoEgresado\Services\Invitaciones\ContactoInicialService;
+use App\Shared\Pagination\CollectionPage;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -17,15 +18,12 @@ use Illuminate\View\View;
  */
 final class PromocionController extends Controller
 {
-    /** Filas máximas que se listan en el seguimiento; el filtro o la búsqueda acotan el resto. */
-    private const LIMITE = 100;
-
     public function __construct(private readonly ContactoInicialService $contactoInicial) {}
 
     public function index(): View
     {
         return view('modules.seguimiento-egresado.paginas.promociones', [
-            'avances' => $this->contactoInicial->avancePorPromocion(),
+            'avances' => CollectionPage::make($this->contactoInicial->avancePorPromocion()),
             'planes' => PlanCurricular::orderBy('vigencia_desde')->get(['id', 'codigo_version', 'estado']),
             'puedeGestionar' => $this->puedeGestionar(),
         ]);
@@ -49,7 +47,7 @@ final class PromocionController extends Controller
 
         $alumnos = Egresado::where('id_cohorte', $promocion->id)->with('contactoVigente')
             ->buscar($filtros['q'] ?? null)
-            ->orderBy('apellido_paterno')->orderBy('apellido_materno')->orderBy('nombres')->get();
+            ->orderBy('apellido_paterno')->orderBy('apellido_materno')->orderBy('nombres')->orderBy('id')->get();
         $invitaciones = $this->contactoInicial->ultimasInvitaciones($alumnos->pluck('id')->all());
 
         $filas = $alumnos->map(fn (Egresado $alumno) => [
@@ -65,9 +63,7 @@ final class PromocionController extends Controller
         return view('modules.seguimiento-egresado.paginas.promocion', [
             'promocion' => $promocion,
             'avance' => $avance,
-            'filas' => $filas->take(self::LIMITE)->values(),
-            'totalFilas' => $filas->count(),
-            'limite' => self::LIMITE,
+            'filas' => CollectionPage::make($filas),
             'planes' => PlanCurricular::orderBy('vigencia_desde')->get(['id', 'codigo_version', 'estado']),
             'fechaLimiteSugerida' => now()->addDays(max(1, (int) config('seguimiento-egresado.correo.dias_contacto_inicial')))->toDateString(),
             'filtros' => ['q' => $filtros['q'] ?? '', 'estado' => $estado],

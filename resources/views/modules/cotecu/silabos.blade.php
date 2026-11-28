@@ -130,4 +130,5 @@
             </section>
         </div>
     </div>
+    <x-list-pagination :page="$silabos" label="Sílabos" />
 @endsection

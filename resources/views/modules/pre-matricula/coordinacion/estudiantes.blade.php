@@ -25,11 +25,12 @@
                                 <td><a class="pm-button is-secondary is-small" href="{{ route('pre-matricula.coordinacion.estudiantes.show', $e->codigo_universitario) }}">Ver situación</a></td>
                             </tr>
                         @empty
-                            <tr><td colspan="4" class="pm-muted">No se encontraron estudiantes. Se muestran hasta 25 resultados.</td></tr>
+                            <tr><td colspan="4" class="pm-muted">No se encontraron estudiantes en esta página.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
+            <x-list-pagination :page="$estudiantes" label="Estudiantes" />
         </section>
     @endif
 @endsection

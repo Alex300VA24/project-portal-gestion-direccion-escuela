@@ -15,6 +15,7 @@ use App\Modules\InvestigacionFormativa\Services\ConfiguracionService;
 use App\Modules\InvestigacionFormativa\Services\DatosAcademicosService;
 use App\Modules\InvestigacionFormativa\Support\ActorInvestigacion;
 use App\Shared\Models\Core\Seccion;
+use App\Shared\Pagination\CollectionPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -36,7 +37,9 @@ final class ConfiguracionController extends Controller
             ? []
             : $this->datos->seccionesDeDocente($actor->idDocente);
 
-        foreach ($secciones as $seccion) {
+        $pagina = CollectionPage::make(collect($secciones), 15, 'cursos');
+
+        foreach ($pagina as $seccion) {
             $estado = $this->configuracion->estado($seccion->id_seccion);
 
             $seccion->configurada = $estado->configurada;
@@ -45,7 +48,7 @@ final class ConfiguracionController extends Controller
         }
 
         return view('modules.investigacion-formativa.docente.cursos', [
-            'secciones' => $secciones,
+            'secciones' => $pagina,
         ]);
     }
 

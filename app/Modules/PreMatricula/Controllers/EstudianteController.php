@@ -20,7 +20,7 @@ final class EstudianteController extends Controller
 
         return view('modules.pre-matricula.coordinacion.estudiantes', [
             'buscar' => $buscar,
-            'estudiantes' => $buscar === '' ? collect() : $this->consulta->buscarEstudiantes($buscar),
+            'estudiantes' => $buscar === '' ? null : $this->consulta->buscarEstudiantes($buscar),
         ]);
     }
 

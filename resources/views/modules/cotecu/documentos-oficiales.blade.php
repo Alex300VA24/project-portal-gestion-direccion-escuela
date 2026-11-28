@@ -64,4 +64,5 @@
             @endforeach
         @endif
     </div>
+    <x-list-pagination :page="$documentos" label="Documentos oficiales" />
 @endsection

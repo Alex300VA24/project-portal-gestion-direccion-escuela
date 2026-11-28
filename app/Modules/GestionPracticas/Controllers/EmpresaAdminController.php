@@ -22,7 +22,7 @@ final class EmpresaAdminController extends Controller
             ->leftJoin('seguridad.usuario as u', 'u.id_usuario', '=', 'eu.id_usuario')
             ->whereExists(fn ($q) => $q->selectRaw('1')->from('gestion_practicas.empresa_usuario as x')->whereColumn('x.id_empresa', 'e.id_empresa'))
             ->orderBy('e.razon_social')
-            ->get(['e.id_empresa', 'e.ruc', 'e.razon_social', 'e.nombre_comercial', 'e.estado', 'u.correo_institucional as cuenta']);
+            ->orderBy('e.id_empresa')->paginate(20, ['e.id_empresa', 'e.ruc', 'e.razon_social', 'e.nombre_comercial', 'e.estado', 'u.correo_institucional as cuenta']);
 
         return view('modules.gestion-practicas.admin.empresas.index', ['empresas' => $empresas]);
     }

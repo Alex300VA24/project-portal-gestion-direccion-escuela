@@ -8,6 +8,7 @@ use App\Modules\PreMatricula\Requests\GuardarPeriodoRequest;
 use App\Modules\PreMatricula\Services\IdentidadAcademica;
 use App\Modules\PreMatricula\Services\PeriodosAcademicos;
 use App\Shared\Models\Core\PeriodoAcademico;
+use App\Shared\Pagination\CollectionPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -21,7 +22,7 @@ final class PeriodoController extends Controller
     public function index(CoordinacionRequest $request): View
     {
         return view('modules.pre-matricula.coordinacion.periodos', [
-            'periodos' => $this->periodos->listar(),
+            'periodos' => CollectionPage::make($this->periodos->listar()),
             'estados' => PeriodosAcademicos::ESTADOS,
         ]);
     }

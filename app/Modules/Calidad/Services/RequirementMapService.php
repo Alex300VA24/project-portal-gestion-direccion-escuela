@@ -59,6 +59,7 @@ final class RequirementMapService
         $links = $this->linkChips($marco['version_id']);
 
         $nodes = collect($rows)->map(function (object $row) use ($links): array {
+            $documents = $this->documentList($row->evidencia_sugerida);
             $node = [
                 'id' => (int) $row->id_requisito,
                 'parent_id' => $row->id_padre === null ? null : (int) $row->id_padre,
@@ -68,6 +69,9 @@ final class RequirementMapService
                 'name' => $row->nombre,
                 'text' => $row->texto,
                 'suggested_evidence' => $row->evidencia_sugerida,
+                'documents' => $documents,
+                'document_preview' => array_slice($documents, 0, 3),
+                'document_more' => max(0, count($documents) - 3),
                 'estimated_coverage' => $row->cobertura_estimada,
                 'verification' => $row->estado_verificacion,
                 'source' => $row->fuente,
@@ -85,6 +89,19 @@ final class RequirementMapService
         });
 
         return $this->applyFilters($nodes, $filters)->values();
+    }
+
+    /** @return list<string> */
+    private function documentList(?string $evidence): array
+    {
+        if ($evidence === null || trim($evidence) === '') {
+            return [];
+        }
+
+        return array_values(array_filter(array_map(
+            static fn (string $item): string => trim($item, " .\t\n\r\0\x0B"),
+            preg_split('/\s*;\s*/u', $evidence) ?: [],
+        )));
     }
 
     /**

@@ -10,7 +10,7 @@
         $isExtra = $marco === 'EXTRA';
         $slug = Labels::marco($marco)['slug'];
         $kpis = [
-            ['Indicadores', $total, 'neutral', 'indicator'],
+            ['Indicadores', $rows->count(), 'neutral', 'indicator'],
             ['Con resultado', $rows->whereNotNull('value')->count(), 'success', 'check'],
             ['Sin resultado', $rows->whereNull('value')->count(), 'warning', 'clock'],
             ['Fórmula verificada', $rows->where('validation', 'verificado')->count(), 'success', 'formula'],
@@ -19,7 +19,12 @@
     @endphp
     <div class="quality-page">
         <x-page-header title="Indicadores" :description="$isExtra ? 'Mediciones complementarias propuestas internamente.' : 'Resultado del periodo por indicador del compendio.'">
-            <x-slot:actions>@include('modules.calidad.partials.period-form')</x-slot:actions>
+            <x-slot:actions>
+                @include('modules.calidad.partials.period-form')
+                @unless ($isExtra)
+                    @include('modules.calidad.reports.link', ['reportFramework' => $slug])
+                @endunless
+            </x-slot:actions>
         </x-page-header>
 
         @include('modules.calidad.partials.frame-tabs', ['route' => 'calidad.indicators.framework', 'withExtras' => true])
@@ -39,14 +44,20 @@
         @include('modules.calidad.partials.catalog-status', ['info' => $frameworkInfo])
 
         <ul class="q-flow-icons" aria-label="Resumen de indicadores">
-            @foreach ($kpis as [$kpiLabel, $count, $tone, $kpiIcon])<li><span class="q-tile is-{{ $tone }}"><x-calidad.icon :name="$kpiIcon" /></span><div><b>{{ $count }}</b><span>{{ $kpiLabel }}</span></div></li>@endforeach
+            @foreach ($kpis as [$kpiLabel, $count, $tone, $kpiIcon])
+                <li><span class="q-tile is-{{ $tone }}"><x-calidad.icon :name="$kpiIcon" /></span><div><span>{{ $kpiLabel }}</span><b>{{ $count }}</b></div></li>
+            @endforeach
         </ul>
 
         @if ($rows->isNotEmpty())
             @php
                 $byState = $rows->groupBy('data_state')->map->count();
                 $stateTones = ['validado' => 'success', 'sin_validar' => 'warning', 'observado' => 'warning', 'no_calculable' => 'danger', 'pendiente_definicion' => 'neutral', 'sin_datos' => 'neutral'];
-                $stateSegs = collect($stateTones)->map(fn ($tone, $key) => [Labels::dataState($key)[0], (int) $byState->get($key, 0), $tone])->filter(fn ($s) => $s[1] > 0)->values()->all();
+                $stateSegs = collect($stateTones)
+                    ->map(fn ($tone, $key) => [Labels::dataState($key)[0], (int) $byState->get($key, 0), $tone])
+                    ->push(['Sin medición', $rows->whereNull('data_state')->count(), 'neutral'])
+                    ->filter(fn ($segment) => $segment[1] > 0)
+                    ->values()->all();
                 $reached = $rows->where('target_state', 'meta_alcanzada')->count();
                 $withTarget = $rows->whereNotNull('target')->count();
                 $byProcess = $rows->whereNotNull('process_code')->groupBy('process_code')->map->count()->sortDesc()->take(6);
@@ -55,7 +66,7 @@
                 <article class="q-chart-card">
                     <header><span class="q-tile"><x-calidad.icon name="check" /></span><h2>Estado del dato</h2>
                         <x-calidad.detail title="Estado del dato" eyebrow="Estadística" label="Detalle" compact><p>Un dato «sin validar» fue registrado pero aún no revisado por la persona responsable. Un resultado validado no equivale a cumplimiento del requisito.</p></x-calidad.detail></header>
-                    <x-calidad.donut :segments="$stateSegs" :center="$total" caption="Indicadores" />
+                    <x-calidad.donut :segments="$stateSegs" caption="Indicadores" />
                 </article>
                 <article class="q-chart-card">
                     <header><span class="q-tile is-neutral"><x-calidad.icon name="formula" /></span><h2>Definición</h2></header>
@@ -70,7 +81,7 @@
             </section>
         @endif
 
-        <section class="quality-indicator-panel">
+        <section class="quality-indicator-panel" id="listado-indicadores">
             <form method="GET" class="quality-filter-form" role="search" aria-label="Filtros de indicadores">
                 <input type="hidden" name="periodo" value="{{ $period?->id_periodo }}">
                 <label class="quality-search"><span class="sr-only">Buscar indicador</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input name="q" value="{{ $filters['q'] ?? '' }}" type="search" placeholder="Buscar por código, nombre o proceso…" autocomplete="off"></label>
@@ -83,15 +94,17 @@
                 <label class="quality-select"><span>Meta</span><select name="meta" onchange="this.form.submit()"><option value="">Todas</option><option value="con_meta" @selected(($filters['meta'] ?? '') === 'con_meta')>Con meta</option><option value="sin_meta" @selected(($filters['meta'] ?? '') === 'sin_meta')>Sin meta validada</option></select></label>
                 <label class="quality-select"><span>Estado del dato</span><select name="estado_dato" onchange="this.form.submit()"><option value="">Todos</option>@foreach (['sin_validar', 'validado', 'observado', 'sin_datos', 'no_calculable'] as $state)<option value="{{ $state }}" @selected(($filters['estado_dato'] ?? '') === $state)>{{ Labels::dataState($state)[0] }}</option>@endforeach</select></label>
                 <label class="quality-select"><span>Cohorte</span><select name="cohorte" onchange="this.form.submit()"><option value="">Todos</option><option value="si" @selected(($filters['cohorte'] ?? '') === 'si')>Se mide por cohorte</option></select></label>
-                <button class="quality-button" type="submit">Filtrar</button>
-                <a class="quality-reset" href="{{ route('calidad.indicators.framework', ['marco' => $slug, 'periodo' => $period?->id_periodo]) }}">Limpiar filtros</a>
+                <div class="quality-filter-actions">
+                    <button class="quality-button" type="submit">Filtrar</button>
+                    <a class="quality-reset" href="{{ route('calidad.indicators.framework', ['marco' => $slug, 'periodo' => $period?->id_periodo]) }}">Limpiar filtros</a>
+                </div>
             </form>
 
             @if ($rows->isEmpty())
                 <div class="quality-empty"><x-calidad.icon name="indicator" style="width:40px;height:40px" /><h2>No hay indicadores para mostrar</h2><p>{{ $total === 0 ? 'Ejecute php artisan module:migrate calidad para cargar el catálogo.' : 'Ningún indicador coincide con los filtros.' }}</p></div>
             @else
                 <div class="q-cards">
-                    @foreach ($rows as $row)
+                    @foreach ($indicatorPage as $row)
                         @php
                             $url = route('calidad.indicators.show', ['indicador' => $row['id'], 'periodo' => $period?->id_periodo]);
                             $dataTone = Labels::dataState($row['data_state'])[1];
@@ -125,6 +138,7 @@
                         </article>
                     @endforeach
                 </div>
+                <x-list-pagination :page="$indicatorPage" label="Indicadores" anchor="listado-indicadores" />
             @endif
         </section>
     </div>

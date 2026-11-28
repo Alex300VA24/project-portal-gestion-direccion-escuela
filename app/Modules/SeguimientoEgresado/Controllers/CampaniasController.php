@@ -15,6 +15,7 @@ use App\Modules\SeguimientoEgresado\Services\CatalogosDeCampania;
 use App\Modules\SeguimientoEgresado\Services\EstadoDeCampanias;
 use App\Modules\SeguimientoEgresado\Services\Invitaciones\EnvioDeEnlaces;
 use App\Modules\SeguimientoEgresado\Support\Esquema;
+use App\Shared\Pagination\CollectionPage;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,7 +39,7 @@ class CampaniasController extends Controller
             'periodo' => $request->query('periodo'),
         ];
 
-        $consulta = CampaniaSeguimiento::with(['cohortes', 'invitaciones.medicion'])->orderByDesc('fecha_inicio');
+        $consulta = CampaniaSeguimiento::with(['cohortes', 'invitaciones.medicion'])->orderByDesc('fecha_inicio')->orderByDesc('id');
         if (! empty($filtros['q'])) {
             $consulta->where(fn ($q) => $q->where('nombre', 'like', "%{$filtros['q']}%")->orWhere('descripcion', 'like', "%{$filtros['q']}%")->orWhere('periodo', 'like', "%{$filtros['q']}%"));
         }
@@ -61,7 +62,7 @@ class CampaniasController extends Controller
         $detalle = $verId > 0 ? CampaniaSeguimiento::find($verId) : null;
 
         return view('modules.seguimiento-egresado.paginas.campanias', [
-            'campanias' => $campanias,
+            'campanias' => CollectionPage::make($campanias),
             'resumenGlobal' => [
                 'campanias' => $campanias->count(),
                 'convocados' => $convocados,

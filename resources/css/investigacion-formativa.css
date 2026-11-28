@@ -28,7 +28,7 @@ html[data-theme="dark"] .if-body {
     --portal-navy: #c7d2fe;
     --portal-green: #5ee0b3;
     --portal-green-dark: #3fcf9c;
-    --portal-on-green: #17224d;
+    --portal-on-green: #142342;
     --portal-canvas: #101724;
     --portal-surface: #172033;
     --portal-surface-alt: #202a3b;
@@ -43,7 +43,7 @@ html[data-theme="dark"] .if-body {
 html[data-contrast="alto"] .if-body {
     --portal-ink: #000;
     --portal-muted: #1f2433;
-    --portal-navy: #17224d;
+    --portal-navy: #142342;
     --portal-green: #04573a;
     --portal-green-dark: #023d28;
     --portal-on-green: #fff;
@@ -91,7 +91,7 @@ html[data-contrast="alto"][data-theme="dark"] .if-body {
     height: 48px;
     place-items: center;
     color: #fff;
-    background: #17224d;
+    background: #142342;
     border-radius: 50%;
     font: 750 13px var(--portal-font-sans);
 }
@@ -154,7 +154,7 @@ html[data-contrast="alto"][data-theme="dark"] .if-body {
 .if-text-success { color: #0a5f3f; }
 .if-text-warning { color: #7b3906; }
 .if-text-danger { color: #8e1a11; }
-.if-text-neutral { color: #4a5170; }
+.if-text-neutral { color: #46536a; }
 .if-mono { font-family: var(--font-sans); }
 
 .if-page-heading {
@@ -206,7 +206,7 @@ html[data-contrast="alto"][data-theme="dark"] .if-body {
 .if-status.is-success { color: #0a5f3f; background: #e3f3ea; }
 .if-status.is-warning { color: #7b3906; background: #fcefdf; }
 .if-status.is-danger { color: #8e1a11; background: #fde9e7; }
-.if-status.is-neutral { color: #4a5170; background: #eceef3; }
+.if-status.is-neutral { color: #46536a; background: #eceef3; }
 
 .if-panel {
     background: var(--portal-surface);
@@ -442,7 +442,7 @@ html[data-theme="dark"] .if-text-danger { color: #ffc4bd; }
 html[data-theme="dark"] .if-text-neutral { color: #d5dcea; }
 
 html[data-contrast="alto"] .if-warning-note { color: #000; background: #fff; border: 2px solid #7b3906; }
-html[data-contrast="alto"] .if-info-note { color: #000; background: #fff; border: 2px solid #17224d; }
+html[data-contrast="alto"] .if-info-note { color: #000; background: #fff; border: 2px solid #142342; }
 html[data-contrast="alto"] .if-text-success { color: #04573a; }
 html[data-contrast="alto"] .if-text-warning { color: #7b3906; }
 html[data-contrast="alto"] .if-text-danger { color: #8e1a11; }

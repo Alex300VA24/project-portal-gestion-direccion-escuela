@@ -13,16 +13,19 @@ use App\Modules\GestionHorarios\Services\GestionOfertaSeccion;
 use App\Modules\GestionHorarios\Services\PlanificarSeccion;
 use App\Modules\GestionHorarios\Services\PlanificarSeccionesPorDemanda;
 use App\Modules\GestionHorarios\Services\PropuestaSecciones;
+use App\Shared\Pagination\CollectionPage;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 final class DistribucionSecciones extends Component
 {
     use SeleccionPlan { updatedPlan as private cambiarPlan; }
+    use WithPagination;
 
     public string $periodo = '';
 
@@ -266,6 +269,13 @@ final class DistribucionSecciones extends Component
         }
     }
 
+    public function updated(string $property): void
+    {
+        if (in_array($property, ['plan', 'periodo', 'ciclo', 'buscar'], true)) {
+            $this->resetPage('cursos');
+        }
+    }
+
     public function render(): View
     {
         try {
@@ -301,6 +311,8 @@ final class DistribucionSecciones extends Component
             report($e);
             $datos = ['periodos' => collect(), 'demanda' => null, 'cursos' => collect(), 'integridad' => null, 'asociacionDisponible' => false, 'escrituraDisponible' => false, 'errorConsulta' => true];
         }
+
+        $datos['cursoPage'] = CollectionPage::make($datos['cursos'], 12, 'cursos');
 
         return view('modules.gestion-horarios.secciones', $datos);
     }

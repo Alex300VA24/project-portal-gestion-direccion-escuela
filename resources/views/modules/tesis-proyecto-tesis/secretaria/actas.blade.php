@@ -28,6 +28,7 @@
                     @endforeach
                 </tbody>
             </table></div>
+            <x-list-pagination :page="$actas" label="Actas" />
         @endif
     </section>
 @endsection

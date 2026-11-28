@@ -24,7 +24,7 @@ final class SupervisorController extends Controller
     public function index(): View
     {
         $practicas = Practica::where('id_docente_supervisor', Actor::actual()->requiereDocente())
-            ->orderByRaw("case estado when 'en_curso' then 0 else 1 end")->orderByDesc('fecha_inicio')->get();
+            ->orderByRaw("case estado when 'en_curso' then 0 else 1 end")->orderByDesc('fecha_inicio')->orderByDesc('id_practica')->paginate(20)->withQueryString();
 
         return view('modules.gestion-practicas.supervisor.practicas.index', [
             'practicas' => $practicas,

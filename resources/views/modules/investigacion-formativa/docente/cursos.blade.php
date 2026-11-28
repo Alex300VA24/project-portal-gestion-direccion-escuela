@@ -18,7 +18,7 @@
             </div>
         @endif
 
-        @if ($secciones === [])
+        @if ($secciones->isEmpty())
             <div class="if-panel if-empty">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                 <h2>Sin cursos asignados</h2>
@@ -105,5 +105,6 @@
                     </tbody>
                 </table>
             </div>
+            {{ $secciones->links('modules.investigacion-formativa.partials.paginacion') }}
         @endif
 @endsection

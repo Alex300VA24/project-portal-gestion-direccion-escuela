@@ -14,7 +14,10 @@
     @endphp
     <div class="quality-page">
         <x-page-header title="Indicadores" :description="$isSineace ? 'Estándares SINEACE y su apoyo.' : 'Criterios ICACIT y sus mediciones.'">
-            <x-slot:actions>@include('modules.calidad.partials.period-form')</x-slot:actions>
+            <x-slot:actions>
+                @include('modules.calidad.partials.period-form')
+                @include('modules.calidad.reports.link', ['reportFramework' => $slug])
+            </x-slot:actions>
         </x-page-header>
 
         @include('modules.calidad.partials.frame-tabs', ['route' => 'calidad.indicators.framework', 'withExtras' => true])
@@ -31,8 +34,9 @@
                     </div>
                 @else
                     <div class="quality-table-wrap"><table class="quality-table"><thead><tr><th scope="col">Indicador</th><th scope="col">Validación</th><th scope="col">Frecuencia</th></tr></thead><tbody>
-                        @foreach ($official_indicators as $row)<tr><th scope="row"><span class="quality-code">{{ $row['code'] }}</span><a href="{{ route('calidad.indicators.show', ['indicador' => $row['id'], 'periodo' => $period?->id_periodo]) }}">{{ $row['name'] }}</a></th><td>@include('modules.calidad.partials.status', ['pair' => Labels::verification($row['validation'])])</td><td>{{ $row['frequency'] ?? 'Por definir' }}</td></tr>@endforeach
+                        @foreach ($officialPage as $row)<tr><th scope="row"><span class="quality-code">{{ $row['code'] }}</span><a href="{{ route('calidad.indicators.show', ['indicador' => $row['id'], 'periodo' => $period?->id_periodo]) }}">{{ $row['name'] }}</a></th><td>@include('modules.calidad.partials.status', ['pair' => Labels::verification($row['validation'])])</td><td>{{ $row['frequency'] ?? 'Por definir' }}</td></tr>@endforeach
                     </tbody></table></div>
+                    <x-list-pagination :page="$officialPage" label="Indicadores oficiales" anchor="official-title" />
                 @endif
             </section>
         @endif
@@ -63,7 +67,7 @@
                 <table class="quality-table">
                     <thead><tr><th scope="col">Requisito</th><th scope="col">Indicadores vinculados</th><th scope="col">Estado</th><th scope="col">Evaluación</th></tr></thead>
                     <tbody>
-                        @forelse ($nodes as $node)
+                        @forelse ($nodePage as $node)
                             <tr>
                                 <th scope="row"><span class="quality-code">{{ $node['code'] }}</span><a href="{{ route('calidad.requirements.show', ['requisito' => $node['id'], 'periodo' => $period?->id_periodo]) }}">{{ $node['name'] }}</a><small>{{ Labels::requirementType($node['type']) }}@if ($node['verification'] !== 'verificado') · {{ Labels::verification($node['verification'])[0] }}@endif</small></th>
                                 <td>
@@ -88,7 +92,7 @@
                 <table class="quality-table">
                     <thead><tr><th scope="col">Indicador</th><th scope="col">Origen</th><th scope="col">Requisitos vinculados</th><th scope="col">Definición</th></tr></thead>
                     <tbody>
-                        @forelse ($supporting as $row)
+                        @forelse ($supportingPage as $row)
                             <tr>
                                 <th scope="row"><span class="quality-code">{{ $row['code'] }}</span><a href="{{ route('calidad.indicators.show', ['indicador' => $row['id'], 'periodo' => $period?->id_periodo]) }}">{{ $row['name'] }}</a></th>
                                 <td>@if ($row['origin'] === 'EXTRA')<span class="quality-chip is-proposed">Propuesto para {{ $label }}</span>@else<span class="quality-chip is-unt">Origen: UNT</span>@endif</td>
@@ -101,6 +105,8 @@
                     </tbody>
                 </table>
             </div>
+            <x-list-pagination :page="$nodePage" label="Requisitos" />
+            <x-list-pagination :page="$supportingPage" label="Indicadores de apoyo" />
         </section>
 
         @if ($pendientes->isNotEmpty())

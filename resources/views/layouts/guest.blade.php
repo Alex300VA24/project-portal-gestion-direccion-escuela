@@ -22,7 +22,7 @@
         <aside class="auth-context" aria-label="Portal Gestión Dirección">
             <a class="auth-brand" href="{{ route('landing') }}" aria-label="Volver a la web institucional">
                 <img class="auth-brand-logo" src="{{ asset('img/logo-informatica.png') }}" alt="">
-                <span><strong>Portal Gestión</strong><small>Dirección de Escuela</small></span>
+                <span><strong>Portal de Gestión</strong><small>Dirección de Escuela</small></span>
             </a>
 
             <div class="auth-context-copy">

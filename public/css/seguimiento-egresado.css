@@ -1,15 +1,15 @@
 /* Shared module styles. Scope every selector to .sg or use the sg- prefix. */
 .sg {
-  --sg-navy: var(--ink, #17224d);
-  --sg-text: var(--ink, #141a33);
-  --sg-muted: var(--muted, #4a5170);
+  --sg-navy: var(--ink, #142342);
+  --sg-text: var(--ink, #142342);
+  --sg-muted: var(--muted, #46536a);
   --sg-accent: var(--green-dark, #09613f);
   --sg-gold: #d7b877;
-  --sg-nav-accent: #5ee0b3;
-  --sg-bg: var(--paper, #f4f4ef);
+  --sg-nav-accent: #e5b958;
+  --sg-bg: var(--paper, #f7f3ec);
   --sg-surface: var(--surface, #fff);
   --sg-soft: var(--control, #eef0f3);
-  --sg-border: var(--line, #dfe3ea);
+  --sg-border: var(--line, #dadde3);
   --sg-hover: var(--surface-alt, #f0f1ec);
   --sg-focus: var(--focus, #2563eb);
   --sg-danger: var(--danger, #a11d12);

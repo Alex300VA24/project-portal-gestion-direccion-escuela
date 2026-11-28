@@ -15,23 +15,56 @@
 
 @push('scripts')
     <script>
-        document.addEventListener('click', (event) => {
-            const open = event.target.closest('[data-detail-open]');
-            if (open) {
-                document.getElementById(open.dataset.detailOpen)?.showModal();
-                return;
-            }
+        (() => {
+            const openers = new WeakMap();
+            const closeDialog = (dialog) => {
+                if (!dialog?.open || dialog.classList.contains('is-closing')) return;
+                const restoreFocus = () => {
+                    dialog.classList.remove('is-closing');
+                    dialog.close();
+                    openers.get(dialog)?.focus({ preventScroll: true });
+                };
 
-            const close = event.target.closest('[data-detail-close]');
-            if (close) {
-                close.closest('dialog')?.close();
-                return;
-            }
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    restoreFocus();
+                    return;
+                }
 
-            if (event.target instanceof HTMLDialogElement && event.target.classList.contains('q-detail')) {
-                event.target.close();
-            }
-        });
+                dialog.classList.add('is-closing');
+                window.setTimeout(restoreFocus, 150);
+            };
+
+            document.addEventListener('click', (event) => {
+                const open = event.target.closest('[data-detail-open]');
+                if (open) {
+                    const dialog = document.getElementById(open.dataset.detailOpen);
+                    if (!dialog || dialog.open) return;
+                    document.querySelectorAll('dialog.q-detail[open]').forEach((current) => current.close());
+                    openers.set(dialog, open);
+                    dialog.showModal();
+                    requestAnimationFrame(() => dialog.querySelector('[data-detail-close]')?.focus({ preventScroll: true }));
+                    return;
+                }
+
+                const close = event.target.closest('[data-detail-close]');
+                if (close) {
+                    closeDialog(close.closest('dialog'));
+                    return;
+                }
+
+                if (event.target instanceof HTMLDialogElement && event.target.classList.contains('q-detail')) {
+                    const bounds = event.target.getBoundingClientRect();
+                    const outside = event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom;
+                    if (outside) closeDialog(event.target);
+                }
+            });
+
+            document.addEventListener('cancel', (event) => {
+                if (!event.target.matches('dialog.q-detail')) return;
+                event.preventDefault();
+                closeDialog(event.target);
+            }, true);
+        })();
     </script>
 @endpush
 

@@ -39,7 +39,7 @@
                     <table class="quality-table">
                         <thead><tr><th scope="col">Requisito</th><th scope="col" title="Vínculos"><x-calidad.icon name="link" /><span class="sr-only">Vínculos</span></th><th scope="col" title="Con medición"><x-calidad.icon name="indicator" /><span class="sr-only">Con medición</span></th><th scope="col" title="Evidencias aprobadas"><x-calidad.icon name="evidence" /><span class="sr-only">Evidencias aprobadas</span></th><th scope="col">Estado</th><th scope="col">Evaluación</th></tr></thead>
                         <tbody>
-                            @forelse ($nodes as $node)
+                            @forelse ($sectionPages[$key] as $node)
                                 <tr>
                                     <th scope="row"><span class="quality-code">{{ $node['code'] }}</span><a href="{{ route('calidad.requirements.show', ['requisito' => $node['id'], 'periodo' => $period?->id_periodo]) }}">{{ $node['name'] }}</a><small>{{ Labels::requirementType($node['type']) }}</small></th>
                                     <td>{{ $node['links'] }}</td><td>{{ $node['measured'] }}</td><td>{{ $node['evidences'] }}</td>
@@ -52,6 +52,7 @@
                         </tbody>
                     </table>
                 </div>
+                <x-list-pagination :page="$sectionPages[$key]" label="{{ Labels::marco($key)['label'] }}" anchor="sec-{{ $key }}" />
             </section>
         @endforeach
     </div>

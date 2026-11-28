@@ -1,11 +1,11 @@
 /* Tema común, tomado del módulo Bienestar: títulos, botones, tarjetas, cifras y gráficos de todo el sistema. */
 :root {
-    --unt-azul-tinta: #12377B;
-    --unt-boton: #17224d;
-    --unt-boton-hover: #0f1838;
-    --unt-g-azul: #12377B;
-    --unt-g-dorado: #E6AD09;
-    --unt-g-dorado-oscuro: #BD8E07;
+    --unt-azul-tinta: #142342;
+    --unt-boton: #142342;
+    --unt-boton-hover: #29466d;
+    --unt-g-azul: #29466d;
+    --unt-g-dorado: #c99735;
+    --unt-g-dorado-oscuro: #a66d0a;
     --unt-g-celeste: #8FA8D6;
     --unt-g-rojo: #B91C1C;
     --unt-g-gris: #5F6670;
@@ -13,12 +13,12 @@
     --unt-sombra-alta: 0 10px 26px rgba(18, 55, 123, .16);
 }
 html[data-theme="dark"] {
-    --unt-azul-tinta: #A9C4F5;
-    --unt-boton: #3F66B3;
-    --unt-boton-hover: #34569B;
+    --unt-azul-tinta: #d5def2;
+    --unt-boton: #35578f;
+    --unt-boton-hover: #29466d;
     --unt-g-azul: #7EA6F0;
-    --unt-g-dorado: #F2C84B;
-    --unt-g-dorado-oscuro: #D9A514;
+    --unt-g-dorado: #e5b958;
+    --unt-g-dorado-oscuro: #c99735;
     --unt-g-celeste: #C7D9F8;
     --unt-g-rojo: #F87171;
     --unt-g-gris: #AAB5C8;

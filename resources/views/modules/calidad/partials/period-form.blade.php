@@ -1,7 +1,7 @@
 {{-- Selector de periodo: conserva los demás filtros de la URL y persiste la elección en la sesión. --}}
 @if (($periods ?? collect())->isNotEmpty())
     <form method="GET" class="quality-period-form">
-        @foreach (request()->except('periodo') as $name => $value)
+        @foreach (request()->except(['periodo', 'page', 'requisitos', 'indicadores', 'oficiales', 'icacit', 'sineace']) as $name => $value)
             @if (is_scalar($value) && $value !== '')<input type="hidden" name="{{ $name }}" value="{{ $value }}">@endif
         @endforeach
         <label for="quality-period">Periodo</label>

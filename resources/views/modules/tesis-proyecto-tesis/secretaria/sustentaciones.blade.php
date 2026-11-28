@@ -22,6 +22,7 @@
                     </li>
                 @endforeach
             </ul>
+            <x-list-pagination :page="$pendientes" label="Sustentaciones pendientes" />
         @endif
     </section>
 

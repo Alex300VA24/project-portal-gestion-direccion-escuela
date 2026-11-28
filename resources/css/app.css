@@ -6,6 +6,7 @@
 @import './institutional.css';
 @import './calidad.css';
 @import './unt-theme.css';
+@import './identidad.css';
 
 @tailwind base;
 @tailwind components;

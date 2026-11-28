@@ -17,6 +17,7 @@ use App\Modules\TesisProyectoTesis\Services\SeguimientoService;
 use App\Modules\TesisProyectoTesis\Services\SimilitudService;
 use App\Modules\TesisProyectoTesis\Support\Estados;
 use App\Modules\TesisProyectoTesis\Support\Parametros;
+use App\Shared\Pagination\CollectionPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -34,7 +35,7 @@ final class AsesorController extends BaseController
         $filtro = $request->validated();
         $datos = $asesor->bandeja((int) $id->idDocente, $filtro['etapa'] ?? null);
 
-        return $this->vista($request, 'asesor.proyectos', [...$datos, 'etapa' => $filtro['etapa'] ?? null], 'asesor', 'proyectos', ['proyectos' => $datos['cifras']['porRevisar']]);
+        return $this->vista($request, 'asesor.proyectos', [...$datos, 'filas' => CollectionPage::make($datos['filas']), 'etapa' => $filtro['etapa'] ?? null], 'asesor', 'proyectos', ['proyectos' => $datos['cifras']['porRevisar']]);
     }
 
     public function proyecto(Request $request, Proyecto $proyecto, AvanceService $avances): View

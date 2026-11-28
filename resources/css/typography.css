@@ -1,7 +1,7 @@
 :root {
     --portal-font-sans: var(--font-sans);
     --portal-font-display: var(--font-serif);
-    --portal-title-weight: 800;
+    --portal-title-weight: 700;
 }
 
 html { font-size: 14.5px; }
@@ -34,7 +34,6 @@ h2 {
 h1 {
     font-size: 2.069rem !important;
     font-weight: var(--portal-title-weight) !important;
-    -webkit-text-stroke: .2px currentColor;
 }
 h2 { font-size: 19px !important; }
 

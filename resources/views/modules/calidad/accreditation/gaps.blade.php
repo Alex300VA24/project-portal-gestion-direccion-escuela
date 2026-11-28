@@ -62,7 +62,7 @@
                 <table class="quality-table">
                     <thead><tr><th scope="col">Marco</th><th scope="col">Requisito</th><th scope="col">Brecha</th><th scope="col">Cobertura</th></tr></thead>
                     <tbody>
-                        @forelse ($requirementGaps as $node)
+                        @forelse ($requirementPage as $node)
                             <tr>
                                 <td>{{ Labels::marco($node['marco'])['label'] }}</td>
                                 <th scope="row"><span class="quality-code">{{ $node['code'] }}</span><a href="{{ route('calidad.requirements.show', ['requisito' => $node['id'], 'periodo' => $period?->id_periodo]) }}">{{ $node['name'] }}</a></th>
@@ -75,17 +75,19 @@
                     </tbody>
                 </table>
             </div>
+            <x-list-pagination :page="$requirementPage" label="Requisitos con brecha" anchor="req-title" />
         </section>
 
         <section class="quality-panel" aria-labelledby="ind-title">
             <header class="quality-panel-heading"><div class="q-group-title"><span class="q-tile is-warning"><x-calidad.icon name="clock" /></span><h2 id="ind-title">Indicadores sin resultado</h2><x-calidad.detail title="Sin resultado" eyebrow="Indicadores UNT" label="Ayuda" compact><p>No se muestran como cero: sin dato significa sin dato.</p></x-calidad.detail></div></header>
             <div class="quality-compact-list quality-compact-columns">
-                @forelse ($indicatorGaps['unmeasured'] as $row)
+                @forelse ($unmeasuredPage as $row)
                     <article><div><strong><span class="quality-code">{{ $row['code'] }}</span> <a href="{{ route('calidad.indicators.show', ['indicador' => $row['id'], 'periodo' => $period?->id_periodo]) }}">{{ $row['name'] }}</a></strong><small>{{ $row['frequency'] }}</small></div></article>
                 @empty
                     <p class="quality-list-empty">Todos los indicadores UNT tienen resultado en este periodo.</p>
                 @endforelse
             </div>
+            <x-list-pagination :page="$unmeasuredPage" label="Indicadores sin resultado" anchor="ind-title" />
         </section>
     </div>
 @endsection

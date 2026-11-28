@@ -66,7 +66,7 @@
                 <table class="quality-table">
                     <thead><tr><th scope="col">Evidencia</th><th scope="col"><x-calidad.icon name="calendar" /><span class="sr-only">Vigencia</span></th><th scope="col">Validación</th><th scope="col" title="Requisitos"><x-calidad.icon name="link" /><span class="sr-only">Requisitos</span></th><th scope="col"><span class="sr-only">Detalle</span></th></tr></thead>
                     <tbody>
-                        @forelse ($evidences as $row)
+                        @forelse ($evidencePage as $row)
                             @php $expired = $row->vigente_hasta && \Illuminate\Support\Carbon::parse($row->vigente_hasta)->isPast(); @endphp
                             <tr>
                                 <th scope="row">
@@ -104,6 +104,7 @@
                     </tbody>
                 </table>
             </div>
+            <x-list-pagination :page="$evidencePage" label="Evidencias" anchor="list-title" />
         </section>
     </div>
 @endsection

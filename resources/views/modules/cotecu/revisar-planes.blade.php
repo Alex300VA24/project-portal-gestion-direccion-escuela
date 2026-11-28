@@ -63,4 +63,5 @@
             </section>
         @endif
     </div>
+    <x-list-pagination :page="$cola" label="Revisiones de planes" />
 @endsection

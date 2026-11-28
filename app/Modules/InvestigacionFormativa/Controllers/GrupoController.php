@@ -21,6 +21,7 @@ use App\Modules\InvestigacionFormativa\Services\EvaluacionService;
 use App\Modules\InvestigacionFormativa\Services\GrupoService;
 use App\Modules\InvestigacionFormativa\Support\ActorInvestigacion;
 use App\Shared\Models\Core\Seccion;
+use App\Shared\Pagination\CollectionPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -45,7 +46,9 @@ final class GrupoController extends Controller
         $actor = $this->actorDe($request);
         $secciones = $this->datos->seccionesDeEstudiante($actor->idPersona);
 
-        foreach ($secciones as $seccion) {
+        $pagina = CollectionPage::make(collect($secciones), 15, 'cursos');
+
+        foreach ($pagina as $seccion) {
             $estado = $this->configuracion->estado($seccion->id_seccion);
 
             $seccion->habilitada = $estado->habilitada;
@@ -54,8 +57,8 @@ final class GrupoController extends Controller
         }
 
         return view('modules.investigacion-formativa.alumno.cursos', [
-            'secciones' => $secciones,
-            'retiradas' => $this->datos->seccionesRetiradasDeEstudiante($actor->idPersona),
+            'secciones' => $pagina,
+            'retiradas' => CollectionPage::make(collect($this->datos->seccionesRetiradasDeEstudiante($actor->idPersona)), 12, 'historial'),
         ]);
     }
 

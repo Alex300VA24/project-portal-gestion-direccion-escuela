@@ -47,7 +47,7 @@
         <section class="quality-repository">
             <header>
                 <label class="quality-search"><span class="sr-only">Buscar documento</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input x-model.debounce.200ms="query" type="search" placeholder="Buscar por título o código…" autocomplete="off"></label>
-                <span aria-live="polite">{{ $documents->count() }} {{ $documents->count() === 1 ? 'documento' : 'documentos' }}</span>
+                <span aria-live="polite">{{ $documents->total() }} {{ $documents->total() === 1 ? 'documento' : 'documentos' }}</span>
             </header>
             <ul class="quality-document-list">
                 @forelse ($documents as $item)
@@ -68,6 +68,7 @@
                     <li class="quality-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l4 4v16H6z"/><path d="M14 2v5h5"/></svg><h2>Sin documentos</h2></li>
                 @endforelse
             </ul>
+            <x-list-pagination :page="$documents" label="Documentos" />
         </section>
     </div>
 @endsection

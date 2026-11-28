@@ -33,6 +33,8 @@
 
         @include('modules.calidad.partials.catalog-status', ['info' => $frameworkInfo])
 
+        @include('modules.calidad.partials.accreditation-roadmap')
+
         <form method="GET" class="quality-map-tools" role="search" aria-label="Filtros del mapa">
             <input type="hidden" name="periodo" value="{{ $period?->id_periodo }}">
             <label class="quality-search"><span class="sr-only">Buscar proceso</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input name="q" value="{{ $filters['q'] }}" type="search" placeholder="Buscar por código, nombre o responsable…" autocomplete="off"></label>
@@ -63,6 +65,19 @@
                                     @include('modules.calidad.partials.stat', ['icon' => 'document', 'value' => $process['procedures'] + $process['formats'], 'label' => 'Documentos'])
                                     @include('modules.calidad.partials.stat', ['icon' => 'link', 'value' => $process['links'], 'label' => 'Requisitos'])
                                 </div>
+                                <div class="quality-node-documents">
+                                    <strong>Documentos del proceso</strong>
+                                    @if ($process['document_preview']->isNotEmpty())
+                                        <ul>
+                                            @foreach ($process['document_preview'] as $document)
+                                                <li><x-calidad.icon name="document" /><span><span class="quality-code">{{ $document['code'] }}</span> {{ $document['name'] }}</span></li>
+                                            @endforeach
+                                        </ul>
+                                        @if ($process['document_more'] > 0)<small>+{{ $process['document_more'] }} documentos al abrir el proceso</small>@endif
+                                    @else
+                                        <p>Sin documentos asociados. Registrar o validar la fuente.</p>
+                                    @endif
+                                </div>
                                 <div class="q-card-foot">
                                     <a href="{{ $url }}">Abrir<x-calidad.icon name="chevron" /></a>
                                     <x-calidad.detail :title="$process['name']" :eyebrow="$process['code']" label="Ver ficha" compact>
@@ -84,5 +99,7 @@
                 <div class="quality-empty quality-panel"><h2>No hay procesos para mostrar</h2><p>@if ($filters['q'] || $filters['estado'] || $filters['responsable'])Ningún proceso coincide con los filtros.@else Ejecute <code>php artisan module:migrate calidad</code> para cargar los procesos del compendio.@endif</p></div>
             @endforelse
         </div>
+
+        @include('modules.calidad.partials.source-register')
     </div>
 @endsection

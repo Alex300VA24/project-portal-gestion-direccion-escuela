@@ -43,4 +43,5 @@
             ])
         @endforelse
     </section>
+    <x-list-pagination :page="$convocatorias" label="Convocatorias" />
 @endsection

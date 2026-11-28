@@ -7,6 +7,7 @@ use App\Modules\Cotecu\Models\RevisionPlan;
 use App\Modules\Cotecu\Services\CotecuService;
 use App\Shared\Controllers\ModuleController;
 use App\Shared\Models\Core\PlanEstudios;
+use App\Shared\Pagination\CollectionPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -74,7 +75,7 @@ final class CotecuController extends ModuleController
             'periodoSeleccionado' => $seleccion,
             'ciclos' => $ciclos,
             'cicloSeleccionado' => $ciclo,
-            'silabos' => $this->service->silabosValidados($seleccion, $ciclo),
+            'silabos' => CollectionPage::make($this->service->silabosValidados($seleccion, $ciclo)),
             'porRevisar' => $porRevisar,
         ]);
     }
@@ -169,7 +170,7 @@ final class CotecuController extends ModuleController
             'module' => static::MODULE,
             'schema' => static::SCHEMA,
             'periodoActual' => $this->service->periodoActual(),
-            'cola' => $this->service->colaRevisionSilabos(),
+            'cola' => CollectionPage::make($this->service->colaRevisionSilabos()),
         ]);
     }
 
@@ -273,7 +274,7 @@ final class CotecuController extends ModuleController
         return view('modules.cotecu.planes', [
             'module' => static::MODULE,
             'schema' => static::SCHEMA,
-            'planes' => $this->service->planes(),
+            'planes' => CollectionPage::make($this->service->planes()),
             'porRevisar' => $this->planesPorRevisar(),
         ]);
     }
@@ -307,7 +308,7 @@ final class CotecuController extends ModuleController
         return view('modules.cotecu.documentos-oficiales', [
             'module' => static::MODULE,
             'schema' => static::SCHEMA,
-            'documentos' => $this->service->documentosOficiales(),
+            'documentos' => CollectionPage::make($this->service->documentosOficiales()),
         ]);
     }
 
@@ -378,7 +379,7 @@ final class CotecuController extends ModuleController
         return view('modules.cotecu.revisar-planes', [
             'module' => static::MODULE,
             'schema' => static::SCHEMA,
-            'cola' => $cola,
+            'cola' => CollectionPage::make($cola),
             'anioPlan' => $cola->first()?->plan_anio,
         ]);
     }

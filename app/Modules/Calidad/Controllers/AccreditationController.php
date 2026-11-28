@@ -17,6 +17,7 @@ use App\Modules\Calidad\Services\IndicatorCatalogService;
 use App\Modules\Calidad\Services\RequirementEvaluationService;
 use App\Modules\Calidad\Services\RequirementMapService;
 use App\Modules\Calidad\Services\TraceabilityService;
+use App\Shared\Pagination\CollectionPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -41,6 +42,7 @@ final class AccreditationController extends Controller
         return view('modules.calidad.accreditation.requirements', [
             ...$context,
             'sections' => $sections,
+            'sectionPages' => $sections->map(fn ($nodes, string $key) => CollectionPage::make($nodes, 12, strtolower($key))),
             'filters' => $filters,
             'marco' => null,
             'databaseReady' => $frameworks->ready(),
@@ -110,10 +112,12 @@ final class AccreditationController extends Controller
             'q' => $request->string('q')->toString() ?: null,
             'estado' => $request->string('estado')->toString() ?: null,
         ];
+        $evidences = $evidence->list($request->user(), $filters);
 
         return view('modules.calidad.accreditation.evidences', [
             ...$context,
-            'evidences' => $evidence->list($request->user(), $filters),
+            'evidences' => $evidences,
+            'evidencePage' => CollectionPage::make($evidences),
             'filters' => $filters,
             'marco' => null,
             'databaseReady' => $frameworks->ready(),
@@ -161,12 +165,16 @@ final class AccreditationController extends Controller
             fn (string $key) => $requirements->nodes($key, $context['periodId'])->map(fn (array $node): array => [...$node, 'marco' => $key]),
         );
         $unt = $catalog->indicatorRows('UNT', $context['periodId']);
+        $requirementGaps = $nodes->filter(fn (array $node): bool => in_array($node['state'], ['sin_indicador', 'sin_medicion', 'sin_evidencia', 'pendiente_carga'], true))->values();
+        $unmeasured = $unt->whereNull('value')->values();
 
         return view('modules.calidad.accreditation.gaps', [
             ...$context,
-            'requirementGaps' => $nodes->filter(fn (array $node): bool => in_array($node['state'], ['sin_indicador', 'sin_medicion', 'sin_evidencia', 'pendiente_carga'], true))->values(),
+            'requirementGaps' => $requirementGaps,
+            'requirementPage' => CollectionPage::make($requirementGaps, 20, 'requisitos'),
+            'unmeasuredPage' => CollectionPage::make($unmeasured, 20, 'indicadores'),
             'indicatorGaps' => [
-                'unmeasured' => $unt->whereNull('value')->values(),
+                'unmeasured' => $unmeasured,
                 'formula_pending' => $unt->where('validation', '!=', 'verificado')->count(),
                 'without_target' => $unt->whereNull('target')->count(),
             ],
@@ -178,9 +186,12 @@ final class AccreditationController extends Controller
 
     public function improvements(Request $request, CalidadReadService $read, FrameworkService $frameworks): View
     {
+        $plans = $read->improvementRows();
+
         return view('modules.calidad.accreditation.improvements', [
             ...$this->periodContext($request, $read),
-            'plans' => $read->improvementRows(),
+            'plans' => $plans,
+            'planPage' => CollectionPage::make($plans),
             'marco' => null,
             'databaseReady' => $frameworks->ready(),
         ]);

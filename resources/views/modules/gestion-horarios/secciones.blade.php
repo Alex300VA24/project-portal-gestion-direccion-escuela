@@ -96,7 +96,7 @@
                     @endif
                 </section>
             @endif
-            @foreach ($cursos as $curso)
+            @foreach ($cursoPage as $curso)
                 <details class="quality-panel gh-curso" wire:key="distribucion-{{ $curso->id_curso_plan }}" @if ($loop->first || $cursoEnEdicion === (int) $curso->id_curso_plan) open @endif>
                     <summary>
                         <span class="quality-code">{{ $curso->codigo }}</span> <strong>{{ $curso->nombre }}</strong>
@@ -171,6 +171,7 @@
                     </div>
                 </details>
             @endforeach
+            {{ $cursoPage->links() }}
         @endif
     @endif
     @endif

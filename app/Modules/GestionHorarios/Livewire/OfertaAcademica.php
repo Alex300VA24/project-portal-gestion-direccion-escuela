@@ -13,15 +13,18 @@ use App\Modules\GestionHorarios\Services\ConsultaOfertaAcademica;
 use App\Modules\GestionHorarios\Services\FuentesAcademicasAutorizadas;
 use App\Modules\GestionHorarios\Services\GestionOfertaAcademica;
 use App\Modules\GestionHorarios\Services\ResumenPreparacionAcademica;
+use App\Shared\Pagination\CollectionPage;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 final class OfertaAcademica extends Component
 {
     use SeleccionPlan;
+    use WithPagination;
 
     public string $periodo = '';
 
@@ -183,6 +186,13 @@ final class OfertaAcademica extends Component
         $this->mensaje = 'La oferta se guardó correctamente.';
     }
 
+    public function updated(string $property): void
+    {
+        if (in_array($property, ['plan', 'periodo', 'ciclo', 'buscar', 'estado', 'tipoFiltro'], true)) {
+            $this->resetPage('ofertas');
+        }
+    }
+
     public function render(): View
     {
         try {
@@ -203,6 +213,8 @@ final class OfertaAcademica extends Component
             report($e);
             $datos = ['periodos' => collect(), 'catalogo' => collect(), 'demanda' => null, 'cursos' => collect(), 'escrituraDisponible' => false, 'errorConsulta' => true];
         }
+
+        $datos['cursoPage'] = CollectionPage::make($datos['cursos'], 20, 'ofertas');
 
         return view('modules.gestion-horarios.oferta-academica', $datos);
     }

@@ -12,10 +12,11 @@
 
 <x-portal.workspace title="Inicio" :role="$label"
     :x-data="'portalHome('.\Illuminate\Support\Js::from($portalConfig).')'">
-    <x-page-header :x-data="(string) \Illuminate\Support\Js::from(['firstName' => $firstName->toString(), 'email' => $user->email])"
+    <x-page-header class="portal-welcome" :x-data="(string) \Illuminate\Support\Js::from(['firstName' => $firstName->toString(), 'email' => $user->email])"
         @portal-profile-updated.window="firstName = $event.detail.name.trim().split(/\s+/)[0]; email = $event.detail.email">
         <x-slot:heading>Hola, <span class="portal-greeting-name" x-text="firstName">{{ $firstName }}</span></x-slot:heading>
         <p x-text="email">{{ $user->email }}</p>
+        <x-slot:beforeTitle><x-banner-escuela class="portal-welcome-art" curva /></x-slot:beforeTitle>
         @if ($roles)
             <x-slot:actions class="portal-home-role-picker">
                 @include('portal.partials.role-picker')

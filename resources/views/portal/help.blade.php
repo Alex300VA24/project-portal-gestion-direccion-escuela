@@ -1,5 +1,5 @@
 <x-portal.workspace title="Ayuda">
-    <x-page-header title="Ayuda del portal" description="Guía de navegación del Portal de Gestión de Escuela." />
+    <x-page-header title="Ayuda del portal" description="Guía de navegación del Portal de Gestión de Dirección de Escuela." />
 
     <div class="portal-guide institution-panel">
         <section aria-labelledby="guide-menu">

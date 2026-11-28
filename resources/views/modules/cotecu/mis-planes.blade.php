@@ -49,9 +49,9 @@
             // director de COTECU los lee: aprobado, en cola y observado.
             // Cada tarjeta se pinta solo si tiene filas.
             $gruposPlanes = [
-                ['titulo' => 'Plan curricular aprobado', 'filas' => $planes->where('estado', 'Validado')],
-                ['titulo' => 'Plan curricular pendiente', 'filas' => $planes->where('estado', 'Pendiente')],
-                ['titulo' => 'Planes curriculares observados', 'filas' => $planes->where('estado', 'Observado')],
+                ['titulo' => 'Plan curricular aprobado', 'filas' => \App\Shared\Pagination\CollectionPage::make($planes->where('estado', 'Validado'), 12, 'aprobados')],
+                ['titulo' => 'Plan curricular pendiente', 'filas' => \App\Shared\Pagination\CollectionPage::make($planes->where('estado', 'Pendiente'), 12, 'pendientes')],
+                ['titulo' => 'Planes curriculares observados', 'filas' => \App\Shared\Pagination\CollectionPage::make($planes->where('estado', 'Observado'), 12, 'observados')],
             ];
         @endphp
 
@@ -90,6 +90,7 @@
                                     </li>
                                 @endforeach
                             </ul>
+                            <x-list-pagination :page="$grupo['filas']" :label="$grupo['titulo']" />
                         </section>
                     @endif
                 @endforeach

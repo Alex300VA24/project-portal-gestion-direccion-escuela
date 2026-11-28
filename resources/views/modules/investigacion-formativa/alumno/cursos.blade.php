@@ -29,7 +29,7 @@
             </div>
         @endif
 
-        @if ($secciones === [])
+        @if ($secciones->isEmpty())
             <div class="if-panel if-empty" style="margin-top: 22px;">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                 <h2>Sin cursos</h2>
@@ -103,9 +103,10 @@
                     </tbody>
                 </table>
             </div>
+            {{ $secciones->links('modules.investigacion-formativa.partials.paginacion') }}
         @endif
 
-        @if ($retiradas !== [])
+        @if ($retiradas->isNotEmpty())
             <section style="margin-top: 28px;" aria-labelledby="titulo-grupos-anteriores">
                 <h2 id="titulo-grupos-anteriores" class="if-section-title">
                     Grupos anteriores (solo lectura)
@@ -132,6 +133,7 @@
                         </li>
                     @endforeach
                 </ul>
+                {{ $retiradas->fragment('titulo-grupos-anteriores')->links('modules.investigacion-formativa.partials.paginacion') }}
             </section>
         @endif
 @endsection

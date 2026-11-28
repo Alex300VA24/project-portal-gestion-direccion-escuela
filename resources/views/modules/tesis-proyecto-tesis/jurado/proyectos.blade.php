@@ -35,6 +35,7 @@
                     @endforeach
                 </tbody>
             </table></div>
+            <x-list-pagination :page="$filas" label="Proyectos" />
         @endif
     </section>
 @endsection

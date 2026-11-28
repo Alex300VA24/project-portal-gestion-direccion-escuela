@@ -2,7 +2,7 @@
    Las variables --quality-* y las clases .quality-* de Calidad viven en portal.css y no se tocan aquí. */
 
 :root {
-    --portal-navy-deep: #0f1838;
+    --portal-navy-deep: #101b33;
     --portal-mint: #7de5ba;
     --portal-mint-hover: #a6f0d2;
     --portal-mint-soft: #e3f3ea;
@@ -106,7 +106,7 @@ html[data-contrast="alto"] .site-body :is(.portal-bento > *, .auth-card) { borde
 .rise { animation: rise .8s var(--ease-out) both; animation-delay: var(--d, 0ms); }
 
 /* ============ Acceso ============ */
-.auth-body { position: relative; min-height: 100dvh; background: linear-gradient(160deg, #eef1ec, #f4f4ef 50%, #eceff6); }
+.auth-body { position: relative; min-height: 100dvh; background: linear-gradient(160deg, #eef1ec, #f7f3ec 50%, #eceff6); }
 html[data-theme="dark"] .auth-body { background: linear-gradient(160deg, #0d1420, #101724 50%, #121b30); }
 .auth-top { position: relative; z-index: 2; display: flex; width: min(100% - 32px, 1160px); margin: 0 auto; min-height: 92px; align-items: center; justify-content: space-between; gap: 16px; }
 .auth-back { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; padding: 0 18px; background: var(--portal-surface); border-radius: 999px; font-size: 14px; font-weight: 700; box-shadow: var(--shadow-nav); }

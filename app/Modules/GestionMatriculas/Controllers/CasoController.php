@@ -29,7 +29,7 @@ final class CasoController extends Controller
         ];
 
         return view('modules.gestion-matriculas.coordinacion.casos', [
-            'casos' => $casos->listar($filtros),
+            'casos' => $casos->paginar($filtros),
             'filtros' => $filtros,
             'periodos' => Periodos::todos(),
             'cursos' => $casos->cursosDelPlan(),

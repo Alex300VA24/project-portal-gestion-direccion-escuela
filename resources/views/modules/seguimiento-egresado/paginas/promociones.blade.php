@@ -99,6 +99,7 @@
         </tbody>
       </table>
     </div>
+    <x-list-pagination :page="$avances" label="Promociones" />
   </section>
 @endif
 

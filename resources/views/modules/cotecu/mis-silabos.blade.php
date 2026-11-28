@@ -57,9 +57,9 @@
             $observados = $silabos->where('estado', 'Observado');
 
             $gruposSilabos = [
-                ['titulo' => 'Sílabos aprobados', 'filas' => $aprobados],
-                ['titulo' => 'Sílabos pendientes', 'filas' => $pendientes],
-                ['titulo' => 'Sílabos observados', 'filas' => $observados],
+                ['titulo' => 'Sílabos aprobados', 'filas' => \App\Shared\Pagination\CollectionPage::make($aprobados, 12, 'aprobados')],
+                ['titulo' => 'Sílabos pendientes', 'filas' => \App\Shared\Pagination\CollectionPage::make($pendientes, 12, 'pendientes')],
+                ['titulo' => 'Sílabos observados', 'filas' => \App\Shared\Pagination\CollectionPage::make($observados, 12, 'observados')],
             ];
         @endphp
 
@@ -93,6 +93,7 @@
                                     </li>
                                 @endforeach
                             </ul>
+                            <x-list-pagination :page="$grupo['filas']" :label="$grupo['titulo']" />
                         </section>
                     @endif
                 @endforeach

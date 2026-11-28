@@ -24,7 +24,7 @@ final class RevisionPracticaController extends Controller
 
         $practicas = Practica::query()
             ->when($estado !== 'todas', fn ($q) => $q->where('estado', $estado))
-            ->orderByDesc('enviada_en')->orderByDesc('registrada_en')->limit(200)->get();
+            ->orderByDesc('enviada_en')->orderByDesc('registrada_en')->orderByDesc('id_practica')->paginate(20)->withQueryString();
 
         return view('modules.gestion-practicas.revision.practicas.index', [
             'practicas' => $practicas,

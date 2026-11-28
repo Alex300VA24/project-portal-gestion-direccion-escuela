@@ -64,4 +64,5 @@
             </section>
         @endif
     </div>
+    <x-list-pagination :page="$cola" label="Revisiones de sílabos" />
 @endsection

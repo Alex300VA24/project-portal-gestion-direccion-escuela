@@ -12,7 +12,7 @@
     outline-offset: 3px;
 }
 
-.institution-page ::selection { background: var(--green); color: var(--on-green); }
+.institution-page ::selection { background: var(--amber-soft); color: var(--amber-ink); }
 .institution-page a { text-underline-offset: .2em; }
 .institution-page .module-icon {
     flex: none;
@@ -134,8 +134,8 @@ svg.institution-svg-defs, svg.institution-friso { stroke: none; }
 }
 
 .institution-sidebar :is(a, .institution-sidebar-footer button):hover { background: color-mix(in srgb, var(--on-navy) 8%, transparent); }
-.institution-sidebar a[aria-current="page"] { color: #fff; background: color-mix(in srgb, var(--mint) 12%, transparent); }
-.institution-sidebar a[aria-current="page"] .module-icon { color: var(--mint); }
+.institution-sidebar a[aria-current="page"] { color: #fff; background: color-mix(in srgb, var(--amber-on-navy) 15%, var(--navy)); }
+.institution-sidebar a[aria-current="page"] .module-icon { color: var(--amber-on-navy); }
 .institution-sidebar a[aria-current="page"]::before {
     content: "";
     position: absolute;
@@ -143,10 +143,11 @@ svg.institution-svg-defs, svg.institution-friso { stroke: none; }
     inset-inline-start: 0;
     inline-size: 3px;
     border-radius: 3px;
-    background: var(--mint);
+    background: var(--amber-on-navy);
 }
 
 .institution-nav-badge { margin-inline-start: auto; font-weight: 700; color: var(--mint); }
+.institution-sidebar a[aria-current="page"] .institution-nav-badge { color: var(--amber-on-navy); }
 .institution-sidebar-footer {
     flex: none;
     margin-block-start: auto;
@@ -723,7 +724,7 @@ button.portal-home-role[aria-disabled="true"] { cursor: wait; }
     font-weight: 600;
 }
 
-.public-header nav a:hover, .public-header nav a[aria-current] { border-color: var(--green); color: var(--ink); }
+.public-header nav a:hover, .public-header nav a[aria-current] { border-color: var(--amber-ink); color: var(--ink); }
 .public-hero { border-block-end: 1px solid var(--line); }
 .public-hero-layout {
     display: grid;
@@ -734,7 +735,7 @@ button.portal-home-role[aria-disabled="true"] { cursor: wait; }
 }
 
 .public-portal .public-hero h1 { margin: 0; font-size: clamp(2.4rem, 4.4vw, 3.6rem) !important; letter-spacing: -.01em; }
-.public-hero h1 em { font-style: normal; color: var(--green); }
+.public-hero h1 em { font-style: normal; color: var(--amber-ink); }
 .public-hero p { max-inline-size: 58ch; margin: 16px 0 22px; color: var(--muted); font-size: 1.11rem; }
 .public-hero .institution-kpi-strip { max-inline-size: 490px; margin-block-start: 24px; }
 .public-hero .institution-kpi-strip dd { font-size: clamp(1.28rem, 2.2vw, 2.07rem) !important; }
@@ -953,7 +954,7 @@ button.portal-home-role[aria-disabled="true"] { cursor: wait; }
 }
 
 .login-context-seal .institution-seal-ring { stroke: color-mix(in srgb, var(--on-navy) 35%, transparent); }
-.login-context-seal .institution-seal-dots { stroke: var(--mint); }
+.login-context-seal .institution-seal-dots { stroke: var(--amber-on-navy); }
 .login-context-seal .institution-seal-text { fill: var(--on-navy); }
 
 .login-affiliation {
@@ -987,6 +988,13 @@ button.portal-home-role[aria-disabled="true"] { cursor: wait; }
 .login-back svg { inline-size: 17px; }
 .login-form-frame { inline-size: min(100%, 420px); margin: auto; padding-block: 28px; }
 .login-heading { display: grid; gap: 6px; padding-block-end: 18px; border-block-end: 1px solid var(--line); }
+.login-heading::after {
+    content: "";
+    inline-size: 44px;
+    block-size: 2px;
+    margin-block-start: 6px;
+    background: var(--amber-ink);
+}
 .login-heading h1 { margin: 0; line-height: 1.15; }
 .login-heading p, .login-footer, .login-help { margin: 0; color: var(--muted); }
 .login-footer, .login-help { font-size: .9rem; text-align: center; }

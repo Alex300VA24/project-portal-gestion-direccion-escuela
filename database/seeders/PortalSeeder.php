@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Modules\Bienestar\Database\Seeders\BienestarSeeder;
 use App\Modules\Calidad\Database\Seeders\CalidadCatalogSeeder;
+use App\Modules\Calidad\Database\Seeders\CalidadDemoSeeder;
 use App\Modules\Calidad\Database\Seeders\CalidadPermissionSeeder;
 use App\Modules\GestionHorarios\Database\Seeders\GestionHorariosSeeder;
 use App\Modules\GestionMatriculas\Database\Seeders\GestionMatriculasSeeder;
@@ -51,6 +52,7 @@ class PortalSeeder extends Seeder
 
             // Base académica común (fija la identidad de las cuentas base) y módulos que la consumen.
             PortalBaseSeeder::class,
+            CalidadDemoSeeder::class,
             InvestigacionCuentasBaseSeeder::class,
             GestionPracticasCuentasBaseSeeder::class,
             SeguimientoEstudianteSeeder::class,

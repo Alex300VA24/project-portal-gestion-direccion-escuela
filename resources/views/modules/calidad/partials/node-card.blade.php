@@ -19,6 +19,17 @@
         @include('modules.calidad.partials.stat', ['icon' => 'indicator', 'value' => $node['measured'], 'label' => 'Medidos', 'tone' => $node['measured'] > 0 ? 'success' : 'neutral'])
         @include('modules.calidad.partials.stat', ['icon' => 'evidence', 'value' => $node['evidences'], 'label' => 'Evidencias', 'tone' => $node['evidences'] > 0 ? 'success' : 'neutral'])
     </div>
+    <div class="quality-node-documents">
+        <strong>Documentos o evidencias</strong>
+        @if ($node['document_preview'])
+            <ul>
+                @foreach ($node['document_preview'] as $document)<li><x-calidad.icon name="document" /><span>{{ $document }}</span></li>@endforeach
+            </ul>
+            @if ($node['document_more'] > 0)<small>+{{ $node['document_more'] }} documentos en la ficha</small>@endif
+        @else
+            <p>Pendiente de definir desde la fuente oficial.</p>
+        @endif
+    </div>
     <div class="q-card-foot">
         <a href="{{ $url }}">Abrir<x-calidad.icon name="chevron" /></a>
         <x-calidad.detail :title="$node['name']" :eyebrow="$node['code'].' · '.Labels::requirementType($node['type'])" label="Ver detalle" compact>
@@ -29,6 +40,13 @@
                 <div><dt>Con medición</dt><dd>{{ $node['measured'] }}</dd></div>
                 <div><dt>Evidencias aprobadas</dt><dd>{{ $node['evidences'] }}</dd></div>
             </dl>
+            <div>
+                <strong>Documentos o evidencias a reunir</strong>
+                <ul class="quality-document-checklist">
+                    @forelse ($node['documents'] as $document)<li><x-calidad.icon name="document" />{{ $document }}</li>@empty<li>Pendiente de definir desde la fuente oficial.</li>@endforelse
+                </ul>
+            </div>
+            <div class="q-hint is-info"><x-calidad.icon name="info" /><span>Fuente del nodo: {{ $node['source'] ?: 'pendiente de registrar' }}.</span></div>
             <div>
                 <strong>Indicadores vinculados</strong>
                 <ul class="quality-chips" aria-label="Indicadores vinculados">

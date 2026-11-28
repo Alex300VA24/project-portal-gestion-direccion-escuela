@@ -23,7 +23,7 @@ final class RevisionConvocatoriaController extends Controller
 
         $convocatorias = Convocatoria::query()
             ->when($estado !== 'todas', fn ($q) => $q->where('estado', $estado))
-            ->orderByDesc('enviada_en')->orderByDesc('registrada_en')->limit(200)->get();
+            ->orderByDesc('enviada_en')->orderByDesc('registrada_en')->orderByDesc('id_convocatoria')->paginate(20)->withQueryString();
 
         return view('modules.gestion-practicas.revision.convocatorias.index', [
             'convocatorias' => $convocatorias,

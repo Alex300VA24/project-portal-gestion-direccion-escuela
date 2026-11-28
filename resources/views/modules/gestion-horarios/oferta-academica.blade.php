@@ -136,11 +136,12 @@
                 @else
                     <div style="overflow-x:auto"><table style="width:100%; min-width:700px; border-collapse:collapse; text-align:left">
                         <thead><tr><th>Código</th><th>Asignatura</th><th>Ciclo</th><th>Tipo de oferta</th><th>Estado</th><th>Demanda</th><th>Mañana / tarde</th><th>Detalle</th></tr></thead>
-                        <tbody>@foreach ($cursos as $curso)<tr wire:key="curso-{{ $curso->id_curso_plan }}-{{ $curso->id_oferta ?? 'sin-oferta' }}">
+                        <tbody>@foreach ($cursoPage as $curso)<tr wire:key="curso-{{ $curso->id_curso_plan }}-{{ $curso->id_oferta ?? 'sin-oferta' }}">
                             <td class="quality-code">{{ $curso->codigo }}</td><td>{{ $curso->nombre }}</td><td>{{ $curso->ciclo ?? '—' }}</td><td>{{ $curso->tipo_oferta ? ucfirst(mb_strtolower($curso->tipo_oferta)) : 'Sin oferta' }}</td><td>{{ $curso->estado ? ucfirst(mb_strtolower($curso->estado)) : 'Sin oferta' }}</td><td>{{ $curso->total ?? 'Sin datos' }}@if (isset($curso->total_original)) <small>(origen: {{ $curso->total_original }})</small>@endif</td><td>{{ $curso->total !== null ? $curso->manana.' / '.$curso->tarde : '—' }}</td>
                             <td>@if ($curso->id_oferta && $escrituraDisponible)<button type="button" class="quality-open-link" wire:click="editar({{ $curso->id_oferta }})">Ver y editar</button>@endif</td>
                         </tr>@endforeach</tbody>
                     </table></div>
+                    {{ $cursoPage->links() }}
                 @endif
             </section>
         @endif

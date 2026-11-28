@@ -71,4 +71,5 @@
             </section>
         </div>
     </div>
+    <x-list-pagination :page="$planes" label="Planes curriculares" />
 @endsection

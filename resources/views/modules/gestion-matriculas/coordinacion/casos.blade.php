@@ -30,7 +30,7 @@
 
     <div class="pm-grid">
         <section class="quality-panel" aria-labelledby="lista-titulo">
-            <header class="quality-panel-heading"><div><h2 id="lista-titulo">{{ $casos->count() }} caso(s)</h2></div></header>
+            <header class="quality-panel-heading"><div><h2 id="lista-titulo">{{ $casos->total() }} caso(s)</h2></div></header>
             <div class="pm-table-wrap">
                 <table class="pm-table">
                     <thead><tr><th>Estudiante</th><th>Curso</th><th class="pm-num">Matrícula</th><th>Motivo</th><th>Estado</th><th></th></tr></thead>
@@ -58,6 +58,7 @@
                     </tbody>
                 </table>
             </div>
+            <x-list-pagination :page="$casos" label="Casos de matrícula" />
         </section>
 
         <section class="quality-panel" aria-labelledby="registro-titulo">

@@ -29,4 +29,5 @@
             ])
         @endforelse
     </section>
+    <x-list-pagination :page="$practicas" label="Prácticas" />
 @endsection

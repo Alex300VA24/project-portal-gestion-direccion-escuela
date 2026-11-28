@@ -13,4 +13,12 @@
             </li>
         @endforeach
     </ul>
+    <details class="q-chart-data">
+        <summary>Ver datos</summary>
+        <div><table>
+            <caption>{{ $caption ?: 'Datos del gráfico' }}</caption>
+            <thead><tr><th scope="col">Indicador</th><th scope="col">Valor</th></tr></thead>
+            <tbody>@foreach ($items as $item)<tr><th scope="row">{{ $item[0] }}</th><td>{{ $item[1] }}{{ $suffix }}</td></tr>@endforeach</tbody>
+        </table></div>
+    </details>
 </figure>

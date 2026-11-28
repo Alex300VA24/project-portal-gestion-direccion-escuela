@@ -20,7 +20,7 @@ final class ConvocatoriaEmpresaController extends Controller
     {
         $convocatorias = Convocatoria::where('id_empresa', Actor::actual()->requiereEmpresa())
             ->withCount(['observaciones as observaciones_pendientes' => fn ($q) => $q->where('estado', 'pendiente')])
-            ->orderByDesc('registrada_en')->get();
+            ->orderByDesc('registrada_en')->orderByDesc('id_convocatoria')->paginate(20)->withQueryString();
 
         return view('modules.gestion-practicas.empresa.convocatorias.index', ['convocatorias' => $convocatorias]);
     }

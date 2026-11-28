@@ -194,7 +194,7 @@
       <p class="sg-help">No hay alumnos con esos filtros.</p>
     @else
       <p class="sg-help" style="margin-bottom: var(--sg-space-3);">
-        @if($totalFilas > $limite)Se muestran los primeros {{ $limite }} de {{ $totalFilas }}. Usa los filtros para acotar.@else{{ $totalFilas }} {{ $totalFilas === 1 ? 'alumno' : 'alumnos' }} de la promoción.@endif
+        {{ $filas->total() }} {{ $filas->total() === 1 ? 'alumno encontrado' : 'alumnos encontrados' }}.
       </p>
       <div class="sg-table-wrap">
         <table class="sg-table">
@@ -252,6 +252,7 @@
           </tbody>
         </table>
       </div>
+      <x-list-pagination :page="$filas" label="Alumnos" />
     @endif
   @endif
 </section>

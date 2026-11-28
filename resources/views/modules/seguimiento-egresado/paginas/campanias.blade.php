@@ -127,6 +127,7 @@
         </tbody>
       </table>
     </div>
+    <x-list-pagination :page="$campanias" label="Campañas" />
   @endif
 </section>
 

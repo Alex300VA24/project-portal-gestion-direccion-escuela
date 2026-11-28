@@ -32,6 +32,8 @@
 
         @include('modules.calidad.partials.catalog-status', ['info' => $frameworkInfo])
 
+        @include('modules.calidad.partials.accreditation-roadmap')
+
         @if ($marco === 'SINEACE')
             <div class="q-hint" role="status">
                 <x-calidad.icon name="gap" /><span>Faltan criterios, evidencias e indicadores oficiales 2026.</span>
@@ -41,7 +43,7 @@
 
         <ol class="q-flow-icons" aria-label="Flujo de autoevaluación">
             @foreach ($steps as [$stepLabel, $count, $stepIcon])
-                <li><span class="q-tile"><x-calidad.icon :name="$stepIcon" /></span><div><b>{{ $count }}</b><span>{{ $stepLabel }}</span></div></li>
+                <li><span class="q-tile"><x-calidad.icon :name="$stepIcon" /></span><div><span>{{ $stepLabel }}</span><b>{{ $count }}</b></div></li>
             @endforeach
         </ol>
 
@@ -54,7 +56,7 @@
             <a class="quality-reset" href="{{ route('calidad.process-map.crosswalk', ['periodo' => $period?->id_periodo]) }}">Comparador transversal</a>
         </form>
 
-        <div class="quality-map-sections">
+        <div class="quality-map-sections" id="listado-mapa">
             @forelse ($tree as $root)
                 <section class="quality-process-group">
                     <header><div class="q-group-title"><span class="q-tile"><x-calidad.icon name="layers" /></span><h2>{{ $root['code'] }} · {{ $root['name'] }}</h2></div><p>{{ $root['children']->count() }} elementos</p></header>
@@ -70,6 +72,7 @@
                 <div class="quality-empty quality-panel"><h2>No hay requisitos para mostrar</h2><p>@if ($filters['q'] || $filters['estado'])Ningún requisito coincide con los filtros.@else Ejecute <code>php artisan module:migrate calidad</code> para cargar el catálogo preliminar.@endif</p></div>
             @endforelse
         </div>
+        <x-list-pagination :page="$tree" label="Mapa de alineamiento" anchor="listado-mapa" />
 
         @if ($pendientes->isNotEmpty())
             <section class="quality-panel" aria-labelledby="pend-title">
@@ -79,5 +82,7 @@
                 </tbody></table></div>
             </section>
         @endif
+
+        @include('modules.calidad.partials.source-register')
     </div>
 @endsection

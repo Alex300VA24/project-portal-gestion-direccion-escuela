@@ -4,6 +4,8 @@ namespace App\Modules\GestionMatriculas\Services;
 
 use App\Modules\GestionMatriculas\Support\Catalogos;
 use App\Modules\GestionMatriculas\Support\Periodos;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -24,6 +26,16 @@ final class CasosNoRegulares
      */
     public function listar(array $filtros = []): Collection
     {
+        return $this->consulta($filtros)->get();
+    }
+
+    public function paginar(array $filtros): LengthAwarePaginator
+    {
+        return $this->consulta($filtros)->paginate(20)->withQueryString();
+    }
+
+    private function consulta(array $filtros): Builder
+    {
         $consulta = DB::table('gestion_matriculas.caso_no_regular as c')
             ->join('core.estudiante as e', 'e.id_estudiante', '=', 'c.id_estudiante')
             ->join('core.persona as p', 'p.id_persona', '=', 'e.id_persona')
@@ -34,7 +46,8 @@ final class CasosNoRegulares
                 .'(select count(*) from gestion_matriculas.bitacora_caso b where b.id_caso = c.id_caso and b.automatica = false) as entradas')
             ->orderByRaw("case c.estado when 'Riesgo alto' then 0 when 'Sin contacto' then 1 when 'En seguimiento' then 2 else 3 end")
             ->orderByDesc('c.veces')
-            ->orderBy('nombre');
+            ->orderBy('nombre')
+            ->orderBy('c.id_caso');
 
         if (! empty($filtros['periodo'])) {
             $consulta->where('c.id_periodo', $filtros['periodo']);
@@ -55,7 +68,7 @@ final class CasosNoRegulares
                 ->orWhereRaw('lower(cu.nombre) like ?', [$texto]));
         }
 
-        return $consulta->get();
+        return $consulta;
     }
 
     public function caso(int $id): ?object

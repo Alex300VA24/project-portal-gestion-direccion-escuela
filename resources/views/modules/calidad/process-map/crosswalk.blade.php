@@ -54,7 +54,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach ($rows as $row)
+                        @foreach ($rowPage as $row)
                             <tr>
                                 <th scope="row"><span class="quality-code">{{ $row['code'] }}</span> <a href="{{ route('calidad.indicators.show', ['indicador' => $row['id'], 'periodo' => $period?->id_periodo]) }}">{{ $row['name'] }}</a><small>{{ $row['marco'] === 'EXTRA' ? 'Propuesto, no oficial' : 'Origen: UNT' }}</small></th>
                                 @foreach ($columns as $column)
@@ -72,6 +72,7 @@
                     </tbody>
                 </table>
             </div>
+            <x-list-pagination :page="$rowPage" label="Correspondencias" />
         @endif
     </div>
 @endsection

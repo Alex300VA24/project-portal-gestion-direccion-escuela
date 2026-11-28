@@ -74,8 +74,7 @@ final class ConsultaPrematricula
         return $solicitud->revisiones()->whereNotNull('numero_revision')->orderByDesc('numero_revision')->get();
     }
 
-    /** @return Collection<int, Estudiante> */
-    public function buscarEstudiantes(string $buscar): Collection
+    public function buscarEstudiantes(string $buscar): LengthAwarePaginator
     {
         $patron = '%'.addcslashes($buscar, '\\%_').'%';
 
@@ -85,8 +84,9 @@ final class ConsultaPrematricula
                     ->orWhereLike('apellido_paterno', $patron, caseSensitive: false)
                     ->orWhereLike('apellido_materno', $patron, caseSensitive: false)))
             ->orderBy('codigo_universitario')
-            ->limit(25)
-            ->get();
+            ->orderBy('id_estudiante')
+            ->paginate(25)
+            ->withQueryString();
     }
 
     /** @return array<string, mixed> */

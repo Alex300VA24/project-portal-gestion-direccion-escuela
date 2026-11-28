@@ -40,13 +40,57 @@ html[data-theme="dark"] .calidad-module .institution-shell-main { --quality-navy
 .calidad-module :is(.quality-status, .q-tile).is-warning { background: var(--warning-bg); color: var(--warning); }
 .calidad-module :is(.quality-status, .q-tile).is-danger { background: var(--danger-bg); color: var(--danger-ink); }
 .calidad-module .q-tile { border-radius: var(--radius-control); }
-.calidad-module .q-detail-btn { min-block-size: 40px; border-color: var(--field); border-radius: var(--radius-control); }
-.calidad-module .q-detail-btn:hover { border-color: var(--green); }
+.calidad-module :is(.q-detail-btn, .q-hint .q-detail-btn) {
+    min-block-size: 44px;
+    color: var(--on-navy);
+    background: var(--navy);
+    border-color: transparent;
+    border-radius: var(--radius-control);
+    transition: background-color 150ms ease;
+}
+.calidad-module .q-detail-btn.is-compact { inline-size: 44px; flex: 0 0 44px; }
+.calidad-module :is(.q-detail-btn, .q-hint .q-detail-btn):hover { color: var(--on-green); background: var(--green-dark); border-color: transparent; }
+.calidad-module :is(.q-detail-btn, .q-chart-data summary, .q-card-foot > a):focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .calidad-module .q-detail .quality-icon-button { border-radius: var(--radius-control); }
-.calidad-module .q-detail { margin: auto; overflow: auto; box-shadow: none; }
-.calidad-module .q-detail-panel { padding: clamp(15px, 3vw, 22px); }
+.calidad-module .q-detail {
+    inline-size: min(calc(100% - 24px), 680px);
+    max-block-size: calc(100dvh - 24px);
+    margin: auto;
+    overflow: hidden;
+    border-color: var(--line);
+    border-radius: var(--radius-panel);
+    box-shadow: 0 24px 72px rgb(8 15 35 / .32);
+}
+.calidad-module .q-detail::backdrop { background: rgb(8 15 35 / .64); backdrop-filter: blur(2px); }
+.calidad-module .q-detail-panel { display: grid; max-block-size: calc(100dvh - 26px); padding: 0; grid-template-rows: auto minmax(0, 1fr) auto; }
+.calidad-module .q-detail-panel > header {
+    align-items: center;
+    padding: 18px 20px;
+    background: var(--surface-alt);
+    border-block-end: 1px solid var(--line);
+}
+.calidad-module .q-detail-title { display: flex; min-inline-size: 0; align-items: center; flex-wrap: wrap; gap: 7px 10px; }
+.calidad-module .q-detail-title h2 { margin: 0; color: var(--navy); font: 700 clamp(1.1rem, 3vw, 1.35rem)/1.25 var(--font-serif); text-wrap: balance; }
+.calidad-module .q-detail-context { padding: 3px 8px; color: var(--muted); background: var(--control); border-radius: 6px; font-size: .72rem; font-weight: 700; letter-spacing: .02em; }
+.calidad-module .q-detail-body { margin: 0; padding: 20px; overflow: auto; overscroll-behavior: contain; scrollbar-color: var(--field) transparent; }
+.calidad-module .q-detail-panel > footer { display: flex; justify-content: flex-end; padding: 12px 20px; background: var(--surface); border-block-start: 1px solid var(--line); }
+.calidad-module .q-detail-panel > footer button { min-block-size: 42px; min-inline-size: 96px; }
 .calidad-module .q-detail-body dl > div { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
 .calidad-module .q-detail-body :is(dt, dd) { overflow-wrap: anywhere; }
+.calidad-module .q-detail :is(button, a, input, select, textarea):focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+@keyframes calidad-dialog-in {
+    from { opacity: 0; transform: translateY(14px) scale(.985); filter: blur(3px); }
+    to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes calidad-dialog-out {
+    from { opacity: 1; transform: none; filter: none; }
+    to { opacity: 0; transform: translateY(8px) scale(.99); filter: blur(2px); }
+}
+@keyframes calidad-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+.calidad-module .q-detail[open] { animation: calidad-dialog-in 240ms cubic-bezier(.16, 1, .3, 1); }
+.calidad-module .q-detail[open]::backdrop { animation: calidad-backdrop-in 180ms ease-out; }
+.calidad-module .q-detail.is-closing { animation: calidad-dialog-out 150ms ease-in forwards; }
 
 .calidad-home { display: grid; gap: 20px; }
 .calidad-home > .institution-page-header { margin-block-end: 0; }
@@ -79,8 +123,7 @@ html[data-theme="dark"] .calidad-module .institution-shell-main { --quality-navy
 .calidad-metric-panel .institution-empty > div { flex: 1 1 82px; }
 .calidad-metric-panel .institution-empty-ring { inline-size: 60px; block-size: 60px; }
 .calidad-metric-panel .quality-plan-list { padding: 0; overflow-wrap: anywhere; }
-.calidad-metric-panel .q-donut { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 12px; }
-.calidad-metric-panel .q-donut svg { inline-size: 70px; }
+.calidad-metric-panel .q-donut { --q-donut-size: 88px; }
 .calidad-coverage { display: grid; gap: 9px; }
 .calidad-coverage .institution-card-top { color: var(--muted); font-size: .89rem; }
 .calidad-coverage .institution-card-top > span:last-child { color: var(--ink); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -94,7 +137,220 @@ html[data-theme="dark"] .calidad-module .institution-shell-main { --quality-navy
 .calidad-normative-notices .quality-notice-list article { display: grid; grid-template-columns: minmax(105px, auto) minmax(0, 1fr) auto; align-items: center; }
 .calidad-normative-notices .quality-notice-list strong { overflow-wrap: anywhere; }
 
+/* Estadísticas: jerarquía visual de Bienestar, con la paleta y semántica de Calidad. */
+.calidad-module .q-flow-icons { grid-template-columns: repeat(auto-fit, minmax(min(100%, 142px), 1fr)); gap: 12px; }
+.calidad-module .q-flow-icons li {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    padding: 15px 16px;
+    border-color: var(--line);
+    border-radius: var(--radius-panel);
+    box-shadow: 0 3px 10px rgb(15 24 56 / .05);
+}
+.calidad-module .q-flow-icons b { color: var(--navy); font: 800 1.7rem/1.1 var(--font-sans); font-variant-numeric: tabular-nums; }
+.calidad-module .q-flow-icons li > div { display: flex; flex-direction: column; gap: 5px; }
+.calidad-module .q-flow-icons li > div > span { color: var(--muted); font-size: .72rem; font-weight: 700; letter-spacing: .035em; text-transform: uppercase; }
+.calidad-module .q-flow-icons .q-tile { display: grid; place-items: center; inline-size: 40px; block-size: 40px; }
+.calidad-module .q-charts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); align-items: start; gap: 16px; }
+.calidad-module .q-chart-card {
+    min-inline-size: 0;
+    padding: 20px;
+    border-color: var(--line);
+    border-radius: var(--radius-panel);
+    box-shadow: 0 3px 10px rgb(15 24 56 / .05);
+    animation: calidad-stat-in 420ms cubic-bezier(.16, 1, .3, 1) both;
+}
+.calidad-module .q-chart-card:nth-child(2) { animation-delay: 55ms; }
+.calidad-module .q-chart-card:nth-child(3) { animation-delay: 110ms; }
+.calidad-module .q-chart-card > header { min-block-size: 57px; margin-block-end: 15px; padding-block-end: 12px; border-block-end: 1px solid var(--line-soft); }
+.calidad-module .q-chart-card > header h2 { color: var(--navy); font: 700 1rem/1.3 var(--font-serif); }
+.calidad-module .q-chart { min-inline-size: 0; }
+.calidad-module .q-donut { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); align-items: center; gap: 12px 16px; }
+.calidad-module .q-donut svg { grid-column: 1; grid-row: 1; inline-size: var(--q-donut-size, 116px); max-inline-size: 100%; block-size: auto; }
+.calidad-module .q-donut figcaption { grid-column: 2; grid-row: 1; }
+.calidad-module .q-donut li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; }
+.calidad-module .q-donut li > span { overflow-wrap: anywhere; }
+.calidad-module .q-donut li b { margin: 0; padding: 0; font-variant-numeric: tabular-nums; }
+.calidad-module .q-donut .q-dot { margin-block-start: .3em; }
+.calidad-module .q-donut .q-chart-data { grid-column: 1 / -1; margin-block-start: 0; }
+.calidad-module .q-donut-num { fill: var(--navy); font-family: var(--font-serif); font-weight: 700; font-variant-numeric: tabular-nums; }
+.calidad-module .q-seg { animation: calidad-donut-in 680ms cubic-bezier(.16, 1, .3, 1) both; }
+.calidad-module .q-bars li { grid-template-columns: minmax(92px, 34%) minmax(72px, 1fr) auto; min-block-size: 28px; }
+.calidad-module .q-bar { block-size: 9px; background: var(--line-soft); border-radius: 3px; }
+.calidad-module .q-bar i { border-radius: 3px; animation-duration: 700ms; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+.calidad-module .q-line { stroke-width: 2; stroke-dasharray: 280; stroke-dashoffset: 0; animation: calidad-line-in 850ms cubic-bezier(.16, 1, .3, 1) both; }
+.calidad-module .q-pt { stroke-width: 2; animation: calidad-point-in 360ms 420ms cubic-bezier(.16, 1, .3, 1) both; transform-box: fill-box; transform-origin: center; }
+.calidad-module .q-chart-data { margin-block-start: 13px; border-block-start: 1px solid var(--line-soft); }
+.calidad-module .q-chart-data summary { min-block-size: 44px; display: flex; align-items: center; padding-inline: 4px; color: var(--green-dark); cursor: pointer; font-size: .8rem; font-weight: 700; list-style: none; }
+.calidad-module .q-chart-data summary:hover { text-decoration: underline; text-underline-offset: .2em; }
+.calidad-module .q-chart-data summary::-webkit-details-marker { display: none; }
+.calidad-module .q-chart-data summary::after { margin-inline-start: auto; content: '+'; color: var(--muted); font-size: 1rem; }
+.calidad-module .q-chart-data[open] summary::after { content: '−'; }
+.calidad-module .q-chart-data > div { overflow-x: auto; }
+.calidad-module .q-chart-data table { inline-size: 100%; border-collapse: collapse; color: var(--muted); font-size: .75rem; }
+.calidad-module .q-chart-data caption { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.calidad-module .q-chart-data :is(th, td) { padding: 7px 8px; border-block-start: 1px solid var(--line-soft); text-align: start; }
+.calidad-module .q-chart-data td { text-align: end; font-variant-numeric: tabular-nums; }
+.calidad-module .q-chart-data tbody th { color: var(--ink); font-weight: 600; }
+.calidad-module .q-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 265px), 1fr)); }
+.calidad-module .q-card { border-radius: var(--radius-panel); box-shadow: 0 3px 10px rgb(15 24 56 / .05); }
+.calidad-module .q-card-foot > a { min-block-size: 44px; }
+.calidad-module .quality-filter-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+
+/* Mapa de preparación: pasos, documentos y procedencia sin convertir avance en acreditación. */
+.calidad-module .quality-roadmap-panel {
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+    box-shadow: 0 3px 10px rgb(15 24 56 / .05);
+}
+.calidad-module .quality-roadmap-panel > .quality-panel-heading { margin: 0; border: 0; border-block-end: 1px solid var(--line); border-radius: 0; }
+.calidad-module .quality-roadmap { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.calidad-module .quality-roadmap > li { position: relative; display: grid; min-inline-size: 0; align-content: start; gap: 12px; padding: 20px 16px; }
+.calidad-module .quality-roadmap > li + li { border-inline-start: 1px solid var(--line); }
+.calidad-module .quality-roadmap > li:not(:last-child)::after { position: absolute; z-index: 1; inset-block-start: 29px; inset-inline-end: -7px; inline-size: 13px; block-size: 13px; content: ''; background: var(--surface); border-block-start: 1px solid var(--line); border-inline-end: 1px solid var(--line); transform: rotate(45deg); }
+.calidad-module .quality-roadmap-number { display: grid; z-index: 2; place-items: center; inline-size: 34px; block-size: 34px; color: var(--amber-ink); background: var(--amber-soft); border-radius: 50%; font-weight: 800; font-variant-numeric: tabular-nums; }
+.calidad-module .quality-roadmap-copy { display: grid; min-inline-size: 0; gap: 9px; }
+.calidad-module .quality-roadmap h3 { margin: 0; color: var(--navy); font: 700 1rem/1.3 var(--font-serif); text-wrap: balance; }
+.calidad-module .quality-roadmap p { margin: 0; color: var(--muted); font-size: .82rem; line-height: 1.5; }
+.calidad-module .quality-roadmap strong { color: var(--ink); font-size: .78rem; line-height: 1.4; }
+.calidad-module .quality-roadmap ul, .calidad-module .quality-node-documents ul, .calidad-module .quality-document-checklist { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.calidad-module .quality-roadmap ul { padding-block-start: 10px; border-block-start: 1px solid var(--line-soft); }
+.calidad-module .quality-roadmap ul li, .calidad-module .quality-node-documents li, .calidad-module .quality-document-checklist li { display: flex; min-inline-size: 0; align-items: flex-start; gap: 7px; color: var(--muted); font-size: .76rem; line-height: 1.4; }
+.calidad-module :is(.quality-roadmap, .quality-node-documents, .quality-document-checklist) li .q-icon { inline-size: 15px; block-size: 15px; flex: 0 0 15px; margin-block-start: .12em; color: var(--green-dark); }
+.calidad-module .quality-node-documents { display: grid; gap: 8px; padding: 12px; background: var(--surface-alt); border: 1px solid var(--line-soft); border-radius: 10px; }
+.calidad-module .quality-node-documents > strong { color: var(--navy); font-size: .75rem; letter-spacing: .02em; text-transform: uppercase; }
+.calidad-module .quality-node-documents :is(p, small) { margin: 0; color: var(--muted); font-size: .75rem; line-height: 1.4; }
+.calidad-module .quality-node-documents li span { min-inline-size: 0; overflow-wrap: anywhere; }
+.calidad-module .quality-document-checklist { margin-block-start: 10px; }
+.calidad-module .quality-source-register { overflow: hidden; }
+.calidad-module .quality-source-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; padding: 18px; }
+.calidad-module .quality-source-grid article { display: grid; min-inline-size: 0; align-content: start; gap: 10px; padding: 17px; background: var(--surface-alt); border: 1px solid var(--line); border-radius: 12px; }
+.calidad-module .quality-source-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.calidad-module .quality-source-type { color: var(--muted); font-size: .7rem; font-weight: 700; letter-spacing: .035em; text-transform: uppercase; }
+.calidad-module .quality-source-status { padding: 4px 8px; color: var(--muted); background: var(--control); border: 1px solid var(--line); border-radius: 999px; font-size: .68rem; font-weight: 800; }
+.calidad-module .quality-source-status.is-success { color: var(--green-dark); background: var(--mint-soft); border-color: color-mix(in srgb, var(--green) 34%, var(--line)); }
+.calidad-module .quality-source-status.is-warning { color: var(--warning); background: var(--warning-bg); border-color: color-mix(in srgb, var(--warning) 34%, var(--line)); }
+.calidad-module .quality-source-status.is-danger { color: var(--danger-ink); background: var(--danger-bg); border-color: color-mix(in srgb, var(--danger) 34%, var(--line)); }
+.calidad-module .quality-source-grid h3 { margin: 0; color: var(--navy); font: 700 1rem/1.35 var(--font-serif); overflow-wrap: anywhere; }
+.calidad-module .quality-source-grid p { margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+.calidad-module .quality-source-grid p strong { color: var(--ink); }
+.calidad-module .quality-source-grid .quality-source-note { padding-block-start: 9px; border-block-start: 1px solid var(--line-soft); }
+.calidad-module .quality-source-grid a { display: inline-flex; min-block-size: 44px; align-items: center; align-self: end; color: var(--green-dark); font-size: .8rem; font-weight: 800; overflow-wrap: anywhere; }
+.calidad-module .quality-source-grid a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.calidad-module .quality-source-grid a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+@keyframes calidad-stat-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes calidad-donut-in { from { stroke-dasharray: 0 100; opacity: .35; } }
+@keyframes calidad-line-in { from { stroke-dashoffset: 280; } }
+@keyframes calidad-point-in { from { opacity: 0; transform: scale(.25); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 1100px) {
+    .calidad-module .quality-roadmap { grid-template-columns: minmax(0, 1fr); }
+    .calidad-module .quality-roadmap > li { grid-template-columns: 34px minmax(0, 1fr); padding: 16px; }
+    .calidad-module .quality-roadmap > li + li { border-block-start: 1px solid var(--line); border-inline-start: 0; }
+    .calidad-module .quality-roadmap > li:not(:last-child)::after { inset-block-start: auto; inset-block-end: -7px; inset-inline-start: 26px; inset-inline-end: auto; }
+}
+
 .calidad-entry-brand, .calidad-entry-main { inline-size: min(calc(100% - 32px), 760px); margin-inline: auto; }
+
+.calidad-module .quality-report-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 290px);
+    align-items: start;
+    gap: 20px;
+}
+.calidad-module .quality-report-steps { display: grid; min-inline-size: 0; gap: 16px; }
+.calidad-module .quality-report-step { display: grid; min-inline-size: 0; gap: 16px; padding: clamp(16px, 3vw, 23px); }
+.calidad-module .quality-report-step h2 { margin: 0; color: var(--navy); font: 700 1.18rem/1.3 var(--font-serif); }
+.calidad-module .quality-report-step :is(header p, fieldset > p) { margin: 5px 0 0; color: var(--muted); }
+.calidad-module .quality-report-fields, .calidad-module .quality-report-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+}
+.calidad-module .quality-report-wide { grid-column: 1 / -1; }
+.calidad-module .quality-report-fields > label { display: block; min-inline-size: 0; color: var(--ink); font-weight: 650; }
+.calidad-module .quality-report-fields :is(input:not([type]), select, textarea) {
+    display: block;
+    inline-size: 100%;
+    min-block-size: 44px;
+    margin-block-start: 5px;
+    padding: 8px 11px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--field);
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 400;
+}
+.calidad-module .quality-report-fields textarea { resize: vertical; }
+.calidad-module .quality-report-optional { color: var(--muted); font-weight: 400; }
+.calidad-module .quality-report fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.calidad-module .quality-report legend { padding: 0; color: var(--navy); font-weight: 700; }
+.calidad-module .quality-report-mode { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.calidad-module .quality-report-compare { display: none; }
+.calidad-module .quality-report-fields:has([value="comparar"]:checked) > .quality-report-recent { display: none; }
+.calidad-module .quality-report-fields:has([value="comparar"]:checked) > .quality-report-compare { display: block; }
+.calidad-module .quality-report-periods { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 0 10px; }
+.calidad-module .quality-report-check { display: flex; align-items: flex-start; gap: 9px; min-block-size: 44px; padding: 10px 3px; cursor: pointer; }
+.calidad-module .quality-report-check input { flex: 0 0 auto; inline-size: 17px; block-size: 17px; margin-block-start: .16em; accent-color: var(--green); }
+.calidad-module .quality-report-check span { min-inline-size: 0; overflow-wrap: anywhere; }
+.calidad-module .quality-report-heading, .calidad-module .quality-report-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.calidad-module .quality-report-heading { justify-content: space-between; }
+.calidad-module .quality-report-tools .institution-btn { min-block-size: 44px; }
+.calidad-module .quality-report-catalog {
+    display: grid;
+    gap: 14px;
+    max-block-size: 24rem;
+    overflow: auto;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    scrollbar-color: var(--field) var(--surface);
+}
+.calidad-module .quality-report-catalog fieldset + fieldset { border-block-start: 1px solid var(--line); }
+.calidad-module .quality-report-aside { position: sticky; inset-block-start: 16px; gap: 12px; }
+.calidad-module .quality-report-aside > p { margin: 0; color: var(--muted); font-size: .85rem; }
+.calidad-module .quality-report-aside > .institution-btn { justify-content: center; min-block-size: 44px; }
+.calidad-module .quality-report-stats { margin: 0; }
+.calidad-module .quality-report-stats > div { display: flex; gap: 12px; justify-content: space-between; padding-block: 8px; border-block-end: 1px solid var(--line-soft); }
+.calidad-module .quality-report-stats dd { margin: 0; font-weight: 750; font-variant-numeric: tabular-nums; }
+.calidad-module .quality-report-preview { scroll-margin-block-start: 12px; }
+.calidad-module .quality-report-preview > details { min-inline-size: 0; }
+.calidad-module .quality-report-preview summary { min-block-size: 44px; color: var(--green-dark); font-weight: 700; cursor: pointer; }
+.calidad-module .quality-report-paper {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-x: auto;
+    display: flow-root;
+    padding: clamp(12px, 3vw, 26px);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+.calidad-module .quality-report-paper .report-title { color: var(--navy); font: 700 1.4rem/1.3 var(--font-serif); overflow-wrap: anywhere; }
+.calidad-module .quality-report-paper .report-note { color: var(--muted); }
+.calidad-module .quality-report-paper .report-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.calidad-module .quality-report-paper h2 { margin-block-start: 1.2rem; padding-block-end: 5px; border-block-end: 1px solid var(--line); }
+.calidad-module .quality-report-paper p { margin-block: 8px; max-inline-size: 75ch; }
+.calidad-module .quality-report-paper .report-table { inline-size: 100%; margin-block: 12px; border-collapse: collapse; }
+.calidad-module .quality-report-paper .report-table :is(th, td) { padding: 7px; border: 1px solid var(--line); vertical-align: top; text-align: start; overflow-wrap: anywhere; }
+.calidad-module .quality-report-paper .report-table thead { background: var(--surface-alt); color: var(--navy); }
+.calidad-module .quality-report-paper .report-table small { display: block; color: var(--muted); }
+.calidad-module .quality-report-paper .report-signatures { inline-size: 100%; table-layout: fixed; text-align: center; }
+.calidad-module .quality-report-paper .report-signatures td { padding: 24px 12px 0; overflow-wrap: anywhere; }
+.calidad-module .quality-report-paper .report-signatures div { border-block-start: 1px solid var(--field); }
+
+@media (max-width: 950px) {
+    .calidad-module .quality-report-layout { grid-template-columns: minmax(0, 1fr); }
+    .calidad-module .quality-report-aside { position: static; }
+}
+@media (max-width: 560px) {
+    .calidad-module :is(.quality-report-fields, .quality-report-options:not(.quality-report-periods)) { grid-template-columns: minmax(0, 1fr); }
+    .calidad-module .quality-report-paper .report-table { min-inline-size: 420px; }
+}
 .calidad-entry-brand { padding-block: 16px; }
 .calidad-entry-main { padding-block: clamp(28px, 7vw, 72px); }
 .calidad-entry-status { padding: 10px 14px; background: var(--success-bg); color: var(--success); }
@@ -120,9 +376,23 @@ html[data-contrast="alto"] .calidad-module .institution-kpi-strip { border-inlin
     .calidad-module .institution-topbar { gap: 6px; }
     .calidad-module .institution-actions.institution-account { gap: 5px; }
     .calidad-module .q-charts { grid-template-columns: minmax(0, 1fr); }
+    .calidad-module .q-donut { --q-donut-size: 88px; }
     .calidad-module .quality-map-tools > :is(label, .quality-select) { flex-basis: auto; }
     .calidad-home > .institution-notice { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; }
     .calidad-home > .institution-notice > .institution-actions { grid-column: 2; }
     .calidad-normative-notices .quality-notice-list article { grid-template-columns: minmax(0, 1fr) auto; }
     .calidad-normative-notices .quality-notice-list article > .institution-status { grid-column: 1 / -1; }
+    .calidad-module .q-detail { inline-size: calc(100% - 12px); max-block-size: calc(100dvh - 12px); }
+    .calidad-module .q-detail-panel { max-block-size: calc(100dvh - 14px); }
+    .calidad-module .q-detail-panel > header, .calidad-module .q-detail-body { padding: 16px; }
+    .calidad-module .q-detail-body dl > div { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+    .calidad-module .q-detail-panel > footer { padding: 10px 16px; }
+    .calidad-module .q-bars li { grid-template-columns: minmax(0, 1fr) auto; gap: 5px 10px; }
+    .calidad-module .q-bars .q-bar { grid-column: 1 / -1; grid-row: 2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .calidad-module :is(.q-detail[open], .q-chart-card, .q-seg, .q-line, .q-pt) { animation: none; }
+    .calidad-module .q-detail[open]::backdrop { animation: none; }
+    .calidad-module .q-detail-btn { transition: none; }
 }

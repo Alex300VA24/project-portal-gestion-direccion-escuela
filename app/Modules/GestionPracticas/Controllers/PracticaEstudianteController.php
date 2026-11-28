@@ -24,7 +24,7 @@ final class PracticaEstudianteController extends Controller
     public function index(): View
     {
         $practicas = Practica::where('id_estudiante', Actor::actual()->requiereEstudiante())
-            ->orderByDesc('registrada_en')->get();
+            ->orderByDesc('registrada_en')->orderByDesc('id_practica')->paginate(20)->withQueryString();
 
         return view('modules.gestion-practicas.estudiante.practicas.index', [
             'practicas' => $practicas,

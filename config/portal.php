@@ -3,13 +3,16 @@
 use App\Modules\GestionMatriculas\Support\Paneles;
 
 return [
-    'name' => 'Portal de Gestión de Escuela',
+    'name' => 'Portal de Gestión de Dirección de Escuela',
     'institution' => 'Universidad Nacional de Trujillo',
 
     // Imágenes opcionales. Sin escudo, la marca compartida muestra el sello «UNT».
+    // La fotografía de la Escuela se activa sola al copiar el archivo en public/img/identidad/.
     'images' => [
-        'escudo' => 'img/logo-informatica.png',
-        'escuela' => null,
+        'escudo' => 'img/identidad/escudo-unt.png',
+        'escuela' => collect(['img/identidad/escuela.webp', 'img/identidad/escuela.jpg', 'img/identidad/escuela.png', 'img/edificio-informatica.png'])
+            ->first(fn (string $file) => is_file(public_path($file))),
+        'entrada' => 'img/entrada-unt.png',
         'usuario_por_defecto' => null,
     ],
 

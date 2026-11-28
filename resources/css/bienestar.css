@@ -1,27 +1,27 @@
 /* Estilos del módulo Bienestar. Todo está acotado a html[data-modulo="bienestar"]: no afecta a otros módulos. */
 html[data-modulo="bienestar"] {
     /* Paleta Obligatoria Institucional UNT */
-    --unt-azul: #17224d;
-    --unt-azul-oscuro: #0f1838;
-    --u-noche: #17224d;
-    --unt-dorado: #7de5ba;
-    --unt-dorado-oscuro: #0d7a50;
-    --u-dorado-texto: #09613f;
-    --unt-negro: #0f1838;
-    --unt-fondo-suave: #f4f4ef;
+    --unt-azul: #142342;
+    --unt-azul-oscuro: #101b33;
+    --u-noche: #142342;
+    --unt-dorado: #e5b958;
+    --unt-dorado-oscuro: #a66d0a;
+    --u-dorado-texto: #865500;
+    --unt-negro: #101b33;
+    --unt-fondo-suave: #f7f3ec;
     --u-papel: #f4f5f1;
-    --unt-texto: #141a33;
-    --unt-texto-suave: #4a5170;
-    --unt-borde: #dfe3ea;
+    --unt-texto: #142342;
+    --unt-texto-suave: #46536a;
+    --unt-borde: #dadde3;
 
-    --portal-ink: #141a33;
-    --portal-muted: #4a5170;
-    --portal-navy: #17224d;
+    --portal-ink: #142342;
+    --portal-muted: #46536a;
+    --portal-navy: #142342;
     --portal-green: #0d7a50;
     --portal-green-dark: #09613f;
-    --portal-canvas: #f4f4ef;
+    --portal-canvas: #f7f3ec;
     --portal-surface-alt: #eef0f3;
-    --portal-border: #dfe3ea;
+    --portal-border: #dadde3;
     --portal-focus: #f2a900;
     --portal-success: #0a5f3f;
     --portal-shadow: 0 16px 44px rgba(23, 34, 77, .09);

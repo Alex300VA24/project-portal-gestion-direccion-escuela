@@ -21,7 +21,7 @@
                 </div>
             @endif
             <div class="quality-improvement-grid">
-                @forelse ($plans as $plan)
+                @forelse ($planPage as $plan)
                     <article>
                         <header><span class="quality-code">{{ $plan['origin_code'] }}</span><span class="quality-status is-neutral">{{ $plan['status'] }}</span></header>
                         <h2>{{ $plan['title'] }}</h2>
@@ -32,6 +32,7 @@
                     <div class="quality-empty"><x-calidad.icon name="cycle" style="width:40px;height:40px" /><h3>Sin planes de mejora</h3></div>
                 @endforelse
             </div>
+            <x-list-pagination :page="$planPage" label="Planes de mejora" anchor="plans-title" />
         </section>
     </div>
 @endsection

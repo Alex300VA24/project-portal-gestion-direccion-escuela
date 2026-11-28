@@ -4,6 +4,7 @@ namespace Tests\Feature\Calidad;
 
 use App\Models\User;
 use App\Modules\Calidad\Database\Catalog\UntCatalog;
+use App\Modules\Calidad\Database\Seeders\CalidadDemoSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -54,6 +55,43 @@ final class CalidadFrameworksTest extends TestCase
         );
     }
 
+    public function test_demo_seeder_is_idempotent_labeled_and_never_evaluates_requirements(): void
+    {
+        User::firstOrCreate(
+            ['email' => 'director@portal.local'],
+            ['name' => 'Director Demo', 'password' => bcrypt('Portal2026!'), 'email_verified_at' => now()],
+        );
+        foreach ([
+            ['codigo' => '2026-I', 'anio' => 2026, 'tipo' => 'I', 'fecha_inicio' => '2026-04-13', 'fecha_fin' => '2026-08-08', 'estado' => 'Cerrado'],
+            ['codigo' => '2026-II', 'anio' => 2026, 'tipo' => 'II', 'fecha_inicio' => '2026-08-24', 'fecha_fin' => '2026-12-19', 'estado' => 'Activo'],
+        ] as $period) {
+            DB::table('core.periodo_academico')->updateOrInsert(['codigo' => $period['codigo']], [...$period, 'numero_semanas' => 17]);
+        }
+
+        $evaluationsBefore = DB::table('calidad.evaluacion_requisito')->count();
+        $this->seed(CalidadDemoSeeder::class);
+
+        $demoMeasurements = DB::table('calidad.medicion_indicador')->where('origen_datos', 'demo_sintetico');
+        $this->assertGreaterThan(0, $demoMeasurements->count());
+        $this->assertSame(0, (clone $demoMeasurements)->where('estado_calidad', '<>', 'sin_validar')->count());
+        $this->assertSame(0, (clone $demoMeasurements)->where('observacion', 'not like', 'DEMO:%')->count());
+        $this->assertGreaterThan(0, DB::table('calidad.evidencia_acreditacion')->where('titulo', 'like', '[DEMO]%')->count());
+        $this->assertGreaterThan(0, DB::table('calidad.plan_mejora')->where('titulo', 'like', '[DEMO]%')->count());
+        $this->assertSame($evaluationsBefore, DB::table('calidad.evaluacion_requisito')->count());
+
+        $counts = [
+            $demoMeasurements->count(),
+            DB::table('calidad.evidencia_acreditacion')->where('titulo', 'like', '[DEMO]%')->count(),
+            DB::table('calidad.plan_mejora')->where('titulo', 'like', '[DEMO]%')->count(),
+        ];
+        $this->seed(CalidadDemoSeeder::class);
+        $this->assertSame($counts, [
+            DB::table('calidad.medicion_indicador')->where('origen_datos', 'demo_sintetico')->count(),
+            DB::table('calidad.evidencia_acreditacion')->where('titulo', 'like', '[DEMO]%')->count(),
+            DB::table('calidad.plan_mejora')->where('titulo', 'like', '[DEMO]%')->count(),
+        ]);
+    }
+
     public function test_every_framework_has_its_own_map_and_indicator_page(): void
     {
         $user = $this->userWithRole('director_escuela');
@@ -61,7 +99,18 @@ final class CalidadFrameworksTest extends TestCase
         $maps = ['unt' => 'Mapa institucional', 'icacit' => 'Mapa de alineamiento', 'sineace' => 'Faltan criterios, evidencias e indicadores oficiales 2026'];
 
         foreach ($maps as $slug => $text) {
-            $this->actingAs($user)->get("/calidad/mapa-procesos/{$slug}")->assertOk()->assertSee('Mapa de procesos')->assertSee($text);
+            $response = $this->actingAs($user)->get("/calidad/mapa-procesos/{$slug}")
+                ->assertOk()
+                ->assertSee('Mapa de procesos')
+                ->assertSee($text)
+                ->assertSee('Pasos y documentos para preparar el marco')
+                ->assertSee('Fuentes usadas y alcance');
+
+            if ($slug === 'unt') {
+                $response->assertSee('Pendiente de anexar')->assertSee('Documentos del proceso');
+            } else {
+                $response->assertSee('Oficial consultada')->assertSee('Documentos o evidencias');
+            }
         }
 
         foreach (['unt', 'icacit', 'sineace', 'extras'] as $slug) {
@@ -83,13 +132,21 @@ final class CalidadFrameworksTest extends TestCase
 
     public function test_unt_tab_lists_the_29_original_codes_and_keeps_formulas_pending(): void
     {
-        $response = $this->actingAs($this->userWithRole('director_escuela'))->get('/calidad/indicadores/unt')->assertOk();
-
-        foreach (UntCatalog::indicadores() as $indicator) {
-            $response->assertSee($indicator['codigo'], false);
+        $this->actingAs($this->userWithRole('director_escuela'));
+        $codes = collect();
+        foreach ([1 => 12, 2 => 12, 3 => 5] as $page => $expectedCount) {
+            $response = $this->get("/calidad/indicadores/unt?dato=sin_dato&page={$page}")->assertOk()
+                ->assertSee("Página {$page} de 3 · 29 registros")
+                ->assertSee('Indicadores: Sin medición 29')
+                ->assertSee('Fórmulas y metas pendientes de la ficha oficial')
+                ->assertSee('Pendiente de validación');
+            $items = $response->viewData('indicatorPage')->getCollection();
+            $this->assertCount($expectedCount, $items);
+            $this->assertSame($expectedCount, substr_count($response->getContent(), '<article class="q-card">'));
+            $codes = $codes->concat($items->pluck('code'));
         }
 
-        $response->assertSee('Fórmulas y metas pendientes de la ficha oficial')->assertSee('Pendiente de validación');
+        $this->assertEqualsCanonicalizing(array_column(UntCatalog::indicadores(), 'codigo'), $codes->all());
     }
 
     public function test_sineace_tab_does_not_fabricate_official_indicators(): void
@@ -285,7 +342,9 @@ final class CalidadFrameworksTest extends TestCase
     {
         $user = $this->userWithRole('director_escuela');
 
-        $this->actingAs($user)->get('/calidad/mapa-procesos/correspondencias')->assertOk()->assertSee('I-M01.01-DPA-004', false)->assertSee('EXT-01');
+        $this->actingAs($user)->get('/calidad/mapa-procesos/correspondencias')
+            ->assertOk()->assertSee('I-M01.01-DPA-004', false)->assertSee('Página 1 de 4');
+        $this->get('/calidad/mapa-procesos/correspondencias?q=EXT-01&revision=pendiente')->assertOk()->assertSee('EXT-01');
         $this->actingAs($user)->get('/calidad/mapa-procesos/correspondencias?revision=aprobada')->assertOk()->assertSee('Sin correspondencias');
     }
 

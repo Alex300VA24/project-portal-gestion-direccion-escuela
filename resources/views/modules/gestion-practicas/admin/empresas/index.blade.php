@@ -35,4 +35,5 @@
             ])
         @endforelse
     </section>
+    <x-list-pagination :page="$empresas" label="Empresas" />
 @endsection

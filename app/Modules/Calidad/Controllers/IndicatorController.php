@@ -11,6 +11,7 @@ use App\Modules\Calidad\Services\FrameworkService;
 use App\Modules\Calidad\Services\IndicatorCatalogService;
 use App\Modules\Calidad\Services\MeasurementService;
 use App\Modules\Calidad\Support\Labels;
+use App\Shared\Pagination\CollectionPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -40,9 +41,14 @@ final class IndicatorController extends Controller
                 'tipo' => $request->string('tipo')->toString() ?: null,
             ];
 
+            $catalogTab = $catalog->requirementsTab($key, $context['periodId'], $filters);
+
             return view('modules.calidad.indicators.requirements', [
                 ...$data,
-                ...$catalog->requirementsTab($key, $context['periodId'], $filters),
+                ...$catalogTab,
+                'nodePage' => CollectionPage::make($catalogTab['nodes'], 12, 'requisitos'),
+                'supportingPage' => CollectionPage::make($catalogTab['supporting'], 20, 'indicadores'),
+                'officialPage' => CollectionPage::make($catalogTab['official_indicators'], 20, 'oficiales'),
                 'filters' => $filters,
                 'pendientes' => $frameworks->pendientes($key),
             ]);
@@ -50,7 +56,14 @@ final class IndicatorController extends Controller
 
         $filters = $request->only(['q', 'proceso', 'frecuencia', 'formula', 'dato', 'meta', 'estado_dato', 'cohorte']);
 
-        return view('modules.calidad.indicators.list', [...$data, ...$catalog->indicators($key, $context['periodId'], $filters), 'filters' => $filters]);
+        $indicators = $catalog->indicators($key, $context['periodId'], $filters);
+
+        return view('modules.calidad.indicators.list', [
+            ...$data,
+            ...$indicators,
+            'indicatorPage' => CollectionPage::make($indicators['rows'], 12),
+            'filters' => $filters,
+        ]);
     }
 
     public function show(int $indicador, Request $request, CalidadReadService $read, FrameworkService $frameworks, IndicatorCatalogService $catalog): View

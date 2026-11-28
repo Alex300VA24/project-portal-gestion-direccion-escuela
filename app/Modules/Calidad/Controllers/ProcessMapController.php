@@ -4,11 +4,13 @@ namespace App\Modules\Calidad\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Calidad\Controllers\Concerns\ResolvesPeriod;
+use App\Modules\Calidad\Services\AccreditationRoadmapService;
 use App\Modules\Calidad\Services\CalidadReadService;
 use App\Modules\Calidad\Services\FrameworkService;
 use App\Modules\Calidad\Services\ProcessMapService;
 use App\Modules\Calidad\Services\RequirementMapService;
 use App\Modules\Calidad\Support\Labels;
+use App\Shared\Pagination\CollectionPage;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -17,7 +19,7 @@ final class ProcessMapController extends Controller
 {
     use ResolvesPeriod;
 
-    public function show(string $marco, Request $request, CalidadReadService $read, FrameworkService $frameworks, ProcessMapService $processes, RequirementMapService $requirements): View
+    public function show(string $marco, Request $request, CalidadReadService $read, FrameworkService $frameworks, ProcessMapService $processes, RequirementMapService $requirements, AccreditationRoadmapService $roadmap): View
     {
         $key = Labels::marcoFromSlug($marco);
         abort_unless(in_array($key, ['UNT', 'ICACIT', 'SINEACE'], true), 404);
@@ -35,6 +37,8 @@ final class ProcessMapController extends Controller
             'frameworkInfo' => $frameworks->catalogStatus()->get($key),
             'filters' => $filters,
             'databaseReady' => $frameworks->ready(),
+            'roadmapSteps' => $roadmap->steps($key),
+            'roadmapSources' => $roadmap->sources($key),
         ];
 
         if ($key === 'UNT') {
@@ -49,8 +53,7 @@ final class ProcessMapController extends Controller
 
         return view('modules.calidad.process-map.requirements', [
             ...$data,
-            'nodes' => $nodes,
-            'tree' => $requirements->tree($nodes),
+            'tree' => CollectionPage::make($requirements->tree($nodes), 8),
             'stats' => $requirements->stats($requirements->nodes($key, $context['periodId'])),
             'pendientes' => $frameworks->pendientes($key),
         ]);
@@ -74,9 +77,12 @@ final class ProcessMapController extends Controller
             'relation' => $request->string('relacion')->toString() ?: null,
         ];
 
+        $crosswalk = $requirements->crosswalk($filters);
+
         return view('modules.calidad.process-map.crosswalk', [
             ...$context,
-            ...$requirements->crosswalk($filters),
+            ...$crosswalk,
+            'rowPage' => CollectionPage::make($crosswalk['rows'], 12),
             'filters' => $filters,
             'marco' => null,
             'databaseReady' => $frameworks->ready(),

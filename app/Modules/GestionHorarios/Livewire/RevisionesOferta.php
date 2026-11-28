@@ -9,9 +9,12 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 final class RevisionesOferta extends Component
 {
+    use WithPagination;
+
     public function boot(): void
     {
         abort_unless(auth()->user() && (new RegistroPolicy)->viewAny(auth()->user()), 403);
@@ -29,7 +32,7 @@ final class RevisionesOferta extends Component
                 $db = DB::connection();
                 $revisionDisponible = $db->getSchemaBuilder()->hasTable('gestion_horarios.revision_oferta_pendiente');
                 if ($revisionDisponible) {
-                    $revisiones = (new ConsultaRevisionesRepository($db))->pendientes($escuelas);
+                    $revisiones = (new ConsultaRevisionesRepository($db))->pendientes($escuelas, 20);
                 }
             }
             $error = false;

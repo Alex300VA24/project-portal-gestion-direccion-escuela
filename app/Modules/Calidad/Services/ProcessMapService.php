@@ -52,10 +52,26 @@ final class ProcessMapService
             return collect();
         }
 
-        $processes = collect($rows)->map(function (object $row): array {
+        try {
+            $documents = DB::table('calidad.documento_proceso')
+                ->whereNotNull('id_proceso')
+                ->orderByRaw("CASE tipo WHEN 'procedimiento' THEN 0 ELSE 1 END")
+                ->orderBy('codigo')
+                ->get(['id_proceso', 'codigo', 'nombre', 'tipo'])
+                ->groupBy('id_proceso');
+        } catch (Throwable) {
+            $documents = collect();
+        }
+
+        $processes = collect($rows)->map(function (object $row) use ($documents): array {
             $person = trim(($row->nombres ?? '').' '.($row->apellido_paterno ?? ''));
             $indicators = (int) $row->n_indicadores;
             $measured = (int) $row->n_medidos;
+            $processDocuments = collect($documents->get($row->id_proceso, collect()))->map(fn (object $document): array => [
+                'code' => $document->codigo,
+                'name' => $document->nombre,
+                'type' => $document->tipo,
+            ])->values();
 
             return [
                 'id' => (int) $row->id_proceso,
@@ -71,6 +87,9 @@ final class ProcessMapService
                 'measured' => $measured,
                 'procedures' => (int) $row->n_procedimientos,
                 'formats' => (int) $row->n_formatos,
+                'documents' => $processDocuments,
+                'document_preview' => $processDocuments->take(3),
+                'document_more' => max(0, $processDocuments->count() - 3),
                 'links' => (int) $row->n_vinculos,
                 'state' => $measured === 0 ? 'sin_medicion' : ($measured < $indicators ? 'parcial' : 'medido'),
             ];

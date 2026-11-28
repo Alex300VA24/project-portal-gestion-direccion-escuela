@@ -3,6 +3,7 @@
 use App\Modules\Calidad\Controllers\AccreditationController;
 use App\Modules\Calidad\Controllers\CalidadController;
 use App\Modules\Calidad\Controllers\IndicatorController;
+use App\Modules\Calidad\Controllers\IndicatorReportController;
 use App\Modules\Calidad\Controllers\ProcessMapController;
 use Illuminate\Support\Facades\Route;
 
@@ -22,6 +23,11 @@ Route::prefix('calidad')
 
             // Indicadores: una ruta por marco de origen. La ruta anterior redirige a Calidad UNT.
             Route::get('/indicadores', [CalidadController::class, 'legacyIndicators'])->name('indicators');
+            Route::middleware('role:'.implode('|', IndicatorReportController::ROLES))->group(function () {
+                Route::get('/indicadores/informes/construir', [IndicatorReportController::class, 'index'])->name('indicators.reports.builder');
+                Route::post('/indicadores/informes/construir', [IndicatorReportController::class, 'preview'])->name('indicators.reports.preview');
+                Route::post('/indicadores/informes/pdf', [IndicatorReportController::class, 'export'])->middleware('throttle:12,1')->name('indicators.reports.pdf');
+            });
             Route::get('/indicadores/detalle/{indicador}', [IndicatorController::class, 'show'])->whereNumber('indicador')->name('indicators.show');
             Route::post('/indicadores/detalle/{indicador}/mediciones', [IndicatorController::class, 'storeMeasurement'])->whereNumber('indicador')->name('indicators.measurements.store');
             Route::post('/mediciones/{medicion}/validacion', [IndicatorController::class, 'validateMeasurement'])->whereNumber('medicion')->name('measurements.validate');

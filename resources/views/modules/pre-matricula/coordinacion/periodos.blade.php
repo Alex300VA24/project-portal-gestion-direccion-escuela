@@ -15,7 +15,7 @@
 
     <div class="pm-grid">
         <section class="quality-panel" aria-labelledby="periodos-titulo">
-            <header class="quality-panel-heading"><div><h2 id="periodos-titulo">Períodos registrados</h2><p>{{ $periodos->count() }} {{ Str::plural('período', $periodos->count()) }}</p></div></header>
+            <header class="quality-panel-heading"><div><h2 id="periodos-titulo">Períodos registrados</h2><p>{{ $periodos->total() }} {{ Str::plural('período', $periodos->total()) }}</p></div></header>
             <div class="pm-table-wrap">
                 <table class="pm-table">
                     <thead><tr><th>Código</th><th>Clases</th><th>Estado</th><th class="pm-num">Ventanas</th><th></th></tr></thead>
@@ -34,6 +34,7 @@
                     </tbody>
                 </table>
             </div>
+            <x-list-pagination :page="$periodos" label="Períodos académicos" anchor="periodos-titulo" />
         </section>
 
         <section class="quality-panel" aria-labelledby="nuevo-titulo">

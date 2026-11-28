@@ -61,4 +61,5 @@
             ])
         @endforelse
     </section>
+    <x-list-pagination :page="$postulaciones" label="Postulaciones" />
 @endsection
