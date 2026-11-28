@@ -25,6 +25,9 @@
         @case('resoluciones')
             <path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="m9 15 2 2 4-4"/>
             @break
+        @case('rubrica')
+            <rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 8 1.5 1.5L12 7"/><path d="M14 8.5h3"/><path d="m8 14 1.5 1.5L12 13"/><path d="M14 14.5h3"/>
+            @break
         @case('actas')
             <rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6M9 18h3"/>
             @break
