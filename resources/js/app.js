@@ -1,5 +1,6 @@
 import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.esm';
 import { iniciarIconos } from './unt-icons';
+import { iniciarCargas } from './cargas';
 
 window.Alpine = Alpine;
 
@@ -181,7 +182,7 @@ Alpine.data('portalHome', (config) => ({
             this.query = '';
             this.openArea = null;
             this.roleStatus = `Rol activo: ${label}.`;
-            this.$dispatch('portal-role-changed', { label });
+            this.$dispatch('portal-role-changed', { label, role });
         } catch {
             this.roleStatus = '';
             this.roleError = 'El cambio de rol falló. Vuelve a intentarlo.';
@@ -194,3 +195,4 @@ Alpine.data('portalHome', (config) => ({
 Livewire.start();
 
 iniciarIconos();
+iniciarCargas(Livewire);

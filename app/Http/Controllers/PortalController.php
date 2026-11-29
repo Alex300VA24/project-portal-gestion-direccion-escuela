@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\Portal\PortalAccessService;
 use App\Services\Portal\PortalActivity;
+use App\Services\Portal\PortalSummary;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -12,14 +13,32 @@ class PortalController extends Controller
 {
     public function __construct(private readonly PortalAccessService $portal) {}
 
-    public function home(Request $request, PortalActivity $activity): View
+    public function home(Request $request, PortalActivity $activity, PortalSummary $summary): View
     {
         $roles = $this->portal->rolesFor($request->user());
+        $period = $summary->period();
+        $notices = $activity->forRoles($request->user(), $roles);
+
+        $byRole = [];
+        foreach ($roles as $role) {
+            $modules = $this->portal->modulesFor($role)->all();
+            $byRole[$role] = [
+                'label' => $this->portal->label($role),
+                'modules' => $modules,
+                'agenda' => $summary->agenda($request->user(), $role, $modules, $period),
+                'coverage' => array_values($this->portal->coverageFor($role)),
+                'figures' => $summary->figures($role, $period),
+                'unread' => $notices[$role]->filter(fn (array $item) => ! $item['notice']->leida_en)->count(),
+            ];
+        }
 
         return view('portal.home', [
             'roles' => $roles,
             'activeRole' => $this->portal->activeRole($request->user(), $request->session()->get('portal.active_role')),
-            'activity' => $activity->forRoles($request->user(), $roles),
+            'activity' => $notices,
+            'byRole' => $byRole,
+            'period' => $period,
+            'total' => count(config('portal.modules')),
         ]);
     }
 

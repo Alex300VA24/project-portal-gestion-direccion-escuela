@@ -29,6 +29,7 @@
         @livewireStyles
     </head>
     <body class="portal-module-body">
+        <x-app.loaders />
         <a class="skip-link" href="#contenido">Saltar al contenido</a>
         <div class="portal-app-shell">
             @include('layouts.navigation')

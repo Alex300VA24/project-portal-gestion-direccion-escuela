@@ -53,6 +53,7 @@
         </section>
     </main>
     @endif
+    <x-app.wait />
 @livewireScriptConfig
 </body>
 </html>

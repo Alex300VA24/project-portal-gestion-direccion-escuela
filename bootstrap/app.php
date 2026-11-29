@@ -1,10 +1,11 @@
 <?php
 
+use App\Console\Commands\ModuleMigrateCommand;
+use App\Console\Commands\ModuleMigrateStatusCommand;
+use App\Http\Middleware\EnsureModuleAccess;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use App\Console\Commands\ModuleMigrateCommand;
-use App\Console\Commands\ModuleMigrateStatusCommand;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 use Spatie\Permission\Middleware\RoleMiddleware;
 use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
@@ -21,6 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
         ModuleMigrateStatusCommand::class,
     ])
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->web(append: [EnsureModuleAccess::class]);
+
         $middleware->alias([
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,

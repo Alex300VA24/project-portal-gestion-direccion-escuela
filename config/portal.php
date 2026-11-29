@@ -13,6 +13,8 @@ return [
         'escuela' => collect(['img/identidad/escuela.webp', 'img/identidad/escuela.jpg', 'img/identidad/escuela.png', 'img/edificio-informatica.png'])
             ->first(fn (string $file) => is_file(public_path($file))),
         'entrada' => 'img/entrada-unt.png',
+        // Edificio de la Escuela en las pantallas de acceso y de carga.
+        'acceso' => 'img/identidad/edificio-login.webp',
         'usuario_por_defecto' => null,
     ],
 
@@ -59,13 +61,15 @@ return [
     ],
 
     // Supuesto del prototipo: confirmar con la Dirección de Escuela.
+    // Esta lista decide qué muestra el menú y a qué módulos se puede entrar por URL
+    // (App\Http\Middleware\EnsureModuleAccess).
     // Clave = nombre real del rol (Spatie). El primer módulo es el «módulo principal».
     'roles' => [
         'director_escuela' => ['label' => 'Director de Escuela', 'modules' => ['CAL', 'PMA', 'BIE', 'INV', 'SES', 'HOR', 'COT', 'PRA', 'TES', 'MAT', 'EGR']],
-        'profesor' => ['label' => 'Docente', 'modules' => ['SES', 'INV', 'TES', 'HOR', 'CAL', 'COT']],
-        'alumno' => ['label' => 'Estudiante', 'modules' => ['MAT', 'PMA', 'TES', 'PRA', 'BIE']],
+        'profesor' => ['label' => 'Docente', 'modules' => ['SES', 'INV', 'TES', 'HOR', 'CAL', 'COT', 'MAT', 'BIE']],
+        'alumno' => ['label' => 'Estudiante', 'modules' => ['MAT', 'PMA', 'TES', 'PRA', 'BIE', 'SES', 'INV', 'HOR', 'CAL']],
         // TODO: rol existente en el sistema que el prototipo no definía; confirmar sus módulos.
-        'secretaria' => ['label' => 'Secretaría', 'modules' => ['PMA', 'MAT', 'HOR', 'COT']],
+        'secretaria' => ['label' => 'Secretaría', 'modules' => ['PMA', 'MAT', 'HOR', 'COT', 'BIE', 'SES', 'TES', 'INV', 'CAL', 'EGR']],
         // Roles que siembran los módulos. Sin entrada aquí, rolesFor() los descarta y la
         // cuenta entra al portal sin rol activo ni módulos.
         'comite_calidad' => ['label' => 'Comité de Calidad', 'modules' => ['CAL', 'EGR']],

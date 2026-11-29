@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 final class PortalNavigationTest extends TestCase
@@ -38,7 +39,7 @@ final class PortalNavigationTest extends TestCase
         $this->get('/login')
             ->assertOk()
             ->assertSee('Bienvenido de nuevo.')
-            ->assertSee('Correo institucional')
+            ->assertSee('Correo institucional')->assertSee('Regresar')
             ->assertSee('Ingresar al portal');
     }
 
@@ -71,6 +72,12 @@ final class PortalNavigationTest extends TestCase
             ->assertSee('Hola,')
             ->assertSee('no tiene un rol asignado')
             ->assertDontSee('Web Institucional');
+
+        // Sin rol no se entra a un módulo ni escribiendo su dirección.
+        $this->actingAs($user)->get('/calidad/home')->assertForbidden();
+
+        Role::findOrCreate('director_escuela', 'web');
+        $user->assignRole('director_escuela');
 
         $this->actingAs($user)->get('/calidad/home')
             ->assertOk()

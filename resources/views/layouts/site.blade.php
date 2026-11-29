@@ -18,6 +18,7 @@
         <x-portal.redes-defs />
     @show
     @yield('body')
+    <x-app.wait />
 @livewireScriptConfig
 </body>
 </html>

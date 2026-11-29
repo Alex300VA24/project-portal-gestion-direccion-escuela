@@ -252,24 +252,16 @@ html body.institution-page.public-portal .public-cta h2 { margin: 0; color: #fff
 /* ---------- Login ---------- */
 .login-shell { grid-template-columns: minmax(0, 48fr) minmax(0, 52fr); background: var(--paper); }
 .login-context { background: linear-gradient(180deg, var(--brand-950), var(--brand-800)); isolation: isolate; --focus: var(--gold-200); }
-.login-context > :not(.id-curve, .login-photo, .login-context-seal) { margin-inline-end: 56px; }
-.login-context > .id-curve { z-index: 3; inset-block: 0; inset-inline-end: -1px; inline-size: 120px; block-size: 100%; }
 .login-brand { align-items: center; gap: 18px; }
 .login-brand .institution-brand-mark { inline-size: 84px; block-size: 64px; }
 .login-brand .institution-brand-copy { padding-inline-start: 18px; border-inline-start: 1px solid rgb(255 255 255 / .45); }
 html body.institution-page .login-brand strong { font-size: clamp(1.25rem, 1.9vw, 1.7rem); }
 .login-context > .institution-friso { margin-inline: 0; }
 .login-context-copy { z-index: 2; gap: 14px; padding-block: clamp(28px, 6vh, 64px) 24px; }
-html body.institution-page .login-context-copy h2 { max-inline-size: 17ch; color: #fff; font-size: clamp(2rem, 3.5vw, 3.35rem) !important; }
+html body.institution-page .login-context-copy h2 { max-inline-size: 21ch; color: #fff; font-size: clamp(2rem, 3.5vw, 3.35rem) !important; }
 .login-context-copy h2 em { color: var(--gold-400); font-style: normal; }
 .login-context-copy h2::after { content: ""; display: block; inline-size: 64px; block-size: 4px; margin-block-start: 18px; background: var(--gold-500); }
 .login-context-copy li svg { color: var(--gold-400); }
-.login-photo { position: relative; flex: 1 1 200px; min-block-size: 200px; margin-block-start: 8px; }
-.login-photo img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
-.login-photo::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(180deg, var(--brand-800), transparent 28%, transparent 78%, rgb(16 27 51 / .85)); }
-.login-context.has-photo .login-affiliation { position: absolute; inset-block-end: 0; color: #fff; }
-.login-context:not(.has-photo) .login-affiliation { padding-block: 40px 24px; background: var(--wave) top / 100% 36px no-repeat; margin-inline-end: 0; }
-.login-context-seal { inset-inline-end: 40px; inset-block-end: -60px; opacity: .22; z-index: 0; }
 
 .login-panel { position: relative; isolation: isolate; overflow: hidden; background: var(--paper); }
 .login-form-frame { inline-size: min(100%, 520px); }
@@ -288,11 +280,6 @@ html body.institution-page .login-submit { font-size: 1.1rem; border-radius: 10p
 html body.institution-page .login-submit:disabled { background: var(--unt-boton-hover); }
 html body.institution-page .login-panel .login-label-row a { color: var(--ink); }
 html body.institution-page .login-panel .login-help a { color: var(--amber-ink); }
-.login-watermark { position: absolute; z-index: -1; inset-inline-end: -110px; inset-block-end: -120px; inline-size: 340px; opacity: .07; pointer-events: none; }
-.login-watermark .institution-seal-ring, .login-watermark .institution-seal-dots { stroke: var(--ink); }
-.login-watermark .institution-seal-text { fill: var(--ink); }
-.login-watermark :is(.institution-seal-core, .institution-seal-label, .institution-seal-friso) { display: none; }
-.login-context-seal :is(.institution-seal-core, .institution-seal-label, .institution-seal-friso) { display: none; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1360px) {
@@ -307,12 +294,9 @@ html body.institution-page .login-panel .login-help a { color: var(--amber-ink);
 @media (max-width: 860px) {
     html body.institution-page .institution-sidebar { border-inline-end: 0; border-block-end: 3px solid var(--gold-500); }
     .institution-sidebar-footer { flex-basis: auto; }
-    .login-context > .id-curve, .login-photo { display: none; }
-    .login-context > :not(.id-curve, .login-photo, .login-context-seal) { margin-inline-end: 0; }
     .login-brand .institution-brand-mark { inline-size: 58px; block-size: 46px; }
     .login-context { border-block-end: 3px solid var(--gold-500); }
     .login-crest img { inline-size: 96px; block-size: 72px; }
-    .login-watermark { display: none; }
     .portal-welcome-art, .calidad-banner { display: none; }
 }
 @media (max-width: 860px) {

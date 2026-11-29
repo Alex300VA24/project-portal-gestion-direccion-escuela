@@ -50,7 +50,7 @@ final class PortalAccessTest extends TestCase
     {
         $modules = app(PortalAccessService::class)->modulesFor('alumno');
 
-        $this->assertSame(['MAT', 'PMA', 'TES', 'PRA', 'BIE'], $modules->pluck('code')->all());
+        $this->assertSame(['MAT', 'PMA', 'TES', 'PRA', 'BIE', 'SES', 'INV', 'HOR', 'CAL'], $modules->pluck('code')->all());
         $this->assertSame('Matrícula no Regular', $modules->first()['name']);
     }
 
@@ -58,9 +58,9 @@ final class PortalAccessTest extends TestCase
     {
         $locked = app(PortalAccessService::class)->lockedFor('alumno')->keyBy('code');
 
-        $this->assertCount(6, $locked);
+        $this->assertCount(2, $locked);
         $this->assertArrayNotHasKey('MAT', $locked->all());
-        $this->assertContains('Director de Escuela', $locked['CAL']['available_for']);
+        $this->assertContains('Director de Escuela', $locked['COT']['available_for']);
     }
 
     public function test_director_has_every_module_and_nothing_locked(): void
@@ -75,9 +75,18 @@ final class PortalAccessTest extends TestCase
     {
         $coverage = app(PortalAccessService::class)->coverageFor('alumno');
 
-        $this->assertSame(['enabled' => 2, 'total' => 4], array_intersect_key($coverage['academica'], ['enabled' => 1, 'total' => 1]));
-        $this->assertSame(2, $coverage['estudiantes']['enabled']);
-        $this->assertSame(0, $coverage['calidad']['enabled']);
+        $this->assertSame(['enabled' => 3, 'total' => 4], array_intersect_key($coverage['academica'], ['enabled' => 1, 'total' => 1]));
+        $this->assertSame(3, $coverage['estudiantes']['enabled']);
+        $this->assertSame(1, $coverage['calidad']['enabled']);
+    }
+
+    public function test_typing_the_url_of_a_module_without_access_is_forbidden(): void
+    {
+        $this->actingAs($this->userWithRoles('alumno'));
+
+        foreach (['/cotecu', '/cotecu/silabos', '/seguimiento-egresado', '/seguimiento-egresado/padron'] as $url) {
+            $this->get($url)->assertForbidden()->assertSee('No tienes acceso');
+        }
     }
 
     public function test_user_can_switch_to_a_role_they_have(): void
@@ -116,10 +125,13 @@ final class PortalAccessTest extends TestCase
             ->assertSee("x-show=\"role === 'alumno'\"", false)
             ->assertDontSee('@js(', false)
             ->assertSee('Novedades de tus módulos')
-            ->assertSee('¿Para qué sirve cada módulo?')
+            ->assertSee('Mis cursos del período')
+            ->assertDontSee('Accesos rápidos')
+            ->assertSee('id="portal-splash"', false)
             ->assertSee('href="'.route('portal.modules').'"', false)
             ->assertSee('href="'.route('portal.help').'"', false)
-            ->assertDontSee('href="'.route('gestion-matriculas.alumno.notas').'"', false)
+            ->assertSee('href="'.route('gestion-matriculas.alumno.notas').'"', false)
+            ->assertDontSee('href="'.route('cotecu.index').'"', false)
             ->assertDontSee('Página de inicio pública')
             ->assertDontSee('Preferencias de lectura')
             ->assertDontSee('Módulos de tu rol');
@@ -127,7 +139,7 @@ final class PortalAccessTest extends TestCase
         $this->get(route('portal.modules'))->assertOk()
             ->assertSee('Accesos directos')
             ->assertSee('href="'.route('gestion-matriculas.alumno.notas').'"', false)
-            ->assertDontSee('href="'.route('calidad.home').'"', false);
+            ->assertDontSee('href="'.route('cotecu.index').'"', false);
 
         $this->get(route('portal.help'))->assertOk()
             ->assertSee('Ayuda del portal')

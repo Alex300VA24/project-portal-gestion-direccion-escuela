@@ -43,6 +43,7 @@
     @stack('styles')
 </head>
 <body {{ $attributes->class('institution-page') }}>
+    <x-app.loaders />
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <div class="institution-shell">
         <x-app.sidebar :module="$module" :navigation="$navigation" :footer-links="$footerLinks" :home="$home"

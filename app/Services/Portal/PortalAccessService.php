@@ -5,6 +5,7 @@ namespace App\Services\Portal;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 
 class PortalAccessService
 {
@@ -82,6 +83,43 @@ class PortalAccessService
         }
 
         return $coverage;
+    }
+
+    /** Código del módulo cuyo prefijo de URL es el segmento dado. */
+    public function codeForPath(string $segment): ?string
+    {
+        foreach (array_keys(config('portal.modules', [])) as $code) {
+            if ($this->prefix($code) === $segment) {
+                return $code;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Un usuario entra a un módulo si alguno de sus roles lo habilita (no solo el rol activo, que es
+     * una preferencia de vista) o si tiene concedido algún permiso propio de ese módulo.
+     */
+    public function canAccess(User $user, string $code): bool
+    {
+        foreach ($this->rolesFor($user) as $role) {
+            if (in_array($code, config("portal.roles.{$role}.modules", []), true)) {
+                return true;
+            }
+        }
+
+        $prefix = $this->prefix($code).'.';
+
+        return $user->getAllPermissions()->contains(
+            fn ($permission) => str_starts_with($permission->name, $prefix),
+        );
+    }
+
+    /** Prefijo de URL y de permisos del módulo, tomado del nombre de su ruta de entrada. */
+    public function prefix(string $code): string
+    {
+        return Str::before((string) config("portal.modules.{$code}.route"), '.');
     }
 
     public function module(string $code, ?string $role = null): ?array
