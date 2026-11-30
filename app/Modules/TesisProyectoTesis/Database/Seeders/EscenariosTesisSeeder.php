@@ -38,7 +38,7 @@ use Illuminate\Support\Facades\DB;
  * SOLO DESARROLLO Y PRUEBAS. Deja once proyectos PT-DEMO-NN en distintos puntos del flujo,
  * cada uno con sus PDF de ejemplo reales y el aviso de la acción pendiente.
  * Idempotente: al volver a ejecutarlo borra los PT-DEMO-* y los proyectos que las cuentas de los
- * escenarios (nuevo@, coautor@, est01…11@) crearon o integraron durante un ensayo, con sus archivos y avisos, y recrea los PT-DEMO-*.
+ * escenarios (nuevo@, nuevo2…4@, coautor@, coautor2…4@, est01…11@) crearon o integraron durante un ensayo, con sus archivos y avisos, y recrea los PT-DEMO-*.
  * No toca los proyectos de las demás cuentas (p. ej. PT-2026-001 de alumno@portal.local).
  *
  * php artisan db:seed --class="App\Modules\TesisProyectoTesis\Database\Seeders\EscenariosTesisSeeder"
@@ -52,6 +52,13 @@ final class EscenariosTesisSeeder extends Seeder
         'nuevo@portal.local' => ['Valeria', 'Campos', 'Rojas', '1027005001', '7100000'],
         // Sin proyecto: coautor libre para la demo (el reinicio borra cualquier proyecto de ensayo donde figure).
         'coautor@portal.local' => ['Paula', 'Ríos', 'Castro', '1027005002', '7100012'],
+        // Pares autor/coautor sin proyecto para ensayos en paralelo (nuevoN@ con coautorN@); el reinicio los deja libres.
+        'nuevo2@portal.local' => ['Gabriel', 'Torres', 'Alva', '1027005003', '7100013'],
+        'nuevo3@portal.local' => ['Daniela', 'Paredes', 'Chávez', '1027005004', '7100014'],
+        'nuevo4@portal.local' => ['Sebastián', 'Morales', 'Ibáñez', '1027005005', '7100015'],
+        'coautor2@portal.local' => ['Fernanda', 'Linares', 'Soto', '1027005006', '7100016'],
+        'coautor3@portal.local' => ['Mateo', 'Villanueva', 'Cueva', '1027005007', '7100017'],
+        'coautor4@portal.local' => ['Valentina', 'Herrera', 'Zavaleta', '1027005008', '7100018'],
         'est01@portal.local' => ['Kevin', 'Aguilar', 'Ríos', '1027005011', '7100001'],
         'est02@portal.local' => ['Sofía', 'Benites', 'León', '1027005012', '7100002'],
         'est03@portal.local' => ['Marco', 'Gutiérrez', 'Paz', '1027005013', '7100003'],

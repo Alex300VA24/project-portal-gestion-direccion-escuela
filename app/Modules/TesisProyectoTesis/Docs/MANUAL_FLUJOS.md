@@ -68,8 +68,8 @@ Módulo **Tesis y Proyecto de Tesis** (`/tesis-proyecto-tesis`). Cada flujo est�
 **Reglas para repetir los casos**
 
 - El seeder es **idempotente**. Cada vez que se ejecuta:
-  - borra los proyectos `PT-DEMO-*` y los proyectos de ensayo de las cuentas de los escenarios (`nuevo@`, `coautor@`, `est01…11@`), con sus PDF y avisos; por ejemplo, el `PT-2026-002` que registró `nuevo@` durante un ensayo;
-  - vuelve a crear los `PT-DEMO-*`, así `nuevo@` y `coautor@` quedan otra vez sin proyecto;
+  - borra los proyectos `PT-DEMO-*` y los proyectos de ensayo de las cuentas de los escenarios (`nuevo@`, `nuevo2…4@`, `coautor@`, `coautor2…4@`, `est01…11@`), con sus PDF y avisos; por ejemplo, el `PT-2026-002` que registró `nuevo@` durante un ensayo;
+  - vuelve a crear los `PT-DEMO-*`, así `nuevo@`, `nuevo2…4@`, `coautor@` y `coautor2…4@` quedan otra vez sin proyecto;
   - no toca los proyectos de las demás cuentas, como el `PT-2026-001` de `alumno@`.
 - Vuelve a sembrar **antes de cada caso** que cambie el estado de un escenario. Por ejemplo, después de F-04 el escenario PT-DEMO-05 ya no sirve para F-05.
 - Las fechas de las sustentaciones son relativas al día de la siembra: PT-DEMO-10 está programada **hoy** a las 09:00 y PT-DEMO-11 fue **ayer**. Si cambias de día, vuelve a sembrar.
@@ -89,6 +89,12 @@ Módulo **Tesis y Proyecto de Tesis** (`/tesis-proyecto-tesis`). Cada flujo est�
 | `profesor@portal.local` | profesor | Docente sin asignaciones |
 | `nuevo@portal.local` | alumno | Estudiante sin proyecto |
 | `coautor@portal.local` | alumno | Paula Ríos Castro, código `1027005002`: coautor libre para la demo (sin proyecto; cada reinicio lo deja libre) |
+| `nuevo2@portal.local` | alumno | Gabriel Torres Alva, código `1027005003`: estudiante sin proyecto (pruebas en paralelo; coautor: `coautor2@`) |
+| `nuevo3@portal.local` | alumno | Daniela Paredes Chávez, código `1027005004`: estudiante sin proyecto (pruebas en paralelo; coautor: `coautor3@`) |
+| `nuevo4@portal.local` | alumno | Sebastián Morales Ibáñez, código `1027005005`: estudiante sin proyecto (pruebas en paralelo; coautor: `coautor4@`) |
+| `coautor2@portal.local` | alumno | Fernanda Linares Soto, código `1027005006`: coautor libre para `nuevo2@` |
+| `coautor3@portal.local` | alumno | Mateo Villanueva Cueva, código `1027005007`: coautor libre para `nuevo3@` |
+| `coautor4@portal.local` | alumno | Valentina Herrera Zavaleta, código `1027005008`: coautor libre para `nuevo4@` |
 | `est01@` … `est11@portal.local` | alumno | Autor del escenario PT-DEMO-01 … PT-DEMO-11 |
 | `alumno3@portal.local` | alumno | Coautor de PT-DEMO-03 |
 
