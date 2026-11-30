@@ -306,6 +306,8 @@ La rúbrica se maneja **por versiones**: siempre hay una sola versión vigente y
    - **Quitar**: lo excluye de la versión nueva. No se borra; aparece en **Criterios quitados**, desde donde puedes **Restaurarlo** (vuelve al final).
 3. Nadie más ve el borrador: asesores y jurados siguen usando la versión vigente.
 
+![Borrador de la rúbrica del Director](img/director-rubrica.png)
+
 **Publicar.**
 
 1. Si falta algo, el borrador lo dice en «Antes de publicar, corrige» y el botón de publicar queda deshabilitado. Se exige al menos un criterio para Proyecto y uno para Tesis, y que ninguna descripción esté vacía o repetida.
