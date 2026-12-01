@@ -3,8 +3,62 @@
 @section('title', 'Revisar plan')
 @section('page-label', 'Revisar planes')
 
+@push('styles')
+    <style>
+        .institution-content:has(> .cotecu-plan-review) {
+            display: flex;
+            flex-direction: column;
+            block-size: 100%;
+        }
+
+        .quality-page.cotecu-plan-review:has(.quality-improvement-grid) {
+            flex: 1 1 0;
+            min-height: 640px;
+            max-height: none;
+        }
+
+        .cotecu-plan-review > .institution-page-header {
+            flex: none;
+        }
+
+        .cotecu-plan-review .quality-improvement-grid > article:first-child {
+            overflow: hidden;
+        }
+
+        .cotecu-plan-review iframe {
+            display: block;
+            flex: 1 1 0;
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            border: 0;
+        }
+
+        @media (max-width: 760px) {
+            .institution-content:has(> .cotecu-plan-review) {
+                display: block;
+                block-size: auto;
+            }
+
+            .quality-page.cotecu-plan-review:has(.quality-improvement-grid) {
+                min-height: 0;
+            }
+
+            .cotecu-plan-review .quality-improvement-grid {
+                grid-auto-rows: auto;
+            }
+
+            .cotecu-plan-review iframe {
+                flex: none;
+                height: 65dvh;
+                min-height: 420px;
+            }
+        }
+    </style>
+@endpush
+
 @section('content')
-    <div class="quality-page">
+    <div class="quality-page cotecu-plan-review">
         <x-page-header title="Revisar plan curricular">
             <p>
                 <span class="quality-period">{{ $revision->plan_codigo ?? '—' }}</span>

@@ -115,8 +115,9 @@
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
                     </button>
                 </header>
-                <form method="POST" action="{{ route('cotecu.mis-silabos.store') }}">
+                <form method="POST" action="{{ route('cotecu.mis-silabos.store') }}" enctype="multipart/form-data">
                     @csrf
+                    <input type="hidden" name="version" value="1">
                     <div class="quality-a11y-body">
                         <div class="quality-a11y-row">
                             <div>
@@ -145,16 +146,6 @@
                             <span class="quality-search">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
                                 <input type="text" disabled aria-label="Semestre del sílabo" value="{{ $periodoActivo?->codigo }}">
-                            </span>
-                        </div>
-                        <div class="quality-a11y-row">
-                            <div>
-                                <strong>Versión</strong>
-                                <small>Número correlativo del documento</small>
-                            </div>
-                            <span class="quality-search">
-                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>
-                                <input type="number" name="version" min="1" step="1" required value="{{ old('version') }}" placeholder="Ej. 2">
                             </span>
                         </div>
                         <div class="quality-a11y-row">
