@@ -57,19 +57,16 @@ final class CotecuService extends ModuleService
     }
 
     /**
-     * Indicador principal de COTECU: sílabos del periodo activo subidos
-     * antes de la fecha de inicio de ese periodo, sobre el total de
-     * cursos que se dictan en el periodo (no sobre los sílabos que ya
-     * existen: así se ve también cuántos cursos aún no tienen).
+     * Indicador principal de COTECU: sílabos subidos del periodo activo
+     * sobre el total de cursos que se dictan en el periodo.
      *
-     * La fecha de referencia es cotecu.silabos.updated_at: la escribe
-     * la subida del sílabo y no se mueve después (cada versión es una
-     * fila nueva). El indicador se apoya en la confianza de que el
-     * profesor sube el sílabo en cuanto la universidad lo visa.
-     * updated_at nulo —filas antiguas sin timestamps— no cuenta como
-     * subido a tiempo.
+     * Todo sílabo subido queda Validado —el módulo no revisa—, así que
+     * el numerador cuenta los sílabos del periodo tal cual y coincide
+     * con lo que lista la pantalla Sílabos; el denominador son los
+     * cursos del semestre, de modo que el indicador refleja también los
+     * cursos que aún no tienen sílabo.
      *
-     * @return array{periodo: PeriodoAcademico, cursos: int, aTiempo: int, porcentaje: float}|null null sin periodo activo
+     * @return array{periodo: PeriodoAcademico, cursos: int, subidos: int, porcentaje: float}|null null sin periodo activo
      */
     public function indicadorSilabosAprobados(): ?array
     {
@@ -79,15 +76,10 @@ final class CotecuService extends ModuleService
             return null;
         }
 
-        $aprobados = Silabo::query()
+        $subidos = Silabo::query()
             ->where('id_periodo', $periodo->id_periodo)
             ->where('estado', 'Validado')
-            ->get(['id', 'updated_at']);
-
-        $aTiempo = $aprobados->filter(
-            fn (Silabo $silabo): bool => $silabo->updated_at !== null
-                && $silabo->updated_at->lt($periodo->fecha_inicio)
-        )->count();
+            ->count();
 
         // Cursos del semestre activo: cada sección aporta su curso y
         // un curso con varias secciones cuenta una sola vez.
@@ -99,8 +91,8 @@ final class CotecuService extends ModuleService
         return [
             'periodo' => $periodo,
             'cursos' => $cursos,
-            'aTiempo' => $aTiempo,
-            'porcentaje' => $cursos > 0 ? round($aTiempo * 100 / $cursos, 1) : 0.0,
+            'subidos' => $subidos,
+            'porcentaje' => $cursos > 0 ? round($subidos * 100 / $cursos, 1) : 0.0,
         ];
     }
 
