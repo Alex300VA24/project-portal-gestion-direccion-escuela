@@ -98,6 +98,58 @@ final class CotecuService extends ModuleService
     }
 
     /**
+     * Portada del profesor: los cursos del semestre Activo a su cargo,
+     * en orden alfabético, con marca de si cada uno ya tiene sílabo
+     * subido. Es una lectura puramente visual (stub): no ejecuta
+     * acciones sobre los cursos.
+     *
+     * «Subido» se decide por los datos estructurados (id_profesor +
+     * id_curso_plan + periodo en cotecu.silabos), nunca por el nombre
+     * del archivo que sube el profesor: cada uno le pone el suyo.
+     *
+     * @return array{periodo: PeriodoAcademico, cursos: SupportCollection<int, object>, total: int, subidos: int, porcentaje: float}|null
+     */
+    public function resumenCursosProfesor(): ?array
+    {
+        $idUsuario = $this->idUsuarioActual();
+        $periodo = $this->periodoActivo();
+
+        if ($idUsuario === null || $periodo === null) {
+            return null;
+        }
+
+        $idsSubidos = DB::table('cotecu.silabos')
+            ->where('id_periodo', $periodo->id_periodo)
+            ->where('id_profesor', $idUsuario)
+            ->pluck('id_curso_plan')
+            ->map(fn ($id): int => (int) $id)
+            ->all();
+
+        $cursos = $this->seccionesDelProfesor((int) $periodo->id_periodo)
+            ->map(fn (Seccion $seccion): object => (object) [
+                'id_curso_plan' => $seccion->id_curso_plan,
+                'curso_codigo' => $seccion->curso_codigo,
+                'curso_nombre' => $seccion->curso_nombre,
+                'seccion_codigo' => $seccion->seccion_codigo,
+                'ciclo' => $seccion->ciclo,
+                'subido' => in_array((int) $seccion->id_curso_plan, $idsSubidos, true),
+            ])
+            ->sortBy(fn (object $curso): string => mb_strtolower($curso->curso_nombre))
+            ->values();
+
+        $subidos = $cursos->where('subido', true)->count();
+        $total = $cursos->count();
+
+        return [
+            'periodo' => $periodo,
+            'cursos' => $cursos,
+            'total' => $total,
+            'subidos' => $subidos,
+            'porcentaje' => $total > 0 ? round($subidos * 100 / $total, 1) : 0.0,
+        ];
+    }
+
+    /**
      * Solo un periodo Activo habilita la subida de sílabos.
      */
     public function hayPeriodoActivo(): bool

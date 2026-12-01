@@ -32,8 +32,10 @@ final class CotecuController extends ModuleController
     /**
      * Portada del módulo: el indicador de sílabos aprobados antes del
      * inicio del semestre se calcula solo para quien puede ver la
-     * lista de sílabos (director de escuela y secretaría); el resto
-     * ve el estado vacío de siempre.
+     * lista de sílabos (director de escuela y secretaría); el profesor
+     * con sílabos a cargo ve en cambio sus cursos del semestre Activo
+     * con el estado de su sílabo (solo lectura); el resto ve el estado
+     * vacío de siempre.
      */
     public function index(): View
     {
@@ -41,10 +43,15 @@ final class CotecuController extends ModuleController
             ? $this->service->indicadorSilabosAprobados()
             : null;
 
+        $cursosProfesor = auth()->user()?->can('cotecu.silabo.upload')
+            ? $this->service->resumenCursosProfesor()
+            : null;
+
         return view(static::VIEW, [
             'module' => static::MODULE,
             'schema' => static::SCHEMA,
             'indicador' => $indicador,
+            'cursosProfesor' => $cursosProfesor,
         ]);
     }
 
