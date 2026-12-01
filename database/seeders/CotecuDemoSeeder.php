@@ -319,7 +319,6 @@ class CotecuDemoSeeder extends Seeder
         ['periodo' => '2026-II', 'curso' => 'INF-201', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-08-21 09:00:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/2026-II/inf-201-2026-ii-v1.pdf'],
         ['periodo' => '2026-II', 'curso' => 'INF-301', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-08-23 09:15:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/2026-II/inf-301-2026-ii-v1.pdf'],
         ['periodo' => '2026-II', 'curso' => 'INF-203', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-08-22 11:30:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/2026-II/inf-203-2026-ii-v1.pdf'],
-        ['periodo' => '2026-II', 'curso' => 'INF-401', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-09-03 09:15:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/2026-II/inf-401-2026-ii-v1.pdf'],
         ['periodo' => '2026-I', 'curso' => 'INF-101', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-04-09 15:00:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/2026-I/inf-101-2026-i-v1.pdf'],
         ['periodo' => '2026-I', 'curso' => 'INF-301', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-04-10 12:00:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/2026-I/inf-301-2026-i-v1.pdf'],
         ['periodo' => '2026-I', 'curso' => 'INF-201', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-04-16 10:00:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/2026-I/inf-201-2026-i-v1.pdf'],
@@ -445,7 +444,7 @@ class CotecuDemoSeeder extends Seeder
         $this->sembrarListaCotejoPlanes();
         $this->sembrarDocumentosOficiales();
 
-        $this->command?->info('Datos demo de COTECU listos: 3 periodos, 6 cuentas institucionales, director de COTECU, 2 planes curriculares (2020 y 2010) con PDF reales, catálogo académico con 17 cursos, 11 secciones, 9 sílabos visados con PDF reales, lista de cotejo de planes con 17 ítems en 7 secciones y 1 documento oficial.');
+        $this->command?->info('Datos demo de COTECU listos: 3 periodos, 6 cuentas institucionales, director de COTECU, 2 planes curriculares (2020 y 2010) con PDF reales, catálogo académico con 17 cursos, 11 secciones, 8 sílabos visados con PDF reales, lista de cotejo de planes con 17 ítems en 7 secciones y 1 documento oficial.');
     }
 
     /**
