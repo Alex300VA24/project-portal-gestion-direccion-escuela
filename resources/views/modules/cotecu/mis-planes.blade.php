@@ -4,7 +4,7 @@
 @section('page-label', 'Mis planes')
 
 @section('content')
-    <div class="quality-page" x-data="{ subirOpen: {{ $errors->any() ? 'true' : 'false' }}}">
+    <div class="quality-page" x-data="{ subirOpen: {{ $errors->any() ? 'true' : 'false' }}, verUrl: null, verTitulo: '' }">
         <x-page-header title="Mis planes">
             <p>Planes curriculares que subiste y el estado de su revisión.</p>
             <x-slot:actions>
@@ -83,7 +83,7 @@
                                         </div>
                                         <div class="quality-file-meta">
                                             <span class="quality-a11y-actions">
-                                                <a class="institutional-primary" href="{{ route('cotecu.planes.archivo', $plan) }}" target="_blank" rel="noopener">Ver</a>
+                                                <button class="institutional-primary" type="button" @click="verUrl = {{ json_encode(route('cotecu.planes.archivo', $plan)) }}; verTitulo = {{ json_encode($plan->nombre) }}">Ver</button>
                                                 <a class="institutional-secondary" href="{{ route('cotecu.planes.archivo', $plan) }}?descarga=1">Descargar</a>
                                             </span>
                                         </div>
@@ -151,6 +151,26 @@
                         </div>
                     </div>
                 </form>
+            </section>
+        </div>
+
+        {{-- Ver: modal con el lector de PDF del archivo. El iframe se
+             monta con template x-if: solo carga cuando se pide ver el
+             documento y se descarga al cerrar el modal. --}}
+        <div class="quality-modal" x-cloak x-show="verUrl !== null" x-transition.opacity @keydown.escape.window="verUrl = null">
+            <div class="quality-modal-backdrop" @click="verUrl = null"></div>
+            <section class="quality-dialog" role="dialog" aria-modal="true" aria-labelledby="lector-title">
+                <header>
+                    <div><span class="quality-eyebrow">COTECU</span><h2 id="lector-title" x-text="verTitulo || 'Lector de PDF'">Lector de PDF</h2></div>
+                    <button class="quality-icon-button" type="button" @click="verUrl = null" aria-label="Cerrar">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                    </button>
+                </header>
+                <div class="quality-a11y-body">
+                    <template x-if="verUrl !== null">
+                        <iframe :src="verUrl" width="100%" height="700" frameborder="0" loading="lazy" title="Lector de solo lectura: PDF"></iframe>
+                    </template>
+                </div>
             </section>
         </div>
     </div>
