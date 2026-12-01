@@ -2,7 +2,10 @@
 
 namespace App\Modules\Cotecu\Controllers;
 
+use App\Modules\Cotecu\Models\Registro;
 use App\Modules\Cotecu\Models\RevisionPlan;
+use App\Modules\Cotecu\Models\Silabo;
+use App\Modules\Cotecu\Services\ArchivoService;
 use App\Modules\Cotecu\Services\CotecuService;
 use App\Shared\Controllers\ModuleController;
 use App\Shared\Models\Core\PlanEstudios;
@@ -11,6 +14,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class CotecuController extends ModuleController
 {
@@ -20,7 +24,10 @@ final class CotecuController extends ModuleController
 
     protected const VIEW = 'modules.cotecu.index';
 
-    public function __construct(private readonly CotecuService $service) {}
+    public function __construct(
+        private readonly CotecuService $service,
+        private readonly ArchivoService $archivos,
+    ) {}
 
     /**
      * Portada del módulo: el indicador de sílabos aprobados antes del
@@ -102,10 +109,10 @@ final class CotecuController extends ModuleController
      * Registra un sílabo ya visado del profesor en estado Validado.
      *
      * El curso debe ser una de sus secciones en el periodo activo (la
-     * misma lista que alimenta el selector) y la subida del archivo
-     * está simulada: solo se guarda una ruta por defecto en
-     * storage/app/private/. No hay ciclo de revisión en el módulo: el
-     * visado lo emite la plataforma de la universidad.
+     * misma lista que alimenta el selector) y el PDF obligatorio se
+     * guarda en disco privado en cotecu/silabos/<periodo>/. No hay
+     * ciclo de revisión en el módulo: el visado lo emite la
+     * plataforma de la universidad.
      */
     public function storeSilabo(Request $request): RedirectResponse
     {
@@ -113,6 +120,7 @@ final class CotecuController extends ModuleController
             [
                 'id_curso_plan' => ['required', 'integer'],
                 'version' => ['required', 'integer', 'min:1'],
+                'archivo' => ['required', 'file', 'mimes:pdf', 'mimetypes:application/pdf', 'max:'.ArchivoService::MAX_KB],
             ],
             [
                 'id_curso_plan.required' => 'Selecciona el curso del sílabo.',
@@ -120,10 +128,16 @@ final class CotecuController extends ModuleController
                 'version.required' => 'Indica la versión del documento.',
                 'version.integer' => 'La versión debe ser un número entero.',
                 'version.min' => 'La versión debe ser al menos 1.',
+                'archivo.required' => 'Adjunta el PDF del sílabo visado.',
+                'archivo.file' => 'El archivo debe ser un PDF válido.',
+                'archivo.mimes' => 'El archivo debe estar en formato PDF.',
+                'archivo.mimetypes' => 'El archivo debe estar en formato PDF.',
+                'archivo.max' => 'El PDF no puede superar los 10 MB.',
             ],
             [
                 'id_curso_plan' => 'curso',
                 'version' => 'versión',
+                'archivo' => 'archivo PDF',
             ],
         );
 
@@ -147,11 +161,41 @@ final class CotecuController extends ModuleController
             (int) $periodoActivo->id_periodo,
             $idProfesor,
             (int) $datos['version'],
+            $request->file('archivo'),
         );
 
         return redirect()
             ->route('cotecu.mis-silabos')
             ->with('exito', 'Sílabo visado registrado.');
+    }
+
+    /**
+     * PDF del sílabo del profesor en sesión (?descarga=1 lo adjunta):
+     * solo sus propios sílabos; cualquier otro responde 404.
+     */
+    public function archivoSilaboPropio(Silabo $silabo, Request $request): StreamedResponse
+    {
+        $idUsuario = $this->service->idUsuarioActual();
+
+        abort_if($idUsuario === null || (int) $silabo->id_profesor !== $idUsuario, 404);
+
+        return $this->archivos->respuesta($silabo->archivo_url, $request->boolean('descarga'));
+    }
+
+    /**
+     * PDF de cualquier sílabo visado del listado (?descarga=1 lo adjunta).
+     */
+    public function archivoSilabo(Silabo $silabo, Request $request): StreamedResponse
+    {
+        return $this->archivos->respuesta($silabo->archivo_url, $request->boolean('descarga'));
+    }
+
+    /**
+     * PDF del plan curricular del listado (?descarga=1 lo adjunta).
+     */
+    public function archivoPlan(Registro $registro, Request $request): StreamedResponse
+    {
+        return $this->archivos->respuesta($registro->archivo_url, $request->boolean('descarga'));
     }
 
     /**
@@ -221,10 +265,9 @@ final class CotecuController extends ModuleController
     /**
      * Registra un plan curricular en estado Pendiente.
      *
-     * La subida del archivo está simulada: la vista envía solo los campos
-     * del formulario y el servicio guarda una ruta por defecto en
-     * storage/app/private/. Vuelve a Mis planes, que es donde vive el
-     * formulario y donde se ven los tres estados.
+     * El PDF es obligatorio: se guarda en disco privado en
+     * cotecu/plan-curricular/. Vuelve a Mis planes, que es donde vive
+     * el formulario y donde se ven los tres estados.
      */
     public function store(Request $request): RedirectResponse
     {
@@ -232,6 +275,7 @@ final class CotecuController extends ModuleController
             [
                 'id_plan' => ['required', 'integer', Rule::exists(PlanEstudios::class, 'id_plan')],
                 'version' => ['required', 'integer', 'min:1'],
+                'archivo' => ['required', 'file', 'mimes:pdf', 'mimetypes:application/pdf', 'max:'.ArchivoService::MAX_KB],
             ],
             [
                 'id_plan.required' => 'Selecciona un plan de estudios.',
@@ -240,10 +284,16 @@ final class CotecuController extends ModuleController
                 'version.required' => 'Indica la versión del documento.',
                 'version.integer' => 'La versión debe ser un número entero.',
                 'version.min' => 'La versión debe ser al menos 1.',
+                'archivo.required' => 'Adjunta el PDF del plan curricular.',
+                'archivo.file' => 'El archivo debe ser un PDF válido.',
+                'archivo.mimes' => 'El archivo debe estar en formato PDF.',
+                'archivo.mimetypes' => 'El archivo debe estar en formato PDF.',
+                'archivo.max' => 'El PDF no puede superar los 10 MB.',
             ],
             [
                 'id_plan' => 'plan de estudios',
                 'version' => 'versión',
+                'archivo' => 'archivo PDF',
             ],
         );
 
@@ -254,6 +304,7 @@ final class CotecuController extends ModuleController
             (string) $plan->codigo,
             (string) $plan->nombre,
             (int) $datos['version'],
+            $request->file('archivo'),
         );
 
         return redirect()

@@ -4,7 +4,7 @@
 @section('page-label', 'Mis sílabos')
 
 @section('content')
-    <div class="quality-page" x-data="{ subirOpen: {{ $errors->any() ? 'true' : 'false' }}, avisoArchivo: false }">
+    <div class="quality-page" x-data="{ subirOpen: {{ $errors->any() ? 'true' : 'false' }}}">
         <x-page-header title="Mis sílabos">
             <p>Tus sílabos visados por semestre, con su versión y archivo.</p>
             <x-slot:actions>
@@ -80,8 +80,8 @@
                                         </div>
                                         <div class="quality-file-meta">
                                             <span class="quality-a11y-actions">
-                                                <button class="institutional-primary" type="button" @click="avisoArchivo = true">Ver</button>
-                                                <button class="institutional-secondary" type="button" @click="avisoArchivo = true">Descargar</button>
+                                                <a class="institutional-primary" href="{{ route('cotecu.mis-silabos.archivo', $silabo) }}" target="_blank" rel="noopener">Ver</a>
+                                                <a class="institutional-secondary" href="{{ route('cotecu.mis-silabos.archivo', $silabo) }}?descarga=1">Descargar</a>
                                             </span>
                                         </div>
                                     </li>
@@ -161,12 +161,12 @@
                             <div><strong>Archivo PDF</strong></div>
                             <span class="quality-search">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/></svg>
-                                <input type="file" name="archivo" accept="application/pdf" disabled aria-describedby="aviso-archivo">
+                                <input type="file" name="archivo" accept="application/pdf" required aria-describedby="aviso-archivo">
                             </span>
                         </div>
                         <div class="quality-a11y-row">
                             <div>
-                                <small id="aviso-archivo">Aún no se puede subir archivos en esta versión de COTECU.</small>
+                                <small id="aviso-archivo">Archivo en PDF, máximo 10 MB.</small>
                             </div>
                         </div>
                         <div class="quality-a11y-actions">
@@ -175,29 +175,6 @@
                         </div>
                     </div>
                 </form>
-            </section>
-        </div>
-
-        <div class="quality-modal" x-cloak x-show="avisoArchivo" x-transition.opacity @keydown.escape.window="avisoArchivo = false">
-            <div class="quality-modal-backdrop" @click="avisoArchivo = false"></div>
-            <section class="quality-dialog" role="dialog" aria-modal="true" aria-labelledby="aviso-archivo-title">
-                <header>
-                    <div><span class="quality-eyebrow">COTECU</span><h2 id="aviso-archivo-title">Archivo no disponible</h2></div>
-                    <button class="quality-icon-button" type="button" @click="avisoArchivo = false" aria-label="Cerrar">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-                    </button>
-                </header>
-                <div class="quality-a11y-body">
-                    <div class="quality-a11y-row">
-                        <div>
-                            <strong>Por ahora no se puede ver ni descargar el archivo</strong>
-                            <small>La subida de archivos está simulada en esta versión de COTECU: los PDF aún no están cargados en el servidor. La función se habilitará en una siguiente entrega.</small>
-                        </div>
-                    </div>
-                    <div class="quality-a11y-actions">
-                        <button class="institutional-primary" type="button" @click="avisoArchivo = false">Entendido</button>
-                    </div>
-                </div>
             </section>
         </div>
     </div>

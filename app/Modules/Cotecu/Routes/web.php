@@ -15,8 +15,14 @@ Route::prefix('cotecu')
         Route::post('/mis-silabos', [CotecuController::class, 'storeSilabo'])
             ->middleware('permission:cotecu.silabo.upload')->name('mis-silabos.store');
 
+        Route::get('/mis-silabos/{silabo}/archivo', [CotecuController::class, 'archivoSilaboPropio'])
+            ->middleware('permission:cotecu.silabo.upload')->name('mis-silabos.archivo');
+
         Route::get('/silabos', [CotecuController::class, 'silabos'])
             ->middleware('permission:cotecu.silabo.list')->name('silabos.index');
+
+        Route::get('/silabos/{silabo}/archivo', [CotecuController::class, 'archivoSilabo'])
+            ->middleware('permission:cotecu.silabo.list')->name('silabos.archivo');
 
         Route::get('/mis-planes', [CotecuController::class, 'misPlanes'])
             ->middleware('permission:cotecu.plan.upload')->name('mis-planes');
@@ -26,6 +32,9 @@ Route::prefix('cotecu')
 
         Route::get('/planes', [CotecuController::class, 'planes'])
             ->middleware('permission:cotecu.plan.list')->name('planes.index');
+
+        Route::get('/planes/{registro}/archivo', [CotecuController::class, 'archivoPlan'])
+            ->middleware('permission:cotecu.plan.list')->name('planes.archivo');
 
         Route::get('/planes/revisiones', [CotecuController::class, 'revisionesPlanes'])
             ->middleware('permission:cotecu.plan.review')->name('planes.revisiones');

@@ -13,13 +13,15 @@ use App\Shared\Models\Seguridad\Usuario;
 use App\Shared\Services\ModuleService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 final class CotecuService extends ModuleService
 {
+    public function __construct(private readonly ArchivoService $archivos) {}
+
     /**
      * Todos los periodos académicos, del más reciente al más antiguo.
      *
@@ -209,9 +211,8 @@ final class CotecuService extends ModuleService
     /**
      * Registra un documento del plan curricular en estado Pendiente.
      *
-     * La subida de archivo está simulada en esta versión de COTECU: no se
-     * recibe binario, solo se guarda una ruta por defecto en
-     * storage/app/private/ como archivo_url.
+     * El PDF viaja en el request: se guarda en disco privado en
+     * cotecu/plan-curricular/ y su ruta completa queda en archivo_url.
      *
      * Regla de una revisión a la vez por plan: mientras exista otra
      * versión del mismo plan en estado Pendiente no se acepta una nueva,
@@ -220,7 +221,7 @@ final class CotecuService extends ModuleService
      *
      * @param  array{codigo: string, nombre: string}  $plan
      */
-    public function registrarPlanCurricular(int $idPlan, string $codigo, string $nombre, int $version): Registro
+    public function registrarPlanCurricular(int $idPlan, string $codigo, string $nombre, int $version, UploadedFile $archivo): Registro
     {
         $hayVersionEnRevision = Registro::query()
             ->where('id_plan', $idPlan)
@@ -233,14 +234,13 @@ final class CotecuService extends ModuleService
             ]);
         }
 
-        $archivo = 'storage/app/private/cotecu/planes/'
-            . Str::lower($codigo) . '-v' . $version . '.pdf';
+        $archivoUrl = $this->archivos->guardarPlan($archivo, $codigo, $version);
 
         return Registro::query()->create([
             'id_plan' => $idPlan,
             'nombre' => $nombre,
             'version' => $version,
-            'archivo_url' => $archivo,
+            'archivo_url' => $archivoUrl,
             'estado' => 'Pendiente',
         ]);
     }
@@ -444,11 +444,10 @@ final class CotecuService extends ModuleService
      *
      * El visado es un acto de la plataforma de la universidad: el
      * módulo solo archiva el documento, sin ciclo de revisión propio.
-     * La subida de archivo está simulada en esta versión de COTECU: no
-     * se recibe binario, solo se guarda una ruta por defecto en
-     * storage/app/private/ como archivo_url.
+     * El PDF viaja en el request: se guarda en disco privado en
+     * cotecu/silabos/<periodo>/ y su ruta completa queda en archivo_url.
      */
-    public function registrarSilabo(int $idCursoPlan, int $idPeriodo, int $idProfesor, int $version): Silabo
+    public function registrarSilabo(int $idCursoPlan, int $idPeriodo, int $idProfesor, int $version, UploadedFile $archivo): Silabo
     {
         $cursoCodigo = DB::table('core.curso_plan')
             ->join('core.curso', 'core.curso.id_curso', '=', 'core.curso_plan.id_curso')
@@ -459,16 +458,19 @@ final class CotecuService extends ModuleService
             ->where('id_periodo', $idPeriodo)
             ->value('codigo');
 
-        $archivo = 'storage/app/private/cotecu/silabos/'
-            . Str::lower((string) $cursoCodigo) . '-' . Str::lower((string) $periodoCodigo)
-            . '-v' . $version . '.pdf';
+        $archivoUrl = $this->archivos->guardarSilabo(
+            $archivo,
+            (string) $periodoCodigo,
+            (string) $cursoCodigo,
+            $version,
+        );
 
         return Silabo::query()->create([
             'id_curso_plan' => $idCursoPlan,
             'id_periodo' => $idPeriodo,
             'id_profesor' => $idProfesor,
             'version' => $version,
-            'archivo_url' => $archivo,
+            'archivo_url' => $archivoUrl,
             'estado' => 'Validado',
         ]);
     }
