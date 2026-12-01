@@ -27,7 +27,6 @@ class CotecuPermissionsSeeder extends Seeder
         'cotecu.view',
         'cotecu.silabo.upload',
         'cotecu.silabo.list',
-        'cotecu.silabo.review',
         'cotecu.plan.list',
         'cotecu.plan.upload',
         'cotecu.plan.review',
@@ -54,7 +53,6 @@ class CotecuPermissionsSeeder extends Seeder
         'director_escuela' => [
             'cotecu.view',
             'cotecu.silabo.list',
-            'cotecu.silabo.review',
             'cotecu.plan.list',
             'cotecu.plan.review',
             'cotecu.documento.lista-cotejo-curriculo',
@@ -94,6 +92,11 @@ class CotecuPermissionsSeeder extends Seeder
         foreach (self::PERMISSIONS as $name) {
             Permission::firstOrCreate(['name' => $name, 'guard_name' => 'web']);
         }
+
+        // La revisión de sílabos salió del módulo (el visado es un acto
+        // de la plataforma de la universidad): retira el permiso que ya
+        // no se usa; sus asignaciones a roles caen en cascada.
+        Permission::where('name', 'cotecu.silabo.review')->delete();
 
         foreach (self::ROLE_PERMISSIONS as $role => $permissions) {
             if ($permissions === []) {

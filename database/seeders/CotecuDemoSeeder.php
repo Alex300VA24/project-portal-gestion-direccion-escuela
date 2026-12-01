@@ -29,22 +29,12 @@ use Spatie\Permission\Models\Role;
  * producción los carga quien administre core/seguridad; COTECU solo lee.
  *
  * El catálogo del plan, el catálogo académico (áreas, departamento,
- * cursos), las secciones con sus sílabos, la lista de cotejo y los
- * documentos oficiales también son demo. Limpieza (hijos primero, por
+ * cursos), las secciones con sus sílabos y los documentos oficiales
+ * también son demo. Limpieza (hijos primero, por
  * las FK):
  *   DELETE FROM cotecu.documentos_oficiales;
- *   DELETE FROM cotecu.resultados_silabos_items WHERE revision_silabo_id IN
- *     (SELECT id FROM cotecu.revisiones_silabo WHERE silabo_id IN
- *       (SELECT id FROM cotecu.silabos WHERE id_profesor IN
- *         (SELECT id_usuario FROM seguridad.usuario WHERE correo_institucional LIKE '%@portal.local')));
- *   DELETE FROM cotecu.revisiones_silabo WHERE silabo_id IN
- *     (SELECT id FROM cotecu.silabos WHERE id_profesor IN
- *       (SELECT id_usuario FROM seguridad.usuario WHERE correo_institucional LIKE '%@portal.local'));
  *   DELETE FROM cotecu.silabos WHERE id_profesor IN
  *     (SELECT id_usuario FROM seguridad.usuario WHERE correo_institucional LIKE '%@portal.local');
- *   DELETE FROM cotecu.lista_cotejo_silabos_items WHERE lista_cotejo_silabo_id IN
- *     (SELECT id FROM cotecu.listas_cotejo_silabos WHERE nombre = 'Lista de cotejo de sílabos 2026');
- *   DELETE FROM cotecu.listas_cotejo_silabos WHERE nombre = 'Lista de cotejo de sílabos 2026';
  *   DELETE FROM cotecu.resultados_items WHERE revision_id IN
  *     (SELECT id FROM cotecu.revisiones_plan_curricular);
  *   DELETE FROM cotecu.revisiones_plan_curricular;
@@ -302,64 +292,32 @@ class CotecuDemoSeeder extends Seeder
     /**
      * Sílabos de prueba del Profesor Demo (cotecu.silabos): 6 en el
      * periodo activo y 3 históricos en el cerrado, para que las
-     * pantallas Mis sílabos y Revisar sílabos no arranquen vacías en
-     * ningún semestre y el filtro de ciclo de Sílabos tenga filas que
-     * mostrar. En el activo los 3 estados están representados: 3
-     * Validado, 2 Pendiente y 1 Observado. Los 2 Pendiente del periodo
-     * activo son los que alimentan la cola de revisión (el backfill les
-     * crea su registro al abrir la pantalla); el Observado ya fue
-     * revisado y por eso no entra a la cola.
+     * pantallas Mis sílabos y Sílabos no arranquen vacías en ningún
+     * semestre y el filtro de ciclo tenga filas que mostrar. Todos en
+     * estado Validado: el módulo no revisa sílabos, solo archiva los ya
+     * visados por la universidad.
      *
      * Los Validados cubren los dos semestres con su paridad de ciclo
      * (INF-101 es ciclo 1 en -II, o sea un curso "Especial").
      * archivo_url usa la ruta simulada que genera el formulario.
      *
-     * 'fecha' alimenta el indicador de la portada (aprobados antes
-     * del inicio del semestre): en cada semestre 2 de 3 Validados se
-     * aprueban antes de la fecha de inicio (2026-II: 24/08/2026;
-     * 2026-I: 13/04/2026) y el tercero después. updated_at se setea
-     * con esa fecha y created_at con la de subida; los no Validados
-     * usan la misma fecha para ambos. Re-ejecutar el seed restaura
-     * las fechas demo.
+     * 'fecha' alimenta el indicador de la portada (visados antes
+     * del inicio del semestre): en 2026-II se suben 4 de 6 antes de la
+     * fecha de inicio (24/08/2026) y en 2026-I 2 de 3 (13/04/2026);
+     * los otros dos suben después. updated_at se setea con esa fecha
+     * y created_at con la de subida. Re-ejecutar el seed restaura las
+     * fechas demo.
      */
     private const SILABOS = [
         ['periodo' => '2026-II', 'curso' => 'INF-101', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-08-19 16:00:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/inf-101-2026-ii-v1.pdf'],
-        ['periodo' => '2026-II', 'curso' => 'INF-102', 'version' => 1, 'estado' => 'Observado', 'fecha' => '2026-08-25 10:30:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/inf-102-2026-ii-v1.pdf'],
-        ['periodo' => '2026-II', 'curso' => 'INF-201', 'version' => 1, 'estado' => 'Pendiente', 'fecha' => '2026-08-26 09:00:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/inf-201-2026-ii-v1.pdf'],
-        ['periodo' => '2026-II', 'curso' => 'INF-301', 'version' => 1, 'estado' => 'Pendiente', 'fecha' => '2026-08-26 09:15:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/inf-301-2026-ii-v1.pdf'],
+        ['periodo' => '2026-II', 'curso' => 'INF-102', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-08-25 10:30:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/inf-102-2026-ii-v1.pdf'],
+        ['periodo' => '2026-II', 'curso' => 'INF-201', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-08-21 09:00:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/inf-201-2026-ii-v1.pdf'],
+        ['periodo' => '2026-II', 'curso' => 'INF-301', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-08-23 09:15:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/inf-301-2026-ii-v1.pdf'],
         ['periodo' => '2026-II', 'curso' => 'INF-203', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-08-22 11:30:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/inf-203-2026-ii-v1.pdf'],
         ['periodo' => '2026-II', 'curso' => 'INF-401', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-09-03 09:15:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/inf-401-2026-ii-v1.pdf'],
         ['periodo' => '2026-I', 'curso' => 'INF-101', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-04-09 15:00:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/inf-101-2026-i-v1.pdf'],
         ['periodo' => '2026-I', 'curso' => 'INF-301', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-04-10 12:00:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/inf-301-2026-i-v1.pdf'],
         ['periodo' => '2026-I', 'curso' => 'INF-201', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-04-16 10:00:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/inf-201-2026-i-v1.pdf'],
-    ];
-
-    /**
-     * Lista de cotejo de sílabos (cotecu.listas_cotejo_silabos): es la
-     * fila que exige la FK NOT NULL de revisiones_silabo.lista_cotejo_
-     * silabo_id, sin la cual no se puede registrar ninguna revisión.
-     *
-     * Solo metadatos + los 10 ítems de cotejo: el marcado de cada revisión
-     * se guarda aparte, en cotecu.resultados_silabos_items (cumple y
-     * observación por ítem). El contenido definitivo de la lista lo carga
-     * quien corresponda; mientras tanto esta es la demo.
-     */
-    private const LISTA_COTEJO_SILABO = [
-        'nombre' => 'Lista de cotejo de sílabos 2026',
-        'version' => 'v1',
-        'estado' => 'Activo',
-        'items' => [
-            '¿Tiene el logo de la universidad?',
-            '¿Tiene el nombre del curso?',
-            '¿Tiene su cuadro de horas correctamente asignadas?',
-            '¿Tiene los datos del docente?',
-            '¿Tiene los resultados de aprendizaje?',
-            '¿Tiene la metodología?',
-            '¿Tiene la evaluación sumada al 100%?',
-            '¿Tiene las unidades organizadas por semana?',
-            '¿Tiene la bibliografía?',
-            '¿Tiene el horario?',
-        ],
     ];
 
     /**
@@ -479,11 +437,10 @@ class CotecuDemoSeeder extends Seeder
         $this->sembrarPlanCurricular();
         $this->sembrarCatalogoAcademico();
         $this->sembrarSeccionesYSilabos();
-        $this->sembrarListaCotejoSilabos();
         $this->sembrarListaCotejoPlanes();
         $this->sembrarDocumentosOficiales();
 
-        $this->command?->info('Datos demo de COTECU listos: 3 periodos, 6 cuentas institucionales, director de COTECU, 2 planes curriculares (2020 y 2010), catálogo académico con 17 cursos, 11 secciones, 9 sílabos, lista de cotejo de sílabos con 10 ítems, lista de cotejo de planes con 17 ítems en 7 secciones y 1 documento oficial.');
+        $this->command?->info('Datos demo de COTECU listos: 3 periodos, 6 cuentas institucionales, director de COTECU, 2 planes curriculares (2020 y 2010), catálogo académico con 17 cursos, 11 secciones, 9 sílabos visados, lista de cotejo de planes con 17 ítems en 7 secciones y 1 documento oficial.');
     }
 
     /**
@@ -686,43 +643,12 @@ class CotecuDemoSeeder extends Seeder
                 [
                     'archivo_url' => $silabo['archivo_url'],
                     'estado' => $silabo['estado'],
-                    // 'fecha' = aprobación (Validado) o último cambio de
-                    // estado; para los no Validados la subida comparte
-                    // fecha. created_at/updated_at alimentan el
-                    // indicador de la portada y el detalle de fechas.
+                    // 'fecha' = subida del sílabo visado: created_at y
+                    // updated_at alimentan el indicador de la portada y
+                    // el detalle de fechas.
                     'created_at' => $silabo['fecha'],
                     'updated_at' => $silabo['fecha'],
                 ],
-            );
-        }
-    }
-
-    /**
-     * Lista de cotejo de sílabos y sus 10 ítems: es lo que permite crear
-     * registros en cotecu.revisiones_silabo (la FK lista_cotejo_silabo_id
-     * es NOT NULL) y lo que el director de escuela marca al revisar.
-     *
-     * Idempotente: re-ejecutar no duplica filas (clave lógica de la
-     * lista por nombre y de cada ítem por lista+orden).
-     */
-    private function sembrarListaCotejoSilabos(): void
-    {
-        DB::table('cotecu.listas_cotejo_silabos')->updateOrInsert(
-            ['nombre' => self::LISTA_COTEJO_SILABO['nombre']],
-            [
-                'version' => self::LISTA_COTEJO_SILABO['version'],
-                'estado' => self::LISTA_COTEJO_SILABO['estado'],
-            ],
-        );
-
-        $idLista = DB::table('cotecu.listas_cotejo_silabos')
-            ->where('nombre', self::LISTA_COTEJO_SILABO['nombre'])
-            ->value('id');
-
-        foreach (self::LISTA_COTEJO_SILABO['items'] as $indice => $descripcion) {
-            DB::table('cotecu.lista_cotejo_silabos_items')->updateOrInsert(
-                ['lista_cotejo_silabo_id' => $idLista, 'orden' => $indice + 1],
-                ['descripcion' => $descripcion],
             );
         }
     }
