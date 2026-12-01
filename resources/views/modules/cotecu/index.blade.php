@@ -55,7 +55,7 @@
                     </div>
                 </div>
                 <div>
-                    <p><strong>{{ $cursosProfesor['subidos'] }} de {{ $cursosProfesor['total'] }} sílabos subidos antes del inicio del semestre {{ $cursosProfesor['periodo']->codigo }}</strong></p>
+                    <p><strong>{{ $cursosProfesor['subidos'] }} de {{ $cursosProfesor['total'] }} sílabos subidos de tus cursos designados</strong></p>
                     <p>Cada curso de tu carga del semestre activo, con el estado de su sílabo.</p>
                 </div>
                 <dl class="quality-summary-facts">
@@ -65,22 +65,22 @@
 
             <p class="quality-list-empty">«Subido» indica que ya registraste el sílabo del curso en este semestre.</p>
 
+            {{-- quality-plan-list (space-between) mantiene todos los
+                 títulos alineados a la izquierda y el badge del estado
+                 pegado al borde derecho, sin importar cuán ancho sea. --}}
             <section class="quality-panel" aria-label="Cursos del semestre">
-                <div class="quality-compact-list">
+                <div class="quality-plan-list">
                     @foreach ($cursosProfesor['cursos'] as $curso)
                         <article>
+                            <div>
+                                <strong>{{ $curso->curso_nombre }}</strong>
+                                <small>Sección {{ $curso->seccion_codigo }} · Ciclo {{ $curso->ciclo }}</small>
+                            </div>
                             @if ($curso->subido)
                                 <span class="quality-status is-success">Subido</span>
                             @else
                                 <span class="quality-status is-danger">No Subido</span>
                             @endif
-                            <div>
-                                <strong>{{ $curso->curso_nombre }}</strong>
-                                <small>
-                                    <span class="quality-period">{{ $curso->curso_codigo }}</span>
-                                    Sección {{ $curso->seccion_codigo }} · Ciclo {{ $curso->ciclo }}
-                                </small>
-                            </div>
                         </article>
                     @endforeach
                 </div>
