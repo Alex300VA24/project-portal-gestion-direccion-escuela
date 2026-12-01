@@ -6,7 +6,7 @@
 @section('content')
     <div class="quality-page" x-data="{ subirOpen: {{ $errors->any() ? 'true' : 'false' }}, avisoArchivo: false }">
         <x-page-header title="Mis sílabos">
-            <p>Sílabos subidos, en revisión, aprobados y observados, con el detalle de cada revisión.</p>
+            <p>Tus sílabos visados por semestre, con su versión y archivo.</p>
             <x-slot:actions>
                 @if ($periodos->isNotEmpty())
                     <form class="quality-period-form" method="GET" action="{{ route('cotecu.mis-silabos') }}">
@@ -33,7 +33,7 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>
                 <div>
                     <strong>{{ session('exito') }}</strong>
-                    <span>El documento queda a la espera de la revisión del director de escuela.</span>
+                    <span>El sílabo queda registrado en el archivo del módulo.</span>
                 </div>
             </div>
         @endif
@@ -49,17 +49,11 @@
         @endif
 
         @php
-            // Los tres estados del sílabo, en el orden de la revisión.
-            // Los subtítulos son siempre en plural: el profesor envía
-            // varios sílabos por semestre.
-            $aprobados = $silabos->where('estado', 'Validado');
-            $pendientes = $silabos->where('estado', 'Pendiente');
-            $observados = $silabos->where('estado', 'Observado');
-
+            // Los sílabos del semestre: todos llegan ya visados, sin
+            // ciclo de revisión en el módulo. Los títulos son siempre
+            // en plural: el profesor sube varios por semestre.
             $gruposSilabos = [
-                ['titulo' => 'Sílabos aprobados', 'filas' => \App\Shared\Pagination\CollectionPage::make($aprobados, 12, 'aprobados')],
-                ['titulo' => 'Sílabos pendientes', 'filas' => \App\Shared\Pagination\CollectionPage::make($pendientes, 12, 'pendientes')],
-                ['titulo' => 'Sílabos observados', 'filas' => \App\Shared\Pagination\CollectionPage::make($observados, 12, 'observados')],
+                ['titulo' => 'Sílabos visados', 'filas' => \App\Shared\Pagination\CollectionPage::make($silabos, 12, 'silabos')],
             ];
         @endphp
 
@@ -102,7 +96,7 @@
             <section class="quality-empty">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>
                 <h2>Aún no hay sílabos en {{ $periodoSeleccionado?->codigo }}</h2>
-                <p>Usa el botón <strong>Subir sílabo</strong> para enviar tu primer sílabo de este semestre. El estado de cada envío y el detalle de sus revisiones aparecerán aquí.</p>
+                <p>Usa el botón <strong>Subir sílabo</strong> para registrar tu primer sílabo visado de este semestre. Tus sílabos visados aparecerán aquí.</p>
             </section>
         @else
             <section class="quality-empty">
@@ -116,7 +110,7 @@
             <div class="quality-modal-backdrop" @click="subirOpen = false"></div>
             <section class="quality-dialog" role="dialog" aria-modal="true" aria-labelledby="subir-title">
                 <header>
-                    <div><span class="quality-eyebrow">COTECU</span><h2 id="subir-title">Subir sílabo</h2></div>
+                    <div><span class="quality-eyebrow">COTECU</span><h2 id="subir-title">Subir sílabo visado</h2></div>
                     <button class="quality-icon-button" type="button" @click="subirOpen = false" aria-label="Cerrar">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
                     </button>

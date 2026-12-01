@@ -99,12 +99,13 @@ final class CotecuController extends ModuleController
     }
 
     /**
-     * Registra un sílabo del profesor en estado Pendiente.
+     * Registra un sílabo ya visado del profesor en estado Validado.
      *
      * El curso debe ser una de sus secciones en el periodo activo (la
      * misma lista que alimenta el selector) y la subida del archivo
      * está simulada: solo se guarda una ruta por defecto en
-     * storage/app/private/.
+     * storage/app/private/. No hay ciclo de revisión en el módulo: el
+     * visado lo emite la plataforma de la universidad.
      */
     public function storeSilabo(Request $request): RedirectResponse
     {
@@ -150,7 +151,7 @@ final class CotecuController extends ModuleController
 
         return redirect()
             ->route('cotecu.mis-silabos')
-            ->with('exito', 'Sílabo registrado en estado Pendiente.');
+            ->with('exito', 'Sílabo visado registrado.');
     }
 
     /**

@@ -55,14 +55,15 @@ final class CotecuService extends ModuleService
     }
 
     /**
-     * Indicador principal de COTECU: sílabos del periodo activo cuya
-     * fecha de aprobación es anterior a la fecha de inicio de ese
-     * periodo.
+     * Indicador principal de COTECU: sílabos visados del periodo activo
+     * subidos antes de la fecha de inicio de ese periodo.
      *
-     * La fecha de aprobación es cotecu.silabos.updated_at: la escribe
-     * el cierre de la revisión al poner estado Validado y no se mueve
-     * después (cada versión es una fila nueva). updated_at nulo —filas
-     * antiguas sin timestamps— no cuenta como aprobada a tiempo.
+     * La fecha de referencia es cotecu.silabos.updated_at: la escribe
+     * la subida del sílabo visado y no se mueve después (cada versión
+     * es una fila nueva). El indicador se apoya en la confianza de que
+     * el profesor sube el sílabo en cuanto la universidad lo visa.
+     * updated_at nulo —filas antiguas sin timestamps— no cuenta como
+     * visado a tiempo.
      *
      * @return array{periodo: PeriodoAcademico, aprobados: int, aTiempo: int, porcentaje: float}|null null sin periodo activo
      */
@@ -439,8 +440,10 @@ final class CotecuService extends ModuleService
     }
 
     /**
-     * Registra un sílabo del profesor en estado Pendiente.
+     * Registra un sílabo ya visado del profesor en estado Validado.
      *
+     * El visado es un acto de la plataforma de la universidad: el
+     * módulo solo archiva el documento, sin ciclo de revisión propio.
      * La subida de archivo está simulada en esta versión de COTECU: no
      * se recibe binario, solo se guarda una ruta por defecto en
      * storage/app/private/ como archivo_url.
@@ -466,7 +469,7 @@ final class CotecuService extends ModuleService
             'id_profesor' => $idProfesor,
             'version' => $version,
             'archivo_url' => $archivo,
-            'estado' => 'Pendiente',
+            'estado' => 'Validado',
         ]);
     }
 

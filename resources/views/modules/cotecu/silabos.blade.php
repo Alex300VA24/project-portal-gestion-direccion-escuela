@@ -94,7 +94,7 @@
             <section class="quality-empty">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>
                 <h2>Aún no hay sílabos validados en {{ $periodoSeleccionado?->codigo ?? 'este semestre' }}@if ($cicloSeleccionado !== '') ({{ $ciclos[$cicloSeleccionado] ?? '' }})@endif</h2>
-                <p>Esta lista muestra únicamente los sílabos aprobados por la dirección de escuela. Cuando un sílabo supere la revisión quedará aquí, junto con su archivo.</p>
+                <p>Esta lista muestra únicamente los sílabos visados por la universidad. Cuando el profesor suba su sílabo visado quedará aquí, junto con su archivo.</p>
             </section>
         @endif
 
