@@ -554,6 +554,7 @@ final class CotecuService extends ModuleService
             ->join('core.plan_estudios as pe', 'pe.id_plan', '=', 'd.id_plan')
             ->select(
                 'cotecu.revisiones_plan_curricular.id',
+                'cotecu.revisiones_plan_curricular.plan_curricular_id',
                 'cotecu.revisiones_plan_curricular.estado_final',
                 'cotecu.revisiones_plan_curricular.lista_cotejo_id',
                 'd.nombre',

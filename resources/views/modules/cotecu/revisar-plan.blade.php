@@ -40,12 +40,13 @@
         <div class="quality-panel">
             <div class="quality-improvement-grid">
                 <article>
-                    <span class="quality-eyebrow">Documento PDF</span>
-                    <section class="quality-empty">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 16h7"/></svg>
-                        <h2>acá irá el lector de pdf</h2>
-                        <p>El visor del plan se integrará en una siguiente entrega de COTECU.</p>
-                    </section>
+                    <h2 class="quality-eyebrow">Documento PDF</h2>
+                    {{-- Lector de solo lectura del plan en revisión: el
+                         iframe apunta a la ruta protegida del módulo,
+                         con la misma sesión y permisos de esta pantalla. --}}
+                    <iframe src="{{ route('cotecu.planes.archivo', $revision->plan_curricular_id) }}"
+                            width="100%" height="700" frameborder="0" loading="lazy"
+                            title="Lector de solo lectura: {{ $revision->nombre ?? '' }} v{{ $revision->version ?? '—' }}"></iframe>
                 </article>
 
                 <article>

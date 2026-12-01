@@ -33,8 +33,10 @@ Route::prefix('cotecu')
         Route::get('/planes', [CotecuController::class, 'planes'])
             ->middleware('permission:cotecu.plan.list')->name('planes.index');
 
+        // La lee quien puede listar planes y también quien solo revisa
+        // (el revisor necesita ver el documento para marcar la lista).
         Route::get('/planes/{registro}/archivo', [CotecuController::class, 'archivoPlan'])
-            ->middleware('permission:cotecu.plan.list')->name('planes.archivo');
+            ->middleware('permission:cotecu.plan.list|cotecu.plan.review')->name('planes.archivo');
 
         Route::get('/planes/revisiones', [CotecuController::class, 'revisionesPlanes'])
             ->middleware('permission:cotecu.plan.review')->name('planes.revisiones');

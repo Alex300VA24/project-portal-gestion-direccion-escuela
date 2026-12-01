@@ -331,7 +331,7 @@ final class CotecuController extends ModuleController
 
     /**
      * Pantalla de marcado de una revisión de plan: el documento a la
-     * izquierda (lector de PDF por integrar) y la lista de cotejo a la
+     * izquierda (lector de PDF embebido) y la lista de cotejo a la
      * derecha, con un checkbox por ítem.
      *
      * Una revisión ya cerrada se reabre en solo lectura: mismos ítems
