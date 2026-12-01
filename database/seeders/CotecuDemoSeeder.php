@@ -12,6 +12,7 @@ use App\Shared\Models\Seguridad\Usuario;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Role;
 
 /**
@@ -59,6 +60,9 @@ use Spatie\Permission\Models\Role;
  *   DELETE FROM core.plan_estudios WHERE codigo IN ('PLAN-INF-2010', 'PLAN-INF-2020');
  *   DELETE FROM core.escuela_profesional WHERE codigo = 'EP-INF';
  *   DELETE FROM core.facultad WHERE codigo = 'FAC-CFM';
+ *
+ * Los PDF demo viven en storage/app/private/cotecu/ (silabos/<periodo>/
+ * y plan-curricular/) y se eliminan con: rm -rf storage/app/private/cotecu/
  */
 class CotecuDemoSeeder extends Seeder
 {
@@ -181,13 +185,13 @@ class CotecuDemoSeeder extends Seeder
      * Los tres estados de la revisión están representados: v1 Validado
      * (aprobado), v2 Pendiente (alimenta la cola) y v3 Observado
      * (ya revisado).
-     * archivo_url es una ruta simulada: la subida de archivo todavía no
-     * está implementada (ver el aviso en el formulario de planes).
+     * archivo_url apunta al PDF real en storage/app/private/
+     * cotecu/plan-curricular/ (lo escribe pdfDemo si falta en disco).
      */
     private const PLANES_CURRICULARES = [
-        ['version' => 1, 'estado' => 'Validado', 'archivo_url' => 'demo/planes/plan-inf-2020-v1.pdf'],
-        ['version' => 2, 'estado' => 'Pendiente', 'archivo_url' => 'demo/planes/plan-inf-2020-v2.pdf'],
-        ['version' => 3, 'estado' => 'Observado', 'archivo_url' => 'demo/planes/plan-inf-2020-v3.pdf'],
+        ['version' => 1, 'estado' => 'Validado', 'archivo_url' => 'storage/app/private/cotecu/plan-curricular/plan-inf-2020-v1.pdf'],
+        ['version' => 2, 'estado' => 'Pendiente', 'archivo_url' => 'storage/app/private/cotecu/plan-curricular/plan-inf-2020-v2.pdf'],
+        ['version' => 3, 'estado' => 'Observado', 'archivo_url' => 'storage/app/private/cotecu/plan-curricular/plan-inf-2020-v3.pdf'],
     ];
 
     /**
@@ -196,7 +200,7 @@ class CotecuDemoSeeder extends Seeder
      * sin bloqueo (no tiene versiones en revisión).
      */
     private const PLANES_CURRICULARES_ANTERIOR = [
-        ['version' => 1, 'estado' => 'Validado', 'archivo_url' => 'demo/planes/plan-inf-2010-v1.pdf'],
+        ['version' => 1, 'estado' => 'Validado', 'archivo_url' => 'storage/app/private/cotecu/plan-curricular/plan-inf-2010-v1.pdf'],
     ];
 
     /**
@@ -299,7 +303,8 @@ class CotecuDemoSeeder extends Seeder
      *
      * Los Validados cubren los dos semestres con su paridad de ciclo
      * (INF-101 es ciclo 1 en -II, o sea un curso "Especial").
-     * archivo_url usa la ruta simulada que genera el formulario.
+     * archivo_url apunta al PDF real en storage/app/private/
+     * cotecu/silabos/<periodo>/ (lo escribe pdfDemo si falta en disco).
      *
      * 'fecha' alimenta el indicador de la portada (visados antes
      * del inicio del semestre): en 2026-II se suben 4 de 6 antes de la
@@ -309,15 +314,15 @@ class CotecuDemoSeeder extends Seeder
      * fechas demo.
      */
     private const SILABOS = [
-        ['periodo' => '2026-II', 'curso' => 'INF-101', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-08-19 16:00:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/inf-101-2026-ii-v1.pdf'],
-        ['periodo' => '2026-II', 'curso' => 'INF-102', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-08-25 10:30:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/inf-102-2026-ii-v1.pdf'],
-        ['periodo' => '2026-II', 'curso' => 'INF-201', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-08-21 09:00:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/inf-201-2026-ii-v1.pdf'],
-        ['periodo' => '2026-II', 'curso' => 'INF-301', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-08-23 09:15:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/inf-301-2026-ii-v1.pdf'],
-        ['periodo' => '2026-II', 'curso' => 'INF-203', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-08-22 11:30:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/inf-203-2026-ii-v1.pdf'],
-        ['periodo' => '2026-II', 'curso' => 'INF-401', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-09-03 09:15:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/inf-401-2026-ii-v1.pdf'],
-        ['periodo' => '2026-I', 'curso' => 'INF-101', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-04-09 15:00:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/inf-101-2026-i-v1.pdf'],
-        ['periodo' => '2026-I', 'curso' => 'INF-301', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-04-10 12:00:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/inf-301-2026-i-v1.pdf'],
-        ['periodo' => '2026-I', 'curso' => 'INF-201', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-04-16 10:00:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/inf-201-2026-i-v1.pdf'],
+        ['periodo' => '2026-II', 'curso' => 'INF-101', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-08-19 16:00:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/2026-II/inf-101-2026-ii-v1.pdf'],
+        ['periodo' => '2026-II', 'curso' => 'INF-102', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-08-25 10:30:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/2026-II/inf-102-2026-ii-v1.pdf'],
+        ['periodo' => '2026-II', 'curso' => 'INF-201', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-08-21 09:00:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/2026-II/inf-201-2026-ii-v1.pdf'],
+        ['periodo' => '2026-II', 'curso' => 'INF-301', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-08-23 09:15:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/2026-II/inf-301-2026-ii-v1.pdf'],
+        ['periodo' => '2026-II', 'curso' => 'INF-203', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-08-22 11:30:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/2026-II/inf-203-2026-ii-v1.pdf'],
+        ['periodo' => '2026-II', 'curso' => 'INF-401', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-09-03 09:15:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/2026-II/inf-401-2026-ii-v1.pdf'],
+        ['periodo' => '2026-I', 'curso' => 'INF-101', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-04-09 15:00:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/2026-I/inf-101-2026-i-v1.pdf'],
+        ['periodo' => '2026-I', 'curso' => 'INF-301', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-04-10 12:00:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/2026-I/inf-301-2026-i-v1.pdf'],
+        ['periodo' => '2026-I', 'curso' => 'INF-201', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-04-16 10:00:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/2026-I/inf-201-2026-i-v1.pdf'],
     ];
 
     /**
@@ -440,7 +445,7 @@ class CotecuDemoSeeder extends Seeder
         $this->sembrarListaCotejoPlanes();
         $this->sembrarDocumentosOficiales();
 
-        $this->command?->info('Datos demo de COTECU listos: 3 periodos, 6 cuentas institucionales, director de COTECU, 2 planes curriculares (2020 y 2010), catálogo académico con 17 cursos, 11 secciones, 9 sílabos visados, lista de cotejo de planes con 17 ítems en 7 secciones y 1 documento oficial.');
+        $this->command?->info('Datos demo de COTECU listos: 3 periodos, 6 cuentas institucionales, director de COTECU, 2 planes curriculares (2020 y 2010) con PDF reales, catálogo académico con 17 cursos, 11 secciones, 9 sílabos visados con PDF reales, lista de cotejo de planes con 17 ítems en 7 secciones y 1 documento oficial.');
     }
 
     /**
@@ -487,6 +492,11 @@ class CotecuDemoSeeder extends Seeder
                 Registro::firstOrCreate(
                     ['id_plan' => $plan->id_plan, 'version' => $documento['version']],
                     array_merge($documento, ['nombre' => $entrada['definicion']['nombre']]),
+                );
+
+                $this->pdfDemo(
+                    $documento['archivo_url'],
+                    'Plan curricular de demostracion '.$entrada['definicion']['codigo'].' v'.$documento['version'],
                 );
             }
         }
@@ -650,6 +660,11 @@ class CotecuDemoSeeder extends Seeder
                     'updated_at' => $silabo['fecha'],
                 ],
             );
+
+            $this->pdfDemo(
+                $silabo['archivo_url'],
+                'Silabo de demostracion '.$silabo['curso'].' '.$silabo['periodo'],
+            );
         }
     }
 
@@ -714,6 +729,44 @@ class CotecuDemoSeeder extends Seeder
     {
         foreach (self::DOCUMENTOS_OFICIALES as $documento) {
             DocumentoOficial::updateOrCreate(['permiso' => $documento['permiso']], $documento);
+        }
+    }
+
+    /**
+     * Escribe el PDF demo en disco si la ruta todavía no existe: los
+     * archivos no viajan en la imagen, así que los crea este seed.
+     * Al sembrar como root se reajusta el owner de cada carpeta para
+     * que el servidor web pueda escribir ahí después (subidas nuevas).
+     */
+    private function pdfDemo(string $archivoUrl, string $texto): void
+    {
+        $ruta = str_starts_with($archivoUrl, 'storage/app/private/')
+            ? substr($archivoUrl, strlen('storage/app/private/'))
+            : $archivoUrl;
+
+        $disco = Storage::disk('local');
+
+        if (! $disco->exists($ruta)) {
+            $stream = 'BT /F1 18 Tf 60 760 Td ('.$texto.') Tj ET'."\n";
+            $pdf = "%PDF-1.4\n"
+                .'1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj'."\n"
+                .'2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj'."\n"
+                .'3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj'."\n"
+                .'4 0 obj<</Length '.strlen($stream).">>>stream\n".$stream.'endstream endobj'."\n"
+                .'5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj'."\n"
+                .'trailer<</Root 1 0 R>>'."\n"
+                .'%%EOF';
+
+            $disco->put($ruta, $pdf);
+        }
+
+        $raiz = $disco->path('');
+
+        if (function_exists('posix_geteuid') && posix_geteuid() === 0) {
+            for ($p = $disco->path($ruta); strlen($p) > strlen($raiz); $p = dirname($p)) {
+                chown($p, fileowner($raiz));
+                chgrp($p, filegroup($raiz));
+            }
         }
     }
 }
