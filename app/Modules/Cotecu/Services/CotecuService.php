@@ -57,17 +57,19 @@ final class CotecuService extends ModuleService
     }
 
     /**
-     * Indicador principal de COTECU: sílabos visados del periodo activo
-     * subidos antes de la fecha de inicio de ese periodo.
+     * Indicador principal de COTECU: sílabos del periodo activo subidos
+     * antes de la fecha de inicio de ese periodo, sobre el total de
+     * cursos que se dictan en el periodo (no sobre los sílabos que ya
+     * existen: así se ve también cuántos cursos aún no tienen).
      *
      * La fecha de referencia es cotecu.silabos.updated_at: la escribe
-     * la subida del sílabo visado y no se mueve después (cada versión
-     * es una fila nueva). El indicador se apoya en la confianza de que
-     * el profesor sube el sílabo en cuanto la universidad lo visa.
+     * la subida del sílabo y no se mueve después (cada versión es una
+     * fila nueva). El indicador se apoya en la confianza de que el
+     * profesor sube el sílabo en cuanto la universidad lo visa.
      * updated_at nulo —filas antiguas sin timestamps— no cuenta como
-     * visado a tiempo.
+     * subido a tiempo.
      *
-     * @return array{periodo: PeriodoAcademico, aprobados: int, aTiempo: int, porcentaje: float}|null null sin periodo activo
+     * @return array{periodo: PeriodoAcademico, cursos: int, aTiempo: int, porcentaje: float}|null null sin periodo activo
      */
     public function indicadorSilabosAprobados(): ?array
     {
@@ -87,13 +89,18 @@ final class CotecuService extends ModuleService
                 && $silabo->updated_at->lt($periodo->fecha_inicio)
         )->count();
 
-        $total = $aprobados->count();
+        // Cursos del semestre activo: cada sección aporta su curso y
+        // un curso con varias secciones cuenta una sola vez.
+        $cursos = Seccion::query()
+            ->where('id_periodo', $periodo->id_periodo)
+            ->distinct()
+            ->count('id_curso_plan');
 
         return [
             'periodo' => $periodo,
-            'aprobados' => $total,
+            'cursos' => $cursos,
             'aTiempo' => $aTiempo,
-            'porcentaje' => $total > 0 ? round($aTiempo * 100 / $total, 1) : 0.0,
+            'porcentaje' => $cursos > 0 ? round($aTiempo * 100 / $cursos, 1) : 0.0,
         ];
     }
 

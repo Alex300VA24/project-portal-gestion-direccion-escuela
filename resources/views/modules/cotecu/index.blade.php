@@ -21,8 +21,8 @@
                     </div>
                 </div>
                 <div>
-                    <p><strong>{{ $indicador['aTiempo'] }} de {{ $indicador['aprobados'] }} sílabos aprobados antes del inicio del semestre {{ $indicador['periodo']->codigo }}</strong></p>
-                    <p>Se compara la fecha de aprobación de cada sílabo validado con el inicio del semestre.</p>
+                    <p><strong>{{ $indicador['aTiempo'] }} de {{ $indicador['cursos'] }} sílabos aprobados antes del inicio del semestre {{ $indicador['periodo']->codigo }}</strong></p>
+                    <p>Se compara la fecha de subida de cada sílabo con el inicio del semestre.</p>
                 </div>
                 <dl class="quality-summary-facts">
                     <div><dt>Inicio</dt><dd>{{ $indicador['periodo']->fecha_inicio->format('d/m/Y') }}</dd></div>
