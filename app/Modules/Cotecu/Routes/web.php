@@ -18,15 +18,6 @@ Route::prefix('cotecu')
         Route::get('/silabos', [CotecuController::class, 'silabos'])
             ->middleware('permission:cotecu.silabo.list')->name('silabos.index');
 
-        Route::get('/silabos/revisiones', [CotecuController::class, 'revisionesSilabos'])
-            ->middleware('permission:cotecu.silabo.review')->name('silabos.revisiones');
-
-        Route::get('/silabos/revisiones/{revision}', [CotecuController::class, 'revisarSilabo'])
-            ->middleware('permission:cotecu.silabo.review')->name('silabos.revisiones.show');
-
-        Route::post('/silabos/revisiones/{revision}', [CotecuController::class, 'storeRevision'])
-            ->middleware('permission:cotecu.silabo.review')->name('silabos.revisiones.store');
-
         Route::get('/mis-planes', [CotecuController::class, 'misPlanes'])
             ->middleware('permission:cotecu.plan.upload')->name('mis-planes');
 

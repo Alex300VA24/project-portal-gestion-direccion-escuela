@@ -2,7 +2,6 @@
 
 namespace App\Modules\Cotecu\Controllers;
 
-use App\Modules\Cotecu\Models\Revision;
 use App\Modules\Cotecu\Models\RevisionPlan;
 use App\Modules\Cotecu\Services\CotecuService;
 use App\Shared\Controllers\ModuleController;
@@ -64,10 +63,6 @@ final class CotecuController extends ModuleController
         $ciclo = $request->query('ciclo');
         $ciclo = is_string($ciclo) && array_key_exists($ciclo, $ciclos) ? $ciclo : '';
 
-        $porRevisar = auth()->user()?->can('cotecu.silabo.review')
-            ? $this->service->colaRevisionSilabos()->count()
-            : null;
-
         return view('modules.cotecu.silabos', [
             'module' => static::MODULE,
             'schema' => static::SCHEMA,
@@ -76,7 +71,6 @@ final class CotecuController extends ModuleController
             'ciclos' => $ciclos,
             'cicloSeleccionado' => $ciclo,
             'silabos' => CollectionPage::make($this->service->silabosValidados($seleccion, $ciclo)),
-            'porRevisar' => $porRevisar,
         ]);
     }
 
@@ -157,107 +151,6 @@ final class CotecuController extends ModuleController
         return redirect()
             ->route('cotecu.mis-silabos')
             ->with('exito', 'Sílabo registrado en estado Pendiente.');
-    }
-
-    /**
-     * Cola de revisión de sílabos para el director de escuela: al
-     * abrirla se crean (si hace falta) los registros de revisión de los
-     * sílabos Pendiente y se listan con su semestre, profesor y estado.
-     */
-    public function revisionesSilabos(): View
-    {
-        return view('modules.cotecu.revisar-silabos', [
-            'module' => static::MODULE,
-            'schema' => static::SCHEMA,
-            'periodoActual' => $this->service->periodoActual(),
-            'cola' => CollectionPage::make($this->service->colaRevisionSilabos()),
-        ]);
-    }
-
-    /**
-     * Pantalla de marcado de una revisión de sílabo: el sílabo a la
-     * izquierda (lector de PDF por integrar) y la lista de cotejo a la
-     * derecha, con un checkbox por ítem.
-     *
-     * Una revisión ya cerrada se reabre en solo lectura: mismos ítems
-     * con su marcado guardado y sin botón de guardado.
-     */
-    public function revisarSilabo(Revision $revision): View
-    {
-        $detalle = $this->service->detalleRevision((int) $revision->id);
-
-        return view('modules.cotecu.revisar-silabo', [
-            'module' => static::MODULE,
-            'schema' => static::SCHEMA,
-            'revision' => $detalle ?? $revision,
-            'items' => $this->service->itemsDeRevision($revision),
-            'resultados' => $this->service->resultadosDeRevision((int) $revision->id),
-            'cerrada' => $revision->estado_final !== 'Pendiente',
-        ]);
-    }
-
-    /**
-     * Guarda el marcado y cierra la revisión: todos los ítems cumplen →
-     * Validado; al menos uno sin marcar → Observado. El estado final se
-     * aplica también al sílabo, que así sale de la cola.
-     *
-     * Ya no se captura observación por ítem (decisión del director de
-     * escuela: los ítems son suficientemente claros), por eso la regla
-     * requiredIf desapareció junto con el cuadro de la vista. El campo
-     * sigue aceptando texto por si se restaura el template comentado en
-     * revisar-silabo; un ítem marcado nunca guarda observación (se
-     * limpia en el servicio).
-     */
-    public function storeRevision(Request $request, Revision $revision): RedirectResponse
-    {
-        if ($revision->estado_final !== 'Pendiente') {
-            return redirect()
-                ->route('cotecu.silabos.revisiones')
-                ->withErrors(['general' => 'Esta revisión ya fue cerrada.']);
-        }
-
-        $items = $this->service->itemsDeRevision($revision);
-
-        if ($items->isEmpty()) {
-            return redirect()
-                ->route('cotecu.silabos.revisiones')
-                ->withErrors(['general' => 'Esta revisión no tiene ítems en su lista de cotejo.']);
-        }
-
-        $reglas = [];
-        $mensajes = [];
-
-        foreach ($items as $item) {
-            $reglas["items.{$item->id}.cumple"] = ['nullable', 'boolean'];
-            // El cuadro de observación por ítem se quitó de la vista
-            // (template comentado en la pantalla de revisión): sin
-            // campo no hay requiredIf. Si se restaura el cuadro, volver
-            // a poner Rule::requiredIf(! $request->boolean("items.{$item->id}.cumple"))
-            // y el mensaje .required.
-            $reglas["items.{$item->id}.observacion"] = ['nullable', 'string', 'max:1500'];
-            $mensajes["items.{$item->id}.observacion.max"] = 'La observación no puede superar los 1500 caracteres.';
-        }
-
-        $request->validate($reglas, $mensajes);
-
-        $marcas = [];
-
-        foreach ($items as $item) {
-            $observacion = $request->input("items.{$item->id}.observacion");
-
-            $marcas[(int) $item->id] = [
-                'cumple' => $request->boolean("items.{$item->id}.cumple"),
-                'observacion' => is_string($observacion) ? trim($observacion) : null,
-            ];
-        }
-
-        $estadoFinal = $this->service->cerrarRevision($revision, $items, $marcas);
-
-        return redirect()
-            ->route('cotecu.silabos.revisiones')
-            ->with('exito', $estadoFinal === 'Validado'
-                ? 'Revisión cerrada: el sílabo fue Validado.'
-                : 'Revisión cerrada: el sílabo fue Observado.');
     }
 
     /**

@@ -67,15 +67,6 @@
             </div>
         @endif
 
-        @if ($porRevisar)
-            <div class="quality-alert" role="status">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 17h.01"/></svg>
-                <div>
-                    <strong>Tienes {{ $porRevisar }} {{ $porRevisar === 1 ? 'sílabo' : 'sílabos' }} por revisar · Entra a Revisar sílabos en el menú lateral</strong>
-                </div>
-            </div>
-        @endif
-
         @if ($silabos->isNotEmpty())
             <ul class="quality-document-list">
                 @foreach ($silabos as $silabo)
