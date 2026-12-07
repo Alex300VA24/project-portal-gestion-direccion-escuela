@@ -84,7 +84,7 @@
     </section>
 
     <div class="tz-sticky">
-        <div class="tz-alert" :class="noCumple > 0 || !completos ? 'is-warning' : 'is-success'" style="justify-content: space-between; flex-wrap: wrap; box-shadow: var(--portal-shadow)">
+        <div class="tz-alert" :class="noCumple > 0 || !completos ? 'is-warning' : 'is-success'" style="justify-content: space-between; flex-wrap: wrap; box-shadow: var(--tz-shadow)">
             <div>
                 @if ($modo === 'intermedia')
                     <strong>Revisión intermedia (referencial).</strong> El estudiante verá qué criterios le faltan; no bloquea su avance.

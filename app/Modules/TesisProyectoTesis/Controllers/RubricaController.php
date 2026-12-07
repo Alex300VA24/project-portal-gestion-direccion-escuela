@@ -10,6 +10,7 @@ use App\Modules\TesisProyectoTesis\Requests\MoverCriterioRequest;
 use App\Modules\TesisProyectoTesis\Requests\PublicarRubricaRequest;
 use App\Modules\TesisProyectoTesis\Services\RubricaGestionService;
 use App\Modules\TesisProyectoTesis\Services\RubricaService;
+use App\Shared\Pagination\CollectionPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -32,12 +33,14 @@ final class RubricaController extends BaseController
     {
         $this->identidad($request);
         $vigente = $this->rubricas->vigente();
+        $historial = $this->gestion->historial();
 
         return $this->vista($request, 'director.rubrica', [
             'vigente' => $vigente,
+            'publicadaPor' => $historial->firstWhere('id_rubrica', $vigente->id_rubrica)?->publicada_por_nombre,
             'criterios' => $this->gestion->activos($vigente),
             'conteo' => $this->gestion->conteo($vigente),
-            'historial' => $this->gestion->historial(),
+            'versiones' => CollectionPage::make($historial, 20, 'versiones'),
             'borrador' => $this->gestion->borrador(),
         ], 'director', 'rubrica');
     }
@@ -77,7 +80,7 @@ final class RubricaController extends BaseController
             'borrador' => $borrador,
             'vigente' => $this->rubricas->vigente(),
             'criterios' => $this->gestion->activos($borrador),
-            'quitados' => $this->gestion->quitados($borrador),
+            'quitados' => CollectionPage::make($this->gestion->quitados($borrador), 20, 'quitados'),
             'conteo' => $this->gestion->conteo($borrador),
             'errores' => $this->gestion->erroresPublicacion($borrador),
             'enCurso' => $this->rubricas->verificacionesEnCurso(),

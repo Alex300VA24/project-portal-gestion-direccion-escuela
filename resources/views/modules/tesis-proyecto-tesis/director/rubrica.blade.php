@@ -1,16 +1,15 @@
 @extends('modules.tesis-proyecto-tesis.layout')
 
 @section('contenido')
-    <div class="tz-head">
-        <div>
+    <x-page-header title="Rúbrica de verificación">
+        <x-slot:beforeTitle>
             <p class="tz-crumb"><a href="{{ route('tesis-proyecto-tesis.director.panel') }}">Panel general</a> › Rúbrica</p>
-            <h1>Rúbrica de verificación</h1>
-            <p>Versión vigente <strong>{{ $vigente->version }}</strong>
-                · publicada el {{ $vigente->publicada_en?->format('d/m/Y H:i') ?? '—' }}
-                por {{ $historial->firstWhere('id_rubrica', $vigente->id_rubrica)?->publicada_por_nombre ?? '—' }}.
-                La usan el asesor y el jurado en las verificaciones nuevas.</p>
-        </div>
-        <div class="tz-actions">
+        </x-slot:beforeTitle>
+        <p>Versión vigente <strong>{{ $vigente->version }}</strong>
+            · publicada el {{ $vigente->publicada_en?->format('d/m/Y H:i') ?? '—' }}
+            por {{ $publicadaPor ?? '—' }}.
+            La usan el asesor y el jurado en las verificaciones nuevas.</p>
+        <x-slot:actions>
             @if ($borrador)
                 <a class="tz-btn tz-btn-primary" href="{{ route('tesis-proyecto-tesis.director.rubrica.borrador') }}">Continuar borrador (versión {{ $borrador->version }})</a>
             @else
@@ -19,8 +18,8 @@
                     <button class="tz-btn tz-btn-primary" type="submit" :disabled="enviando">Crear borrador</button>
                 </form>
             @endif
-        </div>
-    </div>
+        </x-slot:actions>
+    </x-page-header>
 
     @if ($borrador)
         <div class="tz-alert is-info">Tienes un borrador de la <strong>versión {{ $borrador->version }}</strong> en edición, creado el {{ $borrador->creada_en?->format('d/m/Y H:i') }}. Nadie más lo ve ni lo usa hasta que lo publiques.</div>
@@ -40,12 +39,12 @@
 
     @include('modules.tesis-proyecto-tesis.partials.rubrica-version', ['criterios' => $criterios])
 
-    <section class="tz-panel">
+    <section class="tz-panel" id="versiones">
         <div class="tz-panel-head"><h2>Historial de versiones</h2><span class="tz-muted tz-small">Cada revisión registrada queda ligada a la versión con la que se hizo.</span></div>
         <div class="tz-table-wrap"><table class="tz-table">
             <thead><tr><th scope="col">Versión</th><th scope="col">Estado</th><th scope="col">Publicada</th><th scope="col">Publicada por</th><th scope="col" class="tz-num">Proyecto</th><th scope="col" class="tz-num">Tesis</th><th scope="col" class="tz-num">Revisiones</th><th scope="col"><span class="sr-only">Acción</span></th></tr></thead>
             <tbody>
-                @foreach ($historial as $v)
+                @foreach ($versiones as $v)
                     <tr>
                         <td><strong>Versión {{ $v->version }}</strong></td>
                         <td><span class="tz-status is-{{ $v->estado === 'Vigente' ? 'success' : 'neutral' }}">{{ $v->estado === 'Vigente' ? 'Vigente' : 'Historial' }}</span></td>
@@ -59,5 +58,6 @@
                 @endforeach
             </tbody>
         </table></div>
+        <x-list-pagination :page="$versiones" label="Versiones de la rúbrica" anchor="versiones" />
     </section>
 @endsection

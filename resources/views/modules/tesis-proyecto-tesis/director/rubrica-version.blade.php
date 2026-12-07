@@ -2,17 +2,16 @@
 
 @section('contenido')
     @include('modules.tesis-proyecto-tesis.partials.volver', ['url' => route('tesis-proyecto-tesis.director.rubrica'), 'a' => 'Rúbrica'])
-    <div class="tz-head">
-        <div>
+    <x-page-header :title="'Rúbrica · versión '.$version->version">
+        <x-slot:beforeTitle>
             <p class="tz-crumb"><a href="{{ route('tesis-proyecto-tesis.director.rubrica') }}">Rúbrica</a> › Versión {{ $version->version }}</p>
-            <h1>Rúbrica · versión {{ $version->version }}</h1>
-            <p>
-                <span class="tz-status is-{{ $version->estado === 'Vigente' ? 'success' : 'neutral' }}">{{ $version->estado === 'Vigente' ? 'Vigente' : 'Historial' }}</span>
-                Publicada el {{ $version->publicada_en?->format('d/m/Y H:i') ?? '—' }} por {{ $version->publicada_por_nombre }}
-                · {{ $version->revisiones }} {{ $version->revisiones === 1 ? 'revisión registrada' : 'revisiones registradas' }} con esta versión.
-            </p>
-        </div>
-    </div>
+        </x-slot:beforeTitle>
+        <p>
+            <span class="tz-status is-{{ $version->estado === 'Vigente' ? 'success' : 'neutral' }}">{{ $version->estado === 'Vigente' ? 'Vigente' : 'Historial' }}</span>
+            Publicada el {{ $version->publicada_en?->format('d/m/Y H:i') ?? '—' }} por {{ $version->publicada_por_nombre }}
+            · {{ $version->revisiones }} {{ $version->revisiones === 1 ? 'revisión registrada' : 'revisiones registradas' }} con esta versión.
+        </p>
+    </x-page-header>
 
     <div class="tz-grid">
         <article class="tz-card tz-stat"><strong>{{ $conteo['total'] }}</strong><span class="tz-muted">Criterios</span></article>

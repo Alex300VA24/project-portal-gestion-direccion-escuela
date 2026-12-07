@@ -2,13 +2,12 @@
 
 @section('contenido')
     @include('modules.tesis-proyecto-tesis.partials.volver', ['url' => route('tesis-proyecto-tesis.director.rubrica'), 'a' => 'Rúbrica'])
-    <div class="tz-head">
-        <div>
+    <x-page-header :title="'Borrador · versión '.$borrador->version">
+        <x-slot:beforeTitle>
             <p class="tz-crumb"><a href="{{ route('tesis-proyecto-tesis.director.rubrica') }}">Rúbrica</a> › Borrador</p>
-            <h1>Borrador · versión {{ $borrador->version }}</h1>
-            <p>Copia de la versión vigente {{ $vigente->version }}. Solo tú lo ves: asesores y jurados siguen usando la versión {{ $vigente->version }} hasta que publiques.</p>
-        </div>
-    </div>
+        </x-slot:beforeTitle>
+        <p>Copia de la versión vigente {{ $vigente->version }}. Solo tú lo ves: asesores y jurados siguen usando la versión {{ $vigente->version }} hasta que publiques.</p>
+    </x-page-header>
 
     <datalist id="secciones-rubrica">
         @foreach ($secciones as $s)<option value="{{ $s }}"></option>@endforeach
@@ -18,7 +17,7 @@
         <article class="tz-card tz-stat"><strong>{{ $conteo['total'] }}</strong><span class="tz-muted">Criterios activos</span></article>
         <article class="tz-card tz-stat"><strong style="color: {{ $conteo['Proyecto'] ? 'var(--tz-navy)' : 'var(--tz-danger)' }}">{{ $conteo['Proyecto'] }}</strong><span class="tz-muted">Aplican a Proyecto</span></article>
         <article class="tz-card tz-stat"><strong style="color: {{ $conteo['Tesis'] ? 'var(--tz-navy)' : 'var(--tz-danger)' }}">{{ $conteo['Tesis'] }}</strong><span class="tz-muted">Aplican a Tesis</span></article>
-        <article class="tz-card tz-stat"><strong>{{ $quitados->count() }}</strong><span class="tz-muted">Quitados</span></article>
+        <article class="tz-card tz-stat"><strong>{{ $quitados->total() }}</strong><span class="tz-muted">Quitados</span></article>
     </div>
 
     @if ($errores !== [])
@@ -77,7 +76,7 @@
     </section>
 
     @if ($quitados->isNotEmpty())
-        <section class="tz-panel">
+        <section class="tz-panel" id="quitados">
             <div class="tz-panel-head"><h2>Criterios quitados</h2><span class="tz-muted tz-small">No formarán parte de la versión {{ $borrador->version }}. Las revisiones antiguas conservan los suyos.</span></div>
             <ul class="tz-list">
                 @foreach ($quitados as $q)
@@ -90,6 +89,7 @@
                     </li>
                 @endforeach
             </ul>
+            <x-list-pagination :page="$quitados" label="Criterios quitados" anchor="quitados" />
         </section>
     @endif
 
