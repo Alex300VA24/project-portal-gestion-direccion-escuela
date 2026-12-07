@@ -1,21 +1,22 @@
 @extends('modules.tesis-proyecto-tesis.layout')
 
 @section('contenido')
-    <div class="tz-head">
-        <div>
+    <x-page-header title="Mis proyectos asesorados">
+        <x-slot:beforeTitle>
             <p class="tz-crumb">Asesor</p>
-            <h1>Mis proyectos asesorados</h1>
-        </div>
-        <form method="GET" class="tz-actions">
-            <label for="etapa" class="tz-label">Etapa</label>
-            <select id="etapa" name="etapa" class="tz-select" onchange="this.form.submit()" style="width: auto">
-                <option value="">Todas las etapas</option>
-                <option value="Proyecto" @selected($etapa === 'Proyecto')>Proyecto (F1)</option>
-                <option value="Tesis" @selected($etapa === 'Tesis')>Tesis (F2)</option>
-            </select>
-            <noscript><button class="tz-btn tz-btn-secondary tz-btn-sm">Filtrar</button></noscript>
-        </form>
-    </div>
+        </x-slot:beforeTitle>
+        <x-slot:actions>
+            <form method="GET" class="tz-actions">
+                <label for="etapa" class="tz-label">Etapa</label>
+                <select id="etapa" name="etapa" class="tz-select" onchange="this.form.submit()" style="width: auto">
+                    <option value="">Todas las etapas</option>
+                    <option value="Proyecto" @selected($etapa === 'Proyecto')>Proyecto (F1)</option>
+                    <option value="Tesis" @selected($etapa === 'Tesis')>Tesis (F2)</option>
+                </select>
+                <noscript><button class="tz-btn tz-btn-secondary tz-btn-sm">Filtrar</button></noscript>
+            </form>
+        </x-slot:actions>
+    </x-page-header>
 
     <div class="tz-grid">
         <article class="tz-card tz-stat"><strong>{{ $cifras['proyectos'] }}</strong><span class="tz-muted">Proyectos asesorados</span></article>
@@ -68,6 +69,7 @@
                     @endforeach
                 </tbody>
             </table></div>
+            <x-list-pagination :page="$filas" label="Proyectos" />
         @endif
     </section>
 @endsection

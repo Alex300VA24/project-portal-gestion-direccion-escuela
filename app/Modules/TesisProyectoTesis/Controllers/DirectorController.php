@@ -14,6 +14,7 @@ use App\Modules\TesisProyectoTesis\Services\JuradoService;
 use App\Modules\TesisProyectoTesis\Services\SeguimientoService;
 use App\Modules\TesisProyectoTesis\Services\SimilitudService;
 use App\Modules\TesisProyectoTesis\Support\Estados;
+use App\Shared\Pagination\CollectionPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -37,7 +38,7 @@ final class DirectorController extends BaseController
         $filtros = $request->validated();
 
         return $this->vista($request, 'director.proyectos', [
-            'filas' => $this->director->proyectos($filtros['estado'] ?? null, $filtros['buscar'] ?? null),
+            'filas' => CollectionPage::make($this->director->proyectos($filtros['estado'] ?? null, $filtros['buscar'] ?? null)),
             'filtros' => $filtros,
         ], 'director', 'proyectos');
     }

@@ -9,14 +9,15 @@
 
 @section('contenido')
     @include('modules.tesis-proyecto-tesis.partials.volver', ['url' => route('tesis-proyecto-tesis.secretaria.actas'), 'a' => 'Actas y dictámenes'])
-    <div class="tz-head">
-        <div>
+    <x-page-header :title="($acta->tipo === 'Dictamen' ? 'Dictamen de aprobación del proyecto' : 'Acta de sustentación')">
+        <x-slot:beforeTitle>
             <p class="tz-crumb"><a href="{{ route('tesis-proyecto-tesis.secretaria.actas') }}">Actas y dictámenes</a> › {{ $proyecto->codigo }}</p>
-            <h1>{{ $acta->tipo === 'Dictamen' ? 'Dictamen de aprobación del proyecto' : 'Acta de sustentación' }}</h1>
-            <p>N.° {{ $acta->numero }} · {{ $acta->resultado }}</p>
-        </div>
-        <button type="button" class="tz-btn tz-btn-secondary" onclick="window.print()">Imprimir</button>
-    </div>
+        </x-slot:beforeTitle>
+        <p>N.° {{ $acta->numero }} · {{ $acta->resultado }}</p>
+        <x-slot:actions>
+            <button type="button" class="tz-btn tz-btn-secondary" onclick="window.print()">Imprimir</button>
+        </x-slot:actions>
+    </x-page-header>
 
     <article class="tz-doc" aria-label="Documento para imprimir">
         <p class="tz-doc-center"><strong>UNIVERSIDAD NACIONAL DE TRUJILLO</strong><br>FACULTAD DE CIENCIAS FÍSICAS Y MATEMÁTICAS<br>ESCUELA PROFESIONAL DE INGENIERÍA INFORMÁTICA</p>
@@ -43,7 +44,7 @@
                 por {{ count($integrantes) > 1 ? 'los graduados' : 'el graduado' }}: {{ $graduados }}.</p>
             <p>Concluido el acto de sustentación (intento N.° {{ $sustentacion?->numero_intento }}, hora de término {{ $sustentacion?->hora_fin ? substr($sustentacion->hora_fin, 0, 5) : '—' }}),
                 y luego de que {{ count($integrantes) > 1 ? 'los Bachilleres han' : 'el Bachiller ha' }} dado respuesta a las preguntas respectivas, el Jurado Evaluador declara:</p>
-            <p style="font-family: 'Fira Code', monospace; font-size: 14px">
+            <p style="font-family: var(--font-sans); font-size: 14px">
                 1. ( {{ $marca('Aprobado con mención honrosa') }} ) Aprobado, con mención honrosa.<br>
                 2. ( {{ $marca('Aprobado por unanimidad') }} ) Aprobado, por unanimidad.<br>
                 3. ( {{ $marca('Aprobado por mayoría') }} ) Aprobado, por mayoría.<br>

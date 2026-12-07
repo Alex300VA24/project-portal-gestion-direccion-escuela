@@ -2,17 +2,18 @@
 
 @section('contenido')
     @include('modules.tesis-proyecto-tesis.partials.volver', ['url' => route('tesis-proyecto-tesis.asesor.proyectos'), 'a' => 'Mis proyectos'])
-    <div class="tz-head">
-        <div>
+    <x-page-header title="Verificar con la rúbrica">
+        <x-slot:beforeTitle>
             <p class="tz-crumb"><a href="{{ route('tesis-proyecto-tesis.asesor.proyectos') }}">Mis proyectos</a> › <a href="{{ route('tesis-proyecto-tesis.asesor.proyecto', $proyecto) }}">{{ $proyecto->codigo }}</a> › Verificación</p>
-            <h1>Verificar con la rúbrica</h1>
-            <p>{{ $proyecto->titulo }} · {{ collect($integrantes)->pluck('nombre')->implode(' y ') }}
-                @if ($entrega) · versión v{{ $entrega->version }} ({{ $entrega->tipo === 'Final' ? 'versión final' : 'culminada' }}) @endif</p>
-        </div>
-        @if ($entrega)
-            <a class="tz-btn tz-btn-secondary" href="{{ route('tesis-proyecto-tesis.archivos.descargar', ['entrega', $entrega->uuid]) }}" target="_blank" rel="noopener">Abrir documento v{{ $entrega->version }}</a>
-        @endif
-    </div>
+        </x-slot:beforeTitle>
+        <p>{{ $proyecto->titulo }} · {{ collect($integrantes)->pluck('nombre')->implode(' y ') }}
+        @if ($entrega) · versión v{{ $entrega->version }} ({{ $entrega->tipo === 'Final' ? 'versión final' : 'culminada' }}) @endif</p>
+        <x-slot:actions>
+            @if ($entrega)
+                <a class="tz-btn tz-btn-secondary" href="{{ route('tesis-proyecto-tesis.archivos.descargar', ['entrega', $entrega->uuid]) }}" target="_blank" rel="noopener">Abrir documento v{{ $entrega->version }}</a>
+            @endif
+        </x-slot:actions>
+    </x-page-header>
 
     @if ($abiertas->isNotEmpty())
         <section class="tz-panel">

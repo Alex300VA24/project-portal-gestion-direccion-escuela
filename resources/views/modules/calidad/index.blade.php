@@ -1,15 +1,31 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Calidad · Portal Gestión Dirección</title>
-    <link rel="icon" type="image/png" href="{{ asset('img/logo-informatica.png') }}">
-    <link rel="preconnect" href="https://fonts.bunny.net"><link href="https://fonts.bunny.net/css?family=fira-code:500,600|fira-sans:400,500,600,700&display=swap" rel="stylesheet">
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="quality-gateway-body">
-    <main class="quality-gateway">
-        <a class="quality-gateway-brand" href="{{ route('web-institucional.index') }}"><img class="quality-gateway-logo" src="{{ asset('img/logo-informatica.png') }}" alt=""> Portal Gestión Dirección</a>
-        <div><p class="quality-route">/calidad</p><h1>{{ $module }}</h1><p>Gestión de procesos, indicadores, evidencias y planes de mejora usando el esquema <code>{{ $schema }}</code> del portal.</p><a href="{{ auth()->check() ? route('calidad.home') : route('login') }}">{{ auth()->check() ? 'Abrir módulo' : 'Iniciar sesión' }} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+@extends('layouts.site')
+
+@section('title', $module.' · '.config('portal.name'))
+@section('site-body-class', 'institution-page calidad-entry')
+@section('site-pattern', '')
+
+@section('body')
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <header class="institution-on-navy">
+        <div class="calidad-entry-brand"><x-brand :href="route('landing')" /></div>
+        <x-friso />
+    </header>
+    <main id="contenido" class="calidad-entry-main" tabindex="-1">
+        <x-page-header :title="$module"
+            description="Gestión de procesos, indicadores, evidencias y planes de mejora con los datos del portal." />
+
+        @if (session('status'))
+            <p class="institution-panel calidad-entry-status" role="status">{{ session('status') }}</p>
+        @endif
+
+        <x-btn :href="auth()->check() ? route('calidad.home') : route('login')">
+            {{ auth()->check() ? 'Abrir módulo' : 'Iniciar sesión' }}
+            <x-portal.module-icon d="M4 12h15m-6-6 6 6-6 6" :size="19" />
+        </x-btn>
+
+        <dl class="calidad-entry-meta">
+            <div><dt>Ruta</dt><dd><code>{{ route('calidad.index', [], false) }}</code></dd></div>
+            <div><dt>Esquema</dt><dd><code>{{ $schema }}</code></dd></div>
+        </dl>
     </main>
-</body>
-</html>
+@endsection

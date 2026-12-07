@@ -1,0 +1,19 @@
+<?php
+
+$user = auth()->user();
+
+return [
+    ['items' => [
+        ['route' => 'seguimiento-estudiante.index', 'label' => 'Inicio y expedientes', 'icon' => 'M3 11.5 12 4l9 7.5M5 10v10h14V10M9 20v-6h6v6', 'active' => ['seguimiento-estudiante.index', 'seguimiento-estudiante.expediente']],
+        ['route' => 'seguimiento-estudiante.avisos.index', 'label' => 'Avisos de tutoría', 'icon' => 'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4', 'active' => 'seguimiento-estudiante.avisos.*'],
+        ['route' => 'seguimiento-estudiante.nivelacion.ingreso', 'label' => 'Ingreso y nivelación', 'icon' => 'M4 19.5V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2.5M8 7h6M8 11h6'],
+        ...($user->can('seguimiento-estudiante.nivelacion.agenda-docente') ? [['route' => 'seguimiento-estudiante.nivelacion.agenda-docente', 'label' => 'Sesiones de nivelación', 'icon' => 'M4 5h16v16H4zM8 3v4M16 3v4M4 10h16M8 14h3M8 18h5']] : []),
+        ...($user->can('seguimiento-estudiante.tutoria.asignar') ? [['route' => 'seguimiento-estudiante.asignaciones.index', 'label' => 'Asignaciones', 'icon' => 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8M19 8v6M16 11h6', 'active' => 'seguimiento-estudiante.asignaciones.*']] : []),
+        ...($user->can('seguimiento-estudiante.tutoria.view') && $user->can('seguimiento-estudiante.plan-tutoria.editar') ? [['route' => 'seguimiento-estudiante.planes.index', 'label' => 'Planes de tutoría', 'icon' => 'M4 5h16v14H4zM8 9h8M8 13h6', 'active' => ['seguimiento-estudiante.planes.index', 'seguimiento-estudiante.planes.mostrar']]] : []),
+        ...($user->can('seguimiento-estudiante.plan-tutoria.revisar') ? [['route' => 'seguimiento-estudiante.planes.coordinacion', 'label' => 'Revisar aportes', 'icon' => 'm5 12 4 4L19 6M5 6h5M5 18h5', 'active' => ['seguimiento-estudiante.planes.coordinacion', 'seguimiento-estudiante.planes.presentados']]] : []),
+        ...($user->canAny(['seguimiento-estudiante.plan-general.publicar', 'seguimiento-estudiante.tutoria.view']) ? [['route' => 'seguimiento-estudiante.plan-general.index', 'label' => 'Plan general', 'icon' => 'M6 3h9l3 3v15H6zM14 3v4h4M9 12h6M9 16h6', 'active' => 'seguimiento-estudiante.plan-general.*']] : []),
+        ...($user->can('seguimiento-estudiante.secretaria.lotes') ? [['route' => 'seguimiento-estudiante.secretaria.lotes.index', 'label' => 'Lotes de Secretaría', 'icon' => 'M4 7h16M6 3h12l2 4v14H4V7zM9 11h6', 'active' => 'seguimiento-estudiante.secretaria.lotes.*']] : []),
+        ...($user->can('seguimiento-estudiante.secretaria.prevalidar') ? [['route' => 'seguimiento-estudiante.secretaria.recepcion', 'label' => 'Recepción CSV', 'icon' => 'M12 3v12M7 10l5 5 5-5M5 21h14']] : []),
+        ...($user->can('seguimiento-estudiante.nivelacion.documentos') ? [['route' => 'seguimiento-estudiante.nivelacion.documentos', 'label' => 'Documentos', 'icon' => 'M6 3h9l3 3v15H6zM14 3v4h4']] : []),
+    ]],
+];

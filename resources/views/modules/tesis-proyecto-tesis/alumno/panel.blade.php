@@ -1,12 +1,11 @@
 @extends('modules.tesis-proyecto-tesis.layout')
 
 @section('contenido')
-    <div class="tz-head">
-        <div>
+    <x-page-header title="Mi proyecto de tesis">
+        <x-slot:beforeTitle>
             <p class="tz-crumb">Inicio</p>
-            <h1>Mi proyecto de tesis</h1>
-        </div>
-    </div>
+        </x-slot:beforeTitle>
+    </x-page-header>
 
     @if ($proyecto === null)
         <section class="tz-panel">

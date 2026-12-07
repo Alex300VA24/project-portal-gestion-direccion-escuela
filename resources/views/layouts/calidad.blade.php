@@ -1,135 +1,92 @@
-<!DOCTYPE html>
-<html lang="es" x-data="qualityShell()" :class="{ 'overflow-hidden': navigationOpen || a11yOpen }" @keydown.escape.window="a11yOpen = false">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#17224d">
-    <title>@yield('title', 'Calidad') · Portal Gestión Dirección</title>
-    <link rel="icon" type="image/png" href="{{ asset('img/logo-informatica.png') }}">
+@inject('portalAccess', 'App\Services\Portal\PortalAccessService')
+
+@php
+    $calidadNavigation = require app_path('Modules/Calidad/navigation.php');
+    $calidadTitle = $__env->yieldContent('title', 'Calidad');
+    $calidadPage = $__env->yieldContent('page-label', $calidadTitle);
+    $calidadRole = $portalAccess->activeRole(auth()->user(), session('portal.active_role'));
+    $calidadRoleLabel = $calidadRole ? $portalAccess->label($calidadRole) : 'Usuario institucional';
+    $calidadBreadcrumbs = [
+        ['label' => 'Portal', 'href' => route('dashboard')],
+        ['label' => 'Calidad', 'href' => route('calidad.home')],
+        ['label' => $calidadPage],
+    ];
+@endphp
+
+@push('scripts')
     <script>
-        (() => { const d = document.documentElement.dataset, s = localStorage; d.theme = s.getItem('portal-theme') || 'light'; d.contrast = s.getItem('portal-contrast') || 'normal'; d.fontSize = s.getItem('portal-font-size') || 'normal'; })();
-    </script>
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=fira-code:500,600|fira-sans:400,500,600,700&display=swap" rel="stylesheet">
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @livewireStyles
-</head>
-<body class="quality-body">
-    <a class="skip-link" href="#contenido">Saltar al contenido</a>
-    <div class="quality-shell">
-        <aside id="quality-navigation" class="quality-sidebar" :class="{ 'is-open': navigationOpen }" aria-label="Navegación de Calidad">
-            <a class="quality-brand" href="{{ route('calidad.home') }}">
-                <img class="quality-brand-mark" src="{{ asset('img/logo-informatica.png') }}" alt="">
-                <span><strong>Calidad</strong><small>Portal Gestión Dirección</small></span>
-            </a>
-            <nav class="quality-nav">
-                <a href="{{ route('calidad.home') }}" @class(['quality-nav-link', 'is-active' => request()->routeIs('calidad.home')]) @if(request()->routeIs('calidad.home')) aria-current="page" @endif>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Inicio</span>
-                </a>
-                <a href="{{ route('calidad.process-map') }}" @class(['quality-nav-link', 'is-active' => request()->routeIs('calidad.process-map')]) @if(request()->routeIs('calidad.process-map')) aria-current="page" @endif>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M10 6.5h4M17.5 10v4M10 17.5h4M6.5 10v4"/></svg><span>Mapa de procesos</span>
-                </a>
-                <a href="{{ route('calidad.indicators') }}" @class(['quality-nav-link', 'is-active' => request()->routeIs('calidad.indicators')]) @if(request()->routeIs('calidad.indicators')) aria-current="page" @endif>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9m5 10V5m5 14v-8m5 8V7"/><path d="m4 8 5-3 5 5 5-4"/></svg><span>Indicadores</span>
-                </a>
-                <a href="{{ route('calidad.documents') }}" @class(['quality-nav-link', 'is-active' => request()->routeIs('calidad.documents')]) @if(request()->routeIs('calidad.documents')) aria-current="page" @endif>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l4 4v16H6z"/><path d="M14 2v5h5M9 12h6M9 16h6"/></svg><span>Documentos</span>
-                </a>
-            </nav>
-            <a class="quality-module-switch" href="{{ route('dashboard') }}">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Cambiar de módulo</span>
-            </a>
-        </aside>
-        <div class="quality-main-shell">
-            <header class="quality-topbar">
-                <button class="quality-icon-button quality-menu-button" type="button" @click="navigationOpen = !navigationOpen" :aria-expanded="navigationOpen.toString()" aria-controls="quality-navigation" aria-label="Abrir navegación">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-                </button>
-                <nav class="quality-breadcrumb" aria-label="Ruta actual">
-                    <a href="{{ route('dashboard') }}">Portal</a><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><a href="{{ route('calidad.home') }}">Calidad</a>
-                    @hasSection('page-label')<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><strong aria-current="page">@yield('page-label')</strong>@endif
-                </nav>
-                <div class="quality-topbar-actions">
-                    <button class="quality-icon-button" type="button" onclick="window.portalToggleTheme()" aria-label="Cambiar tema de color">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/></svg>
-                    </button>
-                    <div class="quality-user-menu" @click.outside="userOpen = false">
-                        <button class="quality-user-trigger" type="button" @click="userOpen = !userOpen" :aria-expanded="userOpen.toString()" aria-haspopup="menu">
-                            <span class="quality-avatar" aria-hidden="true">{{ Str::upper(Str::substr(auth()->user()->name, 0, 2)) }}</span>
-                            <span><strong>{{ auth()->user()->name }}</strong><small>{{ Str::of(auth()->user()->getRoleNames()->first() ?? 'Usuario institucional')->replace('_', ' ') }}</small></span>
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                        </button>
-                        <div class="quality-user-panel" x-cloak x-show="userOpen" x-transition role="menu">
-                            <a href="{{ route('profile.edit') }}" role="menuitem">Mi perfil</a>
-                            <button type="button" role="menuitem" class="quality-menu-a11y" @click="userOpen = false; openA11y()">
-                                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="7" r="1.6" fill="currentColor" stroke="none"/><path d="M7 10h10M12 10v4m0 0-3 6m3-6 3 6"/></svg>&nbsp;Accesibilidad
-                            </button>
-                            <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" role="menuitem">Cerrar sesión</button></form>
-                        </div>
-                    </div>
-                </div>
-            </header>
-            <main id="contenido" class="quality-content" tabindex="-1">
-                @if (!($databaseReady ?? true))
-                    <div class="quality-alert" role="status">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 17h.01"/></svg>
-                        <div><strong>La estructura de Calidad aún no está disponible.</strong><span>La interfaz mostrará datos cuando PostgreSQL tenga las tablas modulares.</span></div>
-                    </div>
-                @endif
-                @yield('content')
-            </main>
-        </div>
-    </div>
-    <button class="quality-overlay" x-cloak x-show="navigationOpen" @click="navigationOpen = false" aria-label="Cerrar navegación"></button>
-    <div class="quality-modal" x-cloak x-show="a11yOpen" x-transition.opacity>
-        <div class="quality-modal-backdrop" @click="a11yOpen = false"></div>
-        <section class="quality-dialog" role="dialog" aria-modal="true" aria-labelledby="a11y-title" x-ref="a11yDialog" tabindex="-1" @keydown.tab="trapFocus($event)">
-            <header>
-                <div><span class="quality-eyebrow">Preferencias</span><h2 id="a11y-title">Accesibilidad</h2></div>
-                <button class="quality-icon-button" type="button" @click="a11yOpen = false" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-            </header>
-            <div class="quality-a11y-body">
-                <div class="quality-a11y-row">
-                    <div><strong>Tamaño de letra</strong><small x-text="fontLabel()"></small></div>
-                    <div class="quality-a11y-actions">
-                        <button class="quality-icon-button" type="button" @click="stepFont(-1)" :disabled="fontIndex === 0" aria-label="Disminuir tamaño de letra">A&minus;</button>
-                        <button class="quality-icon-button" type="button" @click="stepFont(1)" :disabled="fontIndex === fontSizes.length - 1" aria-label="Aumentar tamaño de letra">A+</button>
-                    </div>
-                </div>
-                <div class="quality-a11y-row">
-                    <div><strong>Alto contraste</strong><small>Texto más oscuro, bordes más marcados</small></div>
-                    <button class="quality-icon-button" type="button" @click="toggleContrast()" :aria-pressed="contrast.toString()" aria-label="Alternar alto contraste"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg></button>
-                </div>
-                <div class="quality-a11y-row">
-                    <div><strong>Tema de color</strong><small x-text="dark ? 'Modo oscuro' : 'Modo claro'"></small></div>
-                    <button class="quality-icon-button" type="button" @click="toggleTheme()" :aria-pressed="dark.toString()" aria-label="Cambiar tema de color"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/></svg></button>
-                </div>
-                <button class="quality-reset" type="button" @click="resetA11y()">Restablecer preferencias</button>
-            </div>
-        </section>
-    </div>
-    <script>
-        function qualityShell() {
-            const root = document.documentElement;
-            const sizes = ['normal', 'grande', 'xl'];
-            return {
-                navigationOpen: false, userOpen: false, a11yOpen: false, trigger: null,
-                fontSizes: sizes, fontNames: ['Normal', 'Grande (115%)', 'Muy grande (130%)'],
-                fontIndex: Math.max(0, sizes.indexOf(root.dataset.fontSize)),
-                contrast: root.dataset.contrast === 'alto', dark: root.dataset.theme === 'dark',
-                fontLabel() { return this.fontNames[this.fontIndex]; },
-                stepFont(delta) { this.fontIndex = Math.min(sizes.length - 1, Math.max(0, this.fontIndex + delta)); root.dataset.fontSize = sizes[this.fontIndex]; localStorage.setItem('portal-font-size', sizes[this.fontIndex]); },
-                toggleContrast() { this.contrast = !this.contrast; root.dataset.contrast = this.contrast ? 'alto' : 'normal'; localStorage.setItem('portal-contrast', root.dataset.contrast); },
-                toggleTheme() { this.dark = !this.dark; root.dataset.theme = this.dark ? 'dark' : 'light'; localStorage.setItem('portal-theme', root.dataset.theme); },
-                resetA11y() { this.fontIndex = 0; this.contrast = false; this.dark = false; root.dataset.fontSize = 'normal'; root.dataset.contrast = 'normal'; root.dataset.theme = 'light'; ['portal-font-size', 'portal-contrast', 'portal-theme'].forEach((k) => localStorage.removeItem(k)); },
-                openA11y() { this.trigger = document.activeElement; this.a11yOpen = true; this.$nextTick(() => this.$refs.a11yDialog.focus()); },
-                trapFocus(e) { const f = [...this.$refs.a11yDialog.querySelectorAll('button:not([disabled])')]; if (!f.length) return; const first = f[0], last = f[f.length - 1]; if (e.shiftKey && (document.activeElement === first || document.activeElement === this.$refs.a11yDialog)) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } },
-                init() { this.$watch('a11yOpen', (open) => { if (!open && this.trigger) { this.trigger.focus(); } }); },
+        (() => {
+            const openers = new WeakMap();
+            const closeDialog = (dialog) => {
+                if (!dialog?.open || dialog.classList.contains('is-closing')) return;
+                const restoreFocus = () => {
+                    dialog.classList.remove('is-closing');
+                    dialog.close();
+                    openers.get(dialog)?.focus({ preventScroll: true });
+                };
+
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    restoreFocus();
+                    return;
+                }
+
+                dialog.classList.add('is-closing');
+                window.setTimeout(restoreFocus, 150);
             };
-        }
-        window.portalToggleTheme = () => { const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = next; localStorage.setItem('portal-theme', next); };
+
+            document.addEventListener('click', (event) => {
+                const open = event.target.closest('[data-detail-open]');
+                if (open) {
+                    const dialog = document.getElementById(open.dataset.detailOpen);
+                    if (!dialog || dialog.open) return;
+                    document.querySelectorAll('dialog.q-detail[open]').forEach((current) => current.close());
+                    openers.set(dialog, open);
+                    dialog.showModal();
+                    requestAnimationFrame(() => dialog.querySelector('[data-detail-close]')?.focus({ preventScroll: true }));
+                    return;
+                }
+
+                const close = event.target.closest('[data-detail-close]');
+                if (close) {
+                    closeDialog(close.closest('dialog'));
+                    return;
+                }
+
+                if (event.target instanceof HTMLDialogElement && event.target.classList.contains('q-detail')) {
+                    const bounds = event.target.getBoundingClientRect();
+                    const outside = event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom;
+                    if (outside) closeDialog(event.target);
+                }
+            });
+
+            document.addEventListener('cancel', (event) => {
+                if (!event.target.matches('dialog.q-detail')) return;
+                event.preventDefault();
+                closeDialog(event.target);
+            }, true);
+        })();
     </script>
-@livewireScriptConfig
-</body>
-</html>
+@endpush
+
+<x-app.shell :title="$calidadTitle.' · Calidad'" module="Calidad" module-code="CAL" :home="route('calidad.home')"
+    :navigation="$calidadNavigation" :breadcrumbs="$calidadBreadcrumbs" :role="$calidadRoleLabel"
+    :module-description="config('portal.modules.CAL.desc')" collapsible-navigation reading-controls class="calidad-module">
+
+    @if (!($databaseReady ?? true))
+        <div class="quality-alert" role="status">
+            <x-calidad.icon name="warning" />
+            <div><strong>La estructura de Calidad aún no está disponible.</strong><span>La interfaz mostrará datos cuando PostgreSQL tenga las tablas modulares.</span></div>
+        </div>
+    @endif
+    @if (session('status'))
+        <div class="quality-flash is-success" role="status"><x-calidad.icon name="check" /><span>{{ session('status') }}</span></div>
+    @endif
+    @if ($errors->any())
+        <div class="quality-flash is-danger" role="alert">
+            <x-calidad.icon name="warning" />
+            <div><strong>No se pudo guardar.</strong><ul>@foreach ($errors->all() as $message)<li>{{ $message }}</li>@endforeach</ul></div>
+        </div>
+    @endif
+
+    @yield('content')
+</x-app.shell>

@@ -2,61 +2,63 @@
 
 namespace App\Modules\Calidad\Controllers;
 
+use App\Modules\Calidad\Controllers\Concerns\ResolvesPeriod;
 use App\Modules\Calidad\Requests\CalidadRequest;
 use App\Modules\Calidad\Services\CalidadReadService;
 use App\Modules\Calidad\Services\CalidadService;
+use App\Modules\Calidad\Services\DashboardService;
 use App\Shared\Controllers\ModuleController;
+use App\Shared\Pagination\CollectionPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 final class CalidadController extends ModuleController
 {
+    use ResolvesPeriod;
+
     protected const MODULE = 'Calidad';
 
     protected const SCHEMA = 'calidad';
 
     protected const VIEW = 'modules.calidad.index';
 
-    public function home(CalidadReadService $service): View
+    public function home(Request $request, DashboardService $dashboard, CalidadReadService $read): View
     {
+        $context = $this->periodContext($request, $read);
+
         return view('modules.calidad.home', [
             'module' => self::MODULE,
             'schema' => self::SCHEMA,
-            ...$service->home(),
+            ...$dashboard->overview($context['periodId']),
         ]);
     }
 
-    public function processMap(CalidadReadService $service): View
+    /** Enlace anterior `/calidad/mapa-procesos`: ahora cada marco tiene su ruta. */
+    public function legacyProcessMap(Request $request): RedirectResponse
     {
-        return view('modules.calidad.process-map', [
-            'module' => self::MODULE,
-            'schema' => self::SCHEMA,
-            ...$service->processMap(),
-        ]);
+        return redirect()->route('calidad.process-map.show', ['marco' => 'unt', ...$request->query()]);
     }
 
-    public function indicators(Request $request, CalidadReadService $service): View
+    /** Enlace anterior `/calidad/indicadores`: ahora cada marco tiene su ruta. */
+    public function legacyIndicators(Request $request): RedirectResponse
     {
-        $periodId = $request->integer('periodo') ?: null;
-
-        return view('modules.calidad.indicators', [
-            'module' => self::MODULE,
-            'schema' => self::SCHEMA,
-            ...$service->indicators($periodId),
-        ]);
+        return redirect()->route('calidad.indicators.framework', ['marco' => 'unt', ...$request->query()]);
     }
 
     public function documents(Request $request, CalidadReadService $service): View
     {
+        $data = $service->documents(
+            $request->string('tipo')->toString() ?: 'silabo',
+            $request->integer('periodo') ?: null,
+            $request->integer('ciclo') ?: null,
+        );
+
         return view('modules.calidad.documents', [
             'module' => self::MODULE,
             'schema' => self::SCHEMA,
-            ...$service->documents(
-                $request->string('tipo')->toString() ?: 'silabo',
-                $request->integer('periodo') ?: null,
-                $request->integer('ciclo') ?: null,
-            ),
+            ...$data,
+            'documents' => CollectionPage::make($data['documents']),
         ]);
     }
 

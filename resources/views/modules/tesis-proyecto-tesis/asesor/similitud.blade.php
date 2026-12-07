@@ -2,13 +2,12 @@
 
 @section('contenido')
     @include('modules.tesis-proyecto-tesis.partials.volver', ['url' => route('tesis-proyecto-tesis.asesor.proyectos'), 'a' => 'Mis proyectos'])
-    <div class="tz-head">
-        <div>
+    <x-page-header title="Dar conformidad y pasar Turnitin">
+        <x-slot:beforeTitle>
             <p class="tz-crumb"><a href="{{ route('tesis-proyecto-tesis.asesor.proyectos') }}">Mis proyectos</a> › <a href="{{ route('tesis-proyecto-tesis.asesor.proyecto', $proyecto) }}">{{ $proyecto->codigo }}</a> › Conformidad</p>
-            <h1>Dar conformidad y pasar Turnitin</h1>
-            <p>{{ $proyecto->titulo }} · {{ collect($integrantes)->pluck('nombre')->implode(' y ') }}</p>
-        </div>
-    </div>
+        </x-slot:beforeTitle>
+        <p>{{ $proyecto->titulo }} · {{ collect($integrantes)->pluck('nombre')->implode(' y ') }}</p>
+    </x-page-header>
 
     <div class="tz-grid">
         <article class="tz-card">

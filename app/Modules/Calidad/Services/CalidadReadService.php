@@ -8,93 +8,6 @@ use Throwable;
 
 final class CalidadReadService
 {
-    /** @return array<string, mixed> */
-    public function home(): array
-    {
-        $periods = $this->periods();
-        $period = $periods->first();
-        $indicators = $this->indicatorRows($period?->id_periodo);
-        $total = $indicators->count();
-        $compliant = $indicators->where('status_key', 'success')->count();
-
-        return [
-            'databaseReady' => $this->databaseReady(),
-            'period' => $period,
-            'processTotal' => $this->count('calidad.proceso'),
-            'indicatorTotal' => $total,
-            'compliance' => $total > 0 ? round(($compliant / $total) * 100, 1) : 0,
-            'compliant' => $compliant,
-            'atRisk' => $indicators->where('status_key', 'warning')->count(),
-            'nonCompliant' => $indicators->where('status_key', 'danger')->count(),
-            'unmeasured' => $indicators->where('status_key', 'neutral')->count(),
-            'priorityIndicators' => $indicators
-                ->sortBy(fn (array $row): int => match ($row['status_key']) {
-                    'danger' => 0,
-                    'warning' => 1,
-                    'neutral' => 2,
-                    default => 3,
-                })
-                ->take(6)
-                ->values(),
-            'evidence' => $this->evidenceRows()->take(5)->values(),
-            'improvements' => $this->improvementRows()->take(5)->values(),
-        ];
-    }
-
-    /** @return array<string, mixed> */
-    public function processMap(): array
-    {
-        $processes = $this->processRows();
-        $byParent = $processes->groupBy(fn (array $row): int => (int) ($row['parent_id'] ?? 0));
-        $roots = $processes->whereNull('parent_id')->values();
-
-        if ($roots->isEmpty() && $processes->isNotEmpty()) {
-            $roots = $processes;
-        }
-
-        $stages = $roots->map(function (array $root) use ($byParent): array {
-            $children = $byParent->get((int) $root['id'], collect())->values();
-
-            return [
-                ...$root,
-                'processes' => $children->isEmpty() ? collect([$root]) : $children,
-                'indicator_count' => ($children->isEmpty() ? collect([$root]) : $children)->sum('indicator_count'),
-            ];
-        });
-
-        return [
-            'databaseReady' => $this->databaseReady(),
-            'stages' => $stages,
-            'processTotal' => $processes->count(),
-            'indicatorTotal' => $processes->sum('indicator_count'),
-            'responsibles' => $processes->pluck('responsible')->filter()->unique()->sort()->values(),
-        ];
-    }
-
-    /** @return array<string, mixed> */
-    public function indicators(?int $periodId = null): array
-    {
-        $periods = $this->periods();
-        $selectedPeriod = $periodId === null
-            ? $periods->first()
-            : $periods->firstWhere('id_periodo', $periodId) ?? $periods->first();
-        $indicators = $this->indicatorRows($selectedPeriod?->id_periodo);
-
-        return [
-            'databaseReady' => $this->databaseReady(),
-            'periods' => $periods,
-            'selectedPeriod' => $selectedPeriod,
-            'indicators' => $indicators,
-            'summary' => [
-                'total' => $indicators->count(),
-                'success' => $indicators->where('status_key', 'success')->count(),
-                'warning' => $indicators->where('status_key', 'warning')->count(),
-                'danger' => $indicators->where('status_key', 'danger')->count(),
-                'neutral' => $indicators->where('status_key', 'neutral')->count(),
-            ],
-        ];
-    }
-
     public const DOCUMENT_TYPES = ['silabo', 'institucional', 'calidad'];
 
     /** @return array<string, mixed> */
@@ -226,8 +139,16 @@ final class CalidadReadService
         return $url !== null && preg_match('~^https?://~i', $url) === 1 ? $url : null;
     }
 
+    /** Periodo pedido o, si no existe, el más reciente. */
+    public function period(?int $periodId): ?object
+    {
+        $periods = $this->periods();
+
+        return $periodId === null ? $periods->first() : ($periods->firstWhere('id_periodo', $periodId) ?? $periods->first());
+    }
+
     /** @return Collection<int, object> */
-    private function periods(): Collection
+    public function periods(): Collection
     {
         if (! $this->databaseReady()) {
             return collect();
@@ -244,118 +165,7 @@ final class CalidadReadService
     }
 
     /** @return Collection<int, array<string, mixed>> */
-    private function processRows(): Collection
-    {
-        if (! $this->databaseReady()) {
-            return collect();
-        }
-
-        try {
-            return DB::table('calidad.proceso as p')
-                ->leftJoin('seguridad.usuario as u', 'u.id_usuario', '=', 'p.id_responsable')
-                ->leftJoin('core.persona as pe', 'pe.id_persona', '=', 'u.id_persona')
-                ->leftJoin('calidad.indicador as i', 'i.id_proceso', '=', 'p.id_proceso')
-                ->select([
-                    'p.id_proceso', 'p.id_proceso_padre', 'p.codigo', 'p.nombre', 'p.nivel',
-                    'u.correo_institucional', 'pe.nombres', 'pe.apellido_paterno',
-                ])
-                ->selectRaw('COUNT(i.id_indicador) AS indicator_count')
-                ->groupBy([
-                    'p.id_proceso', 'p.id_proceso_padre', 'p.codigo', 'p.nombre', 'p.nivel',
-                    'u.correo_institucional', 'pe.nombres', 'pe.apellido_paterno',
-                ])
-                ->orderBy('p.nivel')
-                ->orderBy('p.codigo')
-                ->get()
-                ->map(fn (object $row): array => [
-                    'id' => (int) $row->id_proceso,
-                    'parent_id' => $row->id_proceso_padre === null ? null : (int) $row->id_proceso_padre,
-                    'code' => $row->codigo,
-                    'name' => $row->nombre,
-                    'level' => (int) $row->nivel,
-                    'responsible' => trim(($row->nombres ?? '').' '.($row->apellido_paterno ?? '')) ?: ($row->correo_institucional ?? 'Sin responsable asignado'),
-                    'indicator_count' => (int) $row->indicator_count,
-                ]);
-        } catch (Throwable) {
-            return collect();
-        }
-    }
-
-    /** @return Collection<int, array<string, mixed>> */
-    private function indicatorRows(?int $periodId): Collection
-    {
-        if (! $this->databaseReady()) {
-            return collect();
-        }
-
-        try {
-            $query = DB::table('calidad.indicador as i')
-                ->join('calidad.proceso as p', 'p.id_proceso', '=', 'i.id_proceso')
-                ->leftJoin('seguridad.usuario as u', 'u.id_usuario', '=', 'i.id_responsable')
-                ->leftJoin('core.persona as pe', 'pe.id_persona', '=', 'u.id_persona');
-
-            if ($periodId !== null) {
-                $query
-                    ->leftJoin('calidad.meta_indicador as m', function ($join) use ($periodId): void {
-                        $join->on('m.id_indicador', '=', 'i.id_indicador')->where('m.id_periodo', $periodId);
-                    })
-                    ->leftJoin('calidad.medicion_indicador as med', function ($join) use ($periodId): void {
-                        $join->on('med.id_indicador', '=', 'i.id_indicador')->where('med.id_periodo', $periodId);
-                    });
-            }
-
-            $query->select([
-                'i.id_indicador', 'i.codigo', 'i.nombre', 'i.objetivo', 'i.formula',
-                'i.unidad_medida', 'i.frecuencia', 'i.sentido', 'i.estado',
-                'p.codigo as process_code', 'p.nombre as process_name',
-                'u.correo_institucional', 'pe.nombres', 'pe.apellido_paterno',
-            ]);
-
-            if ($periodId !== null) {
-                $query->addSelect('m.valor_meta', 'm.umbral_minimo', 'med.numerador', 'med.denominador', 'med.registrado_en');
-            } else {
-                $query->selectRaw('NULL AS valor_meta, NULL AS umbral_minimo, NULL AS numerador, NULL AS denominador, NULL AS registrado_en');
-            }
-
-            return $query
-                ->orderBy('p.codigo')
-                ->orderBy('i.codigo')
-                ->get()
-                ->map(function (object $row): array {
-                    $value = $this->measurementValue($row);
-                    $target = $row->valor_meta === null ? null : (float) $row->valor_meta;
-                    $threshold = $row->umbral_minimo === null ? null : (float) $row->umbral_minimo;
-                    [$status, $statusKey] = $this->status($value, $target, $threshold, $row->sentido);
-
-                    return [
-                        'id' => (int) $row->id_indicador,
-                        'code' => $row->codigo,
-                        'name' => $row->nombre,
-                        'objective' => $row->objetivo,
-                        'formula' => $row->formula,
-                        'unit' => $row->unidad_medida,
-                        'frequency' => $row->frecuencia,
-                        'direction' => $row->sentido,
-                        'record_state' => $row->estado,
-                        'process_code' => $row->process_code,
-                        'process_name' => $row->process_name,
-                        'responsible' => trim(($row->nombres ?? '').' '.($row->apellido_paterno ?? '')) ?: ($row->correo_institucional ?? 'Sin responsable asignado'),
-                        'value' => $value,
-                        'target' => $target,
-                        'threshold' => $threshold,
-                        'progress' => $this->progress($value, $target, $row->sentido),
-                        'status' => $status,
-                        'status_key' => $statusKey,
-                        'measured_at' => $row->registrado_en,
-                    ];
-                });
-        } catch (Throwable) {
-            return collect();
-        }
-    }
-
-    /** @return Collection<int, array<string, mixed>> */
-    private function evidenceRows(): Collection
+    public function evidenceRows(): Collection
     {
         if (! $this->databaseReady()) {
             return collect();
@@ -397,7 +207,7 @@ final class CalidadReadService
     }
 
     /** @return Collection<int, array<string, mixed>> */
-    private function improvementRows(): Collection
+    public function improvementRows(): Collection
     {
         if (! $this->databaseReady()) {
             return collect();
@@ -407,18 +217,19 @@ final class CalidadReadService
             return DB::table('calidad.plan_mejora as pm')
                 ->leftJoin('calidad.indicador as i', 'i.id_indicador', '=', 'pm.id_indicador')
                 ->leftJoin('calidad.estandar as s', 's.id_estandar', '=', 'pm.id_estandar')
+                ->leftJoin('calidad.requisito as rq', 'rq.id_requisito', '=', 'pm.id_requisito')
                 ->join('core.periodo_academico as pa', 'pa.id_periodo', '=', 'pm.id_periodo')
                 ->leftJoin('calidad.accion_mejora as ac', 'ac.id_plan_mejora', '=', 'pm.id_plan_mejora')
                 ->select([
                     'pm.id_plan_mejora', 'pm.titulo', 'pm.descripcion', 'pm.fecha_inicio',
                     'pm.fecha_fin', 'pm.estado', 'pa.codigo as period_code',
-                    'i.codigo as indicator_code', 's.codigo as standard_code',
+                    'i.codigo as indicator_code', 's.codigo as standard_code', 'rq.codigo as requirement_code',
                 ])
                 ->selectRaw('COUNT(ac.id_accion) AS action_count')
                 ->selectRaw('COALESCE(AVG(ac.avance_porcentaje), 0) AS average_progress')
                 ->groupBy([
                     'pm.id_plan_mejora', 'pm.titulo', 'pm.descripcion', 'pm.fecha_inicio',
-                    'pm.fecha_fin', 'pm.estado', 'pa.codigo', 'i.codigo', 's.codigo',
+                    'pm.fecha_fin', 'pm.estado', 'pa.codigo', 'i.codigo', 's.codigo', 'rq.codigo',
                 ])
                 ->orderByRaw("CASE WHEN pm.estado IN ('En curso', 'En Progreso') THEN 0 ELSE 1 END")
                 ->orderByDesc('pm.fecha_inicio')
@@ -429,7 +240,7 @@ final class CalidadReadService
                     'description' => $row->descripcion,
                     'status' => $row->estado,
                     'period_code' => $row->period_code,
-                    'origin_code' => $row->indicator_code ?? $row->standard_code ?? 'Sin origen',
+                    'origin_code' => $row->indicator_code ?? $row->requirement_code ?? $row->standard_code ?? 'Sin origen',
                     'action_count' => (int) $row->action_count,
                     'progress' => round((float) $row->average_progress, 1),
                     'starts_at' => $row->fecha_inicio,
@@ -440,82 +251,7 @@ final class CalidadReadService
         }
     }
 
-    private function measurementValue(object $row): ?float
-    {
-        if ($row->numerador === null) {
-            return null;
-        }
-
-        $numerator = (float) $row->numerador;
-        $denominator = (float) ($row->denominador ?? 0);
-
-        if ($denominator <= 0) {
-            return round($numerator, 2);
-        }
-
-        $ratio = $numerator / $denominator;
-        $percentageUnit = str_contains(mb_strtolower((string) $row->unidad_medida), '%')
-            || str_contains(mb_strtolower((string) $row->unidad_medida), 'porcentaje');
-
-        return round($percentageUnit ? $ratio * 100 : $ratio, 2);
-    }
-
-    /** @return array{string, string} */
-    private function status(?float $value, ?float $target, ?float $threshold, string $direction): array
-    {
-        if ($value === null || $target === null) {
-            return ['Sin medición', 'neutral'];
-        }
-
-        $direction = mb_strtolower($direction);
-
-        if ($direction === 'descendente') {
-            return $value <= $target
-                ? ['Cumple', 'success']
-                : ($value <= ($threshold ?? $target * 1.1) ? ['En riesgo', 'warning'] : ['No cumple', 'danger']);
-        }
-
-        if ($direction === 'objetivo') {
-            $tolerance = $threshold ?? abs($target * 0.1);
-            $distance = abs($value - $target);
-
-            return $distance == 0.0
-                ? ['Cumple', 'success']
-                : ($distance <= $tolerance ? ['En riesgo', 'warning'] : ['No cumple', 'danger']);
-        }
-
-        return $value >= $target
-            ? ['Cumple', 'success']
-            : ($value >= ($threshold ?? $target * 0.9) ? ['En riesgo', 'warning'] : ['No cumple', 'danger']);
-    }
-
-    private function progress(?float $value, ?float $target, string $direction): float
-    {
-        if ($value === null || $target === null || $target == 0.0) {
-            return 0;
-        }
-
-        if (mb_strtolower($direction) === 'descendente') {
-            return $value <= $target ? 100 : max(0, min(100, round(($target / $value) * 100, 1)));
-        }
-
-        return max(0, min(100, round(($value / $target) * 100, 1)));
-    }
-
-    private function count(string $table): int
-    {
-        if (! $this->databaseReady()) {
-            return 0;
-        }
-
-        try {
-            return DB::table($table)->count();
-        } catch (Throwable) {
-            return 0;
-        }
-    }
-
-    private function databaseReady(): bool
+    public function databaseReady(): bool
     {
         try {
             return DB::getDriverName() === 'pgsql'

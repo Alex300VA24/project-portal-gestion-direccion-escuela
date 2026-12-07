@@ -2,13 +2,12 @@
 
 @section('contenido')
     @include('modules.tesis-proyecto-tesis.partials.volver', ['url' => route('tesis-proyecto-tesis.director.panel'), 'a' => 'Panel general'])
-    <div class="tz-head">
-        <div>
+    <x-page-header :title="($puedeAsignar ? 'Asignar jurado' : 'Jurado del proyecto')">
+        <x-slot:beforeTitle>
             <p class="tz-crumb"><a href="{{ route('tesis-proyecto-tesis.director.panel') }}">Panel general</a> › Jurado</p>
-            <h1>{{ $puedeAsignar ? 'Asignar jurado' : 'Jurado del proyecto' }}</h1>
-            <p>El mismo jurado acompaña la etapa de proyecto y la de tesis. Solo se cambia por algún inconveniente.</p>
-        </div>
-    </div>
+        </x-slot:beforeTitle>
+        <p>El mismo jurado acompaña la etapa de proyecto y la de tesis. Solo se cambia por algún inconveniente.</p>
+    </x-page-header>
 
     @include('modules.tesis-proyecto-tesis.partials.ficha')
 

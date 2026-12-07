@@ -17,6 +17,7 @@ use App\Modules\TesisProyectoTesis\Services\RubricaService;
 use App\Modules\TesisProyectoTesis\Services\SeguimientoService;
 use App\Modules\TesisProyectoTesis\Services\SimilitudService;
 use App\Modules\TesisProyectoTesis\Services\SustentacionService;
+use App\Shared\Pagination\CollectionPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -28,10 +29,11 @@ final class SecretariaController extends BaseController
         $this->identidad($request);
 
         $pendientes = $designacion->solicitudesPendientes();
-        $actual = $pendientes->firstWhere('uuid', (string) $request->query('solicitud', '')) ?? $pendientes->first();
+        $pagina = CollectionPage::make($pendientes, 20, 'pendientes');
+        $actual = $pendientes->firstWhere('uuid', $request->string('solicitud')->toString()) ?? $pagina->getCollection()->first();
 
         return $this->vista($request, 'secretaria.resoluciones', [
-            'pendientes' => $pendientes,
+            'pendientes' => $pagina,
             'actual' => $actual,
             'ficha' => $actual ? $seguimiento->ficha($actual->proyecto) : null,
             'sugerido' => $actual?->id_docente_sugerido ? ($identidad->docentes([$actual->id_docente_sugerido])[$actual->id_docente_sugerido] ?? null) : null,
@@ -46,7 +48,7 @@ final class SecretariaController extends BaseController
         $pendientes = $sustentaciones->porProgramar();
 
         return $this->vista($request, 'secretaria.sustentaciones', [
-            'pendientes' => $pendientes,
+            'pendientes' => CollectionPage::make($pendientes, 20, 'pendientes'),
             'recientes' => $sustentaciones->recientes(),
         ], 'secretaria', 'sustentaciones', ['sustentaciones' => $pendientes->count()]);
     }
@@ -87,7 +89,7 @@ final class SecretariaController extends BaseController
         $this->identidad($request);
         $lista = $actas->listado();
 
-        return $this->vista($request, 'secretaria.actas', ['actas' => $lista], 'secretaria', 'actas',
+        return $this->vista($request, 'secretaria.actas', ['actas' => CollectionPage::make($lista)], 'secretaria', 'actas',
             ['actas' => $lista->whereNull('id_archivo_firmado')->count()]);
     }
 

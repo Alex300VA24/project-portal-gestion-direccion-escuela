@@ -23,13 +23,12 @@
 
 @section('contenido')
     @include('modules.tesis-proyecto-tesis.partials.volver', ['url' => route('tesis-proyecto-tesis.alumno.panel'), 'a' => 'Inicio'])
-    <div class="tz-head">
-        <div>
+    <x-page-header title="Registrar proyecto de tesis">
+        <x-slot:beforeTitle>
             <p class="tz-crumb"><a href="{{ route('tesis-proyecto-tesis.alumno.panel') }}">Mi proyecto</a> › Registro</p>
-            <h1>Registrar proyecto de tesis</h1>
-            <p>Completa los datos generales del formato F1. El plan de investigación va en el documento adjunto. Los campos con * son obligatorios.</p>
-        </div>
-    </div>
+        </x-slot:beforeTitle>
+        <p>Completa los datos generales del formato F1. El plan de investigación va en el documento adjunto. Los campos con * son obligatorios.</p>
+    </x-page-header>
 
     <script>
         window.tzF1 = function (d) {

@@ -1,17 +1,14 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $module }}</title>
-</head>
-<body>
-    <main>
-        <h1>{{ $module }}</h1>
-        <p>Esquema PostgreSQL: <code>{{ $schema }}</code></p>
-        @isset($creating)
-            <p>Formulario base de creación.</p>
-        @endisset
-    </main>
-</body>
-</html>
+<x-portal.module-gateway
+    code="MAT"
+    :schema="$schema"
+    path="/gestion-matriculas"
+    description="Gestión institucional de matrículas no regulares dentro del portal integrado de la escuela."
+    :href="auth()->check() ? route('gestion-matriculas.entrada') : route('login')"
+    :action="auth()->check() ? 'Entrar a mi panel' : 'Iniciar sesión'"
+    :secondary-href="auth()->check() ? route('dashboard') : null"
+    :secondary-action="auth()->check() ? 'Volver al portal' : null"
+>
+    @isset($creating)
+        <p>Formulario base de creación.</p>
+    @endisset
+</x-portal.module-gateway>

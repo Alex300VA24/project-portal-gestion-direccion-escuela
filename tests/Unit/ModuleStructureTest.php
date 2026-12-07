@@ -31,7 +31,7 @@ final class ModuleStructureTest extends TestCase
             foreach ($this->moduleSlugs() as $module) {
                 $outside = array_filter(
                     $this->phpFiles($this->path("app/Http/{$layer}")),
-                    static fn (string $file): bool => stripos($file, $module) !== false,
+                    fn (string $file): bool => stripos($this->relative($file), $module) !== false,
                 );
 
                 $this->assertSame([], array_values($outside), "Código de {$module} fuera de su módulo.");
@@ -89,7 +89,7 @@ final class ModuleStructureTest extends TestCase
     {
         $this->assertSame(
             [],
-            $this->phpFiles($this->path('database/migrations'), '/(prematricula|bienestar|investigacion|seguimiento|web_institucional|calidad|horarios|cotecu|practicas|tesis|matricula)/i'),
+            $this->phpFiles($this->path('database/migrations'), '/(prematricula|bienestar|investigacion|seguimiento|calidad|horarios|cotecu|practicas|tesis|matricula)/i'),
             'Las migraciones de módulo van en app/Modules/<Modulo>/Database/Migrations.',
         );
 
@@ -104,10 +104,6 @@ final class ModuleStructureTest extends TestCase
         $directories = [];
 
         foreach (glob($this->path('app/Modules/*'), GLOB_ONLYDIR) ?: [] as $directory) {
-            if (basename($directory) === 'WebInstitucional') {
-                continue; // Es una superficie pública, no un módulo seleccionable.
-            }
-
             $directories[basename($directory)] = $directory;
         }
 

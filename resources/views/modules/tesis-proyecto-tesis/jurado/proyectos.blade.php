@@ -1,13 +1,12 @@
 @extends('modules.tesis-proyecto-tesis.layout')
 
 @section('contenido')
-    <div class="tz-head">
-        <div>
+    <x-page-header title="Proyectos asignados">
+        <x-slot:beforeTitle>
             <p class="tz-crumb">Jurado</p>
-            <h1>Proyectos asignados</h1>
-            <p>Cada miembro revisa por separado con la rúbrica única. Se aprueba cuando los tres dan su conformidad.</p>
-        </div>
-    </div>
+        </x-slot:beforeTitle>
+        <p>Cada miembro revisa por separado con la rúbrica única. Se aprueba cuando los tres dan su conformidad.</p>
+    </x-page-header>
 
     <section class="tz-panel">
         @if ($filas->isEmpty())
@@ -36,6 +35,7 @@
                     @endforeach
                 </tbody>
             </table></div>
+            <x-list-pagination :page="$filas" label="Proyectos" />
         @endif
     </section>
 @endsection

@@ -9,13 +9,12 @@ $modules = [
     ['class' => 'Bienestar', 'entity' => 'Bienestar', 'slug' => 'bienestar', 'schema' => 'bienestar', 'name' => 'Bienestar'],
     ['class' => 'InvestigacionFormativa', 'entity' => 'InvestigacionFormativa', 'slug' => 'investigacion-formativa', 'schema' => 'investigacion_formativa', 'name' => 'Investigación Formativa'],
     ['class' => 'SeguimientoEstudiante', 'entity' => 'SeguimientoEstudiante', 'slug' => 'seguimiento-estudiante', 'schema' => 'seguimiento_estudiante', 'name' => 'Seguimiento al Estudiante'],
-    ['class' => 'WebInstitucional', 'entity' => 'WebInstitucional', 'slug' => 'web-institucional', 'schema' => 'web_institucional', 'name' => 'Web Institucional'],
     ['class' => 'Calidad', 'entity' => 'Calidad', 'slug' => 'calidad', 'schema' => 'calidad', 'name' => 'Calidad'],
     ['class' => 'GestionHorarios', 'entity' => 'Horario', 'slug' => 'gestion-horarios', 'schema' => 'gestion_horarios', 'name' => 'Gestión de Horarios'],
     ['class' => 'Cotecu', 'entity' => 'Cotecu', 'slug' => 'cotecu', 'schema' => 'cotecu', 'name' => 'COTECU'],
     ['class' => 'GestionPracticas', 'entity' => 'Practica', 'slug' => 'gestion-practicas', 'schema' => 'gestion_practicas', 'name' => 'Gestión de Prácticas'],
     ['class' => 'TesisProyectoTesis', 'entity' => 'Tesis', 'slug' => 'tesis-proyecto-tesis', 'schema' => 'tesis_proyecto_tesis', 'name' => 'Tesis y Proyecto de Tesis'],
-    ['class' => 'GestionMatriculas', 'entity' => 'Matricula', 'slug' => 'gestion-matriculas', 'schema' => 'gestion_matriculas', 'name' => 'Gestión de Matrículas'],
+    ['class' => 'GestionMatriculas', 'entity' => 'Matricula', 'slug' => 'gestion-matriculas', 'schema' => 'gestion_matriculas', 'name' => 'Matricular no Regular'],
     ['class' => 'SeguimientoEgresado', 'entity' => 'SeguimientoEgresado', 'slug' => 'seguimiento-egresado', 'schema' => 'seguimiento_egresado', 'name' => 'Seguimiento al Egresado'],
 ];
 

@@ -1,15 +1,14 @@
 @extends('modules.tesis-proyecto-tesis.layout')
 
 @section('contenido')
-    <div class="tz-head">
-        <div>
+    <x-page-header :title="'Bienvenido, '.($nombre)">
+        <x-slot:beforeTitle>
             <p class="tz-eyebrow">Gestión de Tesis</p>
-            <h1>Bienvenido, {{ $nombre }}</h1>
-            @if ($roles !== [])
-                <p>Tu cuenta tiene más de un rol en este módulo. Elige con cuál quieres trabajar; puedes cambiarlo luego con «Cambiar rol», en tu menú de usuario arriba a la derecha.</p>
-            @endif
-        </div>
-    </div>
+        </x-slot:beforeTitle>
+        @if ($roles !== [])
+            <p>Tu cuenta tiene más de un rol en este módulo. Elige con cuál quieres trabajar; puedes cambiarlo luego con «Cambiar rol», en tu menú de usuario arriba a la derecha.</p>
+        @endif
+    </x-page-header>
 
     @if (! $vinculado)
         <div class="tz-alert is-warning" role="alert">

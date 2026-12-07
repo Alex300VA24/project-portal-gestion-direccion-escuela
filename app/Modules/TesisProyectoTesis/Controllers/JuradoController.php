@@ -13,6 +13,7 @@ use App\Modules\TesisProyectoTesis\Services\SustentacionService;
 use App\Modules\TesisProyectoTesis\Services\RevisionService;
 use App\Modules\TesisProyectoTesis\Services\RubricaService;
 use App\Modules\TesisProyectoTesis\Services\SeguimientoService;
+use App\Shared\Pagination\CollectionPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -26,7 +27,7 @@ final class JuradoController extends BaseController
         $id = $this->identidad($request);
         $filas = $this->jurado->bandeja((int) $id->idDocente);
 
-        return $this->vista($request, 'jurado.proyectos', ['filas' => $filas], 'jurado', 'proyectos',
+        return $this->vista($request, 'jurado.proyectos', ['filas' => CollectionPage::make($filas)], 'jurado', 'proyectos',
             ['proyectos' => $filas->whereNotNull('modo')->count()]);
     }
 
@@ -70,7 +71,7 @@ final class JuradoController extends BaseController
             ->each(fn ($s) => $s->setAttribute('lugar', $catalogo->nombreAmbiente($s->id_ambiente))
                 ->setAttribute('registrado', $sustentaciones->miResultado($s, (int) $id->idDocente) !== null));
 
-        return $this->vista($request, 'jurado.sustentaciones', ['sustentaciones' => $lista], 'jurado', 'sustentaciones',
+        return $this->vista($request, 'jurado.sustentaciones', ['sustentaciones' => CollectionPage::make($lista)], 'jurado', 'sustentaciones',
             ['sustentaciones' => $lista->where('estado', 'Programada')->where('registrado', false)->count()]);
     }
 

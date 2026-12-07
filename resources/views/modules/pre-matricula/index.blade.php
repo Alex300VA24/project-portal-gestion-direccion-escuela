@@ -1,17 +1,10 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $module }}</title>
-</head>
-<body>
-    <main>
-        <h1>{{ $module }}</h1>
-        <p>Esquema PostgreSQL: <code>{{ $schema }}</code></p>
-        @isset($creating)
-            <p>Formulario base de creación.</p>
-        @endisset
-    </main>
-</body>
-</html>
+<x-portal.module-gateway
+    code="PMA"
+    :schema="$schema"
+    path="/pre-matricula"
+    description="Intención de matrícula, validación de prerrequisitos, constancias y estimación de demanda por curso."
+    :href="auth()->check() ? route('dashboard') : route('pre-matricula.registro')"
+    :action="auth()->check() ? 'Volver al portal' : 'Registrarme como estudiante'"
+    :secondary-href="auth()->check() ? null : route('login')"
+    :secondary-action="auth()->check() ? null : 'Iniciar sesión'"
+/>

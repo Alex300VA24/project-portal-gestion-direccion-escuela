@@ -1,0 +1,128 @@
+/* Tema común, tomado del módulo Bienestar: títulos, botones, tarjetas, cifras y gráficos de todo el sistema. */
+:root {
+    --unt-azul-tinta: #142342;
+    --unt-boton: #142342;
+    --unt-boton-hover: #29466d;
+    --unt-g-azul: #29466d;
+    --unt-g-dorado: #c99735;
+    --unt-g-dorado-oscuro: #a66d0a;
+    --unt-g-celeste: #8FA8D6;
+    --unt-g-rojo: #B91C1C;
+    --unt-g-gris: #5F6670;
+    --unt-sombra: 0 2px 10px rgba(0, 0, 0, .06);
+    --unt-sombra-alta: 0 10px 26px rgba(18, 55, 123, .16);
+}
+html[data-theme="dark"] {
+    --unt-azul-tinta: #d5def2;
+    --unt-boton: #35578f;
+    --unt-boton-hover: #29466d;
+    --unt-g-azul: #7EA6F0;
+    --unt-g-dorado: #e5b958;
+    --unt-g-dorado-oscuro: #c99735;
+    --unt-g-celeste: #C7D9F8;
+    --unt-g-rojo: #F87171;
+    --unt-g-gris: #AAB5C8;
+}
+html[data-contrast="alto"] { --unt-azul-tinta: #092C6C; --unt-boton: #10193e; --unt-boton-hover: #090f26; }
+html[data-theme="dark"][data-contrast="alto"] { --unt-azul-tinta: #C7D9F8; --unt-boton: #2f4f8a; --unt-boton-hover: #3F66B3; }
+
+/* Títulos */
+html body.institution-page .institution-content :is(h1, h2):not(.quality-summary *, .tz-doc *, .institution-on-navy *),
+html body.institution-page dialog h2 { color: var(--unt-azul-tinta); font-family: var(--font-serif) !important; }
+
+/* Botón principal */
+html body.institution-page :is(.institution-btn--primary, .pm-button:not(.is-secondary, .is-danger), .if-button, .sg-button:not(.sg-button-secondary), .quality-button, .institutional-primary, .tz-btn-primary, .tz-btn-navy),
+html body.institution-page .gh-ui :is(.institutional-primary, button[type="submit"], .gh-ui-primary) {
+    color: #fff !important;
+    background: var(--unt-boton);
+    border: 1px solid var(--unt-boton);
+    border-radius: 7px;
+    font-weight: 700;
+    box-shadow: var(--unt-sombra);
+}
+html body.institution-page :is(.institution-btn--primary, .pm-button:not(.is-secondary, .is-danger), .if-button, .sg-button:not(.sg-button-secondary), .quality-button, .institutional-primary, .tz-btn-primary, .tz-btn-navy):hover:not(:disabled),
+html body.institution-page .gh-ui :is(.institutional-primary, button[type="submit"], .gh-ui-primary):hover:not(:disabled) {
+    background: var(--unt-boton-hover);
+    border-color: var(--unt-boton-hover);
+    box-shadow: var(--unt-sombra-alta);
+}
+
+/* Botón secundario (contorno azul) */
+html body.institution-page :is(.institution-btn--secondary, .pm-button.is-secondary, .if-button-secondary, .sg-button-secondary, .quality-button-secondary:not(.is-danger), .institutional-secondary:not(.is-danger), .tz-btn-secondary) {
+    color: var(--unt-azul-tinta) !important;
+    background: var(--surface);
+    border: 1.5px solid var(--unt-azul-tinta);
+    border-radius: 7px;
+    font-weight: 700;
+}
+html body.institution-page :is(.institution-btn--secondary, .pm-button.is-secondary, .if-button-secondary, .sg-button-secondary, .quality-button-secondary:not(.is-danger), .institutional-secondary:not(.is-danger), .tz-btn-secondary):hover:not(:disabled) {
+    color: #fff !important;
+    background: var(--unt-boton);
+}
+
+/* Tarjetas */
+html body.institution-page :is(.institution-panel, .quality-panel, .sg-panel, .sg-kpi, .if-panel, .tz-card, .gh-ui-metric, .q-stat) {
+    border-radius: 12px;
+    box-shadow: var(--unt-sombra);
+}
+
+/* Cifras */
+html body.institution-page :is(.institution-kpi-strip dd, .q-stat b, .q-big b, .quality-kpis button > span, .quality-kpis-static > div > span, .if-inline-stats dd, .sg-kpi-valor, .tz-stat strong, .gh-ui-metric strong, .kpi:not(.kpi-rojo, .kpi-dorado) strong) {
+    color: var(--unt-azul-tinta);
+    font-family: var(--font-serif) !important;
+    font-weight: 700;
+}
+
+/* Gráficos SVG y barras */
+html body.institution-page :is(.q-dot, .q-bar i):is(.is-success, .is-info) { background: var(--unt-g-azul); }
+html body.institution-page .q-seg:is(.is-success, .is-info) { stroke: var(--unt-g-azul); }
+html body.institution-page :is(.q-dot, .q-bar i).is-warning { background: var(--unt-g-dorado); }
+html body.institution-page .q-seg.is-warning { stroke: var(--unt-g-dorado); }
+html body.institution-page :is(.q-dot, .q-bar i).is-danger { background: var(--unt-g-rojo); }
+html body.institution-page .q-seg.is-danger { stroke: var(--unt-g-rojo); }
+html body.institution-page :is(.q-bar i:not([class]), .institution-progress-track span.is-filled, .sg-kpi-barra span) { background: var(--unt-g-azul); }
+
+/* Iconos que añade resources/js/unt-icons.js */
+html body.institution-page .unt-icon {
+    display: inline-block;
+    flex: none;
+    inline-size: 1.15em;
+    block-size: 1.15em;
+    margin-inline-end: .45em;
+    vertical-align: -.18em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+html body.institution-page .unt-icon--titulo {
+    inline-size: 1.5em;
+    block-size: 1.5em;
+    margin-inline-end: .4em;
+    padding: .28em;
+    vertical-align: -.42em;
+    color: var(--unt-azul-tinta);
+    background: color-mix(in srgb, var(--unt-azul-tinta) 10%, transparent);
+    border-radius: 10px;
+}
+html body.institution-page .unt-icon--cifra {
+    display: block;
+    inline-size: 36px;
+    block-size: 36px;
+    margin: 0 0 10px;
+    padding: 8px;
+    color: var(--unt-azul-tinta);
+    background: color-mix(in srgb, var(--unt-azul-tinta) 10%, transparent);
+    border-radius: 10px;
+}
+
+/* Guías del diálogo de ayuda */
+.institution-help-guide { border: 1px solid var(--line); border-radius: var(--radius-control); }
+.institution-help-guide + .institution-help-guide { margin-block-start: 8px; }
+.institution-help-guide summary { display: flex; min-block-size: 44px; align-items: center; gap: 8px; padding: 6px 12px; color: var(--unt-azul-tinta); font-weight: 700; cursor: pointer; list-style: none; }
+.institution-help-guide summary::-webkit-details-marker { display: none; }
+.institution-help-guide summary .module-icon { transition: transform 160ms var(--ease-ui); }
+.institution-help-guide[open] summary .module-icon { transform: rotate(90deg); }
+.institution-help-guide li + li { margin-block-start: 6px; }
+html body.institution-page .institution-help-guide ol { margin: 0; padding: 0 14px 12px 34px; list-style: decimal; }

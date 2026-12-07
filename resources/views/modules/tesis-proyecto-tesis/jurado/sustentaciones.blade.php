@@ -1,13 +1,12 @@
 @extends('modules.tesis-proyecto-tesis.layout')
 
 @section('contenido')
-    <div class="tz-head">
-        <div>
+    <x-page-header title="Sustentaciones">
+        <x-slot:beforeTitle>
             <p class="tz-crumb">Jurado</p>
-            <h1>Sustentaciones</h1>
-            <p>Al terminar la sustentación, registra tu resultado: aprobatorio o desaprobatorio (sin nota).</p>
-        </div>
-    </div>
+        </x-slot:beforeTitle>
+        <p>Al terminar la sustentación, registra tu resultado: aprobatorio o desaprobatorio (sin nota).</p>
+    </x-page-header>
 
     <section class="tz-panel">
         @if ($sustentaciones->isEmpty())
@@ -33,6 +32,7 @@
                     @endforeach
                 </tbody>
             </table></div>
+            <x-list-pagination :page="$sustentaciones" label="Sustentaciones" />
         @endif
     </section>
 @endsection

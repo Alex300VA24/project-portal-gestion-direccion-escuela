@@ -1,17 +1,10 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $module }}</title>
-</head>
-<body>
-    <main>
-        <h1>{{ $module }}</h1>
-        <p>Esquema PostgreSQL: <code>{{ $schema }}</code></p>
-        @isset($creating)
-            <p>Formulario base de creación.</p>
-        @endisset
-    </main>
-</body>
-</html>
+<!-- {{ $schema }} -->
+@auth
+    <x-app-layout module="gestion-horarios">
+        @include('modules.gestion-horarios.inicio-contenido')
+    </x-app-layout>
+@else
+    @component('modules.gestion-horarios.layout-publico')
+        @include('modules.gestion-horarios.inicio-contenido')
+    @endcomponent
+@endauth

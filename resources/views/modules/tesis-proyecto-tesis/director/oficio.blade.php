@@ -2,20 +2,21 @@
 
 @section('contenido')
     @include('modules.tesis-proyecto-tesis.partials.volver', ['url' => route('tesis-proyecto-tesis.director.panel'), 'a' => 'Panel general'])
-    <div class="tz-head">
-        <div>
+    <x-page-header title="Oficio de solicitud de asesor">
+        <x-slot:beforeTitle>
             <p class="tz-crumb"><a href="{{ route('tesis-proyecto-tesis.director.panel') }}">Panel general</a> › Oficio {{ $oficio['numero'] }}</p>
-            <h1>Oficio de solicitud de asesor</h1>
-            <p>El sistema registra la solicitud; el envío al Decanato se hace por el canal oficial. Imprime el oficio, fírmalo y envíalo.</p>
-        </div>
-        <div class="tz-actions">
-            <button type="button" class="tz-btn tz-btn-primary" onclick="window.print()">Imprimir oficio</button>
-            @if ($oficio['archivo'])
-                <a class="tz-btn tz-btn-secondary" href="{{ route('tesis-proyecto-tesis.archivos.descargar', ['oficio', $oficio['uuid']]) }}" target="_blank" rel="noopener">Constancia en PDF</a>
-            @endif
-            <a class="tz-btn tz-btn-secondary" href="{{ route('tesis-proyecto-tesis.director.proyecto', $proyecto) }}">Ver ficha del proyecto</a>
-        </div>
-    </div>
+        </x-slot:beforeTitle>
+        <p>El sistema registra la solicitud; el envío al Decanato se hace por el canal oficial. Imprime el oficio, fírmalo y envíalo.</p>
+        <x-slot:actions>
+            <div class="tz-actions">
+                <button type="button" class="tz-btn tz-btn-primary" onclick="window.print()">Imprimir oficio</button>
+                @if ($oficio['archivo'])
+                    <a class="tz-btn tz-btn-secondary" href="{{ route('tesis-proyecto-tesis.archivos.descargar', ['oficio', $oficio['uuid']]) }}" target="_blank" rel="noopener">Constancia en PDF</a>
+                @endif
+                <a class="tz-btn tz-btn-secondary" href="{{ route('tesis-proyecto-tesis.director.proyecto', $proyecto) }}">Ver ficha del proyecto</a>
+            </div>
+        </x-slot:actions>
+    </x-page-header>
 
     <article class="tz-doc" aria-label="Oficio N.° {{ $oficio['numero'] }}">
         <p class="tz-doc-center"><strong>UNIVERSIDAD NACIONAL DE TRUJILLO</strong><br>Facultad de Ciencias Físicas y Matemáticas<br>Escuela de Ingeniería Informática</p>

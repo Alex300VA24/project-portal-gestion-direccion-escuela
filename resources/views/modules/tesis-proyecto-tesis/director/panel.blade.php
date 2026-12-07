@@ -1,13 +1,12 @@
 @extends('modules.tesis-proyecto-tesis.layout')
 
 @section('contenido')
-    <div class="tz-head">
-        <div>
+    <x-page-header title="Panel general">
+        <x-slot:beforeTitle>
             <p class="tz-crumb">Director de Escuela</p>
-            <h1>Panel general</h1>
-            <p>Periodo {{ $periodo ?? '—' }} · semana {{ $semana }}</p>
-        </div>
-    </div>
+        </x-slot:beforeTitle>
+        <p>Periodo {{ $periodo ?? '—' }} · semana {{ $semana }}</p>
+    </x-page-header>
 
     <div class="tz-grid">
         <article class="tz-card tz-stat"><strong>{{ $cifras['activas'] }}</strong><span class="tz-muted">Investigaciones activas</span></article>

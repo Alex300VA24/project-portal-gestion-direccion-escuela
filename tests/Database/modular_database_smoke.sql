@@ -7,18 +7,17 @@ DECLARE
 BEGIN
     FOR expected IN
         SELECT * FROM (VALUES
-            ('prematricula', 3),
-            ('gestion_matriculas', 9),
-            ('cotecu', 10),
-            ('gestion_horarios', 15),
+            ('prematricula', 10),
+            ('gestion_matriculas', 12),
+            ('cotecu', 11),
+            ('gestion_horarios', 21),
             ('gestion_practicas', 11),
-            ('calidad', 12),
+            ('calidad', 24),
             ('tesis', 22),
-            ('bienestar', 18),
-            ('investigacion_formativa', 11),
-            ('seguimiento_estudiante', 23),
-            ('web_institucional', 13),
-            ('seguimiento_egresado', 40),
+            ('bienestar', 25),
+            ('investigacion_formativa', 27),
+            ('seguimiento_estudiante', 39),
+            ('seguimiento_egresado', 45),
             ('core', 22),
             ('seguridad', 10),
             ('comun', 7)
@@ -89,10 +88,6 @@ DECLARE
 BEGIN
     IF (SELECT count(*) FROM seguridad.modulo_sistema) <> 11 THEN
         RAISE EXCEPTION 'seguridad.modulo_sistema debe listar los 11 módulos';
-    END IF;
-
-    IF EXISTS (SELECT 1 FROM seguridad.modulo_sistema WHERE codigo = 'web_institucional') THEN
-        RAISE EXCEPTION 'Web institucional es una superficie pública, no un módulo';
     END IF;
 
     -- Los 3 esquemas generales no dependen de módulos.

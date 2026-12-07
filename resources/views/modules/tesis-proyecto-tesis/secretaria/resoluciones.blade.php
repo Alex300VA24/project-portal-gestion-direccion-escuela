@@ -1,13 +1,12 @@
 @extends('modules.tesis-proyecto-tesis.layout')
 
 @section('contenido')
-    <div class="tz-head">
-        <div>
+    <x-page-header title="Registrar resolución de asesor">
+        <x-slot:beforeTitle>
             <p class="tz-crumb">Resoluciones</p>
-            <h1>Registrar resolución de asesor</h1>
-            <p>Registra la resolución que envió el Decanato. Al guardarla, el asesor queda oficialmente designado.</p>
-        </div>
-    </div>
+        </x-slot:beforeTitle>
+        <p>Registra la resolución que envió el Decanato. Al guardarla, el asesor queda oficialmente designado.</p>
+    </x-page-header>
 
     <div class="tz-grid-2 is-lista-detalle">
         <section class="tz-panel">
@@ -19,11 +18,12 @@
                     @foreach ($pendientes as $s)
                         <li @if ($actual && $actual->is($s)) style="background: var(--tz-alt)" @endif>
                             <div class="tz-tags"><strong class="tz-code">{{ $s->proyecto->codigo }}</strong><span class="tz-status is-warning">En Decanato</span></div>
-                            <a href="{{ route('tesis-proyecto-tesis.secretaria.resoluciones', ['solicitud' => $s->uuid]) }}" @if ($actual && $actual->is($s)) aria-current="true" @endif>{{ \Illuminate\Support\Str::limit($s->proyecto->titulo, 70) }}</a>
+                            <a href="{{ route('tesis-proyecto-tesis.secretaria.resoluciones', ['solicitud' => $s->uuid, 'pendientes' => $pendientes->currentPage()]) }}" @if ($actual && $actual->is($s)) aria-current="true" @endif>{{ \Illuminate\Support\Str::limit($s->proyecto->titulo, 70) }}</a>
                             <span class="tz-muted tz-small">Enviada el {{ $s->presentada_en->format('d/m/Y') }}</span>
                         </li>
                     @endforeach
                 </ul>
+                <x-list-pagination :page="$pendientes" label="Resoluciones pendientes" />
             @endif
         </section>
 

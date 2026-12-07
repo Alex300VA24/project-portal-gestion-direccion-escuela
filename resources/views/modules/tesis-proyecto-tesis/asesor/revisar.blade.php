@@ -6,14 +6,15 @@
 
 @section('contenido')
     @include('modules.tesis-proyecto-tesis.partials.volver', ['url' => route('tesis-proyecto-tesis.asesor.proyectos'), 'a' => 'Mis proyectos'])
-    <div class="tz-head">
-        <div>
+    <x-page-header :title="'Revisar avance · '.($entrega->tipo === 'Final' ? 'Versión final' : 'Semana '.$entrega->numero_semana)">
+        <x-slot:beforeTitle>
             <p class="tz-crumb"><a href="{{ route('tesis-proyecto-tesis.asesor.proyectos') }}">Mis proyectos</a> › <a href="{{ route('tesis-proyecto-tesis.asesor.proyecto', $proyecto) }}">{{ $proyecto->codigo }}</a> › Entrega v{{ $entrega->version }}</p>
-            <h1>Revisar avance · {{ $entrega->tipo === 'Final' ? 'Versión final' : 'Semana '.$entrega->numero_semana }}</h1>
-            <p>{{ collect($integrantes)->pluck('nombre')->implode(' y ') }} · enviado {{ $entrega->entregado_en->format('d/m/Y H:i') }}</p>
-        </div>
-        @include('modules.tesis-proyecto-tesis.partials.entrega-estado', ['estado' => $entrega->estado])
-    </div>
+        </x-slot:beforeTitle>
+        <p>{{ collect($integrantes)->pluck('nombre')->implode(' y ') }} · enviado {{ $entrega->entregado_en->format('d/m/Y H:i') }}</p>
+        <x-slot:actions>
+            @include('modules.tesis-proyecto-tesis.partials.entrega-estado', ['estado' => $entrega->estado])
+        </x-slot:actions>
+    </x-page-header>
 
     <section class="tz-panel tz-panel-body" style="display: grid; gap: 10px">
         <div class="tz-actions">

@@ -1,0 +1,57 @@
+:root {
+    --portal-font-sans: var(--font-sans);
+    --portal-font-display: var(--font-serif);
+    --portal-title-weight: 700;
+}
+
+html { font-size: 14.5px; }
+
+body,
+button,
+input,
+select,
+textarea,
+table,
+nav,
+label {
+    font-family: var(--portal-font-sans) !important;
+    line-height: 1.5;
+}
+
+body :is(p, a, button, input, select, textarea, table, nav, label, code, pre, span, div, dt, dd, li, th, td, h3, h4, h5, h6) {
+    font-family: var(--portal-font-sans) !important;
+}
+
+h1,
+h2 {
+    font-family: var(--portal-font-display) !important;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -.02em;
+    text-wrap: balance;
+}
+
+h1 {
+    font-size: 2.069rem !important;
+    font-weight: var(--portal-title-weight) !important;
+}
+h2 { font-size: 19px !important; }
+
+:is(.portal-brand-copy strong, .quality-brand strong, .auth-brand strong, .sg-brand strong, .if-brand strong, .gp-brand strong) {
+    font-family: var(--portal-font-display) !important;
+    font-size: 16px;
+}
+
+:is(.quality-score strong, .quality-summary-facts dd, .quality-kpis button > span, .quality-kpis-static > div > span, .q-stat b, .q-big b, .kpi strong, .sg-kpi-valor, .if-inline-stats dd, .portal-profile-badge, .area-cobertura .head b) {
+    font-family: var(--portal-font-display) !important;
+    font-variant-numeric: tabular-nums;
+}
+
+small,
+.text-xs,
+.quality-eyebrow,
+.quality-nav-heading { font-size: clamp(12px, .86rem, 13px); }
+
+@media (max-width: 640px) {
+    h1 { font-size: 1.724rem !important; }
+}

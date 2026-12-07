@@ -8,7 +8,6 @@ El proyecto se desarrollará con los siguientes modulos (alias):
 - bienestar
 - investigacion
 - seguimiento-estudiante
-- web-institucional
 - calidad
 - gestion-horarios
 - cotecu

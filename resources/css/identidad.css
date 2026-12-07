@@ -1,0 +1,343 @@
+/*
+ * Identidad institucional UNT (DESING.md): azul marino, dorado y marfil.
+ * Solo presentación. Los tokens base viven en portal.css; aquí están la composición,
+ * las curvas, la fotografía y el acabado común de las pantallas.
+ */
+:root {
+    --brand-950: #101b33;
+    --brand-900: #142342;
+    --brand-800: #1d3157;
+    --brand-700: #29466d;
+    --gold-700: #865500;
+    --gold-600: #a66d0a;
+    --gold-500: #c99735;
+    --gold-400: #e5b958;
+    --gold-200: #f3dead;
+    --shadow-sm: 0 2px 8px rgb(20 35 66 / 5%);
+    --shadow-md: 0 8px 24px rgb(20 35 66 / 8%);
+    --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 36' preserveAspectRatio='none'%3E%3Cpath d='M0 26C60 4 120 8 170 22s70 8 86-6' fill='none' stroke='%23C99735' stroke-width='2'/%3E%3Cpath d='M0 34C70 14 130 20 180 30s62 2 76-6' fill='none' stroke='%23C99735' stroke-opacity='.4' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+/* Curva dorada reutilizable (components/curva.blade.php). Decorativa: nunca recibe eventos. */
+.id-curve { position: absolute; display: block; pointer-events: none; overflow: visible; }
+.id-curve-fill { fill: var(--curve-fill, var(--paper)); stroke: none; }
+.id-curve-line { fill: none; stroke: var(--gold-500); stroke-width: 4; vector-effect: non-scaling-stroke; }
+
+/* Botón dorado: reservado a llamadas destacadas sobre azul. */
+html body.institution-page .institution-btn.institution-btn--gold {
+    color: var(--brand-950) !important;
+    background: var(--gold-400);
+    border: 1px solid var(--gold-400);
+}
+html body.institution-page .institution-btn.institution-btn--gold:hover:not(:disabled) { background: var(--gold-200); border-color: var(--gold-200); }
+
+/* ---------- Tarjetas, tablas, campos y modales ---------- */
+html body.institution-page :is(.institution-panel, .quality-panel, .quality-indicator-panel, .quality-repository, .quality-process-group, .sg-panel, .if-panel, .tz-card, .pm-panel, .card-unt) {
+    border-color: var(--line);
+    box-shadow: var(--shadow-sm);
+}
+
+html body.institution-page .institution-content table thead th {
+    color: var(--ink);
+    background-color: var(--table-head);
+    border-block-end: 2px solid color-mix(in srgb, var(--gold-500) 55%, var(--line));
+}
+html body.institution-page .institution-content table thead:is([class*="bg-"]) th { color: inherit; background-color: transparent; }
+.institution-page .institution-content tbody td { font-variant-numeric: tabular-nums; }
+
+html body.institution-page .institution-content :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="submit"], [type="button"]), select) {
+    min-block-size: 44px;
+    border-radius: 9px;
+}
+.institution-page :is(input, select, textarea):focus-visible { border-color: var(--focus); outline: 3px solid color-mix(in srgb, var(--focus) 45%, transparent); outline-offset: 1px; }
+.institution-page :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--navy); }
+
+.institution-page dialog, .institution-page .quality-dialog { border-radius: 16px; box-shadow: 0 20px 60px rgb(16 27 51 / .28); }
+.institution-page dialog h2 { font-family: var(--font-serif) !important; }
+
+/* Preflight de Tailwind se carga después y anula el peso de los títulos. */
+html body.institution-page :is(h2, h3.institution-title) { font-weight: 700; }
+
+/* ---------- Shell autenticado ---------- */
+html body.institution-page .institution-sidebar {
+    background: linear-gradient(178deg, var(--sidebar-top) 0%, var(--sidebar-top) 38%, var(--sidebar-bottom) 100%);
+    border-inline-end: 3px solid var(--gold-500);
+}
+.institution-sidebar > .institution-brand { background: transparent; }
+.institution-sidebar > .institution-friso { block-size: 12px; border-block: 1px solid color-mix(in srgb, var(--gold-500) 35%, transparent); box-sizing: content-box; }
+.institution-sidebar a[aria-current="page"] { background: rgb(255 255 255 / .1); }
+.institution-sidebar a[aria-current="page"]::before { inset-block: 6px; inline-size: 4px; }
+.institution-sidebar-footer { padding-block-start: 30px !important; border-block-start: 0 !important; background: var(--wave) top / 100% 30px no-repeat; }
+
+.institution-topbar { min-block-size: 64px; box-shadow: var(--shadow-sm); }
+.institution-topbar .institution-btn--icon { border-radius: 10px; }
+.institution-avatar { box-shadow: 0 0 0 2px var(--gold-500); }
+.institution-content { max-inline-size: 1440px; }
+
+.institution-page-header { position: relative; border-block-end: 0; padding-block-end: 12px; }
+.institution-page-header::after { content: ""; position: absolute; inset-block-end: 0; inset-inline-start: 0; inline-size: 44px; block-size: 3px; border-radius: 3px; background: var(--gold-500); }
+html body.institution-page .institution-page-header h1 { font-size: clamp(1.7rem, 2.4vw, 2.25rem) !important; }
+
+.institution-card-icon { border-radius: 10px; }
+
+/* ---------- Panel principal: banner de bienvenida ---------- */
+.portal-home .institution-page-header.portal-welcome {
+    position: relative;
+    isolation: isolate;
+    align-items: center;
+    min-block-size: 190px;
+    padding: 28px clamp(18px, 3vw, 36px);
+    overflow: hidden;
+    color: #fff;
+    background: linear-gradient(90deg, var(--brand-950), var(--brand-800) 48%);
+    border-block-end: 4px solid var(--gold-500);
+    border-radius: 18px;
+    box-shadow: var(--shadow-md);
+    --focus: var(--gold-200);
+}
+.portal-welcome.institution-page-header::after { content: none; }
+html body.institution-page .institution-content .portal-welcome h1 { color: #fff; font-size: clamp(1.9rem, 3.4vw, 2.7rem) !important; }
+.portal-welcome h1 .portal-greeting-name { color: var(--gold-400); }
+.portal-home .portal-welcome p { color: #dfe4f5; }
+.portal-welcome > div:first-child { flex: 1 1 280px; }
+.portal-welcome .portal-home-role-picker { position: relative; z-index: 1; padding: 10px 14px; background: var(--surface); color: var(--ink); border-radius: 12px; box-shadow: var(--shadow-md); --focus: var(--role-focus); }
+html body.institution-page .portal-welcome .unt-icon--titulo { color: var(--gold-400); background: rgb(255 255 255 / .1); }
+.portal-welcome-art { position: absolute; z-index: -1; inset-block: 0; inset-inline-end: 0; inline-size: 52%; }
+.portal-welcome-art img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.portal-welcome-art .id-curve { inset-block: 0; inset-inline-start: -1px; inline-size: 90px; block-size: 100%; --curve-fill: var(--brand-800); }
+.portal-welcome-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(29 49 87 / .35), transparent 60%); pointer-events: none; }
+.portal-welcome-art.is-pattern { color: var(--gold-500); opacity: .16; }
+.portal-welcome-art.is-pattern svg.institution-friso { block-size: 100%; }
+
+.portal-overview-panel { overflow: hidden; }
+.portal-overview-panel > header > svg { color: var(--gold-600); }
+html body.institution-page .portal-overview-panel > header h2 { font-size: 1.25rem !important; }
+@media (min-width: 1180px) {
+    .portal-overview { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: start; }
+}
+
+/* ---------- Calidad y Acreditación ---------- */
+.calidad-home > .institution-page-header { position: relative; isolation: isolate; align-items: center; min-block-size: 116px; padding-block: 10px 16px; overflow: hidden; }
+.calidad-banner { position: absolute; z-index: -1; inset-block: 0; inset-inline-end: 0; inline-size: 44%; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%); mask-image: linear-gradient(90deg, transparent, #000 45%); }
+.calidad-banner img { inline-size: 100%; block-size: 100%; object-fit: cover; border-radius: 14px; }
+.calidad-home > .institution-page-header.has-photo .institution-actions { padding: 8px 12px; background: color-mix(in srgb, var(--surface) 94%, transparent); border-radius: 12px; }
+.calidad-frameworks .institution-frame-card { grid-template-rows: auto auto 1fr auto; padding: 20px; }
+html body.institution-page .calidad-frameworks .institution-frame-card.institution-panel { border-block-start: 3px solid var(--gold-500); }
+.calidad-frameworks .institution-card-icon { inline-size: 46px; block-size: 46px; }
+html body.institution-page .calidad-frameworks .institution-card-top h2 { font-size: 1.45rem !important; }
+.calidad-frameworks .institution-frame-card > dl { background: transparent; border-block: 1px solid var(--line-soft); }
+.calidad-frameworks .institution-frame-card > footer { align-self: end; }
+html body.institution-page .calidad-metric-panel h2 { font-size: 1.15rem !important; }
+html body.institution-page .calidad-module .institution-notice { background: var(--warning-bg); border-color: var(--gold-500); }
+
+/* ---------- Landing pública ---------- */
+.public-portal { background: var(--paper); overflow-x: clip; }
+.public-portal .public-wrap { width: min(100% - 40px, 1200px); }
+.public-institution { background: var(--brand-950); }
+.public-institution nav a { display: inline-flex; align-items: center; gap: 6px; }
+
+.public-header .public-wrap { min-block-size: 82px; }
+html body.institution-page .public-header { background: var(--surface); box-shadow: var(--shadow-sm); }
+.public-header .institution-brand { gap: 14px; }
+.public-header .institution-brand-mark { inline-size: 66px; block-size: 50px; }
+.public-header .institution-brand-copy { padding-inline-start: 14px; border-inline-start: 1px solid var(--line); }
+.public-header nav a:hover, .public-header nav a[aria-current] { border-color: var(--gold-500); }
+.public-corner { position: absolute; inset-block-start: -36px; inset-inline-start: 0; inline-size: 120px; block-size: 120px; pointer-events: none; }
+.public-corner-fill { fill: var(--brand-950); }
+.public-corner-line { fill: none; stroke: var(--gold-500); stroke-width: 4; }
+
+/* Hero: texto sobre marfil y fotografía con arco dorado. */
+.public-hero { border-block-end: 0; }
+.public-hero-layout { grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); min-block-size: 440px; padding-block: 36px 72px; align-items: center; }
+html body.institution-page .public-kicker { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; color: var(--ink); font-size: .86rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.public-kicker::before, .public-title::before { content: ""; inline-size: 28px; block-size: 5px; border-radius: 5px; background: var(--gold-500); flex: none; }
+html body.institution-page.public-portal .public-hero h1 { color: var(--ink); font-size: clamp(2.3rem, 4.4vw, 3.7rem) !important; line-height: 1.12; }
+.public-hero h1 span { display: block; }
+html body.institution-page.public-portal .public-hero h1 :is(span, em) { font-family: inherit !important; font-weight: inherit; }
+.public-hero h1 em { color: var(--gold-600); }
+.public-hero-visual { position: relative; min-inline-size: 0; }
+.public-hero-visual > .institution-seal { max-inline-size: 400px; margin-inline: auto; }
+.public-hero-photo { position: relative; isolation: isolate; margin: 0; aspect-ratio: 16 / 10; }
+.public-hero-photo::before { content: ""; position: absolute; z-index: -1; inset: -16px 18px 18px -18px; border: 3px solid var(--gold-500); border-radius: 46% 18px 18px 18px / 62% 18px 18px 18px; }
+.public-hero-photo::after { content: ""; position: absolute; z-index: -2; inset: 34px -18px -26px 34px; border-radius: 50% 40% 24px 24px; background: color-mix(in srgb, var(--gold-200) 45%, transparent); }
+.public-hero-photo img { inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 55% 45%; border-radius: 44% 18px 18px 18px / 60% 18px 18px 18px; box-shadow: var(--shadow-md); }
+
+/* Franja de cifras superpuesta al hero. */
+.public-stats { position: relative; z-index: 1; margin-block-start: -38px; }
+.public-stats .institution-kpi-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); padding-block: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow-md); }
+.public-stats .institution-kpi-strip > div { display: grid; grid-template-columns: auto auto; justify-content: center; align-content: center; column-gap: 16px; padding-block: 6px; border-color: var(--line); }
+.public-stats .institution-kpi-strip .module-icon { grid-row: 1 / span 2; align-self: center; box-sizing: content-box; padding: 12px; color: var(--gold-600); background: color-mix(in srgb, var(--gold-200) 40%, var(--surface)); border-radius: 12px; }
+.public-stats .institution-kpi-strip dt { grid-column: 2; grid-row: 2; }
+html body.institution-page .public-stats .institution-kpi-strip dd { grid-column: 2; grid-row: 1; color: var(--ink); font-size: clamp(1.4rem, 2.4vw, 2rem) !important; }
+
+.public-title-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-block-end: 18px; }
+.public-title-row > a { display: inline-flex; align-items: center; gap: 8px; min-block-size: 44px; font-weight: 700; }
+.public-title { display: flex; align-items: center; gap: 12px; margin: 0; }
+html body.institution-page.public-portal .public-title { color: var(--ink); font-family: var(--font-serif) !important; font-size: clamp(1.5rem, 2.4vw, 1.9rem) !important; }
+
+.public-featured { padding-block-start: 38px; }
+.public-featured ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.public-featured li { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 16px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-sm); transition: border-color 180ms var(--ease-ui), box-shadow 180ms var(--ease-ui); }
+.public-featured li:hover, .public-featured li:focus-within { border-color: var(--gold-500); box-shadow: var(--shadow-md); }
+.public-featured-icon { display: grid; place-items: center; inline-size: 46px; block-size: 46px; color: var(--green); background: var(--mint-soft); border-radius: 12px; }
+html body.institution-page .public-featured h3 { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.25; }
+.public-featured p { margin: 4px 0 0; color: var(--muted); font-size: .84rem; line-height: 1.35; }
+.public-featured li > a { display: grid; place-items: center; inline-size: 32px; block-size: 32px; border: 1px solid var(--line); border-radius: 8px; }
+.public-featured li > a::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
+
+/* Paneles por área con filas de módulo. */
+html body.institution-page.public-portal .public-section { padding-block: 32px; border-block-start: 0; }
+.public-areas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 16px; }
+.public-area { display: block; padding: 16px 20px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+html body.institution-page .public-area > h3 { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 0; color: var(--ink); font-size: 1.25rem !important; }
+.public-module-grid { grid-template-columns: minmax(0, 1fr); gap: 6px; padding-inline-start: 6px; }
+html body.institution-page .public-module-grid .institution-module-card { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto; align-items: center; justify-items: stretch; gap: 14px; min-block-size: 48px; padding: 0 6px 0 0; border: 1px solid var(--line); border-radius: 10px; box-shadow: none; transition: border-color 180ms var(--ease-ui), background-color 180ms var(--ease-ui); }
+html body.institution-page .public-module-grid .institution-module-card:is(:hover, :focus-within, :target) { border-color: var(--gold-500); background: color-mix(in srgb, var(--gold-200) 18%, var(--surface)); }
+.public-module-grid .institution-card-top { inline-size: auto; align-self: stretch; }
+.public-module-grid .institution-module-card .institution-card-icon { inline-size: 52px; block-size: 100%; min-block-size: 46px; color: var(--green); background: var(--mint-soft); border: 0; border-radius: 9px 0 0 9px; }
+.public-module-grid .institution-module-code, .public-module-grid .institution-module-card p { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html body.institution-page .public-module-grid .institution-module-card h4 { margin: 0; font-size: 1rem; }
+html body.institution-page .public-module-grid .institution-module-card .institution-btn { min-block-size: 44px; min-inline-size: 44px; padding: 0; font-size: 0; color: var(--ink); background: transparent; border: 0; }
+.public-module-grid .institution-module-card .institution-btn::after { content: ""; position: absolute; inset: 0; border-radius: 10px; }
+
+.public-more { margin-block-start: 18px; }
+.public-more > summary { inline-size: fit-content; min-block-size: 44px; padding-block: 10px; cursor: pointer; font-weight: 700; color: var(--ink); }
+.public-more > .public-seal { margin-block-start: 12px; }
+.public-seal-node { color: var(--green); box-shadow: var(--shadow-sm); }
+.public-seal .institution-seal-dots { stroke: var(--gold-500); stroke-width: 2.5; }
+.public-seal .institution-seal-ring { stroke: color-mix(in srgb, var(--gold-500) 55%, var(--line)); }
+
+/* Banda de acceso por rol. */
+.public-access { padding-block: 26px; background: color-mix(in srgb, var(--focus) 8%, var(--surface)); }
+html body.institution-page.public-portal .public-access { border-block-start: 0; }
+.public-profiles { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 8px 28px; margin-block: 0; }
+.public-access-intro { display: flex; align-items: center; gap: 20px; }
+.public-access-intro > span { display: grid; flex: none; place-items: center; inline-size: 70px; block-size: 70px; color: var(--gold-600); background: var(--surface); border-radius: 50%; box-shadow: var(--shadow-sm); }
+html body.institution-page.public-portal .public-access-intro h2 { margin: 0; color: var(--ink); font-family: var(--font-serif) !important; font-size: clamp(1.6rem, 2.6vw, 2.1rem) !important; }
+.public-access-intro p { margin: 4px 0 0; color: var(--muted); }
+.public-roles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.public-roles button { display: grid; justify-items: center; align-content: center; gap: 8px; min-block-size: 72px; padding: 10px 4px; font-weight: 700; color: var(--ink); background: var(--surface); border: 1px solid var(--field); border-radius: 10px; overflow-wrap: anywhere; }
+.public-roles button:hover { border-color: var(--gold-500); }
+html body.institution-page .public-roles button[aria-selected="true"] { color: #fff; background: var(--brand-900); border-color: var(--brand-900); }
+.public-roles button[aria-selected="true"] .module-icon { color: var(--gold-400); }
+.public-profile-panel { grid-column: 1 / -1; }
+.public-walkthrough ol { position: relative; isolation: isolate; align-items: stretch; }
+.public-walkthrough ol::before { content: ""; position: absolute; z-index: -1; inset-block-start: 26px; inset-inline: 24px; border-block-start: 2px dashed var(--gold-500); }
+.public-walkthrough button { border-color: var(--line); background: var(--surface); }
+.public-walkthrough button[aria-pressed="true"] { border-color: var(--gold-500); box-shadow: var(--shadow-md); }
+html body.institution-page .public-walkthrough button[aria-pressed="true"] b { background: var(--navy); color: #fff; }
+.public-matrix { background: var(--surface); }
+html body.institution-page .public-matrix thead th { background: var(--brand-900); color: #fff; }
+
+/* Cierre y pie. */
+.public-cta { position: relative; padding-block: 28px 36px; }
+.public-cta .public-wrap { display: block; }
+.public-cta::after { content: ""; position: absolute; inset-block-end: -2px; inset-inline-end: 0; inline-size: 150px; block-size: 70px; background: var(--wave) center / 100% 100% no-repeat; pointer-events: none; }
+.public-cta .public-cta-card { position: relative; isolation: isolate; display: flex; align-items: center; gap: 28px; padding: 24px 36px; overflow: hidden; background: linear-gradient(105deg, var(--brand-950), var(--brand-800)); border-radius: 18px; box-shadow: 0 5px 0 var(--gold-500), var(--shadow-md); --focus: var(--gold-200); --muted: #dfe4f5; }
+.public-cta-card > div { flex: 1; min-inline-size: 0; }
+.public-cta-photo { position: absolute; z-index: -1; inset-block: 0; inset-inline-end: 14%; inline-size: 42%; block-size: 100%; object-fit: cover; object-position: center 35%; opacity: .3; -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); }
+.public-cta-mark { flex: none; padding-inline-end: 28px; color: var(--gold-400); border-inline-end: 1px solid rgb(255 255 255 / .4); }
+html body.institution-page.public-portal .public-cta h2 { margin: 0; color: #fff; font-family: var(--font-serif) !important; }
+.public-cta-card p { margin: 4px 0 0; color: #dfe4f5; }
+.public-footer { background: var(--brand-950); }
+.public-footer h2 { color: var(--gold-400) !important; }
+.public-footer > .institution-friso { opacity: .8; }
+.public-footer-columns { grid-template-columns: 1.5fr .7fr .9fr 1.1fr; align-items: start; }
+.public-footer-brand .institution-brand { gap: 14px; }
+.public-footer-brand .institution-brand-mark { inline-size: 66px; block-size: 50px; }
+.public-contact li { display: flex; align-items: flex-start; gap: 10px; }
+.public-legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; }
+.public-legal p { margin: 0; }
+
+/* ---------- Login ---------- */
+.login-shell { grid-template-columns: minmax(0, 48fr) minmax(0, 52fr); background: var(--paper); }
+.login-context { background: linear-gradient(180deg, var(--brand-950), var(--brand-800)); isolation: isolate; --focus: var(--gold-200); }
+.login-brand { align-items: center; gap: 18px; }
+.login-brand .institution-brand-mark { inline-size: 84px; block-size: 64px; }
+.login-brand .institution-brand-copy { padding-inline-start: 18px; border-inline-start: 1px solid rgb(255 255 255 / .45); }
+html body.institution-page .login-brand strong { font-size: clamp(1.25rem, 1.9vw, 1.7rem); }
+.login-context > .institution-friso { margin-inline: 0; }
+.login-context-copy { z-index: 2; gap: 14px; padding-block: clamp(28px, 6vh, 64px) 24px; }
+html body.institution-page .login-context-copy h2 { max-inline-size: 21ch; color: #fff; font-size: clamp(2rem, 3.5vw, 3.35rem) !important; }
+.login-context-copy h2 em { color: var(--gold-400); font-style: normal; }
+.login-context-copy h2::after { content: ""; display: block; inline-size: 64px; block-size: 4px; margin-block-start: 18px; background: var(--gold-500); }
+.login-context-copy li svg { color: var(--gold-400); }
+
+.login-panel { position: relative; isolation: isolate; overflow: hidden; background: var(--paper); }
+.login-form-frame { inline-size: min(100%, 520px); }
+.login-crest { display: flex; align-items: center; gap: 24px; margin-block-end: 20px; }
+.login-crest::before, .login-crest::after { content: ""; flex: 1; block-size: 1px; background: linear-gradient(90deg, transparent, var(--gold-500)); }
+.login-crest::after { transform: scaleX(-1); }
+.login-crest img { inline-size: 128px; block-size: 96px; object-fit: contain; }
+.login-heading { border-block-end: 0; }
+html body.institution-page .login-heading h1 { color: var(--ink); font-size: clamp(2rem, 3.2vw, 2.9rem) !important; }
+.login-heading p { font-size: 1.1rem; }
+.login-heading::after { inline-size: 64px; block-size: 3px; margin-block-start: 10px; background: var(--gold-500); }
+.login-input input { min-block-size: 52px; border-radius: 9px; }
+.login-input input:focus { border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 28%, transparent); }
+.login-submit { min-block-size: 54px; }
+html body.institution-page .login-submit { font-size: 1.1rem; border-radius: 10px; }
+html body.institution-page .login-submit:disabled { background: var(--unt-boton-hover); }
+html body.institution-page .login-panel .login-label-row a { color: var(--ink); }
+html body.institution-page .login-panel .login-help a { color: var(--amber-ink); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1360px) {
+    .public-corner { display: none; }
+}
+@media (max-width: 1100px) {
+    .public-featured ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .public-profiles { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .public-cta-photo { display: none; }
+    .portal-welcome-art { inline-size: 38%; }
+}
+@media (max-width: 860px) {
+    html body.institution-page .institution-sidebar { border-inline-end: 0; border-block-end: 3px solid var(--gold-500); }
+    .institution-sidebar-footer { flex-basis: auto; }
+    .login-brand .institution-brand-mark { inline-size: 58px; block-size: 46px; }
+    .login-context { border-block-end: 3px solid var(--gold-500); }
+    .login-crest img { inline-size: 96px; block-size: 72px; }
+    .portal-welcome-art, .calidad-banner { display: none; }
+}
+@media (max-width: 860px) {
+    .public-hero-layout { grid-template-columns: minmax(0, 1fr); min-block-size: 0; }
+    .public-stats .institution-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 12px; }
+    .public-stats .institution-kpi-strip > div { border-inline-end: 0; }
+    .public-footer-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .public-cta .public-cta-card { flex-direction: column; align-items: flex-start; gap: 16px; padding: 24px; }
+    .public-cta-mark { display: none; }
+}
+@media (max-width: 680px) {
+    .public-portal .public-wrap { width: calc(100% - 28px); }
+    .public-featured ul { grid-template-columns: minmax(0, 1fr); }
+    .public-roles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .public-walkthrough ol::before { content: none; }
+    .public-footer-columns { grid-template-columns: minmax(0, 1fr); }
+    .public-hero-photo::before { inset: -10px 10px 10px -10px; }
+    .public-hero-photo::after { inset: 20px -10px -14px 20px; }
+}
+@media (max-width: 440px) {
+    .public-stats .institution-kpi-strip > div { column-gap: 8px; padding-inline: 6px; }
+    .public-stats .institution-kpi-strip .module-icon { padding: 6px; inline-size: 22px; }
+}
+
+/* ---------- Tema oscuro y alto contraste ---------- */
+html[data-contrast="alto"] .portal-home .portal-welcome { background: var(--navy-deep); }
+html[data-contrast="alto"] .public-cta-photo { display: none; }
+html[data-theme="dark"] .public-hero h1 em { color: var(--gold-400); }
+html[data-contrast="alto"] .calidad-banner, html[data-contrast="alto"] .login-watermark { display: none; }
+
+@media print {
+    .id-curve, .calidad-banner, .portal-welcome-art { display: none; }
+}
+
+/* ---------- Ajustes de módulos ---------- */
+html body.institution-page .institution-content :is(.gh-home__button) { color: #fff; background: var(--unt-boton); border-color: var(--unt-boton); }
+html body.institution-page .institution-content :is(.gh-home__button):hover { background: var(--unt-boton-hover); }
+html body.institution-page :is(.quality-search > svg, .empty-state > svg, .institution-empty > svg, .quality-empty > svg) { fill: none; stroke: currentColor; stroke-width: 1.8; }
+.portal-overview-panel > header > svg, .public-area > h3 .module-icon { color: var(--amber-ink); }
+html[data-theme="dark"] :is(.portal-home-role.is-active, .portal-home-role[aria-pressed="true"], .public-filters button[aria-pressed="true"], .public-filters button[aria-selected="true"]) { box-shadow: inset 0 0 0 2px var(--gold-400); }
+html[data-theme="dark"] .public-roles button[aria-selected="true"] { box-shadow: inset 0 0 0 2px var(--gold-400); }
+html[data-theme="dark"] .public-stats .institution-kpi-strip .module-icon { color: var(--gold-400); background: rgb(229 185 88 / .14); }
+html[data-theme="dark"] .public-hero-photo::after { opacity: .3; }
+html[data-theme="dark"] .public-access-intro > span { color: var(--gold-400); }

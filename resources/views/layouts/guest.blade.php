@@ -4,21 +4,25 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="description" content="Acceso seguro al Portal Gestión Dirección.">
-    <title>Acceso · Portal Gestión Dirección</title>
+    <meta name="description" content="Acceso seguro al {{ config('portal.name') }}.">
+    <title>Acceso · {{ config('portal.name') }}</title>
     <link rel="icon" type="image/png" href="{{ asset('img/logo-informatica.png') }}">
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=fira-code:500,600|fira-sans:400,500,600,700&display=swap" rel="stylesheet">
+    @if ($institutional)
+        <x-app.reading-preferences />
+    @endif
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
-<body class="auth-body">
+<body @class(['institution-page' => $institutional, 'auth-body' => !$institutional])>
     <a class="skip-link" href="#contenido">Saltar al formulario</a>
+    @if ($institutional)
+        @include('layouts.partials.institutional-login')
+    @else
     <main id="contenido" class="auth-shell">
         <aside class="auth-context" aria-label="Portal Gestión Dirección">
-            <a class="auth-brand" href="{{ route('web-institucional.index') }}" aria-label="Volver a la web institucional">
+            <a class="auth-brand" href="{{ route('landing') }}" aria-label="Volver a la web institucional">
                 <img class="auth-brand-logo" src="{{ asset('img/logo-informatica.png') }}" alt="">
-                <span><strong>Portal Gestión</strong><small>Dirección de Escuela</small></span>
+                <span><strong>Portal de Gestión</strong><small>Dirección de Escuela</small></span>
             </a>
 
             <div class="auth-context-copy">
@@ -39,7 +43,7 @@
         </aside>
 
         <section class="auth-panel">
-            <a class="auth-back" href="{{ route('web-institucional.index') }}">
+            <a class="auth-back" href="{{ route('landing') }}">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
                 Web institucional
             </a>
@@ -48,6 +52,8 @@
             </div>
         </section>
     </main>
+    @endif
+    <x-app.wait />
 @livewireScriptConfig
 </body>
 </html>
