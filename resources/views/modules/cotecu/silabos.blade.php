@@ -6,7 +6,7 @@
 @section('content')
     <div class="quality-page" x-data="{ verUrl: null, verTitulo: '' }">
         <x-page-header title="Sílabos">
-            <p>Sílabos ya validados por la dirección de escuela, filtrados por semestre académico.</p>
+            <p>Sílabos visados por la universidad, filtrados por semestre académico.</p>
             <x-slot:actions>
                 @if ($periodos->isNotEmpty())
                     <form class="quality-period-form" method="GET" action="{{ route('cotecu.silabos.index') }}">
@@ -93,7 +93,7 @@
         @else
             <section class="quality-empty">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>
-                <h2>Aún no hay sílabos validados en {{ $periodoSeleccionado?->codigo ?? 'este semestre' }}@if ($cicloSeleccionado !== '') ({{ $ciclos[$cicloSeleccionado] ?? '' }})@endif</h2>
+                <h2>Aún no hay sílabos visados en {{ $periodoSeleccionado?->codigo ?? 'este semestre' }}@if ($cicloSeleccionado !== '') ({{ $ciclos[$cicloSeleccionado] ?? '' }})@endif</h2>
                 <p>Esta lista muestra únicamente los sílabos visados por la universidad. Cuando el profesor suba su sílabo visado quedará aquí, junto con su archivo.</p>
             </section>
         @endif

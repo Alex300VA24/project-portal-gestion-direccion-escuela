@@ -29,7 +29,6 @@ class CotecuPermissionsSeeder extends Seeder
         'cotecu.silabo.list',
         'cotecu.plan.list',
         'cotecu.plan.upload',
-        'cotecu.plan.review',
         // Un permiso por documento oficial (1 a 1 con la fila de
         // cotecu.documentos_oficiales). Habilitar un perfil para un
         // documento es sumar esta línea a ROLE_PERMISSIONS, abajo.
@@ -37,12 +36,23 @@ class CotecuPermissionsSeeder extends Seeder
     ];
 
     /**
+     * Permisos retirados del módulo: se revocan de los roles y se
+     * borran para que no queden sueltos en la base.
+     */
+    private const REMOVED_PERMISSIONS = [
+        'cotecu.plan.review',
+    ];
+
+    /**
      * Asignación rol institucional => permisos de COTECU.
      * El alumno no recibe permisos hasta que se decida su acceso al módulo.
      *
-     * cotecu.plan.upload no aparece aquí: lo recibe a nivel de usuario el
-     * director de COTECU (el profesor convocado para una nueva currícula),
-     * sin crear un rol nuevo (ver CotecuDemoSeeder).
+     * cotecu.plan.upload: lo recibe el rol director_escuela (agrega
+     * planes desde la pantalla Planes curriculares) y, a nivel de
+     * usuario, el director de COTECU (el profesor convocado para una
+     * nueva currícula, ver CotecuDemoSeeder). El botón de la pantalla
+     * Planes curriculares pide además el rol director_escuela, así que
+     * el director de COTECU no lo ve.
      *
      * Los permisos cotecu.documento.* controlan fila por fila la
      * pantalla Documentos oficiales: hoy el documento sembrado lo ve
@@ -54,7 +64,7 @@ class CotecuPermissionsSeeder extends Seeder
             'cotecu.view',
             'cotecu.silabo.list',
             'cotecu.plan.list',
-            'cotecu.plan.review',
+            'cotecu.plan.upload',
             'cotecu.documento.lista-cotejo-curriculo',
         ],
         'secretaria' => [
@@ -93,11 +103,6 @@ class CotecuPermissionsSeeder extends Seeder
             Permission::firstOrCreate(['name' => $name, 'guard_name' => 'web']);
         }
 
-        // La revisión de sílabos salió del módulo (el visado es un acto
-        // de la plataforma de la universidad): retira el permiso que ya
-        // no se usa; sus asignaciones a roles caen en cascada.
-        Permission::where('name', 'cotecu.silabo.review')->delete();
-
         foreach (self::ROLE_PERMISSIONS as $role => $permissions) {
             if ($permissions === []) {
                 continue;
@@ -105,6 +110,19 @@ class CotecuPermissionsSeeder extends Seeder
 
             Role::findByName($role, 'web')->givePermissionTo($permissions);
         }
+
+        // Solo lo que exista: revocar un permiso ya borrado lanza
+        // "There is no permission named ..." y aborta el seeder.
+        Permission::whereIn('name', self::REMOVED_PERMISSIONS)
+            ->get()
+            ->each(function (Permission $permiso): void {
+                Role::whereIn('name', array_keys(self::ROLE_PERMISSIONS))
+                    ->where('guard_name', 'web')
+                    ->get()
+                    ->each(fn (Role $role) => $role->revokePermissionTo($permiso));
+
+                $permiso->delete();
+            });
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 

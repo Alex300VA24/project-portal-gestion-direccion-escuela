@@ -21,6 +21,10 @@ services:
       DB_DATABASE: ${POSTGRES_DB:-portal_gestion_direccion}
       DB_USERNAME: ${POSTGRES_USER:-postgres}
       DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    volumes:
+      # Subidas (PDFs) en el host: sin esto viven en la capa writable
+      # del contenedor y `docker compose down` las borra.
+      - ./storage/app/private:/var/www/html/storage/app/private
     depends_on:
       postgresql:
         condition: service_healthy

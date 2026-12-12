@@ -12,6 +12,10 @@ Route::prefix('cotecu')
         Route::get('/mis-silabos', [CotecuController::class, 'misSilabos'])
             ->middleware('permission:cotecu.silabo.upload')->name('mis-silabos');
 
+        // Subopción «Construir» del menú Mis sílabos: placeholder por ahora.
+        Route::get('/mis-silabos/construir', [CotecuController::class, 'construirSilabos'])
+            ->middleware('permission:cotecu.silabo.upload')->name('mis-silabos.construir');
+
         Route::post('/mis-silabos', [CotecuController::class, 'storeSilabo'])
             ->middleware('permission:cotecu.silabo.upload')->name('mis-silabos.store');
 
@@ -24,28 +28,25 @@ Route::prefix('cotecu')
         Route::get('/silabos/{silabo}/archivo', [CotecuController::class, 'archivoSilabo'])
             ->middleware('permission:cotecu.silabo.list')->name('silabos.archivo');
 
-        Route::get('/mis-planes', [CotecuController::class, 'misPlanes'])
-            ->middleware('permission:cotecu.plan.upload')->name('mis-planes');
-
-        Route::post('/mis-planes', [CotecuController::class, 'store'])
-            ->middleware('permission:cotecu.plan.upload')->name('mis-planes.store');
-
         Route::get('/planes', [CotecuController::class, 'planes'])
             ->middleware('permission:cotecu.plan.list')->name('planes.index');
 
-        // La lee quien puede listar planes y también quien solo revisa
-        // (el revisor necesita ver el documento para marcar la lista).
+        // Subir plan desde la pantalla Planes curriculares: solo el
+        // director de escuela (rol + permiso).
+        Route::post('/planes', [CotecuController::class, 'storePlan'])
+            ->middleware(['permission:cotecu.plan.upload', 'role:director_escuela'])->name('planes.store');
+
+        // Auditoría del plan (Auditar): malla y competencias como
+        // pestañas ?vista=; HTML en el disco privado, mallas/<año>.html.
+        // Solo director de escuela y secretaría.
+        Route::get('/planes/{registro}/auditar', [CotecuController::class, 'auditar'])
+            ->middleware(['permission:cotecu.plan.list|cotecu.plan.upload', 'role:director_escuela|secretaria'])
+            ->name('planes.auditar');
+
+        // PDF de los planes: lo lee quien puede listar (o subir, por
+        // si algún perfil sube sin plan.list).
         Route::get('/planes/{registro}/archivo', [CotecuController::class, 'archivoPlan'])
-            ->middleware('permission:cotecu.plan.list|cotecu.plan.review')->name('planes.archivo');
-
-        Route::get('/planes/revisiones', [CotecuController::class, 'revisionesPlanes'])
-            ->middleware('permission:cotecu.plan.review')->name('planes.revisiones');
-
-        Route::get('/planes/revisiones/{revision}', [CotecuController::class, 'revisarPlan'])
-            ->middleware('permission:cotecu.plan.review')->name('planes.revisiones.show');
-
-        Route::post('/planes/revisiones/{revision}', [CotecuController::class, 'storeRevisionPlan'])
-            ->middleware('permission:cotecu.plan.review')->name('planes.revisiones.store');
+            ->middleware('permission:cotecu.plan.list|cotecu.plan.upload')->name('planes.archivo');
 
         // Sin permiso propio: la lista la ve todo el que entra al módulo
         // (cotecu.view) y el servicio filtra cada documento por su permiso.

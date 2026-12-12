@@ -6,7 +6,7 @@
 @section('content')
     <div class="quality-page" x-data="{ subirOpen: {{ $errors->any() ? 'true' : 'false' }}, verUrl: null, verTitulo: '' }">
         <x-page-header title="Mis sílabos">
-            <p>Tus sílabos visados por semestre, con su versión y archivo.</p>
+            <p>Tus sílabos visados por semestre, con su archivo.</p>
             <x-slot:actions>
                 @if ($periodos->isNotEmpty())
                     <form class="quality-period-form" method="GET" action="{{ route('cotecu.mis-silabos') }}">
@@ -19,7 +19,7 @@
                             </select>
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                         </span>
-                        <button class="institutional-primary" type="button" @disabled(! $hayPeriodoActivo || $secciones->isEmpty() || $periodoSeleccionado?->codigo !== $periodoActivo?->codigo) @click="subirOpen = true">
+                        <button class="institutional-primary cotecu-subir" type="button" @disabled(! $hayPeriodoActivo || $secciones->isEmpty() || $periodoSeleccionado?->codigo !== $periodoActivo?->codigo) @click="subirOpen = true">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
                             Subir sílabo
                         </button>
@@ -117,7 +117,6 @@
                 </header>
                 <form method="POST" action="{{ route('cotecu.mis-silabos.store') }}" enctype="multipart/form-data">
                     @csrf
-                    <input type="hidden" name="version" value="1">
                     <div class="quality-a11y-body">
                         <div class="quality-a11y-row">
                             <div>

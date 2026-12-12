@@ -4,7 +4,6 @@ namespace App\Modules\Cotecu\Services;
 
 use App\Modules\Cotecu\Models\DocumentoOficial;
 use App\Modules\Cotecu\Models\Registro;
-use App\Modules\Cotecu\Models\RevisionPlan;
 use App\Modules\Cotecu\Models\Silabo;
 use App\Shared\Models\Core\PeriodoAcademico;
 use App\Shared\Models\Core\PlanEstudios;
@@ -20,6 +19,15 @@ use Illuminate\Validation\ValidationException;
 
 final class CotecuService extends ModuleService
 {
+    /**
+     * Plan de estudios fijo al que se asocia todo plan agregado desde
+     * la pantalla Planes curriculares (el plan vigente de la Escuela
+     * de Ingeniería Informática) y nombre fijo del documento.
+     */
+    private const PLAN_CODIGO = 'PLAN-INF-2020';
+
+    private const PLAN_NOMBRE = 'Plan Curricular de Ingeniería Informática';
+
     public function __construct(private readonly ArchivoService $archivos) {}
 
     /**
@@ -60,7 +68,7 @@ final class CotecuService extends ModuleService
      * Indicador principal de COTECU: sílabos subidos del periodo activo
      * sobre el total de cursos que se dictan en el periodo.
      *
-     * Todo sílabo subido queda Validado —el módulo no revisa—, así que
+     * Todo sílabo subido está visado —el módulo no revisa—, así que
      * el numerador cuenta los sílabos del periodo tal cual y coincide
      * con lo que lista la pantalla Sílabos; el denominador son los
      * cursos del semestre, de modo que el indicador refleja también los
@@ -78,7 +86,6 @@ final class CotecuService extends ModuleService
 
         $subidos = Silabo::query()
             ->where('id_periodo', $periodo->id_periodo)
-            ->where('estado', 'Validado')
             ->count();
 
         // Cursos del semestre activo: cada sección aporta su curso y
@@ -177,40 +184,22 @@ final class CotecuService extends ModuleService
     }
 
     /**
-     * Documentos del plan curricular aprobados: es el listado de la
+     * Todos los documentos del plan curricular: es el listado de la
      * pantalla Planes curriculares, igual para todos los perfiles y
-     * ordenado por el año en que el plan entró en vigencia (el más
-     * reciente primero). Los pendientes y los observados del revisor
-     * viven en la cola de Revisar planes; los del director de COTECU,
-     * en Mis planes.
+     * ordenado por el año en que entraron en vigencia (el más reciente
+     * primero, los sin año al final).
      *
      * @return Collection<int, Registro>
      */
     public function planes(): Collection
-    {
-        return $this->queryPlanes()
-            ->where('cotecu.planes_curriculares.estado', 'Validado')
-            ->get();
-    }
-
-    /**
-     * Documentos del plan curricular en cualquier estado: es el
-     * listado de la pantalla Mis planes, a la que solo entra quien
-     * sube planes (plan.upload). La vista los agrupa en aprobado,
-     * pendiente y observado y de ahí sale también el
-     * registro de lo que se subió año tras año.
-     *
-     * @return Collection<int, Registro>
-     */
-    public function misPlanes(): Collection
     {
         return $this->queryPlanes()->get();
     }
 
     /**
      * Cruzada de los documentos con su plan de estudios: código y
-     * nombre del plan para la fila, ordenada por el año de aprobación
-     * (el más reciente primero) y después por versión.
+     * nombre del plan para la fila, ordenada por el año de vigencia
+     * del documento (el más reciente primero, sin año al final).
      */
     private function queryPlanes(): Builder
     {
@@ -221,8 +210,8 @@ final class CotecuService extends ModuleService
                 'core.plan_estudios.nombre as plan_nombre',
                 'core.plan_estudios.codigo as plan_codigo',
             )
-            ->orderByDesc('core.plan_estudios.anio_aprobacion')
-            ->orderByDesc('cotecu.planes_curriculares.version');
+            ->orderByRaw('cotecu.planes_curriculares.anio DESC NULLS LAST')
+            ->orderByDesc('cotecu.planes_curriculares.id');
     }
 
     /**
@@ -248,51 +237,33 @@ final class CotecuService extends ModuleService
     }
 
     /**
-     * Catálogo de planes de estudios para el selector del formulario.
+     * Agrega un plan curricular desde la pantalla Planes curriculares:
+     * nombre y plan de estudios fijos en código; el año y el PDF los
+     * captura el director de escuela.
      *
-     * @return Collection<int, PlanEstudios>
+     * El PDF se guarda en disco privado en cotecu/plan-curricular/.
+     *
+     * @throws ValidationException si PLAN-INF-2020 no existe en core.plan_estudios
      */
-    public function planesEstudio(): Collection
+    public function agregarPlanCurricular(int $anio, UploadedFile $archivo): Registro
     {
-        return PlanEstudios::query()
-            ->orderBy('codigo')
-            ->get();
-    }
+        $plan = PlanEstudios::query()
+            ->where('codigo', self::PLAN_CODIGO)
+            ->first();
 
-    /**
-     * Registra un documento del plan curricular en estado Pendiente.
-     *
-     * El PDF viaja en el request: se guarda en disco privado en
-     * cotecu/plan-curricular/ y su ruta completa queda en archivo_url.
-     *
-     * Regla de una revisión a la vez por plan: mientras exista otra
-     * versión del mismo plan en estado Pendiente no se acepta una nueva,
-     * para que la cola y la lista de cotejo no se amontonen. La excepción
-     * vuelve al formulario con el aviso en el alert de errores.
-     *
-     * @param  array{codigo: string, nombre: string}  $plan
-     */
-    public function registrarPlanCurricular(int $idPlan, string $codigo, string $nombre, int $version, UploadedFile $archivo): Registro
-    {
-        $hayVersionEnRevision = Registro::query()
-            ->where('id_plan', $idPlan)
-            ->where('estado', 'Pendiente')
-            ->exists();
-
-        if ($hayVersionEnRevision) {
+        if ($plan === null) {
             throw ValidationException::withMessages([
-                'id_plan' => 'Ya hay una versión de este plan en revisión; espera a que se cierre antes de subir otra.',
+                'anio' => 'No se encontró el plan de estudios '.self::PLAN_CODIGO.'; contacta al administrador.',
             ]);
         }
 
-        $archivoUrl = $this->archivos->guardarPlan($archivo, $codigo, $version);
+        $archivoUrl = $this->archivos->guardarPlan($archivo, (string) $plan->codigo, $anio);
 
         return Registro::query()->create([
-            'id_plan' => $idPlan,
-            'nombre' => $nombre,
-            'version' => $version,
+            'id_plan' => (int) $plan->id_plan,
+            'nombre' => self::PLAN_NOMBRE,
+            'anio' => $anio,
             'archivo_url' => $archivoUrl,
-            'estado' => 'Pendiente',
         ]);
     }
 
@@ -376,8 +347,6 @@ final class CotecuService extends ModuleService
             ->orderBy('c.codigo')
             ->select(
                 'cotecu.silabos.id',
-                'cotecu.silabos.version',
-                'cotecu.silabos.estado',
                 'cotecu.silabos.archivo_url',
                 'cp.ciclo',
                 'c.codigo as curso_codigo',
@@ -387,9 +356,9 @@ final class CotecuService extends ModuleService
     }
 
     /**
-     * Sílabos Validados de un semestre para el listado general (la
-     * opción Sílabos del director y de la secretaría): solo los
-     * aprobados, con los datos del curso y el ciclo para listarlos.
+     * Sílabos visados de un semestre para el listado general (la
+     * opción Sílabos del director y de la secretaría), con los datos
+     * del curso y el ciclo para listarlos.
      *
      * El filtro de ciclo es opcional y depende del semestre elegido
      * (ver ciclosDePeriodo): un valor vacío no filtra y "especial"
@@ -407,8 +376,7 @@ final class CotecuService extends ModuleService
         $query = Silabo::query()
             ->join('core.curso_plan as cp', 'cp.id_curso_plan', '=', 'cotecu.silabos.id_curso_plan')
             ->join('core.curso as c', 'c.id_curso', '=', 'cp.id_curso')
-            ->where('cotecu.silabos.id_periodo', $periodo->id_periodo)
-            ->where('cotecu.silabos.estado', 'Validado');
+            ->where('cotecu.silabos.id_periodo', $periodo->id_periodo);
 
         if ($ciclo === 'especial') {
             // En -II (semestre par) lo especial es un ciclo impar y en
@@ -423,7 +391,6 @@ final class CotecuService extends ModuleService
             ->orderBy('c.codigo')
             ->select(
                 'cotecu.silabos.id',
-                'cotecu.silabos.version',
                 'cotecu.silabos.archivo_url',
                 'cp.ciclo',
                 'c.codigo as curso_codigo',
@@ -491,14 +458,14 @@ final class CotecuService extends ModuleService
     }
 
     /**
-     * Registra un sílabo ya visado del profesor en estado Validado.
+     * Registra un sílabo ya visado del profesor.
      *
      * El visado es un acto de la plataforma de la universidad: el
      * módulo solo archiva el documento, sin ciclo de revisión propio.
      * El PDF viaja en el request: se guarda en disco privado en
      * cotecu/silabos/<periodo>/ y su ruta completa queda en archivo_url.
      */
-    public function registrarSilabo(int $idCursoPlan, int $idPeriodo, int $idProfesor, int $version, UploadedFile $archivo): Silabo
+    public function registrarSilabo(int $idCursoPlan, int $idPeriodo, int $idProfesor, UploadedFile $archivo): Silabo
     {
         $cursoCodigo = DB::table('core.curso_plan')
             ->join('core.curso', 'core.curso.id_curso', '=', 'core.curso_plan.id_curso')
@@ -513,194 +480,13 @@ final class CotecuService extends ModuleService
             $archivo,
             (string) $periodoCodigo,
             (string) $cursoCodigo,
-            $version,
         );
 
         return Silabo::query()->create([
             'id_curso_plan' => $idCursoPlan,
             'id_periodo' => $idPeriodo,
             'id_profesor' => $idProfesor,
-            'version' => $version,
             'archivo_url' => $archivoUrl,
-            'estado' => 'Validado',
         ]);
-    }
-
-    /**
-     * Cola de revisión de planes: los registros de revisión de los
-     * planes curriculares en estado Pendiente, con los datos del
-     * documento y del plan de estudios que muestra la pantalla
-     * Revisar planes.
-     *
-     * Backfill idempotente ("si es que no hay"): cada plan Pendiente
-     * sin fila en cotecu.revisiones_plan_curricular recibe una con la
-     * lista de cotejo activa, el revisor = cuenta en sesión y
-     * estado_final 'Pendiente'. Reabrir la pantalla no duplica
-     * registros: solo se inserta si el plan todavía no tiene.
-     *
-     * Los planes Validado/Observado ya fueron revisados: no aparecen.
-     *
-     * @return Collection<int, RevisionPlan>
-     */
-    public function colaRevisionPlanes(): Collection
-    {
-        $idRevisor = $this->idUsuarioActual();
-        $idLista = DB::table('cotecu.listas_cotejo')
-            ->where('estado', 'Activo')
-            ->orderByDesc('id')
-            ->value('id');
-
-        if ($idRevisor !== null && $idLista !== null) {
-            $pendientes = DB::table('cotecu.planes_curriculares')
-                ->where('estado', 'Pendiente')
-                ->whereNotExists(function ($query) {
-                    $query->select(DB::raw(1))
-                        ->from('cotecu.revisiones_plan_curricular')
-                        ->whereColumn('cotecu.revisiones_plan_curricular.plan_curricular_id', 'cotecu.planes_curriculares.id');
-                })
-                ->pluck('id');
-
-            foreach ($pendientes as $idPlan) {
-                DB::table('cotecu.revisiones_plan_curricular')->insert([
-                    'plan_curricular_id' => $idPlan,
-                    'lista_cotejo_id' => $idLista,
-                    'id_revisor' => $idRevisor,
-                    'estado_final' => 'Pendiente',
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
-            }
-        }
-
-        return $this->revisionesPlanesQuery()
-            ->where('d.estado', 'Pendiente')
-            ->orderByDesc('d.version')
-            ->get();
-    }
-
-    /**
-     * Detalle de una revisión de plan para su pantalla de marcado: la
-     * misma cruzada de la cola, renglón único. A diferencia de la cola
-     * no filtra por estado, para que una revisión ya cerrada pueda
-     * reabrirse en solo lectura.
-     */
-    public function detalleRevisionPlan(int $idRevision): ?RevisionPlan
-    {
-        return $this->revisionesPlanesQuery()
-            ->where('cotecu.revisiones_plan_curricular.id', $idRevision)
-            ->first();
-    }
-
-    /**
-     * Cruzada de la cola de planes: registro ⋈ documento del plan ⋈
-     * plan de estudios con los datos que muestran las pantallas de
-     * revisión.
-     *
-     * @return Builder<RevisionPlan>
-     */
-    private function revisionesPlanesQuery(): Builder
-    {
-        return RevisionPlan::query()
-            ->join('cotecu.planes_curriculares as d', 'd.id', '=', 'cotecu.revisiones_plan_curricular.plan_curricular_id')
-            ->join('core.plan_estudios as pe', 'pe.id_plan', '=', 'd.id_plan')
-            ->select(
-                'cotecu.revisiones_plan_curricular.id',
-                'cotecu.revisiones_plan_curricular.plan_curricular_id',
-                'cotecu.revisiones_plan_curricular.estado_final',
-                'cotecu.revisiones_plan_curricular.lista_cotejo_id',
-                'd.nombre',
-                'd.version',
-                'd.archivo_url',
-                'pe.nombre as plan_nombre',
-                'pe.codigo as plan_codigo',
-                'pe.anio_aprobacion as plan_anio',
-            );
-    }
-
-    /**
-     * Ítems de la lista de cotejo de una revisión de plan, en orden de
-     * marcado.
-     *
-     * @return SupportCollection<int, object>
-     */
-    public function itemsDeRevisionPlan(RevisionPlan $revision): SupportCollection
-    {
-        return DB::table('cotecu.lista_cotejo_items')
-            ->where('lista_cotejo_id', $revision->lista_cotejo_id)
-            ->orderBy('orden')
-            ->get();
-    }
-
-    /**
-     * Marcado ya guardado de una revisión de plan, indexado por ítem:
-     * es lo que se pinta al reabrir una revisión cerrada (solo
-     * lectura).
-     *
-     * @return SupportCollection<int, object>
-     */
-    public function resultadosDeRevisionPlan(int $idRevision): SupportCollection
-    {
-        return DB::table('cotecu.resultados_items')
-            ->where('revision_id', $idRevision)
-            ->get()
-            ->keyBy('item_id');
-    }
-
-    /**
-     * Cierra la revisión de un plan: guarda el marcado de cada ítem en
-     * cotecu.resultados_items y decide el estado final — todos cumplen
-     * → Validado; al menos uno sin marcar → Observado — aplicándolo
-     * también al plan curricular para que salga de la cola.
-     *
-     * Regla del cierre: un ítem marcado (cumple) nunca guarda
-     * observación (se limpia); un ítem sin marcar conserva la suya.
-     *
-     * @param  SupportCollection<int, object>  $items
-     * @param  array<int, array{cumple: bool, observacion: string|null}>  $marcas
-     */
-    public function cerrarRevisionPlan(RevisionPlan $revision, SupportCollection $items, array $marcas): string
-    {
-        $todosCumplen = true;
-
-        foreach ($items as $item) {
-            if (! ($marcas[(int) $item->id]['cumple'] ?? false)) {
-                $todosCumplen = false;
-            }
-        }
-
-        $estadoFinal = $todosCumplen ? 'Validado' : 'Observado';
-
-        DB::transaction(function () use ($revision, $items, $marcas, $estadoFinal) {
-            foreach ($items as $item) {
-                $marca = $marcas[(int) $item->id] ?? ['cumple' => false, 'observacion' => null];
-                $cumple = $marca['cumple'];
-                $observacion = $cumple ? null : $marca['observacion'];
-
-                $actualizado = DB::table('cotecu.resultados_items')
-                    ->where('revision_id', $revision->id)
-                    ->where('item_id', $item->id)
-                    ->update([
-                        'cumple' => $cumple,
-                        'observacion_item' => $observacion,
-                        'updated_at' => now(),
-                    ]);
-
-                if ($actualizado === 0) {
-                    DB::table('cotecu.resultados_items')->insert([
-                        'revision_id' => $revision->id,
-                        'item_id' => $item->id,
-                        'cumple' => $cumple,
-                        'observacion_item' => $observacion,
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                    ]);
-                }
-            }
-
-            $revision->update(['estado_final' => $estadoFinal]);
-            Registro::query()->whereKey($revision->plan_curricular_id)->update(['estado' => $estadoFinal]);
-        });
-
-        return $estadoFinal;
     }
 }

@@ -148,6 +148,30 @@ svg.institution-svg-defs, svg.institution-friso { stroke: none; }
 
 .institution-nav-badge { margin-inline-start: auto; font-weight: 700; color: var(--mint); }
 .institution-sidebar a[aria-current="page"] .institution-nav-badge { color: var(--amber-on-navy); }
+
+/* Subopciones desplegables del menú lateral (Mis sílabos del profesor) */
+.institution-sidebar nav details > summary {
+    position: relative;
+    display: flex;
+    min-block-size: 44px;
+    align-items: center;
+    gap: 10px;
+    inline-size: 100%;
+    padding: 7px 10px;
+    border-radius: var(--radius-control);
+    font-weight: 600;
+    text-align: start;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    list-style: none;
+}
+
+.institution-sidebar nav details > summary::-webkit-details-marker { display: none; }
+.institution-sidebar nav details > summary:hover { background: color-mix(in srgb, var(--on-navy) 8%, transparent); }
+.institution-sidebar nav details > summary.is-active { background: color-mix(in srgb, var(--amber-on-navy) 15%, var(--navy)); }
+.institution-nav-chevron { margin-inline-start: auto; transition: transform .18s ease; }
+.institution-sidebar nav details[open] > summary .institution-nav-chevron { transform: rotate(180deg); }
+.institution-nav-children { display: grid; gap: 3px; margin-block-start: 2px; padding-inline-start: 14px; }
 .institution-sidebar-footer {
     flex: none;
     margin-block-start: auto;
@@ -857,6 +881,9 @@ button.portal-home-role[aria-disabled="true"] { cursor: wait; }
     .institution-sidebar-toggle:hover, .institution-sidebar-toggle[aria-expanded="true"] { background: color-mix(in srgb, var(--mint) 14%, transparent); }
     .institution-sidebar-nav, .institution-nav-group, .institution-sidebar-footer { display: flex; flex-wrap: wrap; }
     .institution-sidebar :is(nav a, .institution-sidebar-footer > :is(a, button)) { inline-size: auto; }
+    .institution-sidebar nav details { flex: 1 1 100%; }
+    .institution-sidebar nav details > summary { inline-size: auto; }
+    .institution-nav-children { display: flex; flex-wrap: wrap; gap: 4px 10px; padding-inline-start: 10px; }
     .institution-nav-group { flex: 1 1 100%; }
     .institution-nav-group > p { flex: 1 1 100%; }
     .institution-sidebar-nav { gap: 10px; }

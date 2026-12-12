@@ -23,22 +23,24 @@ final class ArchivoService
 
     /**
      * Guarda el PDF del sílabo en cotecu/silabos/<periodo>/ con nombre
-     * <curso>-<periodo>-v<n>.pdf y devuelve la ruta para archivo_url.
+     * <curso>-<periodo>.pdf y devuelve la ruta para archivo_url.
      */
-    public function guardarSilabo(UploadedFile $archivo, string $periodoCodigo, string $cursoCodigo, int $version): string
+    public function guardarSilabo(UploadedFile $archivo, string $periodoCodigo, string $cursoCodigo): string
     {
-        $nombre = sprintf('%s-%s-v%d.pdf', Str::lower($cursoCodigo), Str::lower($periodoCodigo), $version);
+        $nombre = sprintf('%s-%s.pdf', Str::lower($cursoCodigo), Str::lower($periodoCodigo));
 
         return $this->guardar($archivo, 'cotecu/silabos/'.$periodoCodigo, $nombre);
     }
 
     /**
      * Guarda el PDF del plan en cotecu/plan-curricular/ con nombre
-     * <plan>-v<n>.pdf y devuelve la ruta para archivo_url.
+     * <plan>-<año>.pdf y devuelve la ruta para archivo_url. Si el
+     * nombre ya está ocupado (mismo año) se agrega un sufijo en vez
+     * de pisar el PDF anterior.
      */
-    public function guardarPlan(UploadedFile $archivo, string $codigoPlan, int $version): string
+    public function guardarPlan(UploadedFile $archivo, string $codigoPlan, int $anio): string
     {
-        return $this->guardar($archivo, 'cotecu/plan-curricular', Str::lower($codigoPlan).'-v'.$version.'.pdf');
+        return $this->guardar($archivo, 'cotecu/plan-curricular', Str::lower($codigoPlan).'-'.$anio.'.pdf');
     }
 
     /**
@@ -59,6 +61,18 @@ final class ArchivoService
             'Content-Type' => 'application/pdf',
             'X-Content-Type-Options' => 'nosniff',
         ], 'inline');
+    }
+
+    /** True si la ruta relativa (al disco privado) existe. */
+    public function existe(string $rutaRelativa): bool
+    {
+        return Storage::disk(self::DISCO)->exists($rutaRelativa);
+    }
+
+    /** Contenido de texto de una ruta relativa al disco privado. */
+    public function leer(string $rutaRelativa): string
+    {
+        return Storage::disk(self::DISCO)->get($rutaRelativa);
     }
 
     /** Guarda el archivo en la carpeta y devuelve la ruta completa para archivo_url. */
