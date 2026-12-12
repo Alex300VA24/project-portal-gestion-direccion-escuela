@@ -17,7 +17,7 @@ final class SincronizacionFuentes
         ?string $fechaCorte = null,
         ?string $detalle = null,
     ): void {
-        $ahora = now();
+        $ahora = now('America/Lima')->toIso8601String();
         $clave = ['fuente' => $fuente, 'id_escuela' => $escuela, 'id_periodo' => $periodo];
         $existente = DB::table(self::TABLA)->where($clave)->first(['id']);
         $valores = [
@@ -41,7 +41,7 @@ final class SincronizacionFuentes
 
     public function registrarFallo(string $fuente, ?int $escuela, ?int $periodo, string $origen, string $detalle): void
     {
-        $ahora = now();
+        $ahora = now('America/Lima')->toIso8601String();
         $clave = ['fuente' => $fuente, 'id_escuela' => $escuela, 'id_periodo' => $periodo];
         $existente = DB::table(self::TABLA)->where($clave)->first(['id', 'ultimo_exito_en']);
 

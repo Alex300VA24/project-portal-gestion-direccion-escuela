@@ -44,7 +44,7 @@ final class AplicarNotasRecibidas
         }
         try {
             foreach ($porSeccion as $seccion => $notas) {
-                $this->matriculas->guardarNotas($seccion, $notas, $usuario);
+                $this->matriculas->guardarNotas($seccion, $notas, $usuario, false);
             }
         } catch (DomainException $error) {
             throw ValidationException::withMessages(['revision' => $error->getMessage()]);

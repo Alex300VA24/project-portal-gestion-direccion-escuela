@@ -56,6 +56,65 @@ final class ColaRecepcion
         $this->despacharSiNoExiste($lote, $version, $uuid);
     }
 
+    /**
+     * Crea o versiona un lote interno durable para cambios directos en Gestión de Matrículas (sin CSV)
+     * y reutiliza exactamente la misma cola y recuperación ante caídas.
+     *
+     * @param  list<int>  $estudiantes
+     * @return ?array{id_lote:int,version:int}
+     */
+    public function encolarDirecto(int $escuela, int $periodo, array $estudiantes, string $origen, string $referencia): ?array
+    {
+        $unicos = collect($estudiantes)->map(fn ($id) => (int) $id)->filter(fn ($id) => $id > 0)->unique()->sort()->values()->all();
+        if ($unicos === []) {
+            return null;
+        }
+
+        return DB::transaction(function () use ($escuela, $periodo, $unicos, $origen, $referencia): array {
+            DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ["ses-directo-{$escuela}-{$periodo}"]);
+
+            $clave = [
+                'id_escuela' => $escuela,
+                'id_periodo' => $periodo,
+                'tipo' => 'matriculas_directo',
+                'referencia' => mb_substr($referencia, 0, 150),
+            ];
+            DB::table('seguimiento_estudiante.recepcion_lote')->insertOrIgnore($clave);
+            $idLote = (int) DB::table('seguimiento_estudiante.recepcion_lote')->where($clave)->lockForUpdate()->value('id_lote');
+
+            $ultima = (int) (DB::table('seguimiento_estudiante.recepcion_revision')
+                ->where('id_lote', $idLote)
+                ->orderByDesc('version')
+                ->value('version') ?? 0);
+            $version = $ultima + 1;
+
+            $payload = json_encode([
+                'origen' => $origen,
+                'referencia' => $referencia,
+                'estudiantes' => $unicos,
+            ], JSON_THROW_ON_ERROR);
+            $sha = hash('sha256', $payload);
+            $ahora = now('America/Lima');
+
+            DB::table('seguimiento_estudiante.recepcion_revision')->insert([
+                'id_lote' => $idLote,
+                'version' => $version,
+                'id_usuario' => null,
+                'fecha_corte' => $ahora->toDateString(),
+                'sha256' => $sha,
+                'sha256_validacion' => $sha,
+                'confirmado_por' => null,
+                'confirmado_en' => $ahora->toIso8601String(),
+                'aplicado_en' => $ahora->toIso8601String(),
+                'resultado' => $payload,
+            ]);
+
+            $this->encolar($idLote, $version, $unicos);
+
+            return ['id_lote' => $idLote, 'version' => $version];
+        }, 3);
+    }
+
     public function reintentarPendientes(int $lote, int $version): int
     {
         return DB::transaction(function () use ($lote, $version): int {

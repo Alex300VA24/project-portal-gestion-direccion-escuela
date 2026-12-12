@@ -37,6 +37,7 @@ final class LotesSecretaria
         return DB::table(self::LOTES.' as lote')
             ->join('core.escuela_profesional as escuela', 'escuela.id_escuela', '=', 'lote.id_escuela')
             ->join('core.periodo_academico as periodo', 'periodo.id_periodo', '=', 'lote.id_periodo')
+            ->where('lote.tipo', '<>', 'matriculas_directo')
             ->whereExists(DB::table('seguimiento_estudiante.secretaria_ambito as ambito')
                 ->where('ambito.id_persona', $persona)
                 ->whereColumn('ambito.id_escuela', 'lote.id_escuela')
@@ -173,8 +174,9 @@ final class LotesSecretaria
             if ($revision === null || (int) $revision->version !== $version) {
                 throw ValidationException::withMessages(['revision' => 'La revisión cambió. Abre la revisión más reciente.']);
             }
+            $ahora = now('America/Lima')->toIso8601String();
             if ($decision === 'cancelar' && $lote->tipo === 'notas' && $revision->confirmado_en === null) {
-                $revisiones->where('version', $version)->whereNull('cancelado_en')->update(['cancelado_en' => now()]);
+                $revisiones->where('version', $version)->whereNull('cancelado_en')->update(['cancelado_en' => $ahora]);
 
                 return;
             }
@@ -209,11 +211,11 @@ final class LotesSecretaria
                     }
                     DB::table('seguimiento_estudiante.matricula_corte')->insert($filas);
                 }
-                $aplicado = now();
+                $aplicado = $ahora;
             }
             if ($lote->tipo === 'notas') {
                 $this->notas->aplicar($revision, $actual['registros'], $persona, $cuenta, $decision === 'reemplazar');
-                $aplicado = now();
+                $aplicado = $ahora;
             }
             if ($lote->tipo === 'asistencia') {
                 foreach (array_chunk($actual['registros'], 200) as $grupo) {
@@ -225,13 +227,27 @@ final class LotesSecretaria
                     }
                     DB::table('seguimiento_estudiante.asistencia_corte')->insert($filas);
                 }
-                $aplicado = now();
+                $aplicado = $ahora;
             }
             $revisiones->where('version', $version)->update([
                 'aplicado_en' => $aplicado,
-                'confirmado_por' => $cuenta, 'confirmado_en' => now('America/Lima')->toIso8601String(),
+                'confirmado_por' => $cuenta, 'confirmado_en' => $ahora,
             ]);
             if ($aplicado !== null) {
+                $estudiantesActuales = array_column($actual['registros'], 'id_estudiante');
+                $anteriorAplicada = DB::table(self::REVISIONES)
+                    ->where('id_lote', $id)
+                    ->where('version', '<', $version)
+                    ->whereNotNull('aplicado_en')
+                    ->orderByDesc('version')
+                    ->value('resultado');
+                $estudiantesPrevios = [];
+                if (is_string($anteriorAplicada) && $anteriorAplicada !== '') {
+                    $decodificado = json_decode($anteriorAplicada, true, flags: JSON_THROW_ON_ERROR);
+                    $estudiantesPrevios = array_column($decodificado['registros'] ?? [], 'id_estudiante');
+                }
+                $afectados = array_values(array_unique(array_merge($estudiantesPrevios, $estudiantesActuales)));
+
                 $this->fuentes->registrarExito(
                     fuente: 'csv_'.$lote->tipo,
                     escuela: (int) $lote->id_escuela,
@@ -241,7 +257,7 @@ final class LotesSecretaria
                     fechaCorte: (string) $revision->fecha_corte,
                     detalle: 'Lote confirmado y proyectado para recálculo.',
                 );
-                $this->cola->encolar($id, $version, array_column($actual['registros'], 'id_estudiante'));
+                $this->cola->encolar($id, $version, $afectados);
             }
         }, 3);
     }

@@ -7,6 +7,7 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use stdClass;
+use Throwable;
 
 /**
  * Puente de integración entre Matricular no Regular y Seguimiento al Estudiante.
@@ -83,9 +84,9 @@ final class MatriculasParaRecepcion
     }
 
     /** Aplica y recalcula notas en Matrículas respetando las reglas de acta abierta. */
-    public function guardarNotas(int $seccion, array $notas, int $usuario): int
+    public function guardarNotas(int $seccion, array $notas, int $usuario, bool $notificarCambio = true): int
     {
-        return $this->notasSeccion->guardar($seccion, $notas, $usuario);
+        return $this->notasSeccion->guardar($seccion, $notas, $usuario, $notificarCambio);
     }
 
     /** Bloquea edición concurrente de notas y actas al confirmar un lote excepcional de notas. */
@@ -171,11 +172,21 @@ final class MatriculasParaRecepcion
             ->get(['c.nombre', 'c.id_componente', 'n.valor', 'n.registrado_en']);
     }
 
-    /** Consolidado de asistencias registradas en Matrículas cuando existen sesiones marcadas. */
-    public function asistenciaOficialPorDetalle(int $detalle): ?object
-    {
+    /**
+     * Consolidado de asistencias registradas en Matrículas limitado estrictamente al rango [desde, hasta],
+     * verificando además si existe cobertura mínima acreditada antes de producir evidencia verde o de riesgo.
+     */
+    public function asistenciaOficialPorDetalle(
+        int $detalle,
+        ?string $desde = null,
+        ?string $hasta = null,
+        int $minSesionesCobertura = 3,
+    ): ?object {
         $fila = DB::table('gestion_matriculas.asistencia')
             ->where('id_detalle', $detalle)
+            ->when($desde !== null && $hasta !== null, fn ($q) => $q->whereBetween('fecha', [$desde, $hasta]))
+            ->when($desde === null && $hasta !== null, fn ($q) => $q->where('fecha', '<=', $hasta))
+            ->when($desde !== null && $hasta === null, fn ($q) => $q->where('fecha', '>=', $desde))
             ->selectRaw("count(*) as total, count(*) filter (where estado = 'Falta') as faltas")
             ->first();
 
@@ -183,7 +194,228 @@ final class MatriculasParaRecepcion
             return null;
         }
 
-        return (object) ['total' => (int) $fila->total, 'faltas' => (int) $fila->faltas];
+        $total = (int) $fila->total;
+        $requeridas = max(1, $minSesionesCobertura);
+
+        return (object) [
+            'total' => $total,
+            'faltas' => (int) $fila->faltas,
+            'suficiente' => $total >= $requeridas,
+            'requeridas' => $requeridas,
+            'desde' => $desde,
+            'hasta' => $hasta,
+        ];
+    }
+
+    /**
+     * Contrato institucional consolidado de matrícula, cobertura y causas oficiales al corte.
+     * Distingue una consulta vacía completa de una fuente incompleta o indisponible.
+     *
+     * @return array{
+     *   escuela:int,
+     *   periodo:int,
+     *   corte:string,
+     *   referencia:string,
+     *   revision:string,
+     *   fuente_disponible:bool,
+     *   fuente_completa:bool,
+     *   fuente_causas_completa:bool,
+     *   motivo_incompleto:?string,
+     *   cobertura:array{estudiantes_activos:int,con_matricula_vigente:int,con_causa_oficial:int,sin_matricula_ni_causa:int,cronogramas:int},
+     *   matriculados:list<int>,
+     *   causas_oficiales:array<int, array{tipo:string,origen:string,referencia:string,detalle:string}>
+     * }
+     */
+    public function padronCorteContinuidad(
+        int $escuela,
+        int $periodo,
+        string $corte,
+        string $referencia = 'gestion_matriculas',
+    ): array {
+        $vacio = [
+            'escuela' => $escuela,
+            'periodo' => $periodo,
+            'corte' => $corte,
+            'referencia' => $referencia,
+            'revision' => hash('sha256', "indisponible|{$escuela}|{$periodo}|{$corte}"),
+            'fuente_disponible' => false,
+            'fuente_completa' => false,
+            'fuente_causas_completa' => false,
+            'motivo_incompleto' => 'Fuente de Matrículas indisponible para consulta.',
+            'cobertura' => [
+                'estudiantes_activos' => 0,
+                'con_matricula_vigente' => 0,
+                'con_causa_oficial' => 0,
+                'sin_matricula_ni_causa' => 0,
+                'cronogramas' => 0,
+            ],
+            'activos_padron' => [],
+            'matriculados' => [],
+            'causas_oficiales' => [],
+        ];
+
+        try {
+            $escuelaActiva = DB::table('core.escuela_profesional')
+                ->where(['id_escuela' => $escuela, 'estado' => 'Activo'])
+                ->exists();
+            $periodoRow = DB::table('core.periodo_academico')
+                ->where('id_periodo', $periodo)
+                ->first(['id_periodo', 'fecha_inicio', 'fecha_fin', 'estado']);
+
+            if (! $escuelaActiva || $periodoRow === null) {
+                return ['motivo_incompleto' => 'Escuela o período académico inexistente o inactivo.'] + $vacio;
+            }
+
+            if ($corte < (string) $periodoRow->fecha_inicio) {
+                return [
+                    'fuente_disponible' => true,
+                    'fuente_completa' => false,
+                    'fuente_causas_completa' => false,
+                    'motivo_incompleto' => 'La fecha de corte es anterior al inicio del período académico.',
+                    'revision' => hash('sha256', "preinicio|{$escuela}|{$periodo}|{$corte}"),
+                ] + $vacio;
+            }
+
+            $cronogramas = DB::table('gestion_matriculas.cronograma_matricula')
+                ->where('id_periodo', $periodo)
+                ->selectRaw("count(*) as total, min((fecha_inicio AT TIME ZONE 'America/Lima')::date) as inicio, max((fecha_fin AT TIME ZONE 'America/Lima')::date) as fin")
+                ->first();
+
+            $numCronos = (int) ($cronogramas->total ?? 0);
+            $motivoIncompleto = null;
+            if ($numCronos === 0 || $cronogramas->inicio === null || (string) $cronogramas->inicio > $corte) {
+                $motivoIncompleto = 'No existe cronograma oficial de matrícula vigente al corte.';
+            } elseif ((string) $cronogramas->fin > $corte) {
+                $motivoIncompleto = 'La ventana oficial de matrícula aún continúa abierta al corte.';
+            }
+
+            $fuenteCompleta = $motivoIncompleto === null;
+
+            $matriculados = DB::table('gestion_matriculas.v_detalle_matricula_no_anulada as d')
+                ->join('gestion_matriculas.matricula_detalle as md', 'md.id_detalle', '=', 'd.id_detalle')
+                ->join('gestion_matriculas.matricula as m', 'm.id_matricula', '=', 'md.id_matricula')
+                ->join('core.estudiante as e', 'e.id_estudiante', '=', 'd.id_estudiante')
+                ->where('e.id_escuela', $escuela)
+                ->where('d.id_periodo', $periodo)
+                ->whereRaw("(m.registrada_en AT TIME ZONE 'America/Lima')::date <= ?", [$corte])
+                ->where(fn ($q) => $q->where('d.estado_detalle', 'Matriculado')
+                    ->orWhereRaw("(d.retirado_en AT TIME ZONE 'America/Lima')::date > ?", [$corte]))
+                ->distinct()
+                ->orderBy('d.id_estudiante')
+                ->pluck('d.id_estudiante')
+                ->map(fn ($id) => (int) $id)
+                ->all();
+
+            $causas = [];
+            $reservas = DB::table('gestion_matriculas.reserva_matricula as r')
+                ->join('core.estudiante as e', 'e.id_estudiante', '=', 'r.id_estudiante')
+                ->where('e.id_escuela', $escuela)
+                ->where('r.id_periodo', $periodo)
+                ->whereRaw("(r.registrada_en AT TIME ZONE 'America/Lima')::date <= ?", [$corte])
+                ->whereRaw("lower(coalesce(r.resolucion, '')) not in ('rechazada', 'anulada')")
+                ->orderBy('r.id_estudiante')
+                ->get(['r.id_reserva', 'r.id_estudiante', 'r.motivo', 'r.resolucion']);
+
+            foreach ($reservas as $res) {
+                $causas[(int) $res->id_estudiante] = [
+                    'tipo' => 'RESERVA_MATRICULA',
+                    'origen' => 'gestion_matriculas.reserva_matricula',
+                    'referencia' => $res->resolucion ? (string) $res->resolucion : "RES-{$res->id_reserva}",
+                    'detalle' => (string) $res->motivo,
+                ];
+            }
+
+            $estadosMatricula = DB::table('gestion_matriculas.matricula as m')
+                ->join('core.estudiante as e', 'e.id_estudiante', '=', 'm.id_estudiante')
+                ->where('e.id_escuela', $escuela)
+                ->where('m.id_periodo', $periodo)
+                ->whereRaw("(m.registrada_en AT TIME ZONE 'America/Lima')::date <= ?", [$corte])
+                ->whereIn('m.estado', ['Retirada', 'Reservada'])
+                ->orderBy('m.id_estudiante')
+                ->get(['m.id_matricula', 'm.id_estudiante', 'm.estado']);
+
+            foreach ($estadosMatricula as $mat) {
+                $idEst = (int) $mat->id_estudiante;
+                if (! isset($causas[$idEst]) && ! in_array($idEst, $matriculados, true)) {
+                    $causas[$idEst] = [
+                        'tipo' => mb_strtoupper((string) $mat->estado),
+                        'origen' => 'gestion_matriculas.matricula',
+                        'referencia' => "MAT-{$mat->id_matricula}",
+                        'detalle' => "Estado oficial en Matrículas: {$mat->estado}.",
+                    ];
+                }
+            }
+
+            $estadosNoActivos = DB::table('core.estudiante as e')
+                ->leftJoin('core.periodo_academico as pi', 'pi.id_periodo', '=', 'e.id_periodo_ingreso')
+                ->where('e.id_escuela', $escuela)
+                ->where('e.estado', '<>', 'Activo')
+                ->where(fn ($q) => $q->whereNull('pi.fecha_inicio')->orWhere('pi.fecha_inicio', '<=', $periodoRow->fecha_inicio))
+                ->orderBy('e.id_estudiante')
+                ->get(['e.id_estudiante', 'e.codigo_universitario', 'e.estado']);
+
+            foreach ($estadosNoActivos as $est) {
+                $idEst = (int) $est->id_estudiante;
+                if (! isset($causas[$idEst]) && ! in_array($idEst, $matriculados, true)) {
+                    $causas[$idEst] = [
+                        'tipo' => 'ESTADO_INSTITUCIONAL',
+                        'origen' => 'core.estudiante',
+                        'referencia' => (string) $est->codigo_universitario,
+                        'detalle' => "Situación institucional oficial: {$est->estado}.",
+                    ];
+                }
+            }
+
+            $activosIds = DB::table('core.estudiante as e')
+                ->leftJoin('core.periodo_academico as pi', 'pi.id_periodo', '=', 'e.id_periodo_ingreso')
+                ->where('e.id_escuela', $escuela)
+                ->where('e.estado', 'Activo')
+                ->where(fn ($q) => $q->whereNull('pi.fecha_inicio')->orWhere('pi.fecha_inicio', '<=', $periodoRow->fecha_inicio))
+                ->orderBy('e.id_estudiante')
+                ->pluck('e.id_estudiante')
+                ->map(fn ($id) => (int) $id)
+                ->all();
+
+            $activosPadron = count($activosIds);
+            $conMatricula = count(array_intersect($activosIds, $matriculados));
+            $activosConCausa = count(array_intersect($activosIds, array_diff(array_keys($causas), $matriculados)));
+            $sinMatriculaNiCausa = max(0, $activosPadron - $conMatricula - $activosConCausa);
+
+            $revision = hash('sha256', json_encode([
+                'escuela' => $escuela,
+                'periodo' => $periodo,
+                'corte' => $corte,
+                'fuente_completa' => $fuenteCompleta,
+                'matriculados' => $matriculados,
+                'causas' => $causas,
+            ], JSON_THROW_ON_ERROR));
+
+            return [
+                'escuela' => $escuela,
+                'periodo' => $periodo,
+                'corte' => $corte,
+                'referencia' => $referencia,
+                'revision' => $revision,
+                'fuente_disponible' => true,
+                'fuente_completa' => $fuenteCompleta,
+                'fuente_causas_completa' => $fuenteCompleta,
+                'motivo_incompleto' => $motivoIncompleto,
+                'cobertura' => [
+                    'estudiantes_activos' => $activosPadron,
+                    'con_matricula_vigente' => $conMatricula,
+                    'con_causa_oficial' => count(array_diff(array_keys($causas), $matriculados)),
+                    'sin_matricula_ni_causa' => $sinMatriculaNiCausa,
+                    'cronogramas' => $numCronos,
+                ],
+                'activos_padron' => $activosIds,
+                'matriculados' => $matriculados,
+                'causas_oficiales' => $causas,
+            ];
+        } catch (Throwable $error) {
+            report($error);
+
+            return $vacio;
+        }
     }
 
     /** Historial académico en períodos estrictamente anteriores al objetivo, por código exacto de curso. */

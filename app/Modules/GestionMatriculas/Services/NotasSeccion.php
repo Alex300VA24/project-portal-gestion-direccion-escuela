@@ -2,9 +2,11 @@
 
 namespace App\Modules\GestionMatriculas\Services;
 
+use App\Shared\Events\MatriculasOficialesModificadas;
 use DomainException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 
 /**
  * Registro de notas por sección. El docente califica cada componente de evaluación; la nota final de
@@ -87,19 +89,21 @@ final class NotasSeccion
      *
      * @param  array<int|string, array<int|string, mixed>>  $notas  [id_detalle => [id_componente => valor|null]]
      */
-    public function guardar(int $idSeccion, array $notas, int $idUsuario): int
+    public function guardar(int $idSeccion, array $notas, int $idUsuario, bool $notificarCambio = true): int
     {
         $this->exigirAbierta($idSeccion);
         $componentes = DB::table('gestion_matriculas.componente_evaluacion')->where('id_seccion', $idSeccion)->pluck('peso', 'id_componente');
         $detalles = DB::table('gestion_matriculas.matricula_detalle')->where('id_seccion', $idSeccion)->pluck('id_detalle')->all();
+        $detallesTocados = [];
 
-        return DB::transaction(function () use ($notas, $idUsuario, $componentes, $detalles) {
+        $guardadas = DB::transaction(function () use ($notas, $idUsuario, $componentes, $detalles, &$detallesTocados): int {
             $guardadas = 0;
             foreach ($notas as $idDetalle => $porComponente) {
                 $idDetalle = (int) $idDetalle;
                 if (! in_array($idDetalle, $detalles, true)) {
                     throw new DomainException('Hay un estudiante que no pertenece a esta sección.');
                 }
+                $detalleTocado = false;
                 foreach ($porComponente as $idComponente => $valor) {
                     $idComponente = (int) $idComponente;
                     if (! $componentes->has($idComponente)) {
@@ -107,7 +111,10 @@ final class NotasSeccion
                     }
                     $valor = is_string($valor) ? trim(str_replace(',', '.', $valor)) : $valor;
                     if ($valor === null || $valor === '') {
-                        DB::table('gestion_matriculas.nota')->where(['id_detalle' => $idDetalle, 'id_componente' => $idComponente])->delete();
+                        $borrado = DB::table('gestion_matriculas.nota')->where(['id_detalle' => $idDetalle, 'id_componente' => $idComponente])->delete();
+                        if ($borrado > 0) {
+                            $detalleTocado = true;
+                        }
 
                         continue;
                     }
@@ -116,15 +123,49 @@ final class NotasSeccion
                     }
                     DB::table('gestion_matriculas.nota')->updateOrInsert(
                         ['id_detalle' => $idDetalle, 'id_componente' => $idComponente],
-                        ['valor' => round((float) $valor, 2), 'registrado_por' => $idUsuario, 'registrado_en' => now()],
+                        ['valor' => round((float) $valor, 2), 'registrado_por' => $idUsuario, 'registrado_en' => now('America/Lima')->toIso8601String()],
                     );
                     $guardadas++;
+                    $detalleTocado = true;
+                }
+                if ($detalleTocado) {
+                    $detallesTocados[] = $idDetalle;
                 }
                 $this->recalcular($idDetalle, $componentes->all());
             }
 
             return $guardadas;
         });
+
+        if ($notificarCambio && $detallesTocados !== []) {
+            $contexto = DB::table('core.seccion as s')
+                ->join('core.curso_plan as cp', 'cp.id_curso_plan', '=', 's.id_curso_plan')
+                ->join('core.plan_estudios as p', 'p.id_plan', '=', 'cp.id_plan')
+                ->where('s.id_seccion', $idSeccion)
+                ->first(['p.id_escuela', 's.id_periodo']);
+
+            if ($contexto !== null) {
+                $estudiantes = DB::table('gestion_matriculas.matricula_detalle as d')
+                    ->join('gestion_matriculas.matricula as m', 'm.id_matricula', '=', 'd.id_matricula')
+                    ->whereIn('d.id_detalle', array_values(array_unique($detallesTocados)))
+                    ->distinct()
+                    ->pluck('m.id_estudiante')
+                    ->map(fn ($id) => (int) $id)
+                    ->all();
+
+                if ($estudiantes !== []) {
+                    Event::dispatch(new MatriculasOficialesModificadas(
+                        escuela: (int) $contexto->id_escuela,
+                        periodo: (int) $contexto->id_periodo,
+                        estudiantesIds: $estudiantes,
+                        origen: 'gestion_matriculas.notas',
+                        referencia: "SECCION-{$idSeccion}",
+                    ));
+                }
+            }
+        }
+
+        return $guardadas;
     }
 
     /** Cierra el acta: exige que todos los estudiantes tengan todas sus notas. */

@@ -54,8 +54,9 @@ final class CorteSat
                     ->orderBy('id_lote')
                     ->get(['fecha_corte', 'id_lote', 'version', 'total', 'faltas']);
                 $asistencias = $asistencias->where('fecha_corte', $asistencias->first()?->fecha_corte)->values();
+                $minAsistencias = (int) ($reglas['min_asistencias'] ?? 3);
                 $asistenciaOficial = $asistencias->isEmpty()
-                    ? $this->matriculas->asistenciaOficialPorDetalle((int) $d->id_detalle)
+                    ? $this->matriculas->asistenciaOficialPorDetalle((int) $d->id_detalle, $desde, $criterio->corte, $minAsistencias)
                     : null;
 
                 $claveSeccion = $d->id_estudiante.'-'.$d->id_seccion;
@@ -106,9 +107,13 @@ final class CorteSat
                         }
                     }
                 } elseif ($asistenciaOficial !== null) {
-                    $porcentaje = round(100 * $asistenciaOficial->faltas / $asistenciaOficial->total, 1);
-                    if ($porcentaje >= (float) $reglas['ausencia']) {
-                        $senales['ASISTENCIA'] = ['nivel' => 'AMARILLA', 'valor' => $porcentaje];
+                    if (! ($asistenciaOficial->suficiente ?? false)) {
+                        $faltantes[] = 'Cobertura de asistencia diaria insuficiente al corte';
+                    } else {
+                        $porcentaje = round(100 * $asistenciaOficial->faltas / $asistenciaOficial->total, 1);
+                        if ($porcentaje >= (float) $reglas['ausencia']) {
+                            $senales['ASISTENCIA'] = ['nivel' => 'AMARILLA', 'valor' => $porcentaje];
+                        }
                     }
                 } else {
                     $faltantes[] = 'Sin consolidado de asistencia inequívoco y vigente';
@@ -245,7 +250,7 @@ final class CorteSat
                     'valor_detectado' => $datos['valor'],
                     'estado' => 'Abierta',
                     'requiere_revision' => false,
-                    'generada_en' => now(),
+                    'generada_en' => now('America/Lima')->toIso8601String(),
                 ]);
 
                 continue;
@@ -278,7 +283,7 @@ final class CorteSat
 
         foreach ($existentes as $senal => $actual) {
             if (! isset($senales[$senal]) && $actual->estado === 'Abierta') {
-                $cierre = now()->max(CarbonImmutable::parse($actual->generada_en));
+                $cierre = now('America/Lima')->max(CarbonImmutable::parse($actual->generada_en, 'America/Lima'))->toIso8601String();
                 DB::table(self::ALERTAS)->where('id_alerta', $actual->id_alerta)->update([
                     'id_evaluacion' => $idEvaluacion,
                     'estado' => 'Cerrada',
