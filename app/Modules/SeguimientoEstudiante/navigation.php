@@ -30,5 +30,6 @@ return [
         ...($user->can('seguimiento-estudiante.secretaria.prevalidar') ? [['route' => 'seguimiento-estudiante.secretaria.recepcion', 'label' => 'Recepción CSV', 'icon' => 'M12 3v12M7 10l5 5 5-5M5 21h14']] : []),
         ...($user->can('seguimiento-estudiante.nivelacion.documentos') ? [['route' => 'seguimiento-estudiante.nivelacion.documentos', 'label' => 'Documentos', 'icon' => 'M6 3h9l3 3v15H6zM14 3v4h4']] : []),
         ...($coordina && $user->can('seguimiento-estudiante.nivelacion.gestionar') ? [['route' => 'seguimiento-estudiante.nivelacion.gestion.index', 'label' => 'Gestión F1–F3', 'icon' => 'M4 6h16M4 12h16M4 18h10', 'active' => 'seguimiento-estudiante.nivelacion.gestion.*']] : []),
+        ...($user->can('seguimiento-estudiante.f7.editar') ? [['route' => 'seguimiento-estudiante.informes.index', 'label' => 'Informes F7 y Calidad', 'icon' => 'M4 4h16v16H4zM8 9h8M8 13h5', 'active' => 'seguimiento-estudiante.informes.*']] : []),
     ]],
 ];

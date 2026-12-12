@@ -8,6 +8,7 @@ use App\Modules\SeguimientoEstudiante\Controllers\ConsejeriaController;
 use App\Modules\SeguimientoEstudiante\Controllers\CorteSatController;
 use App\Modules\SeguimientoEstudiante\Controllers\DirectorioController;
 use App\Modules\SeguimientoEstudiante\Controllers\DocumentosNivelacionController;
+use App\Modules\SeguimientoEstudiante\Controllers\InformesIndicadoresController;
 use App\Modules\SeguimientoEstudiante\Controllers\NivelacionGestionController;
 use App\Modules\SeguimientoEstudiante\Controllers\PlanGeneralTutoriaController;
 use App\Modules\SeguimientoEstudiante\Controllers\PlanTutoriaController;
@@ -165,6 +166,25 @@ Route::prefix('seguimiento-estudiante')
         });
         Route::post('/nivelacion/grupos/{grupo}/inscribir-voluntario', [NivelacionGestionController::class, 'inscribirVoluntario'])
             ->whereNumber('grupo')->name('nivelacion.voluntario');
+        Route::prefix('informes-f7')->name('informes.')->group(function () {
+            Route::get('/', [InformesIndicadoresController::class, 'index'])
+                ->middleware('can:seguimiento-estudiante.f7.editar')->name('index');
+            Route::post('/{escuela}/{periodo}', [InformesIndicadoresController::class, 'guardarF7'])
+                ->whereNumber(['escuela', 'periodo'])
+                ->middleware('can:seguimiento-estudiante.f7.editar')->name('guardar');
+            Route::post('/{informe}/revisar', [InformesIndicadoresController::class, 'revisarF7'])
+                ->whereNumber('informe')
+                ->middleware('can:seguimiento-estudiante.f7.consolidar')->name('revisar');
+            Route::post('/{escuela}/{periodo}/consolidar', [InformesIndicadoresController::class, 'consolidarF7'])
+                ->whereNumber(['escuela', 'periodo'])
+                ->middleware('can:seguimiento-estudiante.f7.consolidar')->name('consolidar');
+            Route::post('/{escuela}/{periodo}/sincronizar-calidad', [InformesIndicadoresController::class, 'sincronizarCalidad'])
+                ->whereNumber(['escuela', 'periodo'])
+                ->middleware('can:seguimiento-estudiante.indicadores.sincronizar')->name('calidad.sincronizar');
+            Route::post('/{escuela}/{periodo}/piloto-predictivo', [InformesIndicadoresController::class, 'ejecutarPiloto'])
+                ->whereNumber(['escuela', 'periodo'])
+                ->middleware('can:seguimiento-estudiante.piloto.ejecutar')->name('piloto.ejecutar');
+        });
         Route::get('/estudiantes/{estudiante}/expediente', [SeguimientoEstudianteController::class, 'expediente'])
             ->whereNumber('estudiante')
             ->name('expediente');
