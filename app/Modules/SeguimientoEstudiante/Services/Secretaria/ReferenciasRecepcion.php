@@ -46,6 +46,11 @@ final class ReferenciasRecepcion
             ->whereIn('nombre', array_column($filas, 'unit'))->get(['id_componente', 'id_seccion', 'nombre'])
             ->keyBy(fn (stdClass $c) => serialize([$c->id_seccion, $c->nombre])) : collect();
 
+        $notas = $tipo === 'notas' ? DB::table('gestion_matriculas.v_nota_para_recepcion')
+            ->whereIn('id_detalle', $detalles->pluck('id_detalle'))
+            ->whereIn('id_componente', $componentes->pluck('id_componente'))
+            ->get()->keyBy(fn (stdClass $nota) => $nota->id_detalle.'-'.$nota->id_componente) : collect();
+
         $registros = [];
         $vistos = [];
         foreach ($filas as $linea => $fila) {
@@ -82,6 +87,13 @@ final class ReferenciasRecepcion
                         $error = 'La evaluación recibida no corresponde a un componente registrado en la sección.';
                     } else {
                         $fila['id_componente'] = $criterio->id_componente;
+                        $oficial = $notas->get($detalle->id_detalle.'-'.$criterio->id_componente)?->valor;
+                        $fila['nota_oficial'] = $oficial;
+                        $fila['conciliacion'] = match (true) {
+                            $oficial === null => 'Sin nota oficial',
+                            (float) $oficial === (float) $fila['value'] => 'Coincide',
+                            default => 'Diferencia',
+                        };
                     }
                 }
             }

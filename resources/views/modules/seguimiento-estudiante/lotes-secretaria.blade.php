@@ -44,6 +44,9 @@
                     <x-input-label for="archivo" value="Archivo CSV de hasta 2 MB" />
                     <input id="archivo" name="archivo" type="file" accept=".csv,text/csv" required>
                 </div>
+                <label>Motivo si rectificas un lote confirmado
+                    <input type="text" name="motivo_rectificacion" maxlength="1000" value="{{ old('motivo_rectificacion') }}">
+                </label>
                 <x-primary-button>Validar y guardar borrador</x-primary-button>
             </form>
         @else
@@ -55,7 +58,28 @@
                 <h2 class="font-semibold text-gray-900">{{ $lote->referencia }} · Revisión {{ $revision->version }}</h2>
                 <p>{{ $lote->escuela }} · {{ $lote->periodo }} · Corte {{ $revision->fecha_corte }}</p>
                 <p>{{ $resultado['aceptadas'] }} de {{ $resultado['filas'] }} filas con referencias verificadas.</p>
-                @if ($revision->confirmado_en)
+                @if ($resultado['notas']->isNotEmpty())
+                    <h3>Conciliación con Matrículas al validar esta revisión</h3>
+                    <table>
+                        <thead><tr><th>Fila CSV</th><th>Evaluación</th><th>Nota recibida</th><th>Nota oficial</th><th>Resultado</th></tr></thead>
+                        <tbody>
+                            @foreach ($resultado['notas'] as $linea => $nota)
+                                <tr><td>{{ $linea }}</td><td>{{ $nota['unit'] }}</td><td>{{ $nota['value'] }}</td><td>{{ $nota['nota_oficial'] ?? 'Sin registrar' }}</td><td>{{ $nota['conciliacion'] }}</td></tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                @endif
+                @if ($resultado['tieneOriginal'])
+                    <a class="underline" href="{{ route('seguimiento-estudiante.secretaria.lotes.original', [$lote->id_lote, $revision->version]) }}">Descargar CSV original</a>
+                @else
+                    <p>Esta revisión histórica conserva la huella del archivo.</p>
+                @endif
+                @if ($revision->motivo_rectificacion)
+                    <p>Motivo de rectificación: {{ $revision->motivo_rectificacion }}</p>
+                @endif
+                @if ($revision->aplicado_en)
+                    <p>Consolidado de asistencia aplicado al corte.</p>
+                @elseif ($revision->confirmado_en)
                     <p>Validación confirmada para entrega. Aplicación institucional pendiente.</p>
                 @else
                     <p>Borrador en Seguimiento. La aplicación institucional está pendiente.</p>

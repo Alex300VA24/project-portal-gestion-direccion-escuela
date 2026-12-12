@@ -57,8 +57,8 @@ final class LotesSecretaria
             throw_if($lote === null, ModelNotFoundException::class);
             $revisiones = DB::table(self::REVISIONES)->where('id_lote', $id);
             $versiones = (clone $revisiones)->orderByDesc('version')->paginate(20, ['version', 'fecha_corte'], 'historial');
-            $revision = $revisiones->when($version !== null, fn (Builder $consulta) => $consulta->where('version', $version))
-                ->orderByDesc('version')->first();
+            $revision = (clone $revisiones)->when($version !== null, fn (Builder $consulta) => $consulta->where('version', $version))
+                ->orderByDesc('version')->first(['version', 'resultado', 'fecha_corte', 'confirmado_en', 'aplicado_en', 'motivo_rectificacion']);
             throw_if($revision === null, ModelNotFoundException::class);
 
             $guardado = json_decode($revision->resultado, true, flags: JSON_THROW_ON_ERROR);
@@ -69,6 +69,8 @@ final class LotesSecretaria
                 'puedeConfirmar' => $revision->confirmado_en === null && $guardado['errores'] === []
                     && $guardado['registros'] !== [] && (int) (clone $revisiones)->max('version') === (int) $revision->version,
             ];
+            $resultado['tieneOriginal'] = (clone $revisiones)->where('version', $revision->version)->whereNotNull('original_base64')->exists();
+            $resultado['notas'] = collect($guardado['registros'])->filter(fn ($fila) => isset($fila['conciliacion']));
             unset($revision->resultado);
         }
 
@@ -98,19 +100,39 @@ final class LotesSecretaria
             $resultado = $this->referencias->comprobar($datos['tipo'], $escuela, $periodo, $corte, $resultado);
             $json = json_encode($resultado, JSON_THROW_ON_ERROR);
             $huellaValidacion = hash('sha256', $json);
-            $vigente = $revisiones->orderByDesc('version')->first(['version', 'sha256', 'fecha_corte', 'sha256_validacion']);
+            $vigente = (clone $revisiones)->orderByDesc('version')->first(['version', 'sha256', 'fecha_corte', 'sha256_validacion']);
             if ($vigente && $vigente->sha256 === $sha && $vigente->fecha_corte === $corte && $vigente->sha256_validacion === $huellaValidacion) {
+                DB::table(self::REVISIONES)->where('id_lote', $lote)->where('version', $vigente->version)
+                    ->whereNull('original_base64')->update(['original_base64' => base64_encode($bytes)]);
+
                 return [$lote, $vigente->version];
             }
 
+            $motivo = trim($datos['motivo_rectificacion'] ?? '');
+            if ($vigente && (clone $revisiones)->whereNotNull('confirmado_en')->exists() && $motivo === '') {
+                throw ValidationException::withMessages(['motivo_rectificacion' => 'Indica el motivo al rectificar un lote confirmado.']);
+            }
             $version = ((int) ($vigente?->version ?? 0)) + 1;
             DB::table(self::REVISIONES)->insert([
                 'id_lote' => $lote, 'version' => $version, 'id_usuario' => $cuenta, 'fecha_corte' => $corte,
-                'sha256' => $sha, 'sha256_validacion' => $huellaValidacion, 'resultado' => $json,
+                'motivo_rectificacion' => $motivo === '' ? null : $motivo,
+                'original_base64' => base64_encode($bytes), 'sha256' => $sha, 'sha256_validacion' => $huellaValidacion, 'resultado' => $json,
             ]);
 
             return [$lote, $version];
         });
+    }
+
+    public function original(int $persona, int $id, int $version): string
+    {
+        $revision = $this->accesibles($persona)
+            ->join(self::REVISIONES.' as r', 'r.id_lote', '=', 'lote.id_lote')
+            ->where('lote.id_lote', $id)->where('r.version', $version)->whereNotNull('r.original_base64')
+            ->firstOrFail(['r.original_base64', 'r.sha256']);
+        $bytes = base64_decode($revision->original_base64, true);
+        abort_if($bytes === false || ! hash_equals($revision->sha256, hash('sha256', $bytes)), 503);
+
+        return $bytes;
     }
 
     public function confirmar(int $persona, int $cuenta, int $id, int $version): void
@@ -136,7 +158,21 @@ final class LotesSecretaria
             if ($actual['errores'] !== [] || $actual['registros'] === [] || $actual['registros'] != $guardado['registros']) {
                 throw ValidationException::withMessages(['revision' => 'Hay errores o cambiaron las referencias. Corrige o vuelve a validar el CSV.']);
             }
+            $aplicado = null;
+            if ($lote->tipo === 'asistencia') {
+                foreach (array_chunk($actual['registros'], 200) as $grupo) {
+                    $filas = [];
+                    foreach ($grupo as $fila) {
+                        $filas[] = ['id_lote' => $id, 'version' => $version, 'id_estudiante' => $fila['id_estudiante'],
+                            'id_seccion' => $fila['id_seccion'], 'id_detalle' => $fila['id_detalle'],
+                            'total' => $fila['total'], 'faltas' => $fila['absent']];
+                    }
+                    DB::table('seguimiento_estudiante.asistencia_corte')->insert($filas);
+                }
+                $aplicado = now();
+            }
             $revisiones->where('version', $version)->update([
+                'aplicado_en' => $aplicado,
                 'confirmado_por' => $cuenta, 'confirmado_en' => now('America/Lima')->toIso8601String(),
             ]);
         });

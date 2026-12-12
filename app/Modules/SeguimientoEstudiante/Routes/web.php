@@ -45,6 +45,8 @@ Route::prefix('seguimiento-estudiante')
             Route::get('/secretaria/lotes', [RecepcionSecretariaController::class, 'lotes'])->name('secretaria.lotes.index');
             Route::get('/secretaria/lotes/{lote}/{revision?}', [RecepcionSecretariaController::class, 'lotes'])
                 ->whereNumber(['lote', 'revision'])->name('secretaria.lotes.mostrar');
+            Route::get('/secretaria/lotes/{lote}/{revision}/original', [RecepcionSecretariaController::class, 'original'])
+                ->whereNumber(['lote', 'revision'])->name('secretaria.lotes.original');
             Route::post('/secretaria/lotes', [RecepcionSecretariaController::class, 'guardarLote'])->name('secretaria.lotes.guardar');
             Route::post('/secretaria/lotes/{lote}/{revision}/confirmar', [RecepcionSecretariaController::class, 'confirmarLote'])
                 ->whereNumber(['lote', 'revision'])->name('secretaria.lotes.confirmar');

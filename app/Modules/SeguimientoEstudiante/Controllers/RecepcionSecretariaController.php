@@ -65,6 +65,17 @@ final class RecepcionSecretariaController extends Controller
         return redirect()->route('seguimiento-estudiante.secretaria.lotes.mostrar', [$lote, $revision]);
     }
 
+    public function original(Request $request, SeguimientoEstudianteService $seguimiento, LotesSecretaria $lotes, string $lote, string $revision): StreamedResponse
+    {
+        $bytes = $lotes->original($seguimiento->personaVinculada($request->user()), $this->id($lote), $this->id($revision));
+
+        return response()->streamDownload(static function () use ($bytes) {
+            echo $bytes;
+        }, 'lote-'.$lote.'-revision-'.$revision.'.csv', [
+            'Content-Type' => 'application/octet-stream', 'Cache-Control' => 'private, no-store',
+        ]);
+    }
+
     public function confirmarLote(Request $request, SeguimientoEstudianteService $seguimiento, LotesSecretaria $lotes, string $lote, string $revision): RedirectResponse
     {
         $persona = $seguimiento->personaVinculada($request->user());
