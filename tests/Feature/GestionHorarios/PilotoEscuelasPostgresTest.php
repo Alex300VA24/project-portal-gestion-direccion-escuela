@@ -3,19 +3,19 @@
 namespace Tests\Feature\GestionHorarios;
 
 use App\Models\User;
-use App\Modules\GestionHorarios\Contracts\ProveedorEscuelasAutorizadas;
 use App\Modules\GestionHorarios\Services\AmbitoPlanes;
 use App\Shared\Models\Core\CursoPlan;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Tests\Feature\GestionHorarios\soporte\ProveedorEscuelasFicticio;
+use Tests\Support\GestionHorarios\Contracts\ProveedorEscuelasAutorizadas;
 use Tests\TestCase;
 
 require_once __DIR__.'/soporte/ProveedorEscuelasFicticio.php';
 
 final class PilotoEscuelasPostgresTest extends TestCase
 {
-    public function test_catalogo_ficticio_filtra_dos_planes_y_respeta_revocacion(): void
+    public function test_contexto_informatica_filtra_planes_sin_proveedores_de_cuenta(): void
     {
         if (getenv('HORARIOS_PILOTO_POSTGRES_AISLADO') !== '1') {
             $this->markTestSkipped('Requiere la base PostgreSQL aislada del piloto.');
@@ -38,7 +38,7 @@ final class PilotoEscuelasPostgresTest extends TestCase
         }
         $db->beginTransaction();
         try {
-            $db->unprepared('CREATE SCHEMA core; CREATE TABLE core.plan_estudios (id_plan bigint primary key, id_escuela bigint not null, codigo text, nombre text); CREATE TABLE core.curso_plan (id_curso_plan bigint primary key, id_plan bigint not null, ciclo integer);');
+            $db->unprepared("CREATE SCHEMA core; CREATE TABLE core.escuela_profesional(id_escuela bigint primary key,nombre text); INSERT INTO core.escuela_profesional VALUES(10,'Ingenieria Informatica'),(20,'Otra escuela'); CREATE TABLE core.plan_estudios (id_plan bigint primary key, id_escuela bigint not null, codigo text, nombre text); CREATE TABLE core.curso_plan (id_curso_plan bigint primary key, id_plan bigint not null, ciclo integer);");
             $db->table('core.plan_estudios')->insert([
                 ['id_plan' => 101, 'id_escuela' => 10, 'codigo' => 'A', 'nombre' => 'Plan ficticio A'],
                 ['id_plan' => 102, 'id_escuela' => 10, 'codigo' => 'B', 'nombre' => 'Plan ficticio B'],
@@ -61,24 +61,24 @@ final class PilotoEscuelasPostgresTest extends TestCase
             };
             self::assertSame([101, 102], $planes(1)); // Director ficticio.
             self::assertSame([101, 102], $planes(2)); // Secretaría ficticia.
-            self::assertSame([201], $planes(3));
-            self::assertSame([], $planes(4));
+            self::assertSame([101, 102], $planes(3));
+            self::assertSame([101, 102], $planes(4));
             self::assertSame([101, 102], $planes(5));
             $proveedor->revocar(5);
-            self::assertSame([], $planes(5));
+            self::assertSame([101, 102], $planes(5));
             self::assertSame([1, 3], CursoPlan::query()->where('id_plan', 101)->orderBy('ciclo')->pluck('ciclo')->map(fn ($n) => (int) $n)->all());
             self::assertSame([2], CursoPlan::query()->where('id_plan', 102)->orderBy('ciclo')->pluck('ciclo')->map(fn ($n) => (int) $n)->all());
-            self::assertNotContains(101, $planes(3));
+            self::assertNotContains(201, $planes(3));
             $otro = new User;
             $otro->id = 3;
-self::assertFalse($ambito->contiene($otro, 101));
-self::assertTrue($ambito->contiene($otro, 201));
+            self::assertTrue($ambito->contiene($otro, 101));
+            self::assertFalse($ambito->contiene($otro, 201));
 
-// Simular ausencia del contrato institucional de adscripción.
-$this->app->forgetInstance(ProveedorEscuelasAutorizadas::class);
+            // El contexto procede de Core y no depende del proveedor histórico.
+            $this->app->forgetInstance(ProveedorEscuelasAutorizadas::class);
 
-// Sin proveedor, el acceso debe permanecer denegado.
-self::assertFalse((new AmbitoPlanes)->contiene($otro, 201));
+            self::assertTrue((new AmbitoPlanes)->contiene($otro, 101));
+            self::assertFalse((new AmbitoPlanes)->contiene($otro, 201));
         } finally {
             $db->rollBack();
         }

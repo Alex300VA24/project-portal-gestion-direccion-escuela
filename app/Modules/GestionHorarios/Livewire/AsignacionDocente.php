@@ -3,15 +3,15 @@
 namespace App\Modules\GestionHorarios\Livewire;
 
 use App\Modules\GestionHorarios\Livewire\Concerns\SeleccionPlan;
-use App\Modules\GestionHorarios\Policies\RegistroPolicy;
-use App\Modules\GestionHorarios\Services\ConsultaLocalDemostracion;
 use App\Modules\GestionHorarios\Services\ConsultaAsignacionDocente;
+use App\Modules\GestionHorarios\Services\ConsultaLocalDemostracion;
+use App\Modules\GestionHorarios\Services\PlanificacionSedes;
+use App\Modules\GestionHorarios\Services\ReasignarDocenteDemo;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
-use App\Modules\GestionHorarios\Services\ReasignarDocenteDemo;
 
 final class AsignacionDocente extends Component
 {
@@ -70,6 +70,7 @@ final class AsignacionDocente extends Component
         } catch (QueryException $e) {
             report($e);
             $this->addError('docenteNuevo', 'No se pudo guardar la propuesta.');
+
             return;
         }
         $this->cancelarReasignacion();
@@ -78,7 +79,8 @@ final class AsignacionDocente extends Component
 
     public function boot(): void
     {
-        abort_unless(auth()->user() && (new RegistroPolicy)->viewAny(auth()->user()), 403);
+        abort_unless(auth()->check(), 403);
+        PlanificacionSedes::administrar(auth()->user());
         // El plan no acredita visibilidad de docentes compartidos entre escuelas.
         ConsultaLocalDemostracion::exigir(auth()->user());
     }

@@ -60,6 +60,7 @@ final class DistribucionAutomaticaLocal
             $filas[] = $s + ['codigo' => $anterior['codigo'] ?? array_shift($libres), 'id_seccion' => $anterior['id_seccion'] ?? null, 'accion' => $accion];
         }
         $plan['secciones'] = $filas;
+
         return $plan;
     }
 
@@ -71,7 +72,9 @@ final class DistribucionAutomaticaLocal
     public function consolidar(User $usuario, int $periodo, int $plan, string $huella): void
     {
         $this->bajoBloqueos($usuario, $periodo, $plan, $huella, function (array $actual) use ($usuario, $periodo, $plan) {
-            if ($actual['estadoConsolidacion'] !== 'sin_consolidar') self::rechazar('La demanda no está lista para consolidarse o ya fue consolidada.');
+            if ($actual['estadoConsolidacion'] !== 'sin_consolidar') {
+                self::rechazar('La demanda no está lista para consolidarse o ya fue consolidada.');
+            }
             $demanda = (new RepositorioDemandaPostgres($this->db))->vigente($periodo);
             $this->db->table('gestion_horarios.consolidacion_vacantes')->insert([
                 'id_periodo' => $periodo, 'id_plan' => $plan, 'id_demanda' => $demanda->id_demanda,
@@ -84,10 +87,15 @@ final class DistribucionAutomaticaLocal
     public function aplicar(User $usuario, int $periodo, int $plan, string $huella): array
     {
         return $this->bajoBloqueos($usuario, $periodo, $plan, $huella, function (array $actual) use ($usuario, $periodo, $plan) {
-            if (! in_array($actual['estadoConsolidacion'], ['consolidada', 'secciones_verificadas'], true)) self::rechazar('Consolide las vacantes antes de crear secciones.');
+            if (! in_array($actual['estadoConsolidacion'], ['consolidada', 'secciones_verificadas'], true)) {
+                self::rechazar('Consolide las vacantes antes de crear secciones.');
+            }
             $this->escritura = [$periodo, $plan];
-            try { return $this->crearSecciones($usuario, $periodo, $plan, $actual); }
-            finally { $this->escritura = null; }
+            try {
+                return $this->crearSecciones($usuario, $periodo, $plan, $actual);
+            } finally {
+                $this->escritura = null;
+            }
         });
     }
 
@@ -96,22 +104,36 @@ final class DistribucionAutomaticaLocal
         abort_unless($this->disponible(), 403);
         (new AutorizacionGestionAcademica)->exigir($usuario);
         abort_unless(app(AmbitoPlanes::class)->contiene($usuario, $plan), 403);
-        if (! app()->bound(CierreDemandaPrematricula::class)) self::rechazar('Falta el proveedor de Prematrícula.');
+        if (! app()->bound(CierreDemandaPrematricula::class)) {
+            self::rechazar('Falta el proveedor de Prematrícula.');
+        }
         $fuente = app(CierreDemandaPrematricula::class);
         $repo = new RepositorioDemandaPostgres($this->db);
+
         return $repo->conBloqueo($periodo, function () use ($usuario, $periodo, $plan, $huella, $fuente, $repo, $operacion) {
             return $fuente->conBloqueo(function () use ($usuario, $periodo, $plan, $huella, $fuente, $repo, $operacion) {
                 $this->db->statement('LOCK TABLE core.seccion IN SHARE ROW EXCLUSIVE MODE');
                 $this->db->statement('LOCK TABLE gestion_horarios.actividad_academica, gestion_horarios.detalle_horario, gestion_horarios.horario, core.ambiente, gestion_horarios.ambiente_bloqueo IN SHARE MODE');
                 $this->db->statement('LOCK TABLE gestion_horarios.oferta_curso, gestion_horarios.oferta_seccion IN SHARE ROW EXCLUSIVE MODE');
-                if (! $fuente->confirmado($periodo)) self::rechazar('Prematrícula todavía no ha culminado oficialmente.');
+                if (! $fuente->confirmado($periodo)) {
+                    self::rechazar('Prematrícula todavía no ha culminado oficialmente.');
+                }
                 $actual = $this->capturar($usuario, $periodo, $plan);
-                if (! hash_equals($actual['huella'], $huella)) self::rechazar('La demanda o la preparación cambió. Revise otra propuesta.');
-                if ($actual['bloqueo'] !== null) self::rechazar($actual['bloqueo']);
+                if (! hash_equals($actual['huella'], $huella)) {
+                    self::rechazar('La demanda o la preparación cambió. Revise otra propuesta.');
+                }
+                if ($actual['bloqueo'] !== null) {
+                    self::rechazar($actual['bloqueo']);
+                }
                 $ultima = $repo->ultima($periodo);
-                if (! $ultima) self::rechazar('No hay demanda vigente.');
+                if (! $ultima) {
+                    self::rechazar('No hay demanda vigente.');
+                }
                 $origen = InstantaneaDemanda::desdeArray(['periodo' => $periodo, 'version' => $ultima['version'], 'cursos' => $fuente->cursos($periodo)]);
-                if (! hash_equals($ultima['hash'], $origen->hash())) self::rechazar('Hay nuevas solicitudes sin sincronizar. Actualice la demanda antes de confirmar.');
+                if (! hash_equals($ultima['hash'], $origen->hash())) {
+                    self::rechazar('Hay nuevas solicitudes sin sincronizar. Actualice la demanda antes de confirmar.');
+                }
+
                 return $operacion($actual);
             });
         });
@@ -121,7 +143,9 @@ final class DistribucionAutomaticaLocal
     {
         $resultado = ['ofertas' => 0, 'creadas' => 0, 'ajustadas' => 0];
         foreach ($actual['cursos'] as $fila) {
-            if ($fila['estado'] !== 'pendiente') continue;
+            if ($fila['estado'] !== 'pendiente') {
+                continue;
+            }
             $curso = $fila['id_curso_plan'];
             (new AmbitoEscrituraAcademica($this->db))->autorizarCurso($usuario, $curso);
             $oferta = $fila['id_oferta'];
@@ -131,12 +155,14 @@ final class DistribucionAutomaticaLocal
                 $resultado['ofertas']++;
             }
             foreach ($fila['propuesta'] as $s) {
-                if ($s['accion'] === 'conservar') continue;
+                if ($s['accion'] === 'conservar') {
+                    continue;
+                }
                 $planificador = new PlanificarSeccion($this->db, $this);
                 if ($s['accion'] === 'crear') {
                     $planificador->guardar($usuario, $periodo, $plan, $curso, $s['codigo'], $s['capacidad']);
                     $id = (int) $this->db->table('core.seccion')->where('id_periodo', $periodo)->where('id_curso_plan', $curso)->where('codigo', $s['codigo'])->value('id_seccion');
-                    (new GestionOfertaSeccion($this->db, null, $this))->asociar($usuario, $periodo, $id, $oferta, null);
+                    (new GestionOfertaSeccion($this->db, $this))->asociar($usuario, $periodo, $id, $oferta, null);
                     $resultado['creadas']++;
                 } else {
                     $original = collect($fila['actuales'])->firstWhere('id_seccion', $s['id_seccion']);
@@ -145,6 +171,7 @@ final class DistribucionAutomaticaLocal
                 }
             }
         }
+
         return $resultado;
     }
 
@@ -156,16 +183,24 @@ final class DistribucionAutomaticaLocal
         abort_unless($idsAmbientes !== null, 403);
         $demanda = (new RepositorioDemandaPostgres($this->db))->vigente($periodo);
         $bloqueo = null;
-        if (! $demanda) $bloqueo = 'Todavía no hay demanda sincronizada.';
-        elseif ($demanda->requiere_revision) $bloqueo = 'La demanda requiere revisión.';
-        elseif ($this->db->table('gestion_horarios.horario')->where('id_periodo', $periodo)->exists()) $bloqueo = 'Ya existe un horario del periodo. Revise su impacto antes de cambiar secciones.';
+        if (! $demanda) {
+            $bloqueo = 'Todavía no hay demanda sincronizada.';
+        } elseif ($demanda->requiere_revision) {
+            $bloqueo = 'La demanda requiere revisión.';
+        } elseif ($this->db->table('gestion_horarios.horario')->where('id_periodo', $periodo)->exists()) {
+            $bloqueo = 'Ya existe un horario del periodo. Revise su impacto antes de cambiar secciones.';
+        }
         $asociacion = $this->db->getSchemaBuilder()->hasTable('gestion_horarios.oferta_seccion');
-        if (! $asociacion) $bloqueo = 'Falta la vinculación entre ofertas y secciones.';
+        if (! $asociacion) {
+            $bloqueo = 'Falta la vinculación entre ofertas y secciones.';
+        }
         $bloqueados = $this->db->table('gestion_horarios.ambiente_bloqueo')->where('id_periodo', $periodo)->whereIn('id_ambiente', $idsAmbientes)->pluck('id_ambiente');
         $ambientes = $this->db->table('core.ambiente')->whereIn('id_ambiente', $idsAmbientes)->whereNotIn('id_ambiente', $bloqueados)->orderBy('codigo')->get(['id_ambiente', 'codigo', 'tipo', 'capacidad', 'estado'])->map(fn ($r) => (array) $r)->all();
         $catalogo = $this->db->table('core.curso_plan as cp')->join('core.curso as c', 'c.id_curso', '=', 'cp.id_curso')->where('cp.id_plan', $plan)->orderBy('cp.ciclo')->orderBy('c.nombre')->orderBy('cp.id_curso_plan')->get(['cp.id_curso_plan', 'cp.ciclo', 'c.codigo', 'c.nombre', 'c.horas_teoria', 'c.horas_practica', 'c.horas_laboratorio']);
         $totales = $demanda ? $this->db->table('gestion_horarios.demanda_curso')->where('id_demanda', $demanda->id_demanda)->whereIn('id_curso_plan', $catalogo->pluck('id_curso_plan'))->get(['id_curso_plan', 'total', 'manana', 'tarde']) : collect();
-        if ($demanda && ($totales->count() !== $catalogo->count() || $totales->pluck('id_curso_plan')->diff($catalogo->pluck('id_curso_plan'))->isNotEmpty())) $bloqueo = 'La instantánea no cubre exactamente los cursos del plan autorizado.';
+        if ($demanda && ($totales->count() !== $catalogo->count() || $totales->pluck('id_curso_plan')->diff($catalogo->pluck('id_curso_plan'))->isNotEmpty())) {
+            $bloqueo = 'La instantánea no cubre exactamente los cursos del plan autorizado.';
+        }
         (new AjustesDemanda($this->db))->filas($periodo, $demanda ? (int) $demanda->id_demanda : null, $totales);
         $totales = $totales->keyBy('id_curso_plan');
         $cursos = [];
@@ -180,21 +215,41 @@ final class DistribucionAutomaticaLocal
             $actividades = $this->db->table('gestion_horarios.actividad_academica')->whereIn('id_seccion', $ids)->exists();
             $fila = ['id_curso_plan' => $id, 'codigo' => $c->codigo, 'nombre' => $c->nombre, 'ciclo' => (int) $c->ciclo, 'total' => $total, 'original' => $d ? (int) ($d->total_original ?? $d->total) : null, 'actuales' => $actuales, 'ofertas' => $ofertas->all(), 'vinculos' => $vinculos->all(), 'actividades' => $actividades, 'id_oferta' => null, 'minimo' => null, 'aforo' => null, 'propuesta' => [], 'estado' => 'revision', 'motivo' => null];
             try {
-                if ($total === null) throw new InvalidArgumentException('Demanda no recibida.');
-                if ($total === 0 && ! $actuales && $ofertas->isEmpty()) { $fila['estado'] = 'sin_demanda'; $fila['minimo'] = 0; $cursos[] = $fila; continue; }
-                if ($ofertas->count() > 1 || ($ofertas->isNotEmpty() && ($ofertas->first()->tipo_oferta !== 'REGULAR' || ! in_array($ofertas->first()->estado, ['PLANIFICADA','OFERTADA'], true))) || ($ofertas->isEmpty() && $actuales)) throw new InvalidArgumentException('Oferta cerrada, especial o ambigua.');
-                if ($total === 0) throw new InvalidArgumentException('Demanda cero con oferta o secciones: revisar sin eliminar.');
+                if ($total === null) {
+                    throw new InvalidArgumentException('Demanda no recibida.');
+                }
+                if ($total === 0 && ! $actuales && $ofertas->isEmpty()) {
+                    $fila['estado'] = 'sin_demanda';
+                    $fila['minimo'] = 0;
+                    $cursos[] = $fila;
+
+                    continue;
+                }
+                if ($ofertas->count() > 1 || ($ofertas->isNotEmpty() && ($ofertas->first()->tipo_oferta !== 'REGULAR' || ! in_array($ofertas->first()->estado, ['PLANIFICADA', 'OFERTADA'], true))) || ($ofertas->isEmpty() && $actuales)) {
+                    throw new InvalidArgumentException('Oferta cerrada, especial o ambigua.');
+                }
+                if ($total === 0) {
+                    throw new InvalidArgumentException('Demanda cero con oferta o secciones: revisar sin eliminar.');
+                }
                 $fila['id_oferta'] = $ofertas->isEmpty() ? null : (int) $ofertas->first()->id_oferta;
-                if (count($actuales) !== $vinculos->count() || $vinculos->pluck('id_seccion')->unique()->count() !== count($actuales) || $vinculos->contains(fn ($v) => (int) $v->id_oferta !== $fila['id_oferta'])) throw new InvalidArgumentException('Las secciones no tienen una asociación regular inequívoca.');
-                $p = self::calcular($total, (int)$c->horas_teoria + (int)$c->horas_practica > 0, (int)$c->horas_laboratorio > 0, $ambientes, $actuales, $c->nombre);
-                $fila['minimo'] = $p['minimo']; $fila['aforo'] = $p['aforo_seccion']; $fila['propuesta'] = $p['secciones'];
+                if (count($actuales) !== $vinculos->count() || $vinculos->pluck('id_seccion')->unique()->count() !== count($actuales) || $vinculos->contains(fn ($v) => (int) $v->id_oferta !== $fila['id_oferta'])) {
+                    throw new InvalidArgumentException('Las secciones no tienen una asociación regular inequívoca.');
+                }
+                $p = self::calcular($total, (int) $c->horas_teoria + (int) $c->horas_practica > 0, (int) $c->horas_laboratorio > 0, $ambientes, $actuales, $c->nombre);
+                $fila['minimo'] = $p['minimo'];
+                $fila['aforo'] = $p['aforo_seccion'];
+                $fila['propuesta'] = $p['secciones'];
                 $cambios = collect($p['secciones'])->contains(fn ($s) => $s['accion'] !== 'conservar');
-                if ($cambios && ($actividades || collect($actuales)->contains(fn ($s) => $s['id_docente_responsable'] !== null))) throw new InvalidArgumentException('Ya hay actividades o responsables. Revise los cambios antes de ampliar o ajustar.');
+                if ($cambios && ($actividades || collect($actuales)->contains(fn ($s) => $s['id_docente_responsable'] !== null))) {
+                    throw new InvalidArgumentException('Ya hay actividades o responsables. Revise los cambios antes de ampliar o ajustar.');
+                }
                 $fila['estado'] = $cambios ? 'pendiente' : 'cubierta';
-            } catch (InvalidArgumentException $e) { $fila['motivo'] = $e->getMessage(); }
+            } catch (InvalidArgumentException $e) {
+                $fila['motivo'] = $e->getMessage();
+            }
             $cursos[] = $fila;
         }
-        $datos = ['periodo' => $periodo, 'plan' => $plan, 'version' => $demanda ? (int)$demanda->version : null, 'recibida_en' => $demanda?->recibida_en, 'bloqueo' => $bloqueo, 'cursos' => $cursos, 'ambientes' => $ambientes];
+        $datos = ['periodo' => $periodo, 'plan' => $plan, 'version' => $demanda ? (int) $demanda->version : null, 'recibida_en' => $demanda?->recibida_en, 'bloqueo' => $bloqueo, 'cursos' => $cursos, 'ambientes' => $ambientes];
         $fuente = app()->bound(CierreDemandaPrematricula::class) ? app(CierreDemandaPrematricula::class) : null;
         $cierre = $fuente?->marcaCierre($periodo);
         if ($cierre !== null && $demanda) {
@@ -213,7 +268,10 @@ final class DistribucionAutomaticaLocal
         $pendientes = collect($cursos)->contains(fn ($c) => $c['estado'] === 'pendiente');
         $datos['huellaVacantes'] = $cierre !== null && ! $revision ? ConsolidacionVacantesLocal::huella($datos, $cierre, $ajustes) : null;
         $datos['estadoConsolidacion'] = ConsolidacionVacantesLocal::estado($cierre, $datos['huellaVacantes'], $guardada, $revision, $pendientes);
-        if (! $tabla) $datos['bloqueo'] = 'Falta migrar la tabla de consolidación de vacantes.';
+        if (! $tabla) {
+            $datos['bloqueo'] = 'Falta migrar la tabla de consolidación de vacantes.';
+        }
+
         return $datos + ['huella' => hash('sha256', json_encode($datos, JSON_THROW_ON_ERROR))];
     }
 

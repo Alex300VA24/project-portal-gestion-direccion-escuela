@@ -10,7 +10,7 @@ def responsibility(course, typ, group=0):
 
 def room_allowed(room, activity):
     assigned = activity.get('ambiente_asignado_id')
-    return (not assigned or room['id'] == assigned) and (not room.get('es_externo', False) or room['id'] == assigned)
+    return (not assigned or room['id'] == assigned) and (not room.get('es_externo', False) or room['id'] == assigned) and (not activity.get('sede_id') or room.get('sede_id') == activity['sede_id'])
 
 
 def compatible_rooms(rooms, typ, rule):

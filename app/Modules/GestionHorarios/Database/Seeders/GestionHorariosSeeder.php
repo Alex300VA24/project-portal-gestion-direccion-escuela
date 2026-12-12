@@ -2,6 +2,7 @@
 
 namespace App\Modules\GestionHorarios\Database\Seeders;
 
+use App\Modules\GestionHorarios\Services\CalendarioCpSat60;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -42,9 +43,9 @@ final class GestionHorariosSeeder extends Seeder
         ['R-CRUCE-DOCENTE', 'Sin cruce de docente', 'Un docente no puede dictar dos actividades al mismo tiempo.', 'CRUCE_DOCENTE', 'DURA'],
         ['R-CRUCE-AMBIENTE', 'Sin cruce de ambiente', 'Un ambiente no puede alojar dos actividades al mismo tiempo.', 'CRUCE_AMBIENTE', 'DURA'],
         ['R-CAPACIDAD', 'Capacidad suficiente', 'El ambiente debe tener capacidad para la sección completa.', 'CAPACIDAD_INSUFICIENTE', 'DURA'],
-        ['R-DISPONIBILIDAD', 'Dentro de la disponibilidad', 'La actividad se programa dentro de la disponibilidad declarada del docente.', 'FUERA_DISPONIBILIDAD', 'BLANDA'],
+        ['R-DISPONIBILIDAD', 'Dentro de la disponibilidad', 'La actividad se programa dentro de la disponibilidad declarada del docente.', 'FUERA_DISPONIBILIDAD', 'DURA'],
         ['R-BLOQUEO', 'Ambiente sin bloqueo', 'No se programan actividades en un ambiente bloqueado.', 'AMBIENTE_BLOQUEADO', 'DURA'],
-        ['R-HORAS', 'Horas completas', 'Cada sección completa las horas semanales de su curso.', 'HORAS_INCOMPLETAS', 'BLANDA'],
+        ['R-HORAS', 'Horas completas', 'Cada sección completa las horas semanales de su curso.', 'HORAS_INCOMPLETAS', 'DURA'],
     ];
 
     /** Bloques de clase: [nombre, inicio, fin]. */
@@ -82,7 +83,7 @@ final class GestionHorariosSeeder extends Seeder
         $this->aperturas($secretaria, $director);
         $this->horarios($actividades, $director);
 
-        $this->command?->info('Gestión de Horarios: permisos, 6 restricciones, 12 bloques, oferta de 2 períodos, '.count($actividades).' actividades con docente, disponibilidad del Profesor Demo, un bloqueo, 2 aperturas y 2 versiones de horario (v1 publicada, v2 en revisión).');
+        $this->command?->info('Gestión de Horarios: permisos, 6 restricciones, bloques académicos, oferta de 2 períodos, '.count($actividades).' actividades con docente, disponibilidad del Profesor Demo, un bloqueo, 2 aperturas y 2 versiones de horario (v1 publicada, v2 en revisión).');
     }
 
     private function permisos(): void
@@ -112,6 +113,18 @@ final class GestionHorariosSeeder extends Seeder
 
     private function bloques(int $periodo): void
     {
+        // No mezclar grillas ni modificar los intervalos de periodos existentes.
+        if (DB::table('gestion_horarios.bloque_horario')->where('id_periodo', $periodo)->exists()) {
+            return;
+        }
+        if ($periodo === $this->siguiente && $periodo !== $this->periodo) {
+            DB::table('gestion_horarios.bloque_horario')->insert(array_map(fn ($b) => $b + ['id_periodo' => $periodo], CalendarioCpSat60::bloques()));
+            if (DB::getSchemaBuilder()->hasTable('gestion_horarios.calendario_periodo')) {
+                DB::table('gestion_horarios.calendario_periodo')->insertOrIgnore(['id_periodo' => $periodo, 'configuracion' => json_encode(CalendarioCpSat60::configuracion(), JSON_THROW_ON_ERROR), 'version' => 1]);
+            }
+            return;
+        }
+        // El escenario histórico de demostración conserva su grilla y sesiones de 100 minutos.
         foreach (self::BLOQUES as $orden => [$nombre, $inicio, $fin]) {
             DB::table('gestion_horarios.bloque_horario')->updateOrInsert(
                 ['id_periodo' => $periodo, 'hora_inicio' => $inicio], ['nombre' => $nombre, 'hora_fin' => $fin, 'orden' => $orden + 1],

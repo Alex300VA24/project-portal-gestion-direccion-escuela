@@ -1,3 +1,4 @@
+from .shared import section_population
 """Validador independiente: H01–H22 y H23 operativo sin variables CP-SAT.
 
 No importa model, hard, domains ni sus predicados. Las comprobaciones vuelven
@@ -41,10 +42,15 @@ def validate(i, outcome, scenario='B'):
         from .validation_fixed import validate_fixed
         return validate_fixed(i,outcome,scenario)
     checks = {f'H{k:02d}':{'estado':'PASS','violaciones':[]} for k in range(1,23)}
+    if 'distribucion_sedes' in i.raw:
+        checks['H24'] = {'estado': 'PASS', 'violaciones': []}
     extra = []
     def fail(rule, detail):
         checks[rule]['estado'] = 'FAIL'
         checks[rule]['violaciones'].append(detail)
+    from .validation_campus import validate_campus
+    for detail in validate_campus(i.raw, outcome.get('sesiones_elegidas', []), normalized=True):
+        fail('H24', detail)
     # Solo las instancias operativas versionadas cambian el aforo académico LAB.
     # La política histórica conserva exactamente 20 y no se reinterpreta.
     operative = i.raw.get('politica_operativa')
@@ -121,8 +127,7 @@ def validate(i, outcome, scenario='B'):
                 aa = [a for a in acts if a['tipo']==typ]
                 if sum(a['horas_semanales'] for a in aa) != course[key]:
                     fail('H09',f"{section['id']} {typ}: currículo")
-                if any((len(a['estudiantes_por_seccion'][section['id']]) if 'sesion_fisica_id' in a
-                        else a['estudiantes']) != section['estudiantes'] for a in aa):
+                if any(section_population(a, section['id']) != section['estudiantes'] for a in aa):
                     fail('H13',f"{section['id']} {typ}: tamaño")
             groups = defaultdict(list)
             for a in acts:
@@ -280,6 +285,8 @@ def validate(i, outcome, scenario='B'):
                     for x in a.get('secciones_participantes', [a['seccion_id']])
                     for y in b.get('secciones_participantes', [b['seccion_id']])
                 ) and cycles[a['id']] == cycles[b['id']]
+        if i.raw.get('politica_conflictos_operativa') == 'PADRON_Y_COHORTE_ACREDITADA_V1' and not a['es_repeticion'] and not b['es_repeticion']:
+            incompatible = any(i.sections[x].get('cohorte_acreditada') and i.sections[x].get('cohorte_acreditada') == i.sections[y].get('cohorte_acreditada') for x in a.get('secciones_participantes', [a['seccion_id']]) for y in b.get('secciones_participantes', [b['seccion_id']]))
         if a['curso_id']!=b['curso_id'] and cycles[a['id']] is not None and incompatible:
             fail('H04',f"CICLO_SECCION {cohorts[a['id']]}: {detail}")
             cycle_crossings.append({'ciclo':cycles[a['id']],'seccion_horario':cohorts[a['id']][1],

@@ -3,13 +3,12 @@
 namespace App\Modules\GestionHorarios\Services;
 
 use App\Models\User;
-use App\Modules\GestionHorarios\Contracts\ProveedorEscuelasAutorizadas;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Validation\ValidationException;
 
 final class GestionOfertaSeccion
 {
-    public function __construct(private readonly ConnectionInterface $db, private readonly ?ProveedorEscuelasAutorizadas $escuelas = null, private readonly ?DistribucionAutomaticaLocal $automatico = null) {}
+    public function __construct(private readonly ConnectionInterface $db, private readonly ?DistribucionAutomaticaLocal $automatico = null) {}
 
     public function asociar(User $usuario, int $periodo, int $seccion, int $oferta, ?int $asociacionEsperada): void
     {
@@ -22,7 +21,7 @@ final class GestionOfertaSeccion
         }
         $this->db->transaction(function () use ($usuario, $periodo, $seccion, $oferta, $asociacionEsperada) {
             $cursoPlan = $this->db->table('core.seccion')->where('id_seccion', $seccion)->value('id_curso_plan');
-            (new AmbitoEscrituraAcademica($this->db, $this->escuelas))->autorizarCurso($usuario, (int) $cursoPlan);
+            (new AmbitoEscrituraAcademica($this->db))->autorizarCurso($usuario, (int) $cursoPlan);
             if (DistribucionAutomaticaLocal::flujoHabilitado()) {
                 $plan = (int) $this->db->table('core.curso_plan')->where('id_curso_plan', $cursoPlan)->value('id_plan');
                 if (! $this->automatico?->autorizaEscritura($periodo, $plan)) {
@@ -49,7 +48,7 @@ final class GestionOfertaSeccion
                 throw ValidationException::withMessages(['asociacion' => 'El periodo tiene horarios aprobados o publicados. Solicite una revisión antes de cambiar asociaciones.']);
             }
             (new AutorizacionGestionAcademica)->exigir($usuario);
-            (new AmbitoEscrituraAcademica($this->db, $this->escuelas))->autorizarCurso($usuario, (int) $cursoPlan);
+            (new AmbitoEscrituraAcademica($this->db))->autorizarCurso($usuario, (int) $cursoPlan);
             if ($actual) {
                 $this->db->table('gestion_horarios.oferta_seccion')->where('id_oferta_seccion', $actual->id_oferta_seccion)->update(['estado' => 'CERRADA', 'cerrada_por' => $usuario->getKey(), 'cerrada_en' => $this->db->raw('clock_timestamp()'), 'motivo_cierre' => 'Cambio de oferta asociado a la sección.']);
             }

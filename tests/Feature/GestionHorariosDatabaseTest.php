@@ -7,7 +7,7 @@ use Tests\TestCase;
 
 /**
  * Verifica la estructura del esquema gestion_horarios en PostgreSQL:
- * 21 tablas, claves primarias, destinos permitidos de las claves
+ * 30 tablas, claves primarias, destinos permitidos de las claves
  * foráneas y comentarios de catálogo de las cuatro tablas nuevas.
  *
  * Las pruebas de reglas de negocio (rechazos) viven en
@@ -37,6 +37,15 @@ final class GestionHorariosDatabaseTest extends TestCase
         'revision_oferta_pendiente',
         'ajuste_demanda',
         'consolidacion_vacantes',
+        'calendario_periodo',
+        'seccion_sede',
+        'ambiente_sede',
+        'propuesta_sedes',
+        'vacante_sede',
+        'seccion_planificada',
+        'actividad_planificada',
+        'revision_propuesta',
+        'estudiante_sede',
     ];
 
     private const TABLAS_NUEVAS = [
@@ -46,7 +55,7 @@ final class GestionHorariosDatabaseTest extends TestCase
         'conflicto_horario',
     ];
 
-    public function test_the_module_has_exactly_twenty_one_tables(): void
+    public function test_the_module_has_exactly_thirty_tables(): void
     {
         $this->requirePostgres();
 
@@ -74,7 +83,7 @@ final class GestionHorariosDatabaseTest extends TestCase
               WHERE table_schema = 'gestion_horarios' AND constraint_type = 'PRIMARY KEY'"
         );
 
-        $this->assertSame(21, (int) $filas[0]->total);
+        $this->assertSame(30, (int) $filas[0]->total);
     }
 
     public function test_foreign_keys_only_point_to_allowed_schemas(): void

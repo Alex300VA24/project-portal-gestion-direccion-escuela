@@ -19,13 +19,22 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def code_version():
     def git(*args):
-        p = subprocess.run(['git','-C',str(ROOT),*args],capture_output=True,text=True)
-        return p.stdout.strip() if p.returncode==0 else None
-    sources = [p for folder in ('cpsat_hard','cpsat_soft','experimentos','exporters')
-               for p in (ROOT/folder).glob('*.py')]
-    return {'commit':git('rev-parse','HEAD'),'arbol_modificado':bool(git('status','--porcelain')),
-        'sha256':{p.relative_to(ROOT).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(sources)}}
+        try:
+            p = subprocess.run(
+                ['git', '-C', str(ROOT), *args],
+                capture_output=True,
+                text=True,
+                encoding='utf-8',
+                errors='replace'
+            )
 
+            if p.returncode == 0:
+                return p.stdout.strip()
+
+            return None
+
+        except OSError:
+            return None
 
 def default_output(phase):
     stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S_%fZ')

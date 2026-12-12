@@ -2,9 +2,9 @@
 
 namespace App\Modules\GestionHorarios\Livewire;
 
-use App\Modules\GestionHorarios\Policies\RegistroPolicy;
 use App\Modules\GestionHorarios\Repositories\ConsultaRevisionesRepository;
 use App\Modules\GestionHorarios\Services\AmbitoConsultaAdministrativa;
+use App\Modules\GestionHorarios\Services\PlanificacionSedes;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -17,7 +17,8 @@ final class RevisionesOferta extends Component
 
     public function boot(): void
     {
-        abort_unless(auth()->user() && (new RegistroPolicy)->viewAny(auth()->user()), 403);
+        abort_unless(auth()->check(), 403);
+        PlanificacionSedes::administrar(auth()->user());
     }
 
     public function render(): View
@@ -25,10 +26,10 @@ final class RevisionesOferta extends Component
         $revisionDisponible = false;
         try {
             $escuelas = (new AmbitoConsultaAdministrativa)->escuelas(auth()->user());
-            $adscripcionPendiente = $escuelas === [];
+            $contextoPendiente = $escuelas === [];
             $revisiones = collect();
-            // Sin adscripción verificada no se debe consultar siquiera el esquema.
-            if (! $adscripcionPendiente) {
+            // El contexto procede del catalogo academico del portal.
+            if (! $contextoPendiente) {
                 $db = DB::connection();
                 $revisionDisponible = $db->getSchemaBuilder()->hasTable('gestion_horarios.revision_oferta_pendiente');
                 if ($revisionDisponible) {
@@ -39,10 +40,10 @@ final class RevisionesOferta extends Component
         } catch (QueryException $e) {
             report($e);
             $revisiones = collect();
-            $adscripcionPendiente = false;
+            $contextoPendiente = false;
             $error = true;
         }
 
-        return view('modules.gestion-horarios.revisiones', compact('revisiones', 'error', 'adscripcionPendiente', 'revisionDisponible'));
+        return view('modules.gestion-horarios.revisiones', compact('revisiones', 'error', 'contextoPendiente', 'revisionDisponible'));
     }
 }

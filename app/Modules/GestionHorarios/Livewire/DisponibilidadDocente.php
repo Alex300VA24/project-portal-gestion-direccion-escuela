@@ -2,14 +2,14 @@
 
 namespace App\Modules\GestionHorarios\Livewire;
 
-use App\Modules\GestionHorarios\Policies\RegistroPolicy;
-use App\Modules\GestionHorarios\Services\ConsultaLocalDemostracion;
 use App\Modules\GestionHorarios\Services\ConsultaDisponibilidadDocente;
+use App\Modules\GestionHorarios\Services\ConsultaLocalDemostracion;
+use App\Modules\GestionHorarios\Services\EditarDisponibilidadDemo;
+use App\Modules\GestionHorarios\Services\PlanificacionSedes;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
-use App\Modules\GestionHorarios\Services\EditarDisponibilidadDemo;
 use Livewire\Component;
 
 final class DisponibilidadDocente extends Component
@@ -20,12 +20,18 @@ final class DisponibilidadDocente extends Component
 
     #[Locked]
     public string $versionEdicion = '';
+
     #[Locked]
     public string $contextoEdicion = '';
+
     public string $estadoEdicion = 'PENDIENTE';
+
     public string $tratamientoEdicion = 'ESTRICTA';
+
     public array $franjasEdicion = [];
+
     public bool $confirmarEdicion = false;
+
     public string $mensajeEdicion = '';
 
     public function abrirEdicion(): void
@@ -47,13 +53,38 @@ final class DisponibilidadDocente extends Component
         $this->resetValidation();
     }
 
-    public function updatedPeriodo(): void { $this->cancelarEdicion(); $this->mensajeEdicion = ''; }
-    public function updatedDocente(): void { $this->cancelarEdicion(); $this->mensajeEdicion = ''; }
-    public function updatedEstadoEdicion(): void { $this->confirmarEdicion = false; }
-    public function updatedFranjasEdicion(): void { $this->confirmarEdicion = false; }
-    public function updatedTratamientoEdicion(): void { $this->confirmarEdicion = false; }
+    public function updatedPeriodo(): void
+    {
+        $this->cancelarEdicion();
+        $this->mensajeEdicion = '';
+    }
 
-    public function limpiarFranjas(): void { $this->franjasEdicion = []; $this->confirmarEdicion = false; }
+    public function updatedDocente(): void
+    {
+        $this->cancelarEdicion();
+        $this->mensajeEdicion = '';
+    }
+
+    public function updatedEstadoEdicion(): void
+    {
+        $this->confirmarEdicion = false;
+    }
+
+    public function updatedFranjasEdicion(): void
+    {
+        $this->confirmarEdicion = false;
+    }
+
+    public function updatedTratamientoEdicion(): void
+    {
+        $this->confirmarEdicion = false;
+    }
+
+    public function limpiarFranjas(): void
+    {
+        $this->franjasEdicion = [];
+        $this->confirmarEdicion = false;
+    }
 
     public function guardarEdicion(): void
     {
@@ -64,6 +95,7 @@ final class DisponibilidadDocente extends Component
         } catch (QueryException $e) {
             report($e);
             $this->addError('edicionDisponibilidad', 'No se pudo guardar. No se aplicaron cambios.');
+
             return;
         }
         $this->cancelarEdicion();
@@ -72,7 +104,8 @@ final class DisponibilidadDocente extends Component
 
     public function boot(): void
     {
-        abort_unless(auth()->user() && (new RegistroPolicy)->viewAny(auth()->user()), 403);
+        abort_unless(auth()->check(), 403);
+        PlanificacionSedes::administrar(auth()->user());
         ConsultaLocalDemostracion::exigir(auth()->user());
     }
 

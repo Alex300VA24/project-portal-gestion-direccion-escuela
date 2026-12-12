@@ -35,7 +35,7 @@
         @elseif ($detalle)
             <section class="quality-panel" style="padding:1.25rem; margin-top:1rem" aria-labelledby="prioridad-docente-titulo">
                 <h2 id="prioridad-docente-titulo">Prioridad docente</h2>
-                <p>La administración del orden de prioridad requiere verificar la escuela autorizada y contar con una fuente institucional versionada. Todavía no está disponible para este periodo.</p>
+                <p>Revise las asignaciones y la configuración académica del periodo.</p>
                 <p>La prioridad es una preferencia del cálculo y no sustituye las restricciones obligatorias. Su edición se está comprobando con datos ficticios aislados.</p>
             </section>
             <section class="quality-panel" style="padding:1.25rem; margin-top:1rem" aria-labelledby="servicio-calculo-titulo">

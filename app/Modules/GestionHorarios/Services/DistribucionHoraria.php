@@ -41,7 +41,8 @@ final class DistribucionHoraria
             }
             $curso = trim((string) $sesion->curso_nombre);
             $tipo = strtoupper(trim((string) $sesion->tipo_actividad));
-            $clave = json_encode($alcance !== '' ? [(string) $sesion->id_plan, $alcance] : [(string) $sesion->id_plan, $ciclo, $seccion], JSON_THROW_ON_ERROR);
+            $sede = (string) ($sesion->sede ?? '');
+            $clave = $sede.'|'.($sesion->tipo_oferta ?? 'REGULAR').'|'.json_encode($alcance !== '' ? [(string) $sesion->id_plan, $alcance] : [(string) $sesion->id_plan, $ciclo, $seccion], JSON_THROW_ON_ERROR);
             $profesores = $docentes[(string) $sesion->id_actividad] ?? [];
             $grupos[$clave]['sesiones'][] = [
                 'id' => (string) ($sesion->id_detalle ?? 'pos-'.$indice),
@@ -64,7 +65,7 @@ final class DistribucionHoraria
                 'facultad' => $sesion->facultad_nombre ?? 'Facultad no registrada',
                 'escuela' => $sesion->escuela_nombre ?? 'Escuela no registrada',
                 'ciclo' => $ciclo,
-                'seccion' => $seccion, 'alcance' => $alcance,
+                'seccion' => $seccion, 'alcance' => $alcance, 'sede' => $sede,
             ];
         }
 
@@ -170,14 +171,15 @@ final class DistribucionHoraria
     public static function filasAcademicas(array $grupo, array $bloques): array
     {
         $filas = [];
-        for ($h=$grupo['desde']; $h<$grupo['hasta']; $h+=60) {
-            $activas=[];
+        for ($h = $grupo['desde']; $h < $grupo['hasta']; $h += 60) {
+            $activas = [];
             foreach ($grupo['dias'] as $dia) {
-                $activas[$dia] = array_values(array_filter($grupo['sesiones'], fn ($s) => $s['dia']===$dia && $s['inicio']<$h+60 && $s['fin']>$h));
+                $activas[$dia] = array_values(array_filter($grupo['sesiones'], fn ($s) => $s['dia'] === $dia && $s['inicio'] < $h + 60 && $s['fin'] > $h));
             }
-            $receso = $h===780 && $bloques && !array_filter($activas) && !array_filter($bloques, fn ($b) => self::minutos((string)$b->hora_inicio)<840 && self::minutos((string)$b->hora_fin)>780);
-            $filas[]=['inicio'=>$h,'fin'=>$h+60,'activas'=>$activas,'receso'=>$receso];
+            $receso = $h === 780 && $bloques && ! array_filter($activas) && ! array_filter($bloques, fn ($b) => self::minutos((string) $b->hora_inicio) < 840 && self::minutos((string) $b->hora_fin) > 780);
+            $filas[] = ['inicio' => $h, 'fin' => $h + 60, 'activas' => $activas, 'receso' => $receso];
         }
+
         return $filas;
     }
 
@@ -200,6 +202,7 @@ final class DistribucionHoraria
     public static function hora12(int $minutos): string
     {
         $h = intdiv($minutos, 60) % 24;
+
         return sprintf('%02d', $h % 12 ?: 12).($minutos % 60 ? sprintf(':%02d', $minutos % 60) : '').($h < 12 ? ' am' : ' pm');
     }
 

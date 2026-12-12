@@ -1,6 +1,7 @@
 import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.esm';
 import { iniciarIconos } from './unt-icons';
 import { iniciarCargas } from './cargas';
+import { iniciarSeleccionMultiple } from './gestion-horarios/seleccion-multiple.mjs';
 
 window.Alpine = Alpine;
 
@@ -196,3 +197,4 @@ Livewire.start();
 
 iniciarIconos();
 iniciarCargas(Livewire);
+iniciarSeleccionMultiple();

@@ -3,7 +3,7 @@
 namespace Tests\Feature\GestionHorarios\soporte;
 
 use App\Models\User;
-use App\Modules\GestionHorarios\Contracts\ProveedorPermisoGestionAcademica;
+use Tests\Support\GestionHorarios\Contracts\ProveedorPermisoGestionAcademica;
 
 /** Exclusivo de pruebas; no se registra en la aplicación. */
 final class ProveedorPermisoGestionFicticio implements ProveedorPermisoGestionAcademica

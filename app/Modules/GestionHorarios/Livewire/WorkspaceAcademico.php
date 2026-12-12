@@ -2,11 +2,10 @@
 
 namespace App\Modules\GestionHorarios\Livewire;
 
-use App\Modules\GestionHorarios\Policies\RegistroPolicy;
 use App\Modules\GestionHorarios\Repositories\OfertaAcademicaRepository;
-use App\Modules\GestionHorarios\Services\AmbitoConsultaAdministrativa;
 use App\Modules\GestionHorarios\Services\AmbitoPlanes;
 use App\Modules\GestionHorarios\Services\ConsultaLocalDemostracion;
+use App\Modules\GestionHorarios\Services\PlanificacionSedes;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -24,8 +23,8 @@ final class WorkspaceAcademico extends Component
 
     public function boot(): void
     {
-        abort_unless(auth()->user() && (new RegistroPolicy)->viewAny(auth()->user()), 403);
-        (new AmbitoConsultaAdministrativa)->exigirEscuela(auth()->user());
+        abort_unless(auth()->check(), 403);
+        PlanificacionSedes::administrar(auth()->user());
     }
 
     public function mount(): void
@@ -36,14 +35,16 @@ final class WorkspaceAcademico extends Component
         $this->etapa = is_string($etapa) && in_array($etapa, ['inicio', 'preparacion', 'recursos', 'elaboracion', 'revision'], true) ? $etapa : 'inicio';
         $this->guardarContexto();
         if ($this->etapa !== 'inicio' && ConsultaLocalDemostracion::permitida(auth()->user())) {
-            $plan = DB::table('core.plan_estudios')->where('codigo','QA-HORARIOS')->value('id_plan');
-            $periodo = DB::table('core.periodo_academico')->where('codigo','2026-II')->value('id_periodo');
-            $parametros = ['plan'=>$plan, 'periodo'=>$periodo];
+            $plan = DB::table('core.plan_estudios')->where('codigo', 'QA-HORARIOS')->value('id_plan');
+            $periodo = DB::table('core.periodo_academico')->where('codigo', '2026-II')->value('id_periodo');
+            $parametros = ['plan' => $plan, 'periodo' => $periodo];
             $ruta = match ($this->etapa) {
-                'preparacion'=>'gestion-horarios.oferta', 'recursos'=>'gestion-horarios.catalogo-recursos-qa',
-                'elaboracion'=>'gestion-horarios.borradores-qa', 'revision'=>'gestion-horarios.revision-trabajo-qa',
+                'preparacion' => 'gestion-horarios.oferta', 'recursos' => 'gestion-horarios.catalogo-recursos-qa',
+                'elaboracion' => 'gestion-horarios.borradores-qa', 'revision' => 'gestion-horarios.revision-trabajo-qa',
             };
-            if ($this->etapa === 'recursos') { $parametros['recurso']='cursos'; }
+            if ($this->etapa === 'recursos') {
+                $parametros['recurso'] = 'cursos';
+            }
             $this->redirectRoute($ruta, $parametros, navigate: false);
         }
     }

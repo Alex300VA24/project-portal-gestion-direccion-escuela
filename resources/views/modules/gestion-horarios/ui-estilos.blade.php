@@ -113,3 +113,5 @@ html[data-theme="dark"] .gh-ui,html[data-contrast="alto"] .gh-ui {color:var(--gh
  .gh-ui .gh-ciclo-vida textarea {width:100%;}
 }
 </style>
+
+@include('modules.gestion-horarios.interfaz-estilos')

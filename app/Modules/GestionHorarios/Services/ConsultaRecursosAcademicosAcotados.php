@@ -3,8 +3,6 @@
 namespace App\Modules\GestionHorarios\Services;
 
 use App\Models\User;
-use App\Modules\GestionHorarios\Contracts\ProveedorAlcanceRecursosAcademicos;
-use App\Modules\GestionHorarios\Contracts\ProveedorEscuelasAutorizadas;
 use App\Modules\GestionHorarios\Repositories\ConsultaRecursosAcotadosRepository;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\ConnectionInterface;
@@ -14,8 +12,6 @@ final class ConsultaRecursosAcademicosAcotados
 {
     public function __construct(
         private readonly ConnectionInterface $db,
-        private readonly ?ProveedorEscuelasAutorizadas $escuelas = null,
-        private readonly ?ProveedorAlcanceRecursosAcademicos $recursos = null,
     ) {}
 
     public function consultar(User $usuario, int $escuela, int $periodo, int $plan): array
@@ -23,7 +19,7 @@ final class ConsultaRecursosAcademicosAcotados
         if ($escuela <= 0 || $periodo <= 0 || $plan <= 0) {
             throw new AuthorizationException;
         }
-        $alcance = (new AmbitoRecursosCompartidos($this->escuelas, $this->recursos))->consultar($usuario, $escuela, $periodo);
+        $alcance = (new AmbitoRecursosCompartidos)->consultar($usuario, $escuela, $periodo);
         if ($alcance === null) {
             throw new AuthorizationException;
         }
@@ -47,7 +43,7 @@ final class ConsultaRecursosAcademicosAcotados
 
         // La autorización puede haber cambiado durante las consultas. No devolver
         // una proyección obtenida con un alcance que ya no coincide.
-        $alcanceActual = (new AmbitoRecursosCompartidos($this->escuelas, $this->recursos))->consultar($usuario, $escuela, $periodo);
+        $alcanceActual = (new AmbitoRecursosCompartidos)->consultar($usuario, $escuela, $periodo);
         if ($alcanceActual === null || ! $this->mismoAlcance($alcance, $alcanceActual)
             || ! $repo->planDeEscuela($escuela, $plan) || ! $repo->periodoVinculado($plan, $periodo)) {
             throw new AuthorizationException;

@@ -3,13 +3,12 @@
 namespace App\Modules\GestionHorarios\Livewire;
 
 use App\Modules\GestionHorarios\Livewire\Concerns\SeleccionPlan;
-use App\Modules\GestionHorarios\Policies\RegistroPolicy;
 use App\Modules\GestionHorarios\Repositories\ConsultaSeccionesRepository;
-use App\Modules\GestionHorarios\Services\AmbitoConsultaAdministrativa;
 use App\Modules\GestionHorarios\Services\AutorizacionGestionAcademica;
 use App\Modules\GestionHorarios\Services\ConsultaDistribucionSecciones;
 use App\Modules\GestionHorarios\Services\DistribucionAutomaticaLocal;
 use App\Modules\GestionHorarios\Services\GestionOfertaSeccion;
+use App\Modules\GestionHorarios\Services\PlanificacionSedes;
 use App\Modules\GestionHorarios\Services\PlanificarSeccion;
 use App\Modules\GestionHorarios\Services\PlanificarSeccionesPorDemanda;
 use App\Modules\GestionHorarios\Services\PropuestaSecciones;
@@ -55,10 +54,12 @@ final class DistribucionSecciones extends Component
         $p = (new DistribucionAutomaticaLocal(DB::connection()))->previsualizar(auth()->user(), (int) $this->periodo, $contexto['planId']);
         if ($p['bloqueo'] === null && ! in_array($p['estadoConsolidacion'], ['consolidada', 'secciones_verificadas'], true)) {
             $this->addError('planAutomatico', 'Primero cierre Prematrícula y consolide las vacantes.');
+
             return;
         }
         if ($p['bloqueo'] !== null) {
             $this->addError('planAutomatico', $p['bloqueo']);
+
             return;
         }
         $this->confirmacionAutomatica = ['huella' => $p['huella'], 'periodo' => $p['periodo'], 'plan' => $p['plan'], 'version' => $p['version'], 'cursos' => array_values(array_map(fn ($c) => ['codigo' => $c['codigo'], 'nombre' => $c['nombre'], 'propuesta' => $c['propuesta']], array_filter($p['cursos'], fn ($c) => $c['estado'] === 'pendiente')))];
@@ -253,8 +254,8 @@ final class DistribucionSecciones extends Component
 
     public function boot(): void
     {
-        abort_unless(auth()->user() && (new RegistroPolicy)->viewAny(auth()->user()), 403);
-        (new AmbitoConsultaAdministrativa)->exigirEscuela(auth()->user());
+        abort_unless(auth()->check(), 403);
+        PlanificacionSedes::administrar(auth()->user());
     }
 
     public function mount(): void

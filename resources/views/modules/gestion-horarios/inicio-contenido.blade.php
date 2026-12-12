@@ -3,51 +3,66 @@
 @else
 {{-- El CSS se limita a Gestión de Horarios y no afecta a otros módulos. --}}
 @include('modules.gestion-horarios.inicio-estilos')
+@include('modules.gestion-horarios.interfaz-estilos')
 
 <div class="gh-home">
     @unless ($puedeAdministrar)
-        <x-page-header title="Gestión de Horarios Académicos"
-            description="Un espacio para preparar, verificar y consultar la planificación académica de su Escuela." />
+        @include('modules.gestion-horarios.encabezado-interfaz', ['titulo' => 'Inicio', 'icono' => 'home'])
     @endunless
 
     @if ($puedeAdministrar)
-        @livewire(\App\Modules\GestionHorarios\Livewire\WorkspaceAcademico::class)
-        @if ($revisionesDisponibles ?? false)
-            <p><a href="{{ route('gestion-horarios.revisiones') }}">Revisiones de oferta</a></p>
-        @endif
+        @include('modules.gestion-horarios.encabezado-interfaz', ['titulo' => 'Inicio', 'icono' => 'home'])
+        <section class="gh-admin" aria-label="Administración académica">
+            <div class="gh-admin__grid">
+                @foreach ([
+                    ['gestion-horarios.oferta', 'Demanda académica', 'Prematrícula y registro manual'],
+                    ['gestion-horarios.secciones', 'Secciones', 'Distribución y subgrupos'],
+                    ['gestion-horarios.asignacion-docente', 'Asignación docente', 'Cursos y carga académica'],
+                    ['gestion-horarios.disponibilidad-docente', 'Disponibilidad docente', 'Franjas horarias y sedes'],
+                    ['gestion-horarios.periodos', 'Periodos académicos', 'Calendario'],
+                    ['gestion-horarios.restricciones', 'Restricciones', 'Reglas académicas'],
+                ] as [$ruta, $titulo, $detalle])
+                    <a class="gh-admin__tile" href="{{ route($ruta) }}">
+                        <strong>{{ $titulo }}</strong><span aria-hidden="true">→</span>
+                        <small>{{ $detalle }}</small>
+                    </a>
+                @endforeach
+            </div>
+            <a class="gh-admin__primary" href="{{ route('gestion-horarios.horarios') }}">
+                <div><strong>Planificación de horarios</strong><small>Generación, edición, validación y publicación</small></div>
+                <span aria-hidden="true">→</span>
+            </a>
+            <div class="gh-admin__grid">
+                @if ($revisionesDisponibles ?? false)
+                    <a class="gh-admin__tile" href="{{ route('gestion-horarios.revisiones') }}"><strong>Revisiones de oferta</strong><span aria-hidden="true">→</span></a>
+                @endif
+                <a class="gh-admin__tile" href="{{ route('gestion-horarios.consulta-publicados') }}"><strong>Horarios publicados</strong><span aria-hidden="true">→</span></a>
+                <a class="gh-admin__tile" href="{{ route('gestion-horarios.panel') }}"><strong>Panel de ambientes</strong><span aria-hidden="true">→</span></a>
+            </div>
+        </section>
     @elseif (auth()->guest())
         <section class="gh-home__access" aria-labelledby="gh-acceso-titulo">
             <h2 id="gh-acceso-titulo">Administración académica</h2>
             <p>Para acceder a la administración de horarios, inicie sesión con una cuenta que tenga el rol institucional correspondiente.</p>
             <a class="gh-home__button" href="{{ route('login') }}">Iniciar sesión <span aria-hidden="true">→</span></a>
         </section>
-    @elseif (auth()->user()->hasAnyRole(['director_escuela', 'secretaria']))
-        <section class="gh-home__access" aria-labelledby="gh-acceso-titulo">
-            <h2 id="gh-acceso-titulo">Mi espacio de administración académica</h2>
-            <p role="status"><strong>Ingreso administrativo confirmado.</strong> Está autenticado como {{ auth()->user()->hasRole('director_escuela', 'web') ? 'Director de Escuela' : 'Secretaría Académica' }}.</p>
-            @if (! auth()->user()->can('gestion-horarios.view'))
-                <p>Su rol está reconocido, pero no tiene acreditado el permiso de consulta de Gestión de Horarios. Comuníquese con la administración del portal.</p>
-            @else
-                <p>Su permiso de consulta está confirmado. Sin embargo, todavía no se ha podido verificar su adscripción institucional a una escuela.</p>
-                <p>Puede consultar los horarios publicados más abajo. La oferta, las secciones y los demás datos administrativos se mostrarán cuando se acredite la escuela autorizada; no es necesario volver a iniciar sesión.</p>
-            @endif
-        </section>
     @endif
 
-    @if (auth()->check() && auth()->user()->hasRole('profesor', 'web'))
+    @if (! $puedeAdministrar && auth()->check() && auth()->user()->hasRole('profesor', 'web'))
         <section class="gh-home__public" aria-labelledby="gh-disponibilidad-propia">
             <div class="gh-home__public-content"><div><h2 id="gh-disponibilidad-propia">Mi espacio docente</h2><p>Consulte su horario publicado y disponibilidad docente. El acceso personal requiere que su cuenta esté vinculada a su registro docente.</p></div></div>
             <a class="gh-home__button" href="{{ route('gestion-horarios.mi-horario') }}">Mi horario <span aria-hidden="true">→</span></a>
             <a class="gh-home__button" href="{{ route('gestion-horarios.mi-disponibilidad') }}">Consultar disponibilidad <span aria-hidden="true">→</span></a>
         </section>
     @endif
-    @if (auth()->check() && auth()->user()->hasRole('alumno', 'web'))
+    @if (! $puedeAdministrar && auth()->check() && auth()->user()->hasRole('alumno', 'web'))
         <section class="gh-home__public" aria-labelledby="gh-horario-alumno">
             <div class="gh-home__public-content"><div><h2 id="gh-horario-alumno">Mi espacio académico</h2><p>Consulte el horario publicado por ciclo y sección. Su horario personal estará disponible cuando se pueda verificar su matrícula vigente.</p></div></div>
             <a class="gh-home__button" href="{{ route('gestion-horarios.consulta-publicados') }}">Consultar horario</a>
             <a class="gh-home__button" href="{{ route('gestion-horarios.panel') }}">Panel de ambientes</a>
         </section>
     @endif
+    @unless ($puedeAdministrar)
     <section class="gh-home__public" aria-labelledby="gh-publicados-titulo">
         <div class="gh-home__public-content">
             <span class="gh-home__public-icon" aria-hidden="true">
@@ -62,6 +77,7 @@
         <a class="gh-home__button" href="{{ auth()->check() ? route('gestion-horarios.consulta-publicados') : route('gestion-horarios.catalogo-publico') }}">Ver horarios publicados <span aria-hidden="true">→</span></a>
         @auth<a class="gh-home__button" href="{{ route('gestion-horarios.panel') }}">Panel de ambientes <span aria-hidden="true">→</span></a>@endauth
     </section>
+    @endunless
 </div>
 
 @endif

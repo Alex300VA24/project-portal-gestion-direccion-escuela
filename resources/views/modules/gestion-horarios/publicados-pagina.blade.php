@@ -8,15 +8,14 @@
         $valorActual = (string) ($filtrosConsulta['valor'] ?? request('valor',''));
         $seccionActual = (string) ($filtrosConsulta['seccion'] ?? request('seccion',''));
     @endphp
-    <nav aria-label="Ruta actual"><a href="{{ route('gestion-horarios.index') }}">Gestión de Horarios</a> / Consulta</nav>
-    <x-page-header title="Consulta de horarios">
-        <p>Consulte la programación publicada por la Escuela.</p>@if($publicacionQa??false)<p class="gh-ui-note">Vista previa de publicación local; no es una publicación institucional.</p>@endif
-    </x-page-header>
-    @include('modules.gestion-horarios.navegacion-lectura')
+
+    @include('modules.gestion-horarios.encabezado-interfaz', ['titulo' => 'Horarios publicados', 'icono' => 'published'])
+@if($publicacionQa??false)<p class="gh-ui-note">Vista previa de publicación local; no es una publicación institucional.</p>@endif
+
     <section class="quality-panel" style="padding:1rem;margin:1rem 0">
-        <form method="get" action="{{ route('gestion-horarios.consulta-publicados') }}" class="gh-ui-context" style="margin:0">
+        <form method="get" action="{{ route('gestion-horarios.consulta-publicados') }}" class="gh-ui-context" style="margin:0;padding:0;border:0;background:transparent;align-items:end">
             <label>Periodo académico<select class="quality-select" name="periodo" onchange="this.form.submit()"><option value="">Seleccione un periodo</option>@foreach($periodos as $p)<option value="{{ $p->id_periodo }}" @selected((string)$p->id_periodo===$periodoActual)>{{ $p->codigo }}</option>@endforeach</select></label>
-            <input type="hidden" name="modalidad" value="{{ $modalidadActual }}"><div class="gh-ui-actions"><button type="submit">Seleccionar periodo</button></div>
+            <input type="hidden" name="modalidad" value="{{ $modalidadActual }}">
         </form>
         <div class="quality-segment gh-lectura-nav" aria-label="Modalidad de consulta" style="margin:1rem 0">
             @foreach(['ciclo'=>'Por ciclo y sección','docente'=>'Por docente','ambiente'=>'Por ambiente'] as $m=>$label)
@@ -24,7 +23,7 @@
             @endforeach
         </div>
         @if($periodoActual!=='' && $catalogos['ciclos']->isNotEmpty())
-        <form method="get" action="{{ route('gestion-horarios.consulta-publicados') }}" class="gh-ui-context" x-data="{ciclo:@js($valorActual),seccion:@js($seccionActual), secciones:@js($catalogos['secciones']->values()->all())}">
+        <form method="get" action="{{ route('gestion-horarios.consulta-publicados') }}" class="gh-ui-context" style="padding:0;border:0;background:transparent;align-items:end" x-data="{ciclo:@js($valorActual),seccion:@js($seccionActual), secciones:@js($catalogos['secciones']->values()->all())}">
             <input type="hidden" name="periodo" value="{{ $periodoActual }}"><input type="hidden" name="modalidad" value="{{ $modalidadActual }}">
             @if($modalidadActual==='ciclo')
                 <label>Ciclo<select class="quality-select" name="valor" required x-model="ciclo" x-on:change="seccion=''" ><option value="">Seleccione un ciclo</option>@foreach($catalogos['ciclos'] as $c)<option value="{{ $c }}" @selected((string)$c===$valorActual)>Ciclo {{ $c }}</option>@endforeach</select></label>
@@ -43,13 +42,15 @@
     @if(isset($planos) && count($planos))
         <div class="gh-ui-actions gh-descarga-publicada">
             <a class="institutional-primary" href="{{ route('gestion-horarios.consulta-publicados', ['periodo'=>$periodoActual,'modalidad'=>$modalidadActual,'valor'=>$valorActual,'seccion'=>$seccionActual,'descargar'=>'pdf']) }}">Descargar PDF</a>
-            <span>Horario publicado · A4 horizontal</span>
+            @unless($publicacionQa??false)
+            <a class="institutional-secondary" href="{{ route('gestion-horarios.consulta-publicados', ['periodo'=>$periodoActual,'modalidad'=>$modalidadActual,'valor'=>$valorActual,'seccion'=>$seccionActual,'descargar'=>'xlsx']) }}">Descargar Excel</a>
+            @endunless
         </div>
     @endif
     @if(isset($planos))
         @forelse($planos as $plano) @include('modules.gestion-horarios.consulta-cuadricula',['plano'=>$plano]) @empty <p class="quality-panel" style="padding:1rem">No hay sesiones para los filtros seleccionados.</p> @endforelse
     @endif
-    <details class="quality-panel" style="padding:1rem;margin:1rem 0" @if(!isset($planos)) open @endif>
+    <details class="quality-panel" style="padding:1rem;margin:1rem 0">
         <summary style="font-weight:700;cursor:pointer">Versiones publicadas</summary>
         @if($horarios->isEmpty())<p role="status">No se encontraron horarios publicados.</p>@else
         <div style="overflow:auto"><table style="width:100%;text-align:left"><thead><tr><th>Periodo</th><th>Ámbito</th><th>Versión</th><th>Publicación (hora Perú)</th></tr></thead><tbody>

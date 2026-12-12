@@ -3,8 +3,6 @@
 namespace App\Modules\GestionHorarios\Services;
 
 use App\Models\User;
-use App\Modules\GestionHorarios\Contracts\ProveedorAlcanceRecursosAcademicos;
-use App\Modules\GestionHorarios\Contracts\ProveedorEscuelasAutorizadas;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\ConnectionInterface;
 
@@ -13,8 +11,6 @@ final class PreparacionInstitucional
 {
     public function __construct(
         private readonly ConnectionInterface $db,
-        private readonly ?ProveedorEscuelasAutorizadas $escuelas = null,
-        private readonly ?ProveedorAlcanceRecursosAcademicos $recursos = null,
     ) {}
 
     public function preparar(User $usuario, int $escuela, int $periodo, int $plan): array
@@ -24,15 +20,15 @@ final class PreparacionInstitucional
             throw new \DomainException('Periodo o plan inválido.');
         }
 
-        $academico = (new FuentesAcademicasAutorizadas($this->db, $this->escuelas))->consultar($usuario, $periodo, $plan);
+        $academico = (new FuentesAcademicasAutorizadas($this->db))->consultar($usuario, $periodo, $plan);
         if ((int) $academico['escuela_id'] !== $escuela || (int) $academico['plan_id'] !== $plan || (int) $academico['periodo']['id_periodo'] !== $periodo) {
             throw new AuthorizationException;
         }
-        $alcance = (new AmbitoRecursosCompartidos($this->escuelas, $this->recursos))->consultar($usuario, $escuela, $periodo);
-        $recursos = $alcance === null ? null : (new ConsultaRecursosAcademicosAcotados($this->db, $this->escuelas, $this->recursos))->consultar($usuario, $escuela, $periodo, $plan);
+        $alcance = (new AmbitoRecursosCompartidos)->consultar($usuario, $escuela, $periodo);
+        $recursos = $alcance === null ? null : (new ConsultaRecursosAcademicosAcotados($this->db))->consultar($usuario, $escuela, $periodo, $plan);
 
         $this->autorizar($usuario, $escuela);
-        $actual = (new AmbitoRecursosCompartidos($this->escuelas, $this->recursos))->consultar($usuario, $escuela, $periodo);
+        $actual = (new AmbitoRecursosCompartidos)->consultar($usuario, $escuela, $periodo);
         if (! $this->mismoAlcance($alcance, $actual)) {
             throw new AuthorizationException;
         }
@@ -53,7 +49,7 @@ final class PreparacionInstitucional
     private function autorizar(User $usuario, int $escuela): void
     {
         if ($escuela < 1 || ! (new AutorizacionGestionAcademica)->permite($usuario)
-            || ! in_array($escuela, (new AmbitoConsultaAdministrativa($this->escuelas))->escuelas($usuario), true)) {
+            || ! in_array($escuela, (new AmbitoConsultaAdministrativa)->escuelas($usuario), true)) {
             throw new AuthorizationException;
         }
     }

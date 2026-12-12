@@ -3,8 +3,6 @@
 namespace App\Modules\GestionHorarios\Services;
 
 use App\Models\User;
-use App\Modules\GestionHorarios\Contracts\ProveedorEscuelasAutorizadas;
-use App\Modules\GestionHorarios\Policies\RegistroPolicy;
 use App\Modules\GestionHorarios\Repositories\CapturaAcademicaAcotadaRepository;
 use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -14,7 +12,7 @@ use LogicException;
 /** Lectura académica parcial por plan; no construye entradas ejecutables para el motor. */
 final class FuentesAcademicasAutorizadas
 {
-    public function __construct(private readonly ConnectionInterface $db, private readonly ?ProveedorEscuelasAutorizadas $escuelas = null) {}
+    public function __construct(private readonly ConnectionInterface $db) {}
 
     public function consultar(User $usuario, int $periodo, int $plan): array
     {
@@ -24,10 +22,8 @@ final class FuentesAcademicasAutorizadas
         if ($periodo < 1 || $plan < 1) {
             throw new DomainException('Periodo o plan inválido.');
         }
-        if (! (new RegistroPolicy)->viewAny($usuario)) {
-            throw new AuthorizationException;
-        }
-        $autorizadas = (new AmbitoConsultaAdministrativa($this->escuelas))->escuelas($usuario);
+        PlanificacionSedes::administrar($usuario);
+        $autorizadas = (new AmbitoConsultaAdministrativa)->escuelas($usuario);
         if ($autorizadas === []) {
             throw new AuthorizationException;
         }
@@ -38,8 +34,7 @@ final class FuentesAcademicasAutorizadas
             return (new CapturaAcademicaAcotadaRepository($this->db))->leer($periodo, $plan, $autorizadas);
         });
 
-        if (! (new RegistroPolicy)->viewAny($usuario)
-            || ! in_array((int) $resultado['escuela_id'], (new AmbitoConsultaAdministrativa($this->escuelas))->escuelas($usuario), true)) {
+        if (! in_array((int) $resultado['escuela_id'], (new AmbitoConsultaAdministrativa)->escuelas($usuario), true)) {
             throw new AuthorizationException;
         }
 

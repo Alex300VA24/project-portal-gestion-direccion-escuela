@@ -1,19 +1,20 @@
 <x-app-layout module="gestion-horarios">
 <section class="quality-page gh-ui" style="max-width:100rem;margin:auto;padding:1.5rem">
     @include('modules.gestion-horarios.ui-estilos')
-    <nav aria-label="Ruta actual"><a href="{{ route('gestion-horarios.index') }}">Gestión de Horarios</a> / Panel</nav>
-    <x-page-header title="Panel de ambientes">
-        <p>Ocupación programada de aulas y laboratorios.</p>
-    </x-page-header>
-    @include('modules.gestion-horarios.navegacion-lectura')
-    <form method="get" action="{{ route('gestion-horarios.panel') }}" class="gh-ui-context">
-        <label>Periodo académico<select class="quality-select" name="periodo"><option value="">Periodo vigente automáticamente</option>@foreach($periodos as $p)<option value="{{ $p->id_periodo }}" @selected((string)request('periodo')===(string)$p->id_periodo)>{{ $p->codigo }}</option>@endforeach</select></label>
+
+    @include('modules.gestion-horarios.encabezado-interfaz', ['titulo' => 'Panel de ambientes', 'icono' => 'monitor'])
+
+    <form method="get" action="{{ route('gestion-horarios.panel') }}" class="gh-ui-context" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));align-items:end">
+        <label>Periodo académico<select class="quality-select" name="periodo" onchange="this.form.requestSubmit()"><option value="">Periodo vigente automáticamente</option>@foreach($periodos as $p)<option value="{{ $p->id_periodo }}" @selected((string)request('periodo')===(string)$p->id_periodo)>{{ $p->codigo }}</option>@endforeach</select></label>
+        @unless($publicacionQa??false)
+        <label>Sede<select class="quality-select" name="sede" onchange="this.form.requestSubmit()"><option value="">Todas las sedes</option>@foreach(\App\Modules\GestionHorarios\Services\PlanificacionSedes::SEDES as $id=>$nombre)<option value="{{ $id }}" @selected(request('sede')===$id)>{{ $nombre }}</option>@endforeach<option value="SIN_SEDE" @selected(request('sede')==='SIN_SEDE')>Sin sede registrada</option></select></label>
+        @endunless
         <div class="gh-ui-actions"><button type="submit">Consultar</button><button type="button" onclick="document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()">Pantalla completa</button></div>
     </form>
     @error('periodo')<p class="quality-alert" role="alert">{{ $message }}</p>@enderror
     <p id="gh-panel-aviso" role="status" hidden class="quality-alert">No se pudo actualizar el panel. Se muestran los últimos datos recibidos; compruebe la conexión.</p>
     <div id="gh-panel-datos">@include('modules.gestion-horarios.panel-ocupacion-contenido')</div>
-    <p><small>Actualización automática cada 30 segundos. El estado se basa en la programación publicada, no en sensores de presencia.</small></p>
+    <p><small>Actualización cada 30 s</small></p>
 </section>
 <script>
 (() => {

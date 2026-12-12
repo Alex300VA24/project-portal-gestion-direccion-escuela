@@ -33,6 +33,7 @@ final class ConsultaLocalDemostracion
                 || $periodos->count() !== 1 || $periodos->first() !== '2026-II') {
                 return false;
             }
+
             // El seeder de demostración anonimiza todos los docentes mediante documentos QA.
             return ! $db->table('core.docente as d')->leftJoin('core.persona as p', 'p.id_persona', '=', 'd.id_persona')
                 ->where(fn ($q) => $q->whereNull('p.id_persona')->orWhereNull('p.tipo_documento')
@@ -40,13 +41,16 @@ final class ConsultaLocalDemostracion
                 ->exists();
         } catch (Throwable $e) {
             report($e);
+
             return false;
         }
     }
 
     public static function permitida(?User $usuario): bool
     {
-        if (!$usuario || $usuario->email !== 'director.qa@horarios.test' || !self::entornoAislado()) return false;
+        if (! $usuario || $usuario->email !== 'director.qa@horarios.test' || ! self::entornoAislado()) {
+            return false;
+        }
         try {
             return $usuario->hasRole('director_escuela', 'web')
                 && $usuario->can('gestion-horarios.view')
@@ -54,6 +58,7 @@ final class ConsultaLocalDemostracion
                 && (new AmbitoConsultaAdministrativa)->escuelas($usuario) === [(int) DB::table('core.plan_estudios')->value('id_escuela')];
         } catch (Throwable $e) {
             report($e);
+
             return false;
         }
     }
@@ -61,15 +66,20 @@ final class ConsultaLocalDemostracion
     /** Solo lectura de instantáneas publicadas; nunca usar para escrituras QA. */
     public static function lecturaPublicada(?User $usuario): bool
     {
-        if (self::permitida($usuario)) return true;
-        if (!$usuario || !$usuario->hasAnyRole(['alumno', 'profesor']) || !self::entornoAislado()) return false;
-        return LectoresPublicacionQa::autorizado((string)$usuario->email, (string)EntornoEjecucionQa::valor('HORARIOS_QA_LECTORES'));
+        if (self::permitida($usuario)) {
+            return true;
+        }
+        if (! $usuario || ! $usuario->hasAnyRole(['alumno', 'profesor']) || ! self::entornoAislado()) {
+            return false;
+        }
+
+        return LectoresPublicacionQa::autorizado((string) $usuario->email, (string) EntornoEjecucionQa::valor('HORARIOS_QA_LECTORES'));
     }
 
     public static function exigir(User $usuario): void
     {
         if (! self::permitida($usuario)) {
-            (new AmbitoConsultaAdministrativa)->denegarRecursoGlobal($usuario);
+            abort(403);
         }
     }
 }

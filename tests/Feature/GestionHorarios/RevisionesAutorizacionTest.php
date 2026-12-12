@@ -14,14 +14,14 @@ final class RevisionesAutorizacionTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_sin_adscripcion_muestra_el_bloqueo_sin_consultar_datos(): void
+    public function test_contexto_academico_ausente_no_simula_una_escuela(): void
     {
         Role::findOrCreate('secretaria', 'web')->givePermissionTo(Permission::findOrCreate('gestion-horarios.view', 'web'));
         $usuario = User::factory()->create();
         $usuario->assignRole('secretaria');
 
         Livewire::actingAs($usuario)->test(RevisionesOferta::class)
-            ->assertSee('verificar la escuela autorizada')
+            ->assertSee('No hay un contexto académico de Informática registrado')
             ->assertDontSee('No hay revisiones registradas');
     }
 }

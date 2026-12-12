@@ -3,13 +3,13 @@
 namespace App\Modules\GestionHorarios\Livewire;
 
 use App\Modules\GestionHorarios\Demand\RepositorioDemandaPostgres;
-use App\Modules\GestionHorarios\Policies\RegistroPolicy;
 use App\Modules\GestionHorarios\Repositories\CalendarioAcademicoRepository;
 use App\Modules\GestionHorarios\Repositories\ConsultaPeriodosRepository;
 use App\Modules\GestionHorarios\Repositories\OfertaAcademicaRepository;
 use App\Modules\GestionHorarios\Repositories\PoblacionAcademicaRepository;
-use App\Modules\GestionHorarios\Services\ConsultaLocalDemostracion;
 use App\Modules\GestionHorarios\Services\CalendarioAcademico;
+use App\Modules\GestionHorarios\Services\ConsultaLocalDemostracion;
+use App\Modules\GestionHorarios\Services\PlanificacionSedes;
 use App\Modules\GestionHorarios\Services\PoblacionAcademica;
 use App\Modules\GestionHorarios\Services\PrevalidacionGeneracion;
 use Illuminate\Database\QueryException;
@@ -29,14 +29,17 @@ final class PreparacionGeneracion extends Component
 
     public function boot(): void
     {
-        abort_unless(auth()->user() && (new RegistroPolicy)->viewAny(auth()->user()), 403);
+        abort_unless(auth()->check(), 403);
+        PlanificacionSedes::administrar(auth()->user());
         ConsultaLocalDemostracion::exigir(auth()->user());
     }
 
     public function mount(): void
     {
         $valor = request()->query('periodo', session('gestion_horarios.periodo_seleccionado', ''));
-        if ((is_string($valor) || is_int($valor)) && ctype_digit((string)$valor) && strlen((string)$valor)<19) { $this->periodo=(string)$valor; }
+        if ((is_string($valor) || is_int($valor)) && ctype_digit((string) $valor) && strlen((string) $valor) < 19) {
+            $this->periodo = (string) $valor;
+        }
     }
 
     private function idPeriodo(): int

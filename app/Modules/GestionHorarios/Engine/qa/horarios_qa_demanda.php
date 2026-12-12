@@ -1,11 +1,10 @@
 <?php
+
 /** Local-only browser QA. Do not expose outside the loopback QA server. */
 
 declare(strict_types=1);
 
 use App\Models\User;
-use App\Modules\GestionHorarios\Contracts\ProveedorEscuelasAutorizadas;
-use App\Modules\GestionHorarios\Contracts\ProveedorPermisoGestionAcademica;
 use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Http\Request;
@@ -25,7 +24,9 @@ if ((! $cli && ! $http) || ($cli && ($argv[1] ?? '') !== 'init')
     || getenv('DB_CONNECTION') !== 'pgsql'
     || getenv('DB_DATABASE') !== 'horarios_demo_2026_ii_demanda'
     || getenv('HORARIOS_DEMO_PLAN') !== 'QA-HORARIOS' || getenv('HORARIOS_QA_CONSULTAS') !== '1') {
-    if ($http) { http_response_code(403); }
+    if ($http) {
+        http_response_code(403);
+    }
     exit("QA local: entorno no permitido.\n");
 }
 
@@ -42,17 +43,21 @@ $db = DB::connection();
 if (! $app->environment('testing') || $db->getDriverName() !== 'pgsql'
     || $db->getConfig('host') !== '127.0.0.1'
     || $db->selectOne('select current_database() as nombre')->nombre !== 'horarios_demo_2026_ii_demanda') {
-    if ($http) { http_response_code(403); }
+    if ($http) {
+        http_response_code(403);
+    }
     exit("QA local: conexión rechazada; no se escribieron datos.\n");
 }
-$planes = $db->table('core.plan_estudios')->get(['id_plan','id_escuela','codigo']);
+$planes = $db->table('core.plan_estudios')->get(['id_plan', 'id_escuela', 'codigo']);
 if ($planes->count() !== 1 || $planes->first()->codigo !== 'QA-HORARIOS'
     || (int) $planes->first()->id_escuela <= 0
     || $db->table('core.periodo_academico')->pluck('codigo')->all() !== ['2026-II']
-    || $db->table('core.docente as d')->leftJoin('core.persona as p','p.id_persona','=','d.id_persona')
+    || $db->table('core.docente as d')->leftJoin('core.persona as p', 'p.id_persona', '=', 'd.id_persona')
         ->where(fn ($q) => $q->whereNull('p.id_persona')->orWhereNull('p.tipo_documento')
-            ->orWhere('p.tipo_documento','!=','QA')->orWhere('d.codigo_docente','not like','QA-%'))->exists()) {
-    if ($http) { http_response_code(403); }
+            ->orWhere('p.tipo_documento', '!=', 'QA')->orWhere('d.codigo_docente', 'not like', 'QA-%'))->exists()) {
+    if ($http) {
+        http_response_code(403);
+    }
     exit("QA local: catálogo de prueba no encontrado o ambiguo.\n");
 }
 $plan = $planes->first();
@@ -79,23 +84,6 @@ if (! $user || ! $user->hasRole('director_escuela', 'web') || ! $user->can('gest
     exit("Ejecute primero el script con el argumento init.\n");
 }
 
-// Proveedor de demostración: solo en este proceso y tras verificar el catálogo aislado.
-$app->instance(ProveedorEscuelasAutorizadas::class, new class((int) $user->getKey(), (int) $plan->id_escuela) implements ProveedorEscuelasAutorizadas {
-    public function __construct(private readonly int $id, private readonly int $escuela) {}
-    public function escuelasVigentes(User $usuario): array
-    {
-        return (int) $usuario->getKey() === $this->id && $usuario->hasRole('director_escuela', 'web')
-            && $usuario->can('gestion-horarios.view') ? [$this->escuela] : [];
-    }
-});
-$app->instance(ProveedorPermisoGestionAcademica::class, new class((int) $user->getKey()) implements ProveedorPermisoGestionAcademica {
-    public function __construct(private readonly int $id) {}
-    public function puedeGestionar(User $usuario): bool {
-        return (int) $usuario->getKey() === $this->id
-            && $usuario->hasRole('director_escuela', 'web')
-            && $usuario->can('gestion-horarios.view');
-    }
-});
 $app['config']->set('app.url', 'http://127.0.0.1:8001');
 $app['config']->set('session.cookie', 'horarios_qa_demanda_session');
 $app['config']->set('session.domain', null);

@@ -43,7 +43,13 @@ def violations(i, c, scenario):
     result = []
     def fail(rule, detail):
         result.append({'regla': rule, 'detalle': detail})
+    from .campus import placement_errors
+    config = getattr(i, 'campus_configuration', None)
+    for detail in placement_errors(config, a, c.dia, c.inicio, c.fin, i.rooms.get(c.ambiente_id)):
+        fail('H24', detail)
     ws = windows_for(i,a,scenario)
+    if config is not None and ws is None:
+        fail('H24', 'Se requiere disponibilidad explícita para la sede')
     day_ok = allowed_day(cal, c.dia, repetition=a['es_repeticion'], windows=ws,
                          cycle=a['ciclo_politica_sabado'], label=i.sections[a['seccion_id']]['etiqueta'], policy=i.raw.get('politica_sabado_repeticion'))
     if not day_ok or not (cal['hora_inicial'] <= c.inicio < c.fin <= cal['hora_final']):

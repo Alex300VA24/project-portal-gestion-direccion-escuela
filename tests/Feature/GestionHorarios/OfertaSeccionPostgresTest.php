@@ -3,8 +3,6 @@
 namespace Tests\Feature\GestionHorarios;
 
 use App\Models\User;
-use App\Modules\GestionHorarios\Contracts\ProveedorEscuelasAutorizadas;
-use App\Modules\GestionHorarios\Contracts\ProveedorPermisoGestionAcademica;
 use App\Modules\GestionHorarios\Services\ConciliacionOfertaSeccion;
 use App\Modules\GestionHorarios\Services\GestionOfertaSeccion;
 use Illuminate\Database\QueryException;
@@ -15,6 +13,8 @@ use PDOException;
 use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\Feature\GestionHorarios\soporte\ProveedorPermisoGestionFicticio;
+use Tests\Support\GestionHorarios\Contracts\ProveedorEscuelasAutorizadas;
+use Tests\Support\GestionHorarios\Contracts\ProveedorPermisoGestionAcademica;
 use Tests\TestCase;
 
 final class OfertaSeccionPostgresTest extends TestCase
@@ -46,6 +46,8 @@ final class OfertaSeccionPostgresTest extends TestCase
                 throw new RuntimeException('La base de prueba debe estar vacía.');
             }
             $db->unprepared("CREATE SCHEMA core; CREATE SCHEMA gestion_horarios;
+CREATE TABLE core.escuela_profesional(id_escuela bigint primary key,nombre text);
+INSERT INTO core.escuela_profesional VALUES (7,'Ingenieria Informatica');
                 CREATE TABLE core.plan_estudios (id_plan BIGINT PRIMARY KEY, id_escuela BIGINT NOT NULL);
                 CREATE TABLE core.curso_plan (id_curso_plan BIGINT PRIMARY KEY, id_plan BIGINT NOT NULL);
                 INSERT INTO core.plan_estudios VALUES (1,7);
@@ -62,39 +64,26 @@ final class OfertaSeccionPostgresTest extends TestCase
         }
     }
 
-    public function test_sin_adscripcion_no_permite_escritura(): void
+    public function test_rol_del_portal_asocia_sin_proveedor_adicional(): void
     {
         app()->forgetInstance(ProveedorEscuelasAutorizadas::class);
+        DB::beginTransaction();
         try {
             (new GestionOfertaSeccion(DB::connection()))->asociar($this->usuario(), 1, 5, 1, null);
-            self::fail('No debe escribirse sin escuela autorizada.');
-        } catch (HttpException $e) {
-            self::assertSame(403, $e->getStatusCode());
-            self::assertSame(0, DB::table('gestion_horarios.oferta_seccion')->where('id_seccion', 5)->count());
+            self::assertSame(1, DB::table('gestion_horarios.oferta_seccion')->where('id_seccion', 5)->count());
+        } finally {
+            DB::rollBack();
         }
     }
 
-    public function test_sin_permiso_o_con_permiso_revocado_no_crea_asociaciones(): void
+    public function test_sin_rol_administrativo_no_crea_asociaciones(): void
     {
         app()->forgetInstance(ProveedorPermisoGestionAcademica::class);
+        $usuario = \Mockery::mock(User::class);
+        $usuario->shouldReceive('hasAnyRole')->andReturn(false);
         try {
-            (new GestionOfertaSeccion(DB::connection()))->asociar($this->usuario(), 1, 5, 1, null);
-            self::fail('La escuela autorizada no sustituye el permiso de gestión.');
-        } catch (HttpException $e) {
-            self::assertSame(403, $e->getStatusCode());
-        }
-        app()->instance(ProveedorPermisoGestionAcademica::class, new class implements ProveedorPermisoGestionAcademica
-        {
-            private int $consultas = 0;
-
-            public function puedeGestionar(User $usuario): bool
-            {
-                return ++$this->consultas === 1;
-            }
-        });
-        try {
-            (new GestionOfertaSeccion(DB::connection()))->asociar($this->usuario(), 1, 5, 1, null);
-            self::fail('La revocación observada antes de escribir debe denegarse.');
+            (new GestionOfertaSeccion(DB::connection()))->asociar($usuario, 1, 5, 1, null);
+            self::fail('Un usuario sin rol administrativo no debe escribir.');
         } catch (HttpException $e) {
             self::assertSame(403, $e->getStatusCode());
         }
@@ -110,7 +99,7 @@ final class OfertaSeccionPostgresTest extends TestCase
                 (new GestionOfertaSeccion($db))->asociar($this->usuario(), 1, 7, 4, null);
                 self::fail('No debe asociar secciones de otra escuela.');
             } catch (HttpException $e) {
-                self::assertSame(403, $e->getStatusCode());
+                self::assertSame(404, $e->getStatusCode());
             }
             self::assertSame(0, $db->table('gestion_horarios.oferta_seccion')->where('id_seccion', 7)->count());
         });

@@ -16,7 +16,8 @@ def prepare(i, lab_days, *, lab_source='CONFIRMACION_EXPRESA_USUARIO'):
     if not lab_days or len(set(lab_days))!=len(lab_days) or not set(lab_days)<=set(days):
         raise InputError('Se requieren días habilitados de laboratorio explícitos, únicos y dentro del calendario')
     hours=[b['inicio'] for b in cal['bloques_hora_base']]
-    if len(hours)!=12 or cal['receso']!={'inicio':13,'fin':14}:
+    period_calendar = 'distribucion_sedes' in i.raw
+    if not period_calendar and (len(hours)!=12 or cal['receso']!={'inicio':13,'fin':14}):
         raise InputError('Las cotas de tesis presuponen 12 bloques y receso 13–14')
     groups={};preferences={};excluded=[]
     cycle_preferences = SEMESTER_PREFERENCES if i.raw.get('politica_turnos') == 'ALTERNANCIA_CICLOS_V2' else PREFERENCES
@@ -49,8 +50,9 @@ def prepare(i, lab_days, *, lab_source='CONFIRMACION_EXPRESA_USUARIO'):
         if room['tipo']=='AULA': b6+=(room['capacidad']-i.sections[e['seccion_id']]['estudiantes'])*e['duracion_h']
     section_groups=sorted(set(g for a,g in groups.items() if a not in excluded))
     sd=len(section_groups)*len(days)
-    bounds=dict(zip(KEYS,[pref_hours,sd,10*sd,2*sd,lab_hours,b6]))
-    return {'version':'TESIS_S01_S06_V1','politica_turnos':i.raw.get('politica_turnos', 'HISTORICA_PARES_V1'), 'preferencia_por_ciclo':{str(c):shift for c,shift in cycle_preferences.items()}, 'dias':list(days),'horas':hours,
+    gap_bound = max(0, len(hours)-2) if period_calendar else 10
+    bounds=dict(zip(KEYS,[pref_hours,sd,gap_bound*sd,2*sd,lab_hours,b6]))
+    return {'version':'S01_S06_CALENDARIO_PERIODO_V1' if period_calendar else 'TESIS_S01_S06_V1','politica_turnos':i.raw.get('politica_turnos', 'HISTORICA_PARES_V1'), 'preferencia_por_ciclo':{str(c):shift for c,shift in cycle_preferences.items()}, 'dias':list(days),'horas':hours,
         'dias_laboratorio':list(lab_days),'fuente_dias_laboratorio':lab_source,
         'grupo_por_actividad':groups,'grupos_jornada':section_groups,
         'preferencia_por_actividad':preferences,'tesis_fuera_de_jornadas':excluded,
@@ -60,8 +62,8 @@ def prepare(i, lab_days, *, lab_source='CONFIRMACION_EXPRESA_USUARIO'):
             'Jornadas por ciclo/sección confirmadas por el usuario; intervalos de subgrupos se unen. Sin padrones completos no representan itinerarios individuales.',
             'Tesis: sesiones sin aula incluidas en turno si tienen preferencia; jornadas de tutoría reportadas por separado, excluidas de S02–S04 y sus cotas.',
             'Repeticiones: cada curso fijo constituye un grupo separado; no se infiere matrícula compartida III-R.',
-            'Días LAB lunes–sábado confirmados por usuario; los sábados HARD de ciclos regulares siguen deshabilitados. No se amplían dominios.',
-            'S03 usa B3=10|S||D| de la tesis, frente a la descripción histórica 12|S||D| del JSON original.',
+            ('Días LAB y sábados regulares sujetos al calendario confirmado del periodo. No se amplían dominios.' if period_calendar else 'Días LAB lunes–sábado confirmados por usuario; los sábados HARD de ciclos regulares siguen deshabilitados. No se amplían dominios.'),
+            (f'S03 usa B3={gap_bound}|S||D| según los bloques del periodo, con los mismos pesos conceptuales.' if period_calendar else 'S03 usa B3=10|S||D| de la tesis, frente a la descripción histórica 12|S||D| del JSON original.'),
             'Las repeticiones aportan las componentes físicas efectivas de su política explícita; no se inventan horas LAB.'
         ]}
 

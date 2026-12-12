@@ -19,7 +19,7 @@ final class PdfAcademicoA4
         if (!$regular || !$negrita) throw new RuntimeException('No se encontró la fuente PDF institucional.');
         $medir=fn(string $t,float $fs,bool $b)=>$fm->getTextWidth($t,$b?$negrita:$regular,$fs);
         // Validar TODOS los planos antes de producir el documento.
-        $planos=array_map(fn($g)=>PlanoAcademicoA4::preparar($g,$medir),$grupos);
+        $planos=array_map(fn($g)=>PlanoAcademicoA4::preparar($g,$medir,true),$grupos);
         $azul=self::rgb('17224D');$tinta=self::rgb('141A33');$borde=self::rgb('DFE3EA');$blanco=[1,1,1];
         $m=PlanoAcademicoA4::MARGEN;$ancho=PlanoAcademicoA4::ANCHO-2*$m;
         $texto=function(string $t,float $x,float $y,float $fs=8,bool $b=false,?array $color=null) use($c,$regular,$negrita,$tinta){$c->text($x,$y,$t,$b?$negrita:$regular,$fs,$color??$tinta);};
@@ -39,6 +39,13 @@ final class PdfAcademicoA4
             $texto($periodo,$m+$ancho-$medir($periodo,9,true),12,9,true,$azul);
             $estado=(string)($datos['seleccion']->estado??'');
             $texto($estado,$m+$ancho-$medir($estado,7,false),26,7,false);
+            $sede=match ($g['sede']??'') {
+                'TRUJILLO'=>'Trujillo', 'VALLE_JEQUETEPEQUE'=>'Valle Jequetepeque', ''=>'', default=>(string)$g['sede'],
+            };
+            if ($sede!=='') {
+                $rotuloSede='Sede: '.$sede;
+                $texto($rotuloSede,$m+$ancho-$medir($rotuloSede,8,false),38,8,false);
+            }
             $titulo=PlanoAcademicoA4::titulo($g);
             $lineas=PlanoAcademicoA4::envolver($titulo,$ancho,10,true,$medir);
             if (count($lineas)>1) throw new RuntimeException('El encabezado excede el ancho de impresión.');
@@ -54,16 +61,17 @@ final class PdfAcademicoA4
             $head=$p['top']-12;
             $c->filled_rectangle($m,$head,$ancho,12,$azul);
             $centro('HORA',$m,$head+1,$hora,7,true,$blanco);
-            foreach ($p['dias'] as $j=>$dia) $centro($dia,$m+$hora+$j*$dw,$head+1,$dw,7,true,$blanco);
+            foreach ($p['dias'] as $j=>$dia) $centro(strtr($dia,['MIERCOLES'=>'MIÉRCOLES','SABADO'=>'SÁBADO']),$m+$hora+$j*$dw,$head+1,$dw,7,true,$blanco);
             $filas=array_column(DistribucionHoraria::filasAcademicas($g,($datos['bloquesPeriodo']??collect())->all()),null,'inicio');
-            foreach ($p['limites'] as $k=>$h) {
-                if (!isset($p['limites'][$k+1])) break;
-                $fin=$p['limites'][$k+1];$alto=$y[$fin]-$y[$h];
-                $receso=($filas[780]['receso']??false) && $h>=780 && $fin<=840;
+            // Las subdivisiones internas solo sirven para situar las sesiones históricas.
+            // El eje visible conserva las horas completas y las tarjetas sus minutos exactos.
+            for ($h=$g['desde'],$k=0;$h<$g['hasta'];$h+=60,$k++) {
+                $fin=min($h+60,$g['hasta']);$alto=$y[$fin]-$y[$h];
+                $receso=($filas[$h]['receso']??false);
                 $c->filled_rectangle($m,$y[$h],$ancho,$alto,self::rgb($receso?'E9ECEB':($k%2?'FFFFFF':'F3F6F3')));
                 $c->line($m,$y[$h],$m+$ancho,$y[$h],$borde,.35);
-                $rotulo=DistribucionHoraria::rango12($h,$fin);
-                $centro($rotulo,$m,$y[$h]+max(0,($alto-8)/2),$hora,6.5,true);
+                $rotulo=DistribucionHoraria::hora($h).'–'.DistribucionHoraria::hora($fin);
+                $centro($rotulo,$m,$y[$h]+max(0,($alto-8)/2),$hora,7,true);
                 if (!$receso) for($j=0;$j<=count($p['dias']);$j++) $c->line($m+$hora+$j*$dw,$y[$h],$m+$hora+$j*$dw,$y[$fin],$borde,.35);
                 else $centro('RECESO',$m+$hora,$y[$h]+max(0,($alto-8)/2),$ancho-$hora,7,true,$azul);
             }
@@ -77,7 +85,6 @@ final class PdfAcademicoA4
             }
             $c->rectangle($m,$p['top'],$ancho,PlanoAcademicoA4::ABAJO-$p['top'],$borde,.5);
             $estado=(string)($datos['seleccion']->estado??'');
-            $texto('Las tarjetas indican asignatura, actividad, ambiente y docente. Las coincidencias conservan su franja real.',$m,579,6.5);
             $pag='Página '.($i+1).' de '.count($grupos);$texto($pag,$m+$ancho-$medir($pag,7,false),579,7);
         }
         if ($c->get_page_count()!==count($grupos)) throw new RuntimeException('La cantidad de páginas no coincide con los horarios solicitados.');

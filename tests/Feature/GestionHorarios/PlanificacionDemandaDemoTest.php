@@ -3,14 +3,15 @@
 namespace Tests\Feature\GestionHorarios;
 
 use App\Models\User;
-use App\Modules\GestionHorarios\Contracts\ProveedorEscuelasAutorizadas;
-use App\Modules\GestionHorarios\Contracts\ProveedorPermisoGestionAcademica;
 use App\Modules\GestionHorarios\Demand\RepositorioDemandaPostgres;
 use App\Modules\GestionHorarios\Services\PlanificarSeccionesPorDemanda;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Tests\Feature\GestionHorarios\soporte\ProveedorEscuelasFicticio;
 use Tests\Feature\GestionHorarios\soporte\ProveedorPermisoGestionFicticio;
+use Tests\Support\GestionHorarios\CompatibilidadCoreFixture;
+use Tests\Support\GestionHorarios\Contracts\ProveedorEscuelasAutorizadas;
+use Tests\Support\GestionHorarios\Contracts\ProveedorPermisoGestionAcademica;
 use Tests\TestCase;
 
 final class PlanificacionDemandaDemoTest extends TestCase
@@ -21,6 +22,7 @@ final class PlanificacionDemandaDemoTest extends TestCase
             $this->markTestSkipped('Requiere exclusivamente la base de demostración con demanda.');
         }
         $db = DB::connection();
+        CompatibilidadCoreFixture::crear($db, true);
         self::assertTrue(app()->environment('testing'));
         self::assertSame('pgsql', $db->getDriverName());
         self::assertContains($db->getConfig('host'), ['127.0.0.1', 'localhost', '::1']);
@@ -34,6 +36,7 @@ final class PlanificacionDemandaDemoTest extends TestCase
         $usuario = \Mockery::mock(User::class)->makePartial();
         $usuario->forceFill(['id' => 1]);
         $usuario->shouldReceive('can')->with('gestion-horarios.view')->andReturn(true);
+        $usuario->shouldReceive('hasAnyRole')->andReturn(true);
         $this->actingAs($usuario);
         $this->app->instance(ProveedorEscuelasAutorizadas::class, new ProveedorEscuelasFicticio([1 => [(int) $plan->id_escuela]]));
         $this->app->instance(ProveedorPermisoGestionAcademica::class, new ProveedorPermisoGestionFicticio);

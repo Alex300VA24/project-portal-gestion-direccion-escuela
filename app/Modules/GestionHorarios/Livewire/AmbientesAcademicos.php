@@ -2,10 +2,10 @@
 
 namespace App\Modules\GestionHorarios\Livewire;
 
-use App\Modules\GestionHorarios\Policies\RegistroPolicy;
-use App\Modules\GestionHorarios\Services\ConsultaLocalDemostracion;
 use App\Modules\GestionHorarios\Services\ConsultaAmbientes;
+use App\Modules\GestionHorarios\Services\ConsultaLocalDemostracion;
 use App\Modules\GestionHorarios\Services\ConsultaSemanalDemo;
+use App\Modules\GestionHorarios\Services\PlanificacionSedes;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -23,7 +23,8 @@ final class AmbientesAcademicos extends Component
 
     public function boot(): void
     {
-        abort_unless(auth()->user() && (new RegistroPolicy)->viewAny(auth()->user()), 403);
+        abort_unless(auth()->check(), 403);
+        PlanificacionSedes::administrar(auth()->user());
         ConsultaLocalDemostracion::exigir(auth()->user());
     }
 
@@ -32,9 +33,13 @@ final class AmbientesAcademicos extends Component
         $entrada = request()->query('periodo', session('gestion_horarios.periodo_seleccionado', ''));
         $periodo = is_scalar($entrada) ? (string) $entrada : '';
         $tipo = request()->query('tipo');
-        if (in_array($tipo, ['AULA', 'LABORATORIO'], true)) { $this->tipo = $tipo; }
+        if (in_array($tipo, ['AULA', 'LABORATORIO'], true)) {
+            $this->tipo = $tipo;
+        }
         $ambiente = request()->query('ambiente');
-        if (is_string($ambiente) && ctype_digit($ambiente) && strlen($ambiente) < 19) { $this->ambiente = $ambiente; }
+        if (is_string($ambiente) && ctype_digit($ambiente) && strlen($ambiente) < 19) {
+            $this->ambiente = $ambiente;
+        }
         if ($periodo !== '' && ctype_digit($periodo) && strlen($periodo) < 19) {
             $this->periodo = $periodo;
         }

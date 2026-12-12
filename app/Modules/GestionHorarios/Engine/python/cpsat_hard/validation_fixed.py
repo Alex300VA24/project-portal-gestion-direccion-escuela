@@ -36,6 +36,10 @@ def validate_fixed(i,outcome,scenario):
         if aa and source['docente_id'] in {a['docente_id'] for a in aa} and all(a.get('grupo_repeticion')==source['ciclo_origen']+'-'+source['seccion_origen'] for a in aa):
             expected[source['id']]=source
     events=outcome.get('sesiones_fijas_repeticion',[])
+    if 'distribucion_sedes' in i.raw:
+        from .validation_campus import validate_campus
+        for detail in validate_campus(i.raw, [{**event, 'actividad_id': aid} for event in events for aid in event['actividad_ids']], normalized=True):
+            fail('H24', detail)
     counts=Counter(e.get('m0_id') for e in events)
     for sid in expected:
         if counts[sid]!=1: fail('H01',f'{sid}: sesión fija omitida o duplicada')

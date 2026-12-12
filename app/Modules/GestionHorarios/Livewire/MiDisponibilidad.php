@@ -7,10 +7,12 @@ use App\Modules\GestionHorarios\Services\ConsultaDisponibilidadPropia;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 final class MiDisponibilidad extends Component
 {
+    #[Url]
     public string $periodo = '';
 
     public function boot(): void

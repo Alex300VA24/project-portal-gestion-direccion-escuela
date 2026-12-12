@@ -15,7 +15,7 @@ final class PlanoAcademicoA4
     public const ABAJO = 574.0;
 
     /** @param callable(string,float,bool):float $medir */
-    public static function preparar(array $grupo, callable $medir): array
+    public static function preparar(array $grupo, callable $medir, bool $pdf = false): array
     {
         $dias = $grupo['dias'];
         $desde = $grupo['desde']; $hasta = $grupo['hasta'];
@@ -58,6 +58,9 @@ final class PlanoAcademicoA4
                         $tipo=$s['tipo'].($s['grupo']!==''?' · '.$s['grupo']:'');
                         if (count($t['items'])>1) $tipo.=' · '.DistribucionHoraria::hora($t['inicio']).'–'.DistribucionHoraria::hora($t['fin']);
                         $campos=$compacto?[[$s['alias'].' · '.$s['codigo'],true],[$tipo,false],[$s['ambiente'],false]]:[[$s['codigo'].' · '.$s['curso'],true],[$tipo,false],[$s['ambiente'],false],[$s['docente'],false]];
+                        if ($pdf && ($t['inicio'] % 60 !== 0 || $t['fin'] % 60 !== 0) && count($t['items']) === 1) {
+                            $campos[]= [DistribucionHoraria::hora($t['inicio']).'–'.DistribucionHoraria::hora($t['fin']),false];
+                        }
                         if (($grupo['alcance'] ?? '')!=='') $campos[]=[$s['alcance_sesion'],false];
                         // Los límites fraccionarios se rotulan en el eje; cada tarjeta conserva su intervalo.
                         $lineas=[];

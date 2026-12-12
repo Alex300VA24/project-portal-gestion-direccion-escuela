@@ -1,7 +1,6 @@
-<main class="quality-page gh-ui" style="padding:2rem 1rem; margin:0 auto; max-width:1180px">
+<main class="quality-page gh-ui" style="padding:1.5rem 1rem; margin:0 auto; max-width:96rem; width:100%; box-sizing:border-box">
     @include('modules.gestion-horarios.ui-estilos')
-    @include('modules.gestion-horarios.cabecera-administrativa', ['titulo'=>'Revisión y publicación', 'subtitulo'=>'Horarios registrados', 'descripcion'=>'Consulte las actividades de una versión del horario. La información es de solo lectura.'])
-    @include('modules.gestion-horarios.workspace-navegacion', ['workspaceEtapa' => 'revision', 'workspaceSub' => 'registrados', 'workspacePlan' => $plan ?? session('gestion_horarios.workspace.plan', ''), 'workspacePeriodo' => $periodo ?? session('gestion_horarios.periodo_seleccionado', '')])
+    @include('modules.gestion-horarios.encabezado-interfaz', ['titulo' => 'Horarios registrados', 'icono' => 'published'])
     @if ($errorConsulta)
         <div class="quality-alert" role="alert">No se pudo consultar los horarios. Intente nuevamente o comuníquese con soporte.</div>
     @else
@@ -22,7 +21,7 @@
                 <button type="button" class="institutional-primary" wire:click="descargar('xlsx')" wire:loading.attr="disabled">Descargar Excel</button>
             </div>
             @if ($errorDescarga)<p role="alert">{{ $errorDescarga }}</p>@endif
-            <section class="quality-panel" style="margin-top:1rem; padding:1rem"><h2>{{ $seleccion->ambito }} · versión {{ $seleccion->version }} · {{ $seleccion->estado }}</h2><p>Las franjas y días corresponden a actividades registradas. La visualización no confirma disponibilidad ni factibilidad.</p>
+            <section class="quality-panel" style="margin-top:1rem; padding:1rem"><h2>{{ $seleccion->ambito }} · versión {{ $seleccion->version }} · {{ $seleccion->estado }}</h2>
                 @include('modules.gestion-horarios.cuadricula-semanal')
             </section>
         @endif
