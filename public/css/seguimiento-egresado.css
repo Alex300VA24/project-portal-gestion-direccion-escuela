@@ -48,6 +48,8 @@
   margin: 0;
   background: var(--sg-bg);
   color: var(--sg-text);
+  /* Ancla los elementos «absolute» (sg-sr-only) al módulo: sin esto agrandan el documento fuera del scroll del shell y aparece un segundo scroll. */
+  position: relative;
   font-family: var(--sg-font);
   font-size: 14.5px;
   line-height: 1.5;
@@ -222,3 +224,6 @@
 @keyframes sg-giro { to { transform: rotate(360deg); } }
 .sg-ocupado-nota { display: block; margin-top: 6px; }
 @media (prefers-reduced-motion: reduce) { .sg-giro { animation-duration: 2.4s; } }
+/* Cabecera de las ventanas de detalle y su botón «✕» (las usan Campañas y Encuesta empresarial). */
+.sg-detalle-cabecera { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; margin-bottom: 14px; }
+.sg-dialogo-cerrar { border: 0; background: transparent; font-size: 18px; cursor: pointer; color: var(--sg-muted); padding: 4px 8px; }

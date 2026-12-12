@@ -401,6 +401,25 @@ class EnlaceEmpresaTest extends TestCase
         $this->assertNotNull($otro);
     }
 
+    public function test_la_encuesta_de_la_empresa_no_trae_sidebar_ni_migas_ni_salida_al_portal(): void
+    {
+        $i = $this->invitacionEmpresa($this->campania());
+        $this->flushSession();
+
+        $this->get(route('seguimiento-egresado.encuesta-empresa', ['token' => $i['token']]))
+            ->assertOk()
+            ->assertSee('Seguimiento al Egresado')
+            ->assertDontSee('institution-sidebar', false)
+            ->assertDontSee('institution-topbar', false)
+            ->assertDontSee('Volver al portal')
+            ->assertDontSee(route('dashboard'), false);
+
+        $this->get(route('seguimiento-egresado.encuesta-empresa.gracias'))
+            ->assertOk()
+            ->assertDontSee('institution-sidebar', false)
+            ->assertDontSee('Volver al portal');
+    }
+
     public function test_la_empresa_no_necesita_cuenta_para_abrir_el_formulario(): void
     {
         $i = $this->invitacionEmpresa($this->campania());
