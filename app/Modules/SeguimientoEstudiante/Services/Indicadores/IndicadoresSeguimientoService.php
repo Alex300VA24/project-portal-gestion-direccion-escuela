@@ -3,15 +3,12 @@
 namespace App\Modules\SeguimientoEstudiante\Services\Indicadores;
 
 use App\Models\User;
-use App\Modules\SeguimientoEstudiante\Services\Informes\InformeF7Service;
-use App\Modules\SeguimientoEstudiante\Services\Nivelacion\NivelacionAutomatizacionService;
+use App\Modules\GestionMatriculas\Support\Catalogos;
 use App\Modules\SeguimientoEstudiante\Services\Nivelacion\PerfilIngresoF1Service;
-use App\Modules\SeguimientoEstudiante\Services\Nivelacion\ResultadosYCierreNivelacionService;
-use App\Modules\SeguimientoEstudiante\Services\Sat\ContinuidadService;
-use App\Modules\SeguimientoEstudiante\Services\Sat\CorteSat;
-use App\Modules\SeguimientoEstudiante\Services\Sat\ExpedienteLongitudinalService;
 use App\Shared\Services\Integraciones\CalidadParaSeguimiento;
+use App\Shared\Services\Integraciones\MatriculasParaRecepcion;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 final class IndicadoresSeguimientoService
 {
@@ -26,110 +23,115 @@ final class IndicadoresSeguimientoService
         'M01.04/PG-I8',
     ];
 
-    public function __construct(private readonly CalidadParaSeguimiento $calidad) {}
+    public function __construct(
+        private readonly CalidadParaSeguimiento $calidad,
+        private readonly MatriculasParaRecepcion $matriculas,
+    ) {}
 
-    /**
-     * Calcula las variables de origen (numerador/denominador) desde las tablas reales
-     * de Seguimiento al Estudiante para proyectarlas a Calidad.
-     *
-     * @param  ?array{satisfechos?:?float,encuestados?:?float}  $encuestaI8
-     * @return list<array{codigo:string,numerador:?float,denominador:?float,cohorte:?string,observacion:string}>
-     */
     public function calcularOrigen(int $escuela, int $periodo, ?string $cohorte = null, ?array $encuestaI8 = null): array
     {
-        $cohorteVal = $cohorte ?: (string) intdiv($periodo, 100);
-
-        // I1: Ingresantes F1 confirmados sin necesidad obligatoria ni pendiente
-        $confirmados = DB::table(PerfilIngresoF1Service::PERFILES)
-            ->where(['id_escuela' => $escuela, 'id_periodo' => $periodo, 'estado' => 'Confirmado'])
-            ->pluck('id_estudiante');
-        $denI1 = (float) $confirmados->count();
-        $numI1 = 0.0;
-        if ($denI1 > 0) {
-            $conBrecha = DB::table(NivelacionAutomatizacionService::DIAGNOSTICOS)
-                ->whereIn('id_estudiante', $confirmados)
-                ->where('activo', true)
-                ->whereIn('nivel', ['BAJO', 'PENDIENTE_DATOS'])
-                ->distinct()->count('id_estudiante');
-            $numI1 = max(0.0, $denI1 - $conBrecha);
+        $anio = $cohorte ?? DB::table('core.periodo_academico')->where('id_periodo', $periodo)->value('anio');
+        if (! preg_match('/^[0-9]{4}$/D', (string) $anio)) {
+            throw ValidationException::withMessages(['cohorte' => 'Indique el año de ingreso de la cohorte.']);
+        }
+        if ($encuestaI8 !== null) {
+            throw ValidationException::withMessages(['archivo' => 'Adjunte el consolidado I8 con corte, revisión y referencia de campaña.']);
         }
 
-        // I2 & I3: Resultados oficiales de nivelación aprobados vs evaluados
-        $evalNivelacion = DB::table(ResultadosYCierreNivelacionService::ENTREGAS.' as ent')
-            ->join(NivelacionAutomatizacionService::PROGRAMAS.' as pr', 'pr.id_programa', '=', 'ent.id_programa')
-            ->where(['pr.id_escuela' => $escuela, 'pr.id_periodo' => $periodo, 'ent.estado' => 'Procesada'])
-            ->select('ent.id_participante', 'ent.clasificacion')
-            ->get();
-        $denNiv = (float) $evalNivelacion->pluck('id_participante')->unique()->count();
-        $numNiv = (float) $evalNivelacion->where('clasificacion', 'ADECUADO')->pluck('id_participante')->unique()->count();
-
-        // I4: Deserción por cohorte (continuidad confirmada NO_MATRICULADO)
-        $contQuery = DB::table(ContinuidadService::REGISTROS.' as c')
-            ->join('core.estudiante as e', 'e.id_estudiante', '=', 'c.id_estudiante')
-            ->where(['e.id_escuela' => $escuela, 'c.id_periodo' => $periodo]);
-        $denI4 = (float) (clone $contQuery)->distinct()->count('c.id_estudiante');
-        $numI4 = (float) (clone $contQuery)->where('c.estado', 'NO_MATRICULADO')->distinct()->count('c.id_estudiante');
-
-        // I5: Desaprobados por cohorte y experiencia curricular desde evaluaciones SAT / notas
-        $notasSat = DB::table(CorteSat::EVALUACIONES.' as ev')
-            ->join(CorteSat::CRITERIOS.' as cr', 'cr.id', '=', 'ev.id_criterio')
-            ->where(['cr.id_escuela' => $escuela, 'cr.id_periodo' => $periodo]);
-        $denI5 = (float) (clone $notasSat)->count();
-        $numI5 = (float) (clone $notasSat)->whereIn('ev.nivel', ['NEGRA', 'ROJA'])->count();
-
-        // I6: Finalización en tiempo esperado en expediente longitudinal
-        $expQuery = DB::table(ExpedienteLongitudinalService::TABLA.' as exp')
-            ->join('core.estudiante as e', 'e.id_estudiante', '=', 'exp.id_estudiante')
-            ->where('e.id_escuela', $escuela);
-        $denI6 = (float) (clone $expQuery)->count();
-        $numI6 = (float) (clone $expQuery)->where('exp.ciclo', 'CERRADO')->count();
-
-        // I7: Logro de objetivos según F7 consolidado vigente
-        $consolidado = DB::table(InformeF7Service::CONSOLIDADOS)
-            ->where(['id_escuela' => $escuela, 'id_periodo' => $periodo])
-            ->orderByDesc('version')->first();
-        $resumenF7 = $consolidado !== null ? json_decode((string) $consolidado->resumen_json, true, 512, JSON_THROW_ON_ERROR) : null;
-        $numI7 = $resumenF7 !== null ? (float) ($resumenF7['atendidas'] ?? 0) : null;
-        $denI7 = $resumenF7 !== null ? (float) (($resumenF7['atendidas'] ?? 0) + ($resumenF7['inasistencias'] ?? 0) + ($resumenF7['no_realizadas'] ?? 0)) : null;
-
-        // I8: Satisfacción (opcional si se entrega resumen de encuesta; si no, sin_datos en Calidad)
-        $numI8 = isset($encuestaI8['satisfechos']) ? (float) $encuestaI8['satisfechos'] : null;
-        $denI8 = isset($encuestaI8['encuestados']) ? (float) $encuestaI8['encuestados'] : null;
-
-        return [
-            ['codigo' => 'M01.04/PG-I1', 'numerador' => $denI1 > 0 ? $numI1 : null, 'denominador' => $denI1 > 0 ? $denI1 : null, 'cohorte' => $cohorteVal, 'observacion' => 'Calculado desde F1 confirmados.'],
-            ['codigo' => 'M01.04/PG-I2', 'numerador' => $denNiv > 0 ? $numNiv : 0.0, 'denominador' => $denNiv, 'cohorte' => $cohorteVal, 'observacion' => 'Competencias generales de nivelación.'],
-            ['codigo' => 'M01.04/PG-I3', 'numerador' => $denNiv > 0 ? $numNiv : 0.0, 'denominador' => $denNiv, 'cohorte' => $cohorteVal, 'observacion' => 'Competencias específicas de nivelación.'],
-            ['codigo' => 'M01.04/PG-I4', 'numerador' => $denI4 > 0 ? $numI4 : null, 'denominador' => $denI4 > 0 ? $denI4 : null, 'cohorte' => $cohorteVal, 'observacion' => 'Deserción registrada en continuidad.'],
-            ['codigo' => 'M01.04/PG-I5', 'numerador' => $denI5 > 0 ? $numI5 : null, 'denominador' => $denI5 > 0 ? $denI5 : null, 'cohorte' => $cohorteVal, 'observacion' => 'Riesgo alto/desaprobación en corte SAT.'],
-            ['codigo' => 'M01.04/PG-I6', 'numerador' => $denI6 > 0 ? $numI6 : null, 'denominador' => $denI6 > 0 ? $denI6 : null, 'cohorte' => $cohorteVal, 'observacion' => 'Egreso oportuno en expediente longitudinal.'],
-            ['codigo' => 'M01.04/PG-I7', 'numerador' => $numI7, 'denominador' => $denI7, 'cohorte' => $cohorteVal, 'observacion' => 'Logro de metas desde F7 consolidado.'],
-            ['codigo' => 'M01.04/PG-I8', 'numerador' => $numI8, 'denominador' => $denI8, 'cohorte' => $cohorteVal, 'observacion' => 'Encuesta de satisfacción de tutoría y consejería.'],
+        $ambito = "E{$escuela}/{$anio}";
+        $mensajes = [
+            'Faltan perfiles F1 confirmados que cubran a todos los ingresantes del período.',
+            'Pendiente el consolidado de competencias generales.',
+            'Pendiente el consolidado de competencias específicas.',
+            'Pendiente la fuente acreditada de deserción y la metodología de Calidad.',
+            'Pendientes resultados finales de actas cerradas de Matrículas.',
+            'Pendiente la acreditación del egreso y del plazo esperado.',
+            'Pendiente la conciliación de objetivos F4 con evidencia F7.',
+            'Pendiente el consolidado autorizado de satisfacción.',
         ];
+        $filas = [];
+        foreach (self::CODIGOS as $i => $codigo) {
+            $filas[$codigo] = ['codigo' => $codigo, 'numerador' => null, 'denominador' => null,
+                'cohorte' => $ambito, 'observacion' => $mensajes[$i]];
+        }
+        $ingresantes = DB::table('core.estudiante as e')
+            ->join('core.periodo_academico as ingreso', 'ingreso.id_periodo', '=', 'e.id_periodo_ingreso')
+            ->where(['e.id_escuela' => $escuela, 'e.id_periodo_ingreso' => $periodo, 'ingreso.anio' => $anio])
+            ->orderBy('e.id_estudiante')->pluck('e.id_estudiante');
+        $perfiles = DB::table(PerfilIngresoF1Service::REVISIONES.' as r')
+            ->join(PerfilIngresoF1Service::PERFILES.' as p', 'p.id_perfil', '=', 'r.id_perfil')
+            ->whereColumn('r.version', 'p.version_actual')
+            ->where(['r.id_escuela' => $escuela, 'r.id_periodo' => $periodo, 'r.alcance' => 'INGRESANTE', 'p.estado' => 'Confirmado'])
+            ->whereIn('r.id_estudiante', $ingresantes)->orderBy('r.id_estudiante')
+            ->get(['r.id', 'r.fecha_corte', 'r.id_estudiante', 'r.evaluaciones_json']);
+        if ($ingresantes->isNotEmpty() && $perfiles->pluck('id_estudiante')->all() === $ingresantes->all()) {
+            $cumplen = 0;
+            $completo = true;
+            foreach ($perfiles as $perfil) {
+                $niveles = collect(json_decode($perfil->evaluaciones_json, true, 512, JSON_THROW_ON_ERROR))->pluck('nivel');
+                if ($niveles->isEmpty() || $niveles->diff(['ADECUADO', 'INTERMEDIO', 'BAJO'])->isNotEmpty()) {
+                    $completo = false;
+                    break;
+                }
+                $cumplen += (int) $niveles->every(fn ($nivel) => $nivel === 'ADECUADO');
+            }
+            if ($completo) {
+                $filas[self::CODIGOS[0]] = array_replace($filas[self::CODIGOS[0]], [
+                    'numerador' => $cumplen, 'denominador' => $ingresantes->count(),
+                    'observacion' => 'Padrón core y dimensiones F1 adecuadas. Revisiones F1: '.$perfiles->pluck('id')->implode(',').'. Corte: '.$perfiles->max('fecha_corte'),
+                ]);
+            }
+        }
+
+        $consolidados = DB::table(ConsolidadosAcreditados::TABLA)
+            ->where(['id_escuela' => $escuela, 'id_periodo' => $periodo, 'cohorte' => $anio])
+            ->orderByDesc('corte')->orderByDesc('revision')->get()->unique('codigo');
+        foreach ($consolidados as $insumo) {
+            $filas[$insumo->codigo] = array_replace($filas[$insumo->codigo], [
+                'numerador' => $insumo->numerador, 'denominador' => $insumo->denominador,
+                'observacion' => "{$insumo->referencia} · corte {$insumo->corte} · revisión {$insumo->revision} · insumo {$insumo->id}",
+            ]);
+        }
+
+        $resultados = $this->matriculas->resultadosFinalesPorCurso($escuela, $periodo, (int) $anio)->groupBy('id_curso_plan');
+        $codigo = self::CODIGOS[4];
+        $plantilla = $filas[$codigo];
+        foreach ($resultados as $curso => $detalles) {
+            unset($filas[$codigo]);
+            $fila = $plantilla;
+            $fila['cohorte'] .= "/CP{$curso}";
+            $fila['observacion'] .= ' Curso '.$detalles->first()->codigo;
+            if ($detalles->every(fn ($d) => $d->estado_acta === 'Cerrada' && $d->cerrada_en !== null && $d->nota_final !== null)
+                && $detalles->unique('id_estudiante')->count() === $detalles->count()) {
+                $fila['numerador'] = $detalles->where('nota_final', '<', Catalogos::NOTA_APROBATORIA)->count();
+                $fila['denominador'] = $detalles->count();
+                $fila['observacion'] = 'Matrículas, curso '.$detalles->first()->codigo.'. Último cierre '.$detalles->max('cerrada_en')
+                    .'. Huella de los detalles y actas '.hash('sha256', $detalles->toJson());
+            }
+            $filas[$fila['cohorte']] = $fila;
+        }
+
+        foreach ($this->calidad->cursosProyectados($periodo, $ambito) as $clave) {
+            if (! isset($filas[$clave])) {
+                unset($filas[$codigo]);
+                $filas[$clave] = array_replace($plantilla, ['cohorte' => $clave,
+                    'observacion' => 'Matrículas ya no presenta detalles vigentes para esta experiencia curricular.']);
+            }
+        }
+
+        return array_values($filas);
     }
 
-    /**
-     * Proyecta las mediciones calculadas hacia Calidad (`MeasurementService`).
-     *
-     * @param  ?array{satisfechos?:?float,encuestados?:?float}  $encuestaI8
-     * @return list<array{id:?int,codigo:string,value:?float,state:string,message:string}>
-     */
     public function sincronizarACalidad(User $actor, int $escuela, int $periodo, ?string $cohorte = null, ?array $encuestaI8 = null): array
     {
-        $origenes = $this->calcularOrigen($escuela, $periodo, $cohorte, $encuestaI8);
-        $resultados = [];
+        return DB::transaction(function () use ($actor, $escuela, $periodo, $cohorte, $encuestaI8) {
+            DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ["insumos-calidad/{$escuela}/{$periodo}"]);
+            $resultados = [];
+            foreach ($this->calcularOrigen($escuela, $periodo, $cohorte, $encuestaI8) as $fila) {
+                $resultados[] = $this->calidad->enviarMedicion([...$fila, 'id_periodo' => $periodo], (int) $actor->getKey());
+            }
 
-        foreach ($origenes as $fila) {
-            $resultados[] = $this->calidad->enviarMedicion([
-                'codigo' => $fila['codigo'],
-                'id_periodo' => $periodo,
-                'cohorte' => $fila['cohorte'],
-                'numerador' => $fila['numerador'],
-                'denominador' => $fila['denominador'],
-                'observacion' => $fila['observacion'],
-            ], (int) $actor->getKey());
-        }
-
-        return $resultados;
+            return $resultados;
+        });
     }
 }

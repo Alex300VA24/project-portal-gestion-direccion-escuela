@@ -25,6 +25,14 @@ final class CalidadParaSeguimiento
         return DB::table('calidad.indicador')->where('codigo', $codigo)->first();
     }
 
+    public function cursosProyectados(int $periodo, string $ambito): array
+    {
+        return DB::table('calidad.medicion_indicador as m')
+            ->join('calidad.indicador as i', 'i.id_indicador', '=', 'm.id_indicador')
+            ->where(['i.codigo' => 'M01.04/PG-I5', 'm.id_periodo' => $periodo, 'm.origen_datos' => 'seguimiento_estudiante'])
+            ->where('m.cohorte', 'like', $ambito.'/CP%')->pluck('m.cohorte')->all();
+    }
+
     /**
      * Registra medición en `calidad.medicion_indicador` vía `MeasurementService`, respetando
      * `pendiente_definicion`, `no_calculable` y la validación oficial dentro de Calidad.
@@ -42,15 +50,28 @@ final class CalidadParaSeguimiento
         $num = $datos['numerador'] ?? null;
         $den = $datos['denominador'] ?? null;
 
-        if ($den !== null && (float) $den <= 0.0 && $indicador->tipo_calculo !== 'conteo') {
-            $calc = $this->engine->calculate($indicador->tipo_calculo, $num !== null ? (float) $num : null, (float) $den);
-
-            return ['id' => null, 'codigo' => $datos['codigo'], 'value' => null, 'state' => $calc['state'], 'message' => 'Denominador cero: No calculable.'];
-        }
-
         if (in_array($indicador->tipo_calculo, ['pendiente', 'cualitativo'], true)
             || (in_array($datos['codigo'], ['M01.04/PG-I4', 'M01.04/PG-I6'], true) && $indicador->estado_validacion === 'pendiente_validacion')) {
             return ['id' => null, 'codigo' => $datos['codigo'], 'value' => null, 'state' => IndicatorEngine::PENDING_DEFINITION, 'message' => 'Metodología pendiente de validación oficial en Calidad.'];
+        }
+
+        $previa = DB::table('calidad.medicion_indicador')
+            ->where(['id_indicador' => $indicador->id_indicador, 'id_periodo' => $datos['id_periodo'],
+                'cohorte' => $datos['cohorte'] ?? null])->lockForUpdate()->first();
+        if ($previa !== null && $previa->origen_datos !== 'seguimiento_estudiante') {
+            return ['id' => null, 'codigo' => $datos['codigo'], 'value' => null,
+                'state' => IndicatorEngine::OBSERVED, 'message' => 'Calidad ya registró una medición para este ámbito.'];
+        }
+        $versionId = DB::table('calidad.indicador_version')->where('id_indicador', $indicador->id_indicador)->orderByDesc('version')->value('id_indicador_version');
+        $observacionNueva = $datos['observacion'] ?? 'Medición sincronizada desde Seguimiento al Estudiante.';
+        $versionMatches = ($previa?->id_indicador_version === null ? null : (int) $previa->id_indicador_version)
+            === ($versionId === null ? null : (int) $versionId);
+        if ($previa !== null && $versionMatches && $previa->observacion === $observacionNueva
+            && ($previa->numerador === null ? null : (float) $previa->numerador) === ($num === null ? null : (float) $num)
+            && ($previa->denominador === null ? null : (float) $previa->denominador) === ($den === null ? null : (float) $den)) {
+            $calc = $this->engine->calculate($indicador->tipo_calculo, $num === null ? null : (float) $num, $den === null ? null : (float) $den);
+
+            return ['id' => (int) $previa->id_medicion, 'codigo' => $datos['codigo'], ...$calc];
         }
 
         $res = $this->measurements->register([
@@ -59,12 +80,8 @@ final class CalidadParaSeguimiento
             'cohorte' => $datos['cohorte'] ?? null,
             'numerador' => $num,
             'denominador' => $den,
-            'observacion' => $datos['observacion'] ?? 'Medición sincronizada desde Seguimiento al Estudiante.',
-        ], $userId);
-
-        DB::table('calidad.medicion_indicador')->where('id_medicion', $res['id'])->update([
-            'origen_datos' => 'seguimiento_estudiante',
-        ]);
+            'observacion' => $observacionNueva,
+        ], $userId, 'seguimiento_estudiante');
 
         return [
             'id' => $res['id'],

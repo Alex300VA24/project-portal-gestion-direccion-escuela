@@ -4,8 +4,8 @@ namespace Tests\Feature\SeguimientoEstudiante;
 
 use App\Models\User;
 use App\Modules\Calidad\Services\IndicatorEngine;
-use App\Modules\Calidad\Services\MeasurementService;
 use App\Modules\SeguimientoEstudiante\Database\Seeders\PermisosSeguimientoSeeder;
+use App\Modules\SeguimientoEstudiante\Services\Indicadores\ConsolidadosAcreditados;
 use App\Modules\SeguimientoEstudiante\Services\Indicadores\IndicadoresSeguimientoService;
 use App\Modules\SeguimientoEstudiante\Services\Informes\InformeF7Service;
 use App\Modules\SeguimientoEstudiante\Services\Prediccion\PilotoPredictivoService;
@@ -15,6 +15,7 @@ use App\Modules\SeguimientoEstudiante\Services\Sat\ExpedienteLongitudinalService
 use App\Modules\SeguimientoEstudiante\Services\Tutoria\DerivacionBienestarService;
 use App\Modules\SeguimientoEstudiante\Services\Tutoria\SeguimientoIndividualService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -175,7 +176,7 @@ final class FaseCincoTest extends TestCase
 
     public function test_pa5_2_indicadores_i1_a_i8_reglas_y_envio_a_calidad(): void
     {
-        // Numerador 0 válido en I5 (sin nivel NEGRA/ROJA sobre criterio evaluado) y datos reales en continuidad (I4)
+        // Un corte SAT, una ausencia de matrícula y un cierre administrativo carecen de evidencia para I5, I4 e I6.
         $critSat = DB::table(CorteSat::CRITERIOS)->insertGetId([
             'id_escuela' => 20, 'id_periodo' => 202602, 'revision' => 1, 'corte' => '2026-11-15',
             'fuente' => 'RD-01', 'reglas' => '{}', 'aprobado_por' => $this->director->id,
@@ -192,23 +193,84 @@ final class FaseCincoTest extends TestCase
             'id_estudiante' => 1001, 'ciclo' => 'CERRADO', 'actualizado_en' => now(),
         ]);
 
-        // I4 sin metodología aprobada en Calidad queda pendiente_definicion (bloqueado)
-        $srv = app(IndicadoresSeguimientoService::class);
-        $res1 = collect($srv->sincronizarACalidad($this->director, 20, 202602, '2026'))->keyBy('codigo');
-        $this->assertSame(0.0, $res1['M01.04/PG-I5']['value']);
-        $this->assertSame(IndicatorEngine::NOT_CALCULABLE, $res1['M01.04/PG-I2']['state']);
-        $this->assertSame(IndicatorEngine::PENDING_DEFINITION, $res1['M01.04/PG-I4']['state']);
-
-        // Validar medición I5 en Calidad y luego aprobar método I4; una corrección preserva auditoría en Calidad
-        app(MeasurementService::class)->validate($res1['M01.04/PG-I5']['id'], 'validar', $this->director->id);
-        DB::table('calidad.indicador')->where('codigo', 'M01.04/PG-I4')->update(['estado_validacion' => 'verificado']);
-
-        $res2 = collect($srv->sincronizarACalidad($this->director, 20, 202602, '2026'))->keyBy('codigo');
-        $this->assertSame(IndicatorEngine::CALCULATED, $res2['M01.04/PG-I4']['state']);
-        $this->assertSame(100.0, $res2['M01.04/PG-I4']['value']);
-        $this->assertDatabaseHas('calidad.medicion_indicador', [
-            'id_medicion' => $res2['M01.04/PG-I4']['id'], 'origen_datos' => 'seguimiento_estudiante',
+        $f7 = DB::table(InformeF7Service::CONSOLIDADOS)->insertGetId([
+            'id_escuela' => 20, 'id_periodo' => 202602, 'tipo' => 'Tutoria', 'version' => 1,
+            'huella' => str_repeat('a', 64), 'emitido_por' => $this->director->id, 'emitido_en' => '2026-11-14',
         ]);
+        $csv = "codigo,corte,revision,referencia,numerador,denominador,id_f7\n"
+            ."M01.04/PG-I2,2026-11-15,1,Acta generales,2,4,\n"
+            ."M01.04/PG-I3,2026-11-15,1,Acta específicas,3,4,\n"
+            ."M01.04/PG-I7,2026-11-15,1,Plan F4 aprobado,1,3,{$f7}\n"
+            .'M01.04/PG-I8,2026-11-15,1,Campaña institucional 2026,4,5,';
+        $fuente = app(ConsolidadosAcreditados::class);
+        $this->actingAs($this->director)->post(route('seguimiento-estudiante.informes.calidad.sincronizar', [20, 202602]), [
+            'archivo' => UploadedFile::fake()->createWithContent('consolidados.csv', $csv),
+        ])->assertRedirect()->assertSessionHasNoErrors();
+        $fuente->importar($csv, 20, 202602, 2026, $this->director->id);
+        $this->assertSame(4, DB::table(ConsolidadosAcreditados::TABLA)->count());
+        $srv = app(IndicadoresSeguimientoService::class);
+        $filas = collect($srv->calcularOrigen(20, 202602))->keyBy('codigo');
+        $this->assertCount(8, $filas);
+        $this->assertNull($filas['M01.04/PG-I1']['numerador']);
+        $this->assertNull($filas['M01.04/PG-I6']['numerador']);
+        $this->assertEquals(1, $filas['M01.04/PG-I7']['numerador']);
+        $this->assertEquals(4, $filas['M01.04/PG-I8']['numerador']);
+        $enviar = fn () => collect($srv->sincronizarACalidad($this->director, 20, 202602, '2026'))->keyBy('codigo');
+        $res = $enviar();
+        $this->assertSame(50.0, $res['M01.04/PG-I2']['value']);
+        $this->assertSame(75.0, $res['M01.04/PG-I3']['value']);
+        $this->assertSame(IndicatorEngine::NO_DATA, $res['M01.04/PG-I5']['state']);
+        $this->assertSame(IndicatorEngine::PENDING_DEFINITION, $res['M01.04/PG-I4']['state']);
+        $auditoria = DB::table('calidad.auditoria_cambio')->count();
+        $enviar();
+        $this->assertSame($auditoria, DB::table('calidad.auditoria_cambio')->count());
+        DB::table('calidad.indicador')->where('codigo', 'M01.04/PG-I4')->update(['estado_validacion' => 'verificado']);
+        $fuente->importar("codigo,corte,revision,referencia,numerador,denominador\nM01.04/PG-I2,2026-11-15,2,Rectificación,3,4", 20, 202602, 2026, $this->director->id);
+        $res2 = $enviar();
+        $this->assertSame(IndicatorEngine::NO_DATA, $res2['M01.04/PG-I4']['state']);
+        $this->assertSame($res['M01.04/PG-I2']['id'], $res2['M01.04/PG-I2']['id']);
+        $this->assertSame(75.0, $res2['M01.04/PG-I2']['value']);
+
+        // Corrección dejó rastro de la medición previa en calidad.auditoria_cambio
+        $rastro = DB::table('calidad.auditoria_cambio')
+            ->where(['entidad' => 'medicion_indicador', 'id_registro' => (string) $res['M01.04/PG-I2']['id'], 'accion' => 'corregir'])
+            ->latest('id_auditoria')
+            ->first();
+        $this->assertNotNull($rastro);
+        $this->assertSame(50.0, (float) (json_decode($rastro->antes, true)['valor'] ?? -1));
+        $this->assertSame(75.0, (float) (json_decode($rastro->despues, true)['valor'] ?? -1));
+
+        // Aumentar citas atendidas o cambiar nivel SAT sin tocar actas ni consolidados no altera I7 ni I5
+        DB::table(CorteSat::EVALUACIONES)->where('id_criterio', $critSat)->update(['nivel' => 'NEGRA']);
+        $tipoTut = DB::table('seguimiento_estudiante.tipo_atencion')->where('nombre', 'Tutoría')->value('id_tipo_atencion')
+            ?? DB::table('seguimiento_estudiante.tipo_atencion')->insertGetId(['nombre' => 'Tutoría'], 'id_tipo_atencion');
+        $asigExtra = DB::table('seguimiento_estudiante.tutor_asignacion')->insertGetId([
+            'id_docente' => 101, 'id_estudiante' => 1001, 'id_periodo' => 202602, 'fecha_asignacion' => '2026-11-01',
+        ], 'id_asignacion');
+        $solExtra = DB::table('seguimiento_estudiante.solicitud_estudiante')->insertGetId([
+            'id_estudiante' => 1001, 'id_periodo' => 202602, 'tipo' => 'Tutoria', 'asunto' => 'Cita extra', 'estado' => 'Atendida',
+        ], 'id_solicitud');
+        DB::table('seguimiento_estudiante.atencion')->insert([
+            'id_asignacion' => $asigExtra, 'id_tipo_atencion' => $tipoTut, 'id_solicitud' => $solExtra,
+            'fecha_hora' => '2026-11-18T10:00:00-05:00', 'duracion_minutos' => 30, 'resultado' => 'ATENDIDA',
+        ]);
+        $filasTrasEventos = collect($srv->calcularOrigen(20, 202602))->keyBy('codigo');
+        $this->assertNull($filasTrasEventos['M01.04/PG-I5']['numerador']);
+        $this->assertEquals(1, $filasTrasEventos['M01.04/PG-I7']['numerador']);
+
+        // Segunda escuela conserva su propia procedencia sin sobrescribir Escuela 20
+        $escBase = (array) DB::table('core.escuela_profesional')->where('id_escuela', 20)->first();
+        DB::table('core.escuela_profesional')->insert(array_replace($escBase, [
+            'id_escuela' => 21, 'codigo' => 'EP-IND', 'nombre' => 'Ingeniería Industrial',
+        ]));
+        $fuente->importar("codigo,corte,revision,referencia,numerador,denominador\nM01.04/PG-I2,2026-11-15,1,Acta EP-IND,1,4", 21, 202602, 2026, $this->director->id);
+        $resEsc21 = collect($srv->sincronizarACalidad($this->director, 21, 202602, '2026'))->keyBy('codigo');
+        $this->assertNotSame($res['M01.04/PG-I2']['id'], $resEsc21['M01.04/PG-I2']['id']);
+        $this->assertDatabaseHas('calidad.medicion_indicador', ['id_medicion' => $res['M01.04/PG-I2']['id'], 'cohorte' => 'E20/2026', 'valor' => 75.0]);
+        $this->assertDatabaseHas('calidad.medicion_indicador', ['id_medicion' => $resEsc21['M01.04/PG-I2']['id'], 'cohorte' => 'E21/2026', 'valor' => 25.0]);
+
+        $otra = collect($srv->calcularOrigen(20, 202602, '2025'))->keyBy('codigo');
+        $this->assertNull($otra['M01.04/PG-I2']['numerador']);
     }
 
     public function test_pa5_3_piloto_predictivo_suficiencia_y_modo_sombra_con_sklearn(): void

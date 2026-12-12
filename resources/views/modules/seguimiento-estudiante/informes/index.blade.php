@@ -28,13 +28,17 @@
             @can('seguimiento-estudiante.indicadores.sincronizar')
                 <div class="rounded-lg bg-white p-5 space-y-3">
                     <h2 class="font-semibold">Indicadores de origen M01.04 hacia Calidad</h2>
+                    <p>Escuela {{ $escuela }} · Período {{ $periodo }}</p>
                     <ul class="text-sm space-y-1">
                         @foreach ($origenIndicadores as $ind)
-                            <li>{{ $ind['codigo'] }}: {{ $ind['numerador'] ?? '—' }} / {{ $ind['denominador'] ?? '—' }} ({{ $ind['observacion'] }})</li>
+                            <li>{{ $ind['codigo'] }} · {{ $ind['cohorte'] }}: {{ $ind['numerador'] ?? '—' }} / {{ $ind['denominador'] ?? '—' }} ({{ $ind['observacion'] }})</li>
                         @endforeach
                     </ul>
-                    <form method="POST" action="{{ route('seguimiento-estudiante.informes.calidad.sincronizar', [$escuela, $periodo]) }}">
+                    <form method="POST" enctype="multipart/form-data" action="{{ route('seguimiento-estudiante.informes.calidad.sincronizar', [$escuela, $periodo]) }}">
                         @csrf
+                        <label>Año de ingreso <input type="text" name="cohorte" pattern="[0-9]{4}" placeholder="Año del período"></label>
+                        <label>Consolidado acreditado opcional (CSV) <input type="file" name="archivo" accept=".csv,text/csv"></label>
+                        <p>Columnas: codigo, corte (AAAA-MM-DD), revision, referencia, numerador y denominador. Para I7 incluya también id_f7 con el identificador del consolidado y la referencia al plan F4 aprobado. Cada fila corresponde a la escuela, período y cohorte seleccionados. Use el código completo M01.04/PG-I2, I3, I7 o I8 con el mismo prefijo. Identifique en la referencia la evaluación general o específica, los objetivos F4 y su evidencia F7, o la campaña con población deduplicada.</p>
                         <x-primary-button>Sincronizar con Calidad</x-primary-button>
                     </form>
                 </div>

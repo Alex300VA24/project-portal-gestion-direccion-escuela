@@ -34,6 +34,17 @@ final class MatriculasParaRecepcion
             ->where('matricula.id_periodo', $periodo)->where('seccion.id_periodo', $periodo);
     }
 
+    public function resultadosFinalesPorCurso(int $escuela, int $periodo, int $cohorte): Collection
+    {
+        return $this->detalles($escuela, $periodo)
+            ->join('core.periodo_academico as ingreso', 'ingreso.id_periodo', '=', 'estudiante.id_periodo_ingreso')
+            ->leftJoin('gestion_matriculas.acta_notas as acta', 'acta.id_seccion', '=', 'detalle.id_seccion')
+            ->where('ingreso.anio', $cohorte)->where('detalle.estado', 'Matriculado')
+            ->orderBy('plan.id_curso_plan')->orderBy('detalle.id_detalle')
+            ->get(['plan.id_curso_plan', 'curso.codigo', 'estudiante.id_estudiante', 'detalle.id_detalle',
+                'detalle.nota_final', 'acta.estado as estado_acta', 'acta.cerrada_en']);
+    }
+
     /** Detalles no anulados expuestos desde la vista de recepción de Matrículas. */
     public function detallesDeCorte(int $escuela, int $periodo): Builder
     {

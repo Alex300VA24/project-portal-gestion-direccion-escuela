@@ -3,6 +3,7 @@
 namespace App\Modules\SeguimientoEstudiante\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\SeguimientoEstudiante\Services\Indicadores\ConsolidadosAcreditados;
 use App\Modules\SeguimientoEstudiante\Services\Indicadores\IndicadoresSeguimientoService;
 use App\Modules\SeguimientoEstudiante\Services\Informes\InformeF7Service;
 use App\Modules\SeguimientoEstudiante\Services\Prediccion\PilotoPredictivoService;
@@ -28,6 +29,10 @@ final class InformesIndicadoresController extends Controller
 
         $escuela = (int) ($request->integer('escuela') ?: ($ambitos->first()?->id_escuela ?? 0));
         $periodo = (int) ($request->integer('periodo') ?: ($ambitos->first()?->id_periodo ?? 0));
+
+        if ($escuela || $periodo) {
+            abort_unless($ambitos->contains(fn ($a) => (int) $a->id_escuela === $escuela && (int) $a->id_periodo === $periodo), 403);
+        }
 
         $informes = $escuela > 0 && $periodo > 0
             ? DB::table(InformeF7Service::TABLA.' as f')->join('core.persona as p', 'p.id_persona', '=', 'f.id_persona')
@@ -107,13 +112,21 @@ final class InformesIndicadoresController extends Controller
         return back()->with('status', 'Consolidado F7 emitido.');
     }
 
-    public function sincronizarCalidad(Request $request, IndicadoresSeguimientoService $indicadores, int $escuela, int $periodo): RedirectResponse
+    public function sincronizarCalidad(Request $request, IndicadoresSeguimientoService $indicadores, SeguimientoEstudianteService $seguimiento, AsignacionTutoriaService $asignaciones, ConsolidadosAcreditados $fuentes, int $escuela, int $periodo): RedirectResponse
     {
-        $encuesta = $request->filled(['satisfechos', 'encuestados'])
-            ? ['satisfechos' => (float) $request->input('satisfechos'), 'encuestados' => (float) $request->input('encuestados')]
-            : null;
-
-        $indicadores->sincronizarACalidad($request->user(), $escuela, $periodo, $request->input('cohorte'), $encuesta);
+        $persona = $seguimiento->personaVinculada($request->user());
+        abort_unless($asignaciones->ambitos($persona)->where(['ambito.id_escuela' => $escuela, 'ambito.id_periodo' => $periodo])->exists(), 403);
+        $datos = $request->validate([
+            'cohorte' => ['nullable', 'digits:4'], 'archivo' => ['nullable', 'file', 'max:2048'],
+            'satisfechos' => ['prohibited'], 'encuestados' => ['prohibited'],
+        ]);
+        $anio = $datos['cohorte'] ?? DB::table('core.periodo_academico')->where('id_periodo', $periodo)->value('anio');
+        DB::transaction(function () use ($fuentes, $request, $indicadores, $escuela, $periodo, $anio) {
+            if ($request->hasFile('archivo')) {
+                $fuentes->importar($request->file('archivo')->get(), $escuela, $periodo, (int) $anio, $request->user()->getKey());
+            }
+            $indicadores->sincronizarACalidad($request->user(), $escuela, $periodo, (string) $anio);
+        });
 
         return back()->with('status', 'Mediciones proyectadas al módulo Calidad.');
     }
