@@ -40,7 +40,7 @@ final class EvidenciaExpedienteService
                 ->orderByDesc('registro.id_alerta')
                 ->paginate(15, [
                     'criterio.codigo', 'registro.valor_detectado', 'registro.estado', 'registro.generada_en',
-                    'periodo.codigo as periodo',
+                    'registro.requiere_revision', 'registro.motivo', 'periodo.codigo as periodo',
                 ], 'alertas')->withQueryString();
         }
 

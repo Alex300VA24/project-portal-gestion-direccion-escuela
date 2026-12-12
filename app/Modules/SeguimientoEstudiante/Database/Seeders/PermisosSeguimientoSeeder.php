@@ -12,6 +12,7 @@ final class PermisosSeguimientoSeeder extends Seeder
     /** @var array<string, list<string>> rol => permisos */
     private const PERMISOS = [
         'director_escuela' => [
+            'seguimiento-estudiante.sat.gestionar',
             'seguimiento-estudiante.view', 'seguimiento-estudiante.tutoria.view', 'seguimiento-estudiante.tutoria.asignar',
             'seguimiento-estudiante.tutoria.causas.gestionar', 'seguimiento-estudiante.tutoria.programar',
             'seguimiento-estudiante.directorio.coordinacion', 'seguimiento-estudiante.plan-general.publicar', 'seguimiento-estudiante.plan-tutoria.revisar',

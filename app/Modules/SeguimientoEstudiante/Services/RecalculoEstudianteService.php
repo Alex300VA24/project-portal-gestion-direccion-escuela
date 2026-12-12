@@ -2,6 +2,8 @@
 
 namespace App\Modules\SeguimientoEstudiante\Services;
 
+use App\Modules\SeguimientoEstudiante\Services\Sat\CorteSat;
+use App\Modules\SeguimientoEstudiante\Services\Sat\TrayectoriaService;
 use App\Modules\SeguimientoEstudiante\Services\Secretaria\SincronizacionFuentes;
 use App\Shared\Services\Integraciones\MatriculasParaRecepcion;
 use Illuminate\Support\Facades\DB;
@@ -11,11 +13,13 @@ class RecalculoEstudianteService
     public function __construct(
         private readonly MatriculasParaRecepcion $matriculas,
         private readonly SincronizacionFuentes $fuentes,
+        private readonly CorteSat $sat,
+        private readonly TrayectoriaService $trayectoria,
     ) {}
 
     /**
-     * Reconcilia la evidencia mixta (Matrículas oficial + cortes CSV confirmados) para un estudiante.
-     * Sirve además como punto de enganche del recálculo SAT/Trayectoria tras cada lote confirmado.
+     * Reconcilia la evidencia mixta (Matrículas oficial + cortes CSV confirmados) para un estudiante
+     * y ejecuta el recálculo de SAT y Trayectoria cuando aplica al ámbito.
      */
     public function recalcular(int $escuela, int $periodo, int $estudiante, int $idLote, int $version): array
     {
@@ -41,10 +45,15 @@ class RecalculoEstudianteService
             ->where('id_estudiante', $estudiante)
             ->get(['id_seccion', 'total', 'faltas', 'fecha_corte']);
 
+        $satCambios = $this->sat->procesar($escuela, $periodo, $estudiante);
+        $trayectoria = $this->trayectoria->evaluar($escuela, $periodo, $estudiante);
+
         return [
             'oficial' => $oficial,
             'matriculas_corte' => $corteMatriculas,
             'asistencias_corte' => $corteAsistencia,
+            'sat_cambios' => $satCambios,
+            'trayectoria' => $trayectoria,
         ];
     }
 }

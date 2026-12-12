@@ -136,4 +136,96 @@ final class MatriculasParaRecepcion
             'promedio_previo' => $promedioPrevio,
         ];
     }
+
+    /** Detalles vigentes al corte institucional para evaluación SAT en Matrículas. */
+    public function detallesVigentesAlCorte(int $escuela, int $periodo, string $corte, ?int $estudiante = null): Collection
+    {
+        return DB::table('gestion_matriculas.v_detalle_matricula_no_anulada as d')
+            ->join('core.estudiante as e', 'e.id_estudiante', '=', 'd.id_estudiante')
+            ->join('core.seccion as s', 's.id_seccion', '=', 'd.id_seccion')
+            ->join('core.curso_plan as cp', 'cp.id_curso_plan', '=', 's.id_curso_plan')
+            ->join('core.plan_estudios as plan', 'plan.id_plan', '=', 'cp.id_plan')
+            ->join('gestion_matriculas.matricula_detalle as md', 'md.id_detalle', '=', 'd.id_detalle')
+            ->join('gestion_matriculas.matricula as m', 'm.id_matricula', '=', 'md.id_matricula')
+            ->where('e.id_escuela', $escuela)
+            ->where('plan.id_escuela', $escuela)
+            ->where('s.id_periodo', $periodo)
+            ->where('d.id_periodo', $periodo)
+            ->when($estudiante !== null, fn ($q) => $q->where('d.id_estudiante', $estudiante))
+            ->whereRaw("(m.registrada_en AT TIME ZONE 'America/Lima')::date <= ?", [$corte])
+            ->where(fn ($q) => $q->where('d.estado_detalle', 'Matriculado')
+                ->orWhereRaw("(d.retirado_en AT TIME ZONE 'America/Lima')::date > ?", [$corte]))
+            ->orderBy('d.id_detalle')
+            ->get(['d.id_detalle', 'd.id_estudiante', 'd.id_seccion', 'cp.id_curso_plan']);
+    }
+
+    /** Notas registradas en Matrículas dentro de la ventana de vigencia del corte. */
+    public function notasEnRangoPorDetalle(int $detalle, int $seccion, string $desde, string $hasta): Collection
+    {
+        return DB::table('gestion_matriculas.nota as n')
+            ->join('gestion_matriculas.componente_evaluacion as c', 'c.id_componente', '=', 'n.id_componente')
+            ->where('n.id_detalle', $detalle)
+            ->where('c.id_seccion', $seccion)
+            ->whereRaw("(n.registrado_en AT TIME ZONE 'America/Lima')::date BETWEEN ? AND ?", [$desde, $hasta])
+            ->orderBy('n.id_componente')
+            ->get(['c.nombre', 'c.id_componente', 'n.valor', 'n.registrado_en']);
+    }
+
+    /** Consolidado de asistencias registradas en Matrículas cuando existen sesiones marcadas. */
+    public function asistenciaOficialPorDetalle(int $detalle): ?object
+    {
+        $fila = DB::table('gestion_matriculas.asistencia')
+            ->where('id_detalle', $detalle)
+            ->selectRaw("count(*) as total, count(*) filter (where estado = 'Falta') as faltas")
+            ->first();
+
+        if (! $fila || (int) $fila->total <= 0) {
+            return null;
+        }
+
+        return (object) ['total' => (int) $fila->total, 'faltas' => (int) $fila->faltas];
+    }
+
+    /** Historial académico en períodos estrictamente anteriores al objetivo, por código exacto de curso. */
+    public function historialPrevioPorCurso(int $estudiante, string $fechaInicioObjetivo): Collection
+    {
+        return DB::table('gestion_matriculas.v_historial_academico as h')
+            ->join('core.periodo_academico as p', 'p.id_periodo', '=', 'h.id_periodo')
+            ->join('core.curso_plan as cp', 'cp.id_curso_plan', '=', 'h.id_curso_plan')
+            ->join('core.curso as c', 'c.id_curso', '=', 'cp.id_curso')
+            ->where('h.id_estudiante', $estudiante)
+            ->where('p.fecha_inicio', '<', $fechaInicioObjetivo)
+            ->orderBy('p.fecha_inicio')
+            ->orderBy('h.id_periodo')
+            ->get([
+                'c.codigo as codigo_curso',
+                'c.nombre as nombre_curso',
+                'c.creditos',
+                'p.id_periodo',
+                'p.codigo as periodo_codigo',
+                'p.estado as periodo_estado',
+                'p.fecha_inicio',
+                'h.nota_final',
+                'h.condicion',
+            ]);
+    }
+
+    /** Notas finales y créditos del período actual para construir situacion_academica sin inventar ceros. */
+    public function notasFinalesPeriodo(int $escuela, int $periodo, int $estudiante): Collection
+    {
+        return $this->detallesDeCorte($escuela, $periodo)
+            ->join('gestion_matriculas.matricula_detalle as md', 'md.id_detalle', '=', 'detalle.id_detalle')
+            ->where('detalle.id_estudiante', $estudiante)
+            ->where('detalle.estado_detalle', 'Matriculado')
+            ->get(['md.id_detalle', 'md.nota_final', 'curso.creditos']);
+    }
+
+    /** Verifica si el estudiante figura con matrícula activa en el período dentro de Matrículas. */
+    public function estaMatriculadoEnPeriodo(int $escuela, int $periodo, int $estudiante): bool
+    {
+        return $this->detallesDeCorte($escuela, $periodo)
+            ->where('detalle.id_estudiante', $estudiante)
+            ->where('detalle.estado_detalle', 'Matriculado')
+            ->exists();
+    }
 }

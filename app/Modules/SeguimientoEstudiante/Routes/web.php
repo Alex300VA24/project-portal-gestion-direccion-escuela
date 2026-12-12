@@ -4,6 +4,7 @@ use App\Modules\SeguimientoEstudiante\Controllers\AccesosController;
 use App\Modules\SeguimientoEstudiante\Controllers\AgendaDocenteController;
 use App\Modules\SeguimientoEstudiante\Controllers\AsignacionTutoriaController;
 use App\Modules\SeguimientoEstudiante\Controllers\AvisoTutoriaController;
+use App\Modules\SeguimientoEstudiante\Controllers\CorteSatController;
 use App\Modules\SeguimientoEstudiante\Controllers\DirectorioController;
 use App\Modules\SeguimientoEstudiante\Controllers\DocumentosNivelacionController;
 use App\Modules\SeguimientoEstudiante\Controllers\PlanGeneralTutoriaController;
@@ -26,6 +27,13 @@ Route::prefix('seguimiento-estudiante')
         Route::get('/avisos-de-tutoria', [AvisoTutoriaController::class, 'index'])->name('avisos.index');
         Route::post('/avisos-de-tutoria/{aviso}/leer', [AvisoTutoriaController::class, 'leer'])
             ->whereNumber('aviso')->name('avisos.leer');
+        Route::middleware('can:seguimiento-estudiante.sat.gestionar')->group(function () {
+            Route::get('/sat/{escuela}/{periodo}', [CorteSatController::class, 'mostrar'])->whereNumber(['escuela', 'periodo'])->name('sat.mostrar');
+            Route::post('/sat/{escuela}/{periodo}', [CorteSatController::class, 'aprobar'])->whereNumber(['escuela', 'periodo'])->name('sat.aprobar');
+            Route::post('/sat/{escuela}/{periodo}/alertas/{alerta}', [CorteSatController::class, 'resolver'])->whereNumber(['escuela', 'periodo', 'alerta'])->name('sat.resolver');
+            Route::post('/sat/{escuela}/{periodo}/continuidad', [CorteSatController::class, 'evaluarContinuidad'])->whereNumber(['escuela', 'periodo'])->name('sat.continuidad');
+            Route::post('/sat/{escuela}/{periodo}/expediente/{estudiante}', [CorteSatController::class, 'gestionarExpediente'])->whereNumber(['escuela', 'periodo', 'estudiante'])->name('sat.expediente');
+        });
         Route::middleware('can:seguimiento-estudiante.tutoria.asignar')->group(function () {
             Route::get('/asignaciones-de-tutoria', [AsignacionTutoriaController::class, 'index'])->name('asignaciones.index');
             Route::get('/asignaciones-de-tutoria/{escuela}/{periodo}', [AsignacionTutoriaController::class, 'mostrar'])

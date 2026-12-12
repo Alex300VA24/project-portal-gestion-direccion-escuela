@@ -2,9 +2,11 @@
 
 use App\Models\User;
 use App\Modules\SeguimientoEstudiante\Jobs\GenerarRecordatoriosTutoria;
+use App\Modules\SeguimientoEstudiante\Services\Sat\CorteSat;
 use App\Modules\SeguimientoEstudiante\Services\Secretaria\ColaRecepcion;
 use App\Modules\SeguimientoEstudiante\Services\SeguimientoEstudianteService;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\PermissionRegistrar;
@@ -77,3 +79,24 @@ Artisan::command('seguimiento-estudiante:recuperar-recepciones', function (ColaR
 Schedule::command('seguimiento-estudiante:recuperar-recepciones')
     ->everyFiveMinutes()
     ->withoutOverlapping(15);
+
+Artisan::command('seguimiento-estudiante:evaluar-cortes', function (CorteSat $sat) {
+    $hoy = now('America/Lima')->toDateString();
+    $ambitos = DB::table($sat::CRITERIOS.' as c')
+        ->join('core.periodo_academico as p', 'p.id_periodo', '=', 'c.id_periodo')
+        ->where('p.estado', 'Activo')->where('p.fecha_inicio', '<=', $hoy)->where('p.fecha_fin', '>=', $hoy)
+        ->distinct()->get(['c.id_escuela', 'c.id_periodo']);
+    $errores = 0;
+    foreach ($ambitos as $ambito) {
+        try {
+            $sat->procesar((int) $ambito->id_escuela, (int) $ambito->id_periodo);
+        } catch (Throwable $error) {
+            report($error);
+            $errores++;
+        }
+    }
+
+    return $errores > 0 ? 1 : 0;
+})->purpose('Reevaluar la evidencia de los cortes SAT aprobados');
+
+Schedule::command('seguimiento-estudiante:evaluar-cortes')->everyFiveMinutes()->withoutOverlapping(30);
