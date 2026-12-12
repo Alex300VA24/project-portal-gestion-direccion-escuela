@@ -15,9 +15,7 @@
   /* Ventana de detalle */
   #dlg-detalle { width: min(98vw, 1400px); max-width: 98vw; max-height: 92vh; text-align: left; overflow: auto; }
   #dlg-detalle .sg-detalle-cuerpo { padding: 22px 22px 26px; }
-  .sg-detalle-cabecera { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; margin-bottom: 14px; }
   .sg-resumen-badges { display: flex; gap: 6px; flex-wrap: wrap; }
-  .sg-dialogo-cerrar { border: 0; background: transparent; font-size: 18px; cursor: pointer; color: var(--sg-muted); padding: 4px 8px; }
   .sg-cobertura { background: var(--sg-soft); border-radius: var(--sg-radius); padding: 12px 16px; margin-bottom: 14px; }
   .sg-acciones-detalle { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
   .sg-acciones-detalle form { margin: 0; }
@@ -115,10 +113,17 @@
                 @if($c['tipo'] === 'EMPRESAS')
                   <span class="sg-help">En Encuesta empresarial</span>
                 @else
-                  <div style="display: flex; align-items: center; gap: 8px;">
-                    <div class="sg-barra-mini" role="img" aria-label="{{ $c['cobertura'] }}% respondió"><div style="width: {{ min(100, $c['cobertura']) }}%; height: 100%; background: var(--sg-success);"></div></div>
-                    <span style="font-size: 12px; font-variant-numeric: tabular-nums;">{{ $c['respondieron'] }} de {{ $c['convocados'] }}</span>
-                  </div>
+                  @if($c['convocados'] === 0)
+                    <span class="sg-help">Aún sin invitaciones{{ ($c['por_convocar'] ?? 0) > 0 ? ' · '.$c['por_convocar'].' por convocar' : '' }}</span>
+                  @else
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                      <div class="sg-barra-mini" role="img" aria-label="{{ $c['cobertura'] }}% respondió"><div style="width: {{ min(100, $c['cobertura']) }}%; height: 100%; background: var(--sg-success);"></div></div>
+                      <span style="font-size: 12px; font-variant-numeric: tabular-nums;">{{ $c['respondieron'] }} de {{ $c['convocados'] }}</span>
+                    </div>
+                    @if(($c['por_convocar'] ?? 0) > 0)
+                      <span class="sg-help" style="display: block; margin-top: 2px; color: var(--sg-warning);">{{ $c['por_convocar'] }} sin invitar</span>
+                    @endif
+                  @endif
                 @endif
               </td>
               <td><button type="button" class="sg-button sg-button-secondary" onclick="verDetalleCampania({{ $c['id'] }})">Ver detalle</button></td>

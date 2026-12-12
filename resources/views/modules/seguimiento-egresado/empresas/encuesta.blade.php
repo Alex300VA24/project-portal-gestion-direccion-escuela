@@ -176,7 +176,7 @@
     const atras = formulario.querySelector('[data-sg-atras]');
     const siguiente = formulario.querySelector('[data-sg-siguiente]');
     const enviar = formulario.querySelector('[data-sg-enviar]');
-    const contenido = formulario.closest('.institution-content-scroll');
+    const contenido = formulario.closest('.institution-content-scroll') ?? window;
     const progreso = document.querySelector('[data-sg-progreso]');
     const textoProgreso = document.querySelector('[data-sg-progreso-texto]');
     const barraProgreso = document.querySelector('[data-sg-progreso-barra]');

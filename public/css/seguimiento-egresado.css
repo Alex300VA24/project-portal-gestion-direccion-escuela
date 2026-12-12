@@ -48,6 +48,8 @@
   margin: 0;
   background: var(--sg-bg);
   color: var(--sg-text);
+  /* Ancla los elementos «absolute» (sg-sr-only) al módulo: sin esto agrandan el documento fuera del scroll del shell y aparece un segundo scroll. */
+  position: relative;
   font-family: var(--sg-font);
   font-size: 14.5px;
   line-height: 1.5;
@@ -213,3 +215,15 @@
 @media (max-width: 520px) { .sg-resp-dl { grid-template-columns: minmax(0, 1fr); } }
 .sg-table .sg-button[data-respuesta] { min-height: 36px; padding: 6px 12px; font-size: 13px; white-space: nowrap; }
 .sg-tabla-detalle :is(th, td) { padding: 10px 8px; font-size: 13px; }
+
+/* Botón ocupado mientras se envía un formulario que tarda (mismo giro que el botón de acceso del portal). */
+.sg-button.sg-ocupado, .sg-dialogo-pie button.sg-ocupado { display: inline-flex; align-items: center; gap: 8px; cursor: progress; }
+.sg-ocupado > span { white-space: nowrap; }
+.sg-button.sg-ocupado:disabled, .sg-dialogo-pie button.sg-ocupado:disabled { opacity: .85; }
+.sg-giro { flex: none; width: 15px; height: 15px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: sg-giro .7s linear infinite; }
+@keyframes sg-giro { to { transform: rotate(360deg); } }
+.sg-ocupado-nota { display: block; margin-top: 6px; }
+@media (prefers-reduced-motion: reduce) { .sg-giro { animation-duration: 2.4s; } }
+/* Cabecera de las ventanas de detalle y su botón «✕» (las usan Campañas y Encuesta empresarial). */
+.sg-detalle-cabecera { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; margin-bottom: 14px; }
+.sg-dialogo-cerrar { border: 0; background: transparent; font-size: 18px; cursor: pointer; color: var(--sg-muted); padding: 4px 8px; }

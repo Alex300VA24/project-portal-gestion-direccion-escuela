@@ -36,9 +36,15 @@ class SeederGeneralTest extends TestCase
 
         $this->assertSame(0, DB::table('seguimiento_egresado.egresado')->whereIn('correo_institucional', $reales)->count(), 'se cargan en vivo desde el CSV');
 
+        // El CSV de la demostración vive en docs/, que no siempre se publica (p. ej. en develop): sin el archivo no hay qué cargar.
+        $csv = base_path('docs/seguimiento-egresado/datos/alumnos-aptos-demo.csv');
+        if (! is_file($csv)) {
+            $this->markTestSkipped('Falta docs/seguimiento-egresado/datos/alumnos-aptos-demo.csv.');
+        }
+
         // El CSV de la demostración entra completo en la Promoción 2019, que ya existe.
         $promocion = (int) DB::table('seguimiento_egresado.cohorte')->where('anio_ingreso', 2019)->value('id');
-        $resultado = (new PadronImportService)->importarArchivo(base_path('docs/seguimiento-egresado/datos/alumnos-aptos-demo.csv'), null, true, $promocion);
+        $resultado = (new PadronImportService)->importarArchivo($csv, null, true, $promocion);
 
         $this->assertSame(6, DB::table('seguimiento_egresado.egresado')->where('id_cohorte', $promocion)->whereBetween('codigo_matricula', ['2019100001', '2019100006'])->count(), json_encode($resultado));
         $this->assertSame(2, DB::table('seguimiento_egresado.egresado')->whereIn('correo_institucional', $reales)->count());

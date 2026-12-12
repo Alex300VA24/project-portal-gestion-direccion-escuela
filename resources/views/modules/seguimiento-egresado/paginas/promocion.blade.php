@@ -97,11 +97,11 @@
     <h2 class="sg-paso-titulo" id="t-paso-2">Cargar a los alumnos</h2>
     <span class="sg-paso-estado sg-badge {{ $hecho[2] ? 'sg-badge-success' : 'sg-badge-warning' }}">{{ $hecho[2] ? $avance['total'].' cargados' : 'Te toca' }}</span>
   </div>
-  <p class="sg-help" style="margin-bottom: var(--sg-space-3);">Sube el archivo (CSV o Excel) con los alumnos que ya cumplen para egresar. <strong>Todos quedan unidos a la Promoción {{ $promocion->anio_ingreso }}.</strong> Si una fila tiene un problema no se guarda ninguna, y se te dice cuál corregir.</p>
+  <p class="sg-help" style="margin-bottom: var(--sg-space-3);">Sube el archivo (CSV o Excel) con los alumnos que ya cumplen para egresar, o elígelos de los estudiantes del portal. <strong>Todos quedan unidos a la Promoción {{ $promocion->anio_ingreso }}.</strong> Si una fila tiene un problema no se guarda ninguna, y se te dice cuál corregir.</p>
   @unless($puedeGestionar)
     <p class="sg-help">Solo la Secretaría carga a los alumnos. Aquí puedes consultar cuántos hay.</p>
   @else
-  <form method="POST" action="{{ route('seguimiento-egresado.padron.importar') }}" enctype="multipart/form-data" class="sg-fila-form">
+  <form method="POST" data-sg-cargando="Cargando alumnos…" data-sg-nota="Puede tardar unos segundos." action="{{ route('seguimiento-egresado.padron.importar') }}" enctype="multipart/form-data" class="sg-fila-form">
     @csrf
     <input type="hidden" name="promocion" value="{{ $promocion->id }}">
     <div class="sg-field">
@@ -110,6 +110,7 @@
     </div>
     <button type="submit" class="sg-button">{{ $hecho[2] ? 'Cargar más alumnos' : 'Cargar alumnos' }}</button>
     <a class="sg-button sg-button-secondary" href="{{ route('seguimiento-egresado.padron.plantilla') }}">Descargar el formato modelo</a>
+    <button type="button" class="sg-button sg-button-secondary" id="btn-elegir-estudiantes">Elegir de los estudiantes del portal</button>
   </form>
   @endunless
   <p class="sg-help" style="margin-top: var(--sg-space-2);">Cada alumno necesita matrícula, documento, nombres, apellido paterno y correo institucional.</p>
@@ -130,7 +131,7 @@
     <p class="sg-help">Solo la Secretaría envía los enlaces. Abajo ves quién ya completó su contacto.</p>
   @endif
   @unless($bloqueado[3] || ! $puedeGestionar)
-    <form method="POST" action="{{ route('seguimiento-egresado.padron.contacto-inicial.cohorte') }}" class="sg-fila-form"
+    <form method="POST" data-sg-cargando="Enviando enlaces…" data-sg-nota="Se envía un correo a cada alumno: puede tardar unos segundos." action="{{ route('seguimiento-egresado.padron.contacto-inicial.cohorte') }}" class="sg-fila-form"
           data-sg-confirmar="Se enviará un enlace a cada alumno de la promoción que aún no dejó su contacto. ¿Continuar?">
       @csrf
       <input type="hidden" name="cohorte" value="{{ $promocion->id }}">
@@ -237,7 +238,7 @@
                     <span class="sg-badge sg-badge-success">✓ Contacto completado</span>
                   @else
                     @if($puedeGestionar)
-                    <form method="POST" action="{{ route('seguimiento-egresado.padron.contacto-inicial.egresado', $alumno->id) }}">
+                    <form method="POST" data-sg-cargando="Enviando…" action="{{ route('seguimiento-egresado.padron.contacto-inicial.egresado', $alumno->id) }}">
                       @csrf
                       <input type="hidden" name="q" value="{{ $filtros['q'] }}">
                       <input type="hidden" name="estado" value="{{ $filtros['estado'] }}">
@@ -258,4 +259,7 @@
 </section>
 
 @include('modules.seguimiento-egresado.partials.promocion-formularios', ['planes' => $planes])
+@if($puedeGestionar)
+  @include('modules.seguimiento-egresado.partials.estudiantes-portal-dialogo')
+@endif
 @endsection
