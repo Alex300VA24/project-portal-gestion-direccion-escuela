@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use App\Modules\SeguimientoEstudiante\Jobs\GenerarRecordatoriosTutoria;
+use App\Modules\SeguimientoEstudiante\Services\Nivelacion\NivelacionAutomatizacionService;
 use App\Modules\SeguimientoEstudiante\Services\Sat\CorteSat;
 use App\Modules\SeguimientoEstudiante\Services\Secretaria\ColaRecepcion;
 use App\Modules\SeguimientoEstudiante\Services\SeguimientoEstudianteService;
@@ -126,5 +127,17 @@ Artisan::command('seguimiento-estudiante:vigilar-seguimientos', function (Seguim
 
 Schedule::command('seguimiento-estudiante:vigilar-seguimientos')
     ->dailyAt('08:15')
+    ->timezone('America/Lima')
+    ->withoutOverlapping(15);
+
+Artisan::command('seguimiento-estudiante:conciliar-nivelacion', function (NivelacionAutomatizacionService $nivelacion) {
+    $inscritos = $nivelacion->conciliarProgramado();
+    $this->info("Inscripciones obligatorias de nivelación conciliadas: {$inscritos}");
+
+    return 0;
+})->purpose('Conciliar diagnósticos F1 confirmados e inscripciones obligatorias a Nivelación');
+
+Schedule::command('seguimiento-estudiante:conciliar-nivelacion')
+    ->hourly()
     ->timezone('America/Lima')
     ->withoutOverlapping(15);

@@ -29,5 +29,6 @@ return [
         ...($recibe ? [['route' => 'seguimiento-estudiante.secretaria.lotes.index', 'label' => 'Lotes de Secretaría', 'icon' => 'M4 7h16M6 3h12l2 4v14H4V7zM9 11h6', 'active' => 'seguimiento-estudiante.secretaria.lotes.*']] : []),
         ...($user->can('seguimiento-estudiante.secretaria.prevalidar') ? [['route' => 'seguimiento-estudiante.secretaria.recepcion', 'label' => 'Recepción CSV', 'icon' => 'M12 3v12M7 10l5 5 5-5M5 21h14']] : []),
         ...($user->can('seguimiento-estudiante.nivelacion.documentos') ? [['route' => 'seguimiento-estudiante.nivelacion.documentos', 'label' => 'Documentos', 'icon' => 'M6 3h9l3 3v15H6zM14 3v4h4']] : []),
+        ...($coordina && $user->can('seguimiento-estudiante.nivelacion.gestionar') ? [['route' => 'seguimiento-estudiante.nivelacion.gestion.index', 'label' => 'Gestión F1–F3', 'icon' => 'M4 6h16M4 12h16M4 18h10', 'active' => 'seguimiento-estudiante.nivelacion.gestion.*']] : []),
     ]],
 ];

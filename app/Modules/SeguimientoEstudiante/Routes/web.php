@@ -8,6 +8,7 @@ use App\Modules\SeguimientoEstudiante\Controllers\ConsejeriaController;
 use App\Modules\SeguimientoEstudiante\Controllers\CorteSatController;
 use App\Modules\SeguimientoEstudiante\Controllers\DirectorioController;
 use App\Modules\SeguimientoEstudiante\Controllers\DocumentosNivelacionController;
+use App\Modules\SeguimientoEstudiante\Controllers\NivelacionGestionController;
 use App\Modules\SeguimientoEstudiante\Controllers\PlanGeneralTutoriaController;
 use App\Modules\SeguimientoEstudiante\Controllers\PlanTutoriaController;
 use App\Modules\SeguimientoEstudiante\Controllers\RecepcionSecretariaController;
@@ -128,6 +129,42 @@ Route::prefix('seguimiento-estudiante')
                 ->whereNumber(['programa', 'archivo'])->middleware('can:seguimiento-estudiante.nivelacion.materiales.gestionar')
                 ->name('nivelacion.visibilidad-material');
         });
+        Route::prefix('nivelacion/gestion')->name('nivelacion.gestion.')->group(function () {
+            Route::get('/', [NivelacionGestionController::class, 'index'])
+                ->middleware('can:seguimiento-estudiante.nivelacion.gestionar')->name('index');
+            Route::get('/{escuela}/{periodo}', [NivelacionGestionController::class, 'mostrar'])
+                ->whereNumber(['escuela', 'periodo'])
+                ->middleware('can:seguimiento-estudiante.nivelacion.gestionar')->name('mostrar');
+            Route::post('/{escuela}/{periodo}/configuracion', [NivelacionGestionController::class, 'guardarConfiguracion'])
+                ->whereNumber(['escuela', 'periodo'])
+                ->middleware('can:seguimiento-estudiante.nivelacion.criterios')->name('configuracion');
+            Route::post('/{escuela}/{periodo}/criterios', [NivelacionGestionController::class, 'guardarCriterio'])
+                ->whereNumber(['escuela', 'periodo'])
+                ->middleware('can:seguimiento-estudiante.nivelacion.criterios')->name('criterios.guardar');
+            Route::post('/{escuela}/{periodo}/f1/csv', [NivelacionGestionController::class, 'recepcionarF1Csv'])
+                ->whereNumber(['escuela', 'periodo'])
+                ->middleware('can:seguimiento-estudiante.nivelacion.recepcion')->name('f1.csv');
+            Route::post('/{escuela}/{periodo}/f1/{estudiante}/confirmar', [NivelacionGestionController::class, 'confirmarF1'])
+                ->whereNumber(['escuela', 'periodo', 'estudiante'])
+                ->middleware('can:seguimiento-estudiante.nivelacion.gestionar')->name('f1.confirmar');
+            Route::post('/{escuela}/{periodo}/f1/{estudiante}/reevaluar', [NivelacionGestionController::class, 'reevaluarF1'])
+                ->whereNumber(['escuela', 'periodo', 'estudiante'])
+                ->middleware('can:seguimiento-estudiante.nivelacion.gestionar')->name('f1.reevaluar');
+            Route::post('/{escuela}/{periodo}/programas', [NivelacionGestionController::class, 'crearPrograma'])
+                ->whereNumber(['escuela', 'periodo'])
+                ->middleware('can:seguimiento-estudiante.nivelacion.gestionar')->name('programas.crear');
+            Route::post('/{escuela}/{periodo}/programas/{programa}/publicar', [NivelacionGestionController::class, 'publicarPrograma'])
+                ->whereNumber(['escuela', 'periodo', 'programa'])
+                ->middleware('can:seguimiento-estudiante.nivelacion.gestionar')->name('programas.publicar');
+            Route::post('/{escuela}/{periodo}/programas/{programa}/resultados', [NivelacionGestionController::class, 'recepcionarResultados'])
+                ->whereNumber(['escuela', 'periodo', 'programa'])
+                ->middleware('can:seguimiento-estudiante.nivelacion.recepcion')->name('programas.resultados');
+            Route::post('/{escuela}/{periodo}/programas/{programa}/cierre-f3', [NivelacionGestionController::class, 'publicarCierreF3'])
+                ->whereNumber(['escuela', 'periodo', 'programa'])
+                ->middleware('can:seguimiento-estudiante.nivelacion.gestionar')->name('programas.cierre');
+        });
+        Route::post('/nivelacion/grupos/{grupo}/inscribir-voluntario', [NivelacionGestionController::class, 'inscribirVoluntario'])
+            ->whereNumber('grupo')->name('nivelacion.voluntario');
         Route::get('/estudiantes/{estudiante}/expediente', [SeguimientoEstudianteController::class, 'expediente'])
             ->whereNumber('estudiante')
             ->name('expediente');
