@@ -90,7 +90,7 @@ Los alias `role`, `permission` y `role_or_permission` se registran en `bootstrap
 
 Las tablas de infraestructura, como `users`, `roles` y `permissions`, pertenecen al esquema `public`. La identidad académica vive en `seguridad`; los planes, cursos y períodos compartidos viven en `core`. Las tablas exclusivas de cada módulo pertenecen a su esquema.
 
-COTECU conserva listas de cotejo, documentos y revisiones en `cotecu`. Sus planes, sílabos y revisores referencian `core.plan_estudios`, `core.curso_plan`, `core.periodo_academico` y `seguridad.usuario`. Matricular no Regular y Pre Matrícula usan los mismos catálogos compartidos.
+COTECU conserva planes, sílabos y documentos oficiales en `cotecu`. Sus planes y sílabos referencian `core.plan_estudios`, `core.curso_plan`, `core.periodo_academico` y `seguridad.usuario`. Matricular no Regular y Pre Matrícula usan los mismos catálogos compartidos.
 
 ### Control de cambios de base de datos
 

@@ -49,6 +49,9 @@ function decorar(raiz) {
     // El título toma el icono de la sección activa del menú lateral.
     if (titulo && !titulo.querySelector('svg')) {
         const activo = document.querySelector('.institution-sidebar a[aria-current="page"] svg path')
+            // Mis sílabos del profesor: el ítem activo es una subopción
+            // sin icono, el del desplegable padre es el de la sección.
+            ?? document.querySelector('.institution-sidebar details[open] > summary svg path')
             ?? document.querySelector('.institution-sidebar-nav a svg path');
         titulo.prepend(crear(activo?.getAttribute('d') ?? TRAZOS.carpeta, 'titulo'));
     }

@@ -9,7 +9,7 @@ BEGIN
         SELECT * FROM (VALUES
             ('prematricula', 10),
             ('gestion_matriculas', 12),
-            ('cotecu', 11),
+            ('cotecu', 3),
             ('gestion_horarios', 21),
             ('gestion_practicas', 11),
             ('calidad', 24),

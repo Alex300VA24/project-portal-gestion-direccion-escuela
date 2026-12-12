@@ -23,7 +23,7 @@ final class CotecuDatabaseTest extends TestCase
         }
     }
 
-    public function test_cotecu_contains_the_eleven_expected_domain_tables(): void
+    public function test_cotecu_contains_the_three_expected_domain_tables(): void
     {
         $tables = DB::table('information_schema.tables')
             ->where('table_schema', 'cotecu')
@@ -34,15 +34,7 @@ final class CotecuDatabaseTest extends TestCase
 
         $this->assertSame([
             'documentos_oficiales',
-            'lista_cotejo_items',
-            'lista_cotejo_silabos_items',
-            'listas_cotejo',
-            'listas_cotejo_silabos',
             'planes_curriculares',
-            'resultados_items',
-            'resultados_silabos_items',
-            'revisiones_plan_curricular',
-            'revisiones_silabo',
             'silabos',
         ], $tables);
     }
@@ -96,8 +88,6 @@ final class CotecuDatabaseTest extends TestCase
 
         $this->assertSame([
             'planes_curriculares.id_plan->core.plan_estudios.id_plan',
-            'revisiones_plan_curricular.id_revisor->seguridad.usuario.id_usuario',
-            'revisiones_silabo.id_revisor->seguridad.usuario.id_usuario',
             'silabos.id_curso_plan->core.curso_plan.id_curso_plan',
             'silabos.id_periodo->core.periodo_academico.id_periodo',
             'silabos.id_profesor->seguridad.usuario.id_usuario',

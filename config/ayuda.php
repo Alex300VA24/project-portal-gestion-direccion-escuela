@@ -94,14 +94,11 @@ return [
         ],
     ],
     'COT' => [
-        'resumen' => 'COTECU gestiona sílabos y planes curriculares: carga, revisión con lista de cotejo y documentos oficiales.',
+        'resumen' => 'COTECU gestiona sílabos y planes curriculares: carga, consulta y documentos oficiales.',
         'guias' => [
             ['seccion' => 'Mis sílabos', 'titulo' => 'Cómo subir un sílabo', 'pasos' => ['Abre «Mis sílabos» y elige el semestre.', 'Pulsa «Subir sílabo», adjunta el archivo y «Guardar sílabo». Solo se puede en el semestre activo.']],
             ['seccion' => 'Sílabos', 'titulo' => 'Cómo consultar sílabos', 'pasos' => ['Abre «Sílabos», filtra y descarga el que necesites.']],
-            ['seccion' => 'Revisar sílabos', 'titulo' => 'Cómo revisar un sílabo', 'pasos' => ['Abre «Revisar sílabos» y elige uno.', 'Marca la lista de cotejo y pulsa «Guardar y cerrar revisión».']],
-            ['seccion' => 'Mis planes', 'titulo' => 'Cómo subir un plan curricular', 'pasos' => ['Abre «Mis planes», pulsa «Subir plan curricular» y guárdalo.']],
-            ['seccion' => 'Planes curriculares', 'titulo' => 'Cómo consultar planes', 'pasos' => ['Abre «Planes curriculares» y descarga el plan.']],
-            ['seccion' => 'Revisar planes', 'titulo' => 'Cómo revisar un plan', 'pasos' => ['Abre «Revisar planes», completa la lista de cotejo y cierra la revisión.']],
+            ['seccion' => 'Planes curriculares', 'titulo' => 'Cómo subir y consultar planes', 'pasos' => ['Abre «Planes curriculares» y descarga el plan.', 'Si eres director de escuela, pulsa «Subir Plan Curricular», ingresa el año en el título y adjunta el PDF.']],
             ['seccion' => 'Documentos oficiales', 'titulo' => 'Cómo leer documentos oficiales', 'pasos' => ['Abre «Documentos oficiales» y elige un documento; se muestra en modo de solo lectura.']],
         ],
     ],

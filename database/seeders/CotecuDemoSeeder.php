@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use App\Modules\Cotecu\Models\DocumentoOficial;
-use App\Modules\Cotecu\Models\Registro;
 use App\Shared\Models\Core\PeriodoAcademico;
 use App\Shared\Models\Core\Persona;
 use App\Shared\Models\Core\PlanEstudios;
@@ -12,6 +11,7 @@ use App\Shared\Models\Seguridad\Usuario;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Role;
 
 /**
@@ -29,35 +29,16 @@ use Spatie\Permission\Models\Role;
  * producción los carga quien administre core/seguridad; COTECU solo lee.
  *
  * El catálogo del plan, el catálogo académico (áreas, departamento,
- * cursos), las secciones con sus sílabos, la lista de cotejo y los
- * documentos oficiales también son demo. Limpieza (hijos primero, por
+ * cursos), las secciones con sus sílabos y los documentos oficiales
+ * también son demo. Limpieza (hijos primero, por
  * las FK):
  *   DELETE FROM cotecu.documentos_oficiales;
- *   DELETE FROM cotecu.resultados_silabos_items WHERE revision_silabo_id IN
- *     (SELECT id FROM cotecu.revisiones_silabo WHERE silabo_id IN
- *       (SELECT id FROM cotecu.silabos WHERE id_profesor IN
- *         (SELECT id_usuario FROM seguridad.usuario WHERE correo_institucional LIKE '%@portal.local')));
- *   DELETE FROM cotecu.revisiones_silabo WHERE silabo_id IN
- *     (SELECT id FROM cotecu.silabos WHERE id_profesor IN
- *       (SELECT id_usuario FROM seguridad.usuario WHERE correo_institucional LIKE '%@portal.local'));
  *   DELETE FROM cotecu.silabos WHERE id_profesor IN
  *     (SELECT id_usuario FROM seguridad.usuario WHERE correo_institucional LIKE '%@portal.local');
- *   DELETE FROM cotecu.lista_cotejo_silabos_items WHERE lista_cotejo_silabo_id IN
- *     (SELECT id FROM cotecu.listas_cotejo_silabos WHERE nombre = 'Lista de cotejo de sílabos 2026');
- *   DELETE FROM cotecu.listas_cotejo_silabos WHERE nombre = 'Lista de cotejo de sílabos 2026';
- *   DELETE FROM cotecu.resultados_items WHERE revision_id IN
- *     (SELECT id FROM cotecu.revisiones_plan_curricular);
- *   DELETE FROM cotecu.revisiones_plan_curricular;
- *   DELETE FROM cotecu.lista_cotejo_items WHERE lista_cotejo_id IN
- *     (SELECT id FROM cotecu.listas_cotejo WHERE nombre = 'Lista de cotejo de planes 2026');
- *   DELETE FROM cotecu.listas_cotejo WHERE nombre = 'Lista de cotejo de planes 2026';
  *   DELETE FROM core.seccion WHERE id_curso_plan IN
  *     (SELECT id_curso_plan FROM core.curso_plan WHERE id_plan IN
  *       (SELECT id_plan FROM core.plan_estudios WHERE codigo = 'PLAN-INF-2020'));
  *   DELETE FROM core.docente WHERE codigo_docente IN ('DOC-DEMO','DOC-AJENO');
- *   DELETE FROM cotecu.planes_curriculares WHERE id_plan IN
- *     (SELECT id_plan FROM core.plan_estudios
- *       WHERE codigo IN ('PLAN-INF-2010', 'PLAN-INF-2020'));
  *   DELETE FROM core.curso_plan WHERE id_plan IN
  *     (SELECT id_plan FROM core.plan_estudios WHERE codigo = 'PLAN-INF-2020');
  *   DELETE FROM core.curso WHERE codigo IN
@@ -66,9 +47,12 @@ use Spatie\Permission\Models\Role;
  *      'ING-301','INF-401','INF-402');
  *   DELETE FROM core.area_formacion WHERE codigo IN ('CSC','MAT','ING');
  *   DELETE FROM core.departamento_academico WHERE codigo = 'DA-INF';
- *   DELETE FROM core.plan_estudios WHERE codigo IN ('PLAN-INF-2010', 'PLAN-INF-2020');
+ *   DELETE FROM core.plan_estudios WHERE codigo = 'PLAN-INF-2020';
  *   DELETE FROM core.escuela_profesional WHERE codigo = 'EP-INF';
  *   DELETE FROM core.facultad WHERE codigo = 'FAC-CFM';
+ *
+ * Los PDF demo viven en storage/app/private/cotecu/ (silabos/<periodo>/
+ * y plan-curricular/) y se eliminan con: rm -rf storage/app/private/cotecu/
  */
 class CotecuDemoSeeder extends Seeder
 {
@@ -143,8 +127,7 @@ class CotecuDemoSeeder extends Seeder
 
     /**
      * Catálogo académico mínimo para ver planes curriculares:
-     * facultad → escuela → plan de estudios → documentos del plan.
-     * Valores fijos acordados.
+     * facultad → escuela → plan de estudios. Valores fijos acordados.
      */
     private const FACULTAD = [
         'codigo' => 'FAC-CFM',
@@ -166,47 +149,6 @@ class CotecuDemoSeeder extends Seeder
         'fecha_vigencia_inicio' => '2021-03-01',
         'es_predeterminado' => true,
         'estado' => 'Vigente',
-    ];
-
-    /**
-     * Plan anterior de la misma escuela: es lo que hace de la pantalla
-     * Planes curriculares un registro de años anteriores. Solo el
-     * documento aprobado, sin cursos ni secciones (aquellos ya no se
-     * dictan) y sin ser el predeterminado del catálogo.
-     */
-    private const PLAN_ANTERIOR = [
-        'codigo' => 'PLAN-INF-2010',
-        'nombre' => 'Plan de estudios 2010 - Ingeniería Informática',
-        'version' => '2010',
-        'anio_aprobacion' => 2010,
-        'resolucion_aprobacion' => 'R.D. N° 88-2010-UNT',
-        'fecha_vigencia_inicio' => '2011-03-01',
-        'es_predeterminado' => false,
-        'estado' => 'Anterior',
-    ];
-
-    /**
-     * Documentos del plan vigente que COTECU revisa (cotecu.planes_curriculares).
-     * Sin id_periodo: es por plan y se versiona, no por semestre.
-     * Los tres estados de la revisión están representados: v1 Validado
-     * (aprobado), v2 Pendiente (alimenta la cola) y v3 Observado
-     * (ya revisado).
-     * archivo_url es una ruta simulada: la subida de archivo todavía no
-     * está implementada (ver el aviso en el formulario de planes).
-     */
-    private const PLANES_CURRICULARES = [
-        ['version' => 1, 'estado' => 'Validado', 'archivo_url' => 'demo/planes/plan-inf-2020-v1.pdf'],
-        ['version' => 2, 'estado' => 'Pendiente', 'archivo_url' => 'demo/planes/plan-inf-2020-v2.pdf'],
-        ['version' => 3, 'estado' => 'Observado', 'archivo_url' => 'demo/planes/plan-inf-2020-v3.pdf'],
-    ];
-
-    /**
-     * Documentos del plan anterior: solo el aprobado, que es el que
-     * aparece en Planes curriculares y el que deja probar una subida
-     * sin bloqueo (no tiene versiones en revisión).
-     */
-    private const PLANES_CURRICULARES_ANTERIOR = [
-        ['version' => 1, 'estado' => 'Validado', 'archivo_url' => 'demo/planes/plan-inf-2010-v1.pdf'],
     ];
 
     /**
@@ -300,120 +242,34 @@ class CotecuDemoSeeder extends Seeder
     ];
 
     /**
-     * Sílabos de prueba del Profesor Demo (cotecu.silabos): 6 en el
+     * Sílabos de prueba del Profesor Demo (cotecu.silabos): 5 en el
      * periodo activo y 3 históricos en el cerrado, para que las
-     * pantallas Mis sílabos y Revisar sílabos no arranquen vacías en
-     * ningún semestre y el filtro de ciclo de Sílabos tenga filas que
-     * mostrar. En el activo los 3 estados están representados: 3
-     * Validado, 2 Pendiente y 1 Observado. Los 2 Pendiente del periodo
-     * activo son los que alimentan la cola de revisión (el backfill les
-     * crea su registro al abrir la pantalla); el Observado ya fue
-     * revisado y por eso no entra a la cola.
+     * pantallas Mis sílabos y Sílabos no arranquen vacías en ningún
+     * semestre y el filtro de ciclo tenga filas que mostrar. Todos ya
+     * visados: el módulo no revisa sílabos, solo archiva los que la
+     * universidad visó.
      *
-     * Los Validados cubren los dos semestres con su paridad de ciclo
+     * Cubren los dos semestres con su paridad de ciclo
      * (INF-101 es ciclo 1 en -II, o sea un curso "Especial").
-     * archivo_url usa la ruta simulada que genera el formulario.
+     * archivo_url apunta al PDF real en storage/app/private/
+     * cotecu/silabos/<periodo>/ (lo escribe pdfDemo si falta en disco).
      *
-     * 'fecha' alimenta el indicador de la portada (aprobados antes
-     * del inicio del semestre): en cada semestre 2 de 3 Validados se
-     * aprueban antes de la fecha de inicio (2026-II: 24/08/2026;
-     * 2026-I: 13/04/2026) y el tercero después. updated_at se setea
-     * con esa fecha y created_at con la de subida; los no Validados
-     * usan la misma fecha para ambos. Re-ejecutar el seed restaura
-     * las fechas demo.
+     * 'fecha' alimenta el indicador de la portada (visados antes
+     * del inicio del semestre): en 2026-II se suben 4 de 5 antes de la
+     * fecha de inicio (24/08/2026) y en 2026-I 2 de 3 (13/04/2026);
+     * los otros dos suben después. updated_at se setea con esa fecha
+     * y created_at con la de subida. Re-ejecutar el seed restaura las
+     * fechas demo.
      */
     private const SILABOS = [
-        ['periodo' => '2026-II', 'curso' => 'INF-101', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-08-19 16:00:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/inf-101-2026-ii-v1.pdf'],
-        ['periodo' => '2026-II', 'curso' => 'INF-102', 'version' => 1, 'estado' => 'Observado', 'fecha' => '2026-08-25 10:30:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/inf-102-2026-ii-v1.pdf'],
-        ['periodo' => '2026-II', 'curso' => 'INF-201', 'version' => 1, 'estado' => 'Pendiente', 'fecha' => '2026-08-26 09:00:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/inf-201-2026-ii-v1.pdf'],
-        ['periodo' => '2026-II', 'curso' => 'INF-301', 'version' => 1, 'estado' => 'Pendiente', 'fecha' => '2026-08-26 09:15:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/inf-301-2026-ii-v1.pdf'],
-        ['periodo' => '2026-II', 'curso' => 'INF-203', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-08-22 11:30:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/inf-203-2026-ii-v1.pdf'],
-        ['periodo' => '2026-II', 'curso' => 'INF-401', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-09-03 09:15:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/inf-401-2026-ii-v1.pdf'],
-        ['periodo' => '2026-I', 'curso' => 'INF-101', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-04-09 15:00:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/inf-101-2026-i-v1.pdf'],
-        ['periodo' => '2026-I', 'curso' => 'INF-301', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-04-10 12:00:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/inf-301-2026-i-v1.pdf'],
-        ['periodo' => '2026-I', 'curso' => 'INF-201', 'version' => 1, 'estado' => 'Validado', 'fecha' => '2026-04-16 10:00:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/inf-201-2026-i-v1.pdf'],
-    ];
-
-    /**
-     * Lista de cotejo de sílabos (cotecu.listas_cotejo_silabos): es la
-     * fila que exige la FK NOT NULL de revisiones_silabo.lista_cotejo_
-     * silabo_id, sin la cual no se puede registrar ninguna revisión.
-     *
-     * Solo metadatos + los 10 ítems de cotejo: el marcado de cada revisión
-     * se guarda aparte, en cotecu.resultados_silabos_items (cumple y
-     * observación por ítem). El contenido definitivo de la lista lo carga
-     * quien corresponda; mientras tanto esta es la demo.
-     */
-    private const LISTA_COTEJO_SILABO = [
-        'nombre' => 'Lista de cotejo de sílabos 2026',
-        'version' => 'v1',
-        'estado' => 'Activo',
-        'items' => [
-            '¿Tiene el logo de la universidad?',
-            '¿Tiene el nombre del curso?',
-            '¿Tiene su cuadro de horas correctamente asignadas?',
-            '¿Tiene los datos del docente?',
-            '¿Tiene los resultados de aprendizaje?',
-            '¿Tiene la metodología?',
-            '¿Tiene la evaluación sumada al 100%?',
-            '¿Tiene las unidades organizadas por semana?',
-            '¿Tiene la bibliografía?',
-            '¿Tiene el horario?',
-        ],
-    ];
-
-    /**
-     * Lista de cotejo de planes (cotecu.listas_cotejo): es la fila que
-     * exige la FK NOT NULL de revisiones_plan_curricular.lista_cotejo_id,
-     * sin la cual no se puede registrar ninguna revisión de plan.
-     *
-     * Piloto con las primeras secciones del currículo: la lista se
-     * agrupa en secciones (campo seccion de lista_cotejo_items) y cada
-     * una aporta sus ítems marcables, en el orden en que aparecen en el
-     * documento. El título de la sección es la ruta completa cuando hay
-     * niveles anidados («1. BASES GENERALES › 1.1. BASES NORMATIVAS»);
-     * «Contiene» y la nota del MOEDUNT-2 son prosa del documento y no
-     * son ítems. Solo metadatos + ítems; el marcado de cada revisión
-     * queda en cotecu.resultados_items. El contenido definitivo lo
-     * carga quien corresponda.
-     */
-    private const LISTA_COTEJO_PLAN = [
-        'nombre' => 'Lista de cotejo de planes 2026',
-        'version' => 'v1',
-        'estado' => 'Activo',
-        'secciones' => [
-            ['titulo' => 'CARÁTULA', 'items' => [
-                'Universidad Nacional de Trujillo',
-                'Vicerrectorado Académico',
-                'Facultad',
-                'Currículo del Programa de Estudios de …',
-                'Lugar y fecha (consigna año de aprobación)',
-            ]],
-            ['titulo' => 'PRESENTACIÓN', 'items' => [
-                'Texto breve de exposición acerca de cómo se ha elaborado el currículo de manera general. Debe incluirse los nombres de los que han participado en la elaboración del currículo.',
-            ]],
-            ['titulo' => 'INTRODUCCIÓN', 'items' => [
-                'Texto donde se presenta una visión general de la estructura y el contenido del documento curricular, de su enfoque pedagógico, organización, coherencia interna y externa de sus elementos, funcionamiento del plan de estudio, pertinencia e importancia social.',
-            ]],
-            ['titulo' => '1. BASES GENERALES › 1.1. BASES NORMATIVAS', 'items' => [
-                '1.1.1 Nacional',
-                '1.1.2 Institucional',
-                'Profesional, si se diese el caso',
-            ]],
-            ['titulo' => '1. BASES GENERALES › 1.2. BASES INSTITUCIONALES › 1.2.1. Misión y visión', 'items' => [
-                '1.2.1.1. De la UNT',
-                '1.2.1.2. De la Facultad',
-            ]],
-            ['titulo' => '1. BASES GENERALES › 1.2. BASES INSTITUCIONALES › 1.2.2. Principios institucionales', 'items' => [
-                '1.2.2.1. De la UNT',
-                '1.2.2.2. De la Facultad',
-            ]],
-            ['titulo' => '1. BASES GENERALES › 1.3. BASES TEÓRICO-CONCEPTUALES', 'items' => [
-                '1.3.1. Concepción del ser humano, sociedad y cultura',
-                '1.3.2. Concepción epistemológica',
-                '1.3.3. Concepción curricular',
-            ]],
-        ],
+        ['periodo' => '2026-II', 'curso' => 'INF-101', 'fecha' => '2026-08-19 16:00:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/2026-II/inf-101-2026-ii.pdf'],
+        ['periodo' => '2026-II', 'curso' => 'INF-102', 'fecha' => '2026-08-25 10:30:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/2026-II/inf-102-2026-ii.pdf'],
+        ['periodo' => '2026-II', 'curso' => 'INF-201', 'fecha' => '2026-08-21 09:00:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/2026-II/inf-201-2026-ii.pdf'],
+        ['periodo' => '2026-II', 'curso' => 'INF-301', 'fecha' => '2026-08-23 09:15:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/2026-II/inf-301-2026-ii.pdf'],
+        ['periodo' => '2026-II', 'curso' => 'INF-203', 'fecha' => '2026-08-22 11:30:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/2026-II/inf-203-2026-ii.pdf'],
+        ['periodo' => '2026-I', 'curso' => 'INF-101', 'fecha' => '2026-04-09 15:00:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/2026-I/inf-101-2026-i.pdf'],
+        ['periodo' => '2026-I', 'curso' => 'INF-301', 'fecha' => '2026-04-10 12:00:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/2026-I/inf-301-2026-i.pdf'],
+        ['periodo' => '2026-I', 'curso' => 'INF-201', 'fecha' => '2026-04-16 10:00:00', 'archivo_url' => 'storage/app/private/cotecu/silabos/2026-I/inf-201-2026-i.pdf'],
     ];
 
     /**
@@ -479,21 +335,18 @@ class CotecuDemoSeeder extends Seeder
         $this->sembrarPlanCurricular();
         $this->sembrarCatalogoAcademico();
         $this->sembrarSeccionesYSilabos();
-        $this->sembrarListaCotejoSilabos();
-        $this->sembrarListaCotejoPlanes();
         $this->sembrarDocumentosOficiales();
 
-        $this->command?->info('Datos demo de COTECU listos: 3 periodos, 6 cuentas institucionales, director de COTECU, 2 planes curriculares (2020 y 2010), catálogo académico con 17 cursos, 11 secciones, 9 sílabos, lista de cotejo de sílabos con 10 ítems, lista de cotejo de planes con 17 ítems en 7 secciones y 1 documento oficial.');
+        $this->command?->info('Datos demo de COTECU listos: 3 periodos, 6 cuentas institucionales, director de COTECU, catálogo académico con 17 cursos, 11 secciones, 8 sílabos visados con PDF reales y 1 documento oficial.');
     }
 
     /**
-     * Cadena mínima para que la pantalla de planes tenga filas:
-     * facultad → escuela → plan de estudios → documentos del plan.
+     * Cadena mínima del catálogo para que el módulo apunte a un plan:
+     * facultad → escuela → plan de estudios.
      *
-     * Siembra el plan vigente (del que cuelgan los cursos) y el
-     * anterior, que es el que convierte Planes curriculares en un
-     * registro de años. Idempotente por código de plan y por versión
-     * del documento: re-ejecutar no duplica filas.
+     * No siembra documentos en cotecu.planes_curriculares: esas filas
+     * las cargan los usuarios reales desde Planes curriculares. Idempotente por
+     * código de plan: re-ejecutar no duplica filas.
      */
     private function sembrarPlanCurricular(): void
     {
@@ -515,24 +368,10 @@ class CotecuDemoSeeder extends Seeder
             ->where('codigo', self::ESCUELA['codigo'])
             ->value('id_escuela');
 
-        $planes = [
-            ['definicion' => self::PLAN_ANTERIOR, 'documentos' => self::PLANES_CURRICULARES_ANTERIOR],
-            ['definicion' => self::PLAN, 'documentos' => self::PLANES_CURRICULARES],
-        ];
-
-        foreach ($planes as $entrada) {
-            $plan = PlanEstudios::firstOrCreate(
-                ['codigo' => $entrada['definicion']['codigo']],
-                array_merge($entrada['definicion'], ['id_escuela' => $idEscuela]),
-            );
-
-            foreach ($entrada['documentos'] as $documento) {
-                Registro::firstOrCreate(
-                    ['id_plan' => $plan->id_plan, 'version' => $documento['version']],
-                    array_merge($documento, ['nombre' => $entrada['definicion']['nombre']]),
-                );
-            }
-        }
+        PlanEstudios::firstOrCreate(
+            ['codigo' => self::PLAN['codigo']],
+            array_merge(self::PLAN, ['id_escuela' => $idEscuela]),
+        );
     }
 
     /**
@@ -600,7 +439,7 @@ class CotecuDemoSeeder extends Seeder
      *
      * Idempotente: re-ejecutar no duplica filas (claves lógicas de cada
      * tabla: codigo_docente, la unique de core.seccion y la combinación
-     * periodo+curso+versión del sílabo).
+     * periodo+curso del sílabo).
      */
     private function sembrarSeccionesYSilabos(): void
     {
@@ -682,100 +521,21 @@ class CotecuDemoSeeder extends Seeder
                 ->value('id_curso_plan');
 
             DB::table('cotecu.silabos')->updateOrInsert(
-                ['id_periodo' => $idPeriodo, 'id_curso_plan' => $idCursoPlan, 'id_profesor' => $idProfesor, 'version' => $silabo['version']],
+                ['id_periodo' => $idPeriodo, 'id_curso_plan' => $idCursoPlan, 'id_profesor' => $idProfesor],
                 [
                     'archivo_url' => $silabo['archivo_url'],
-                    'estado' => $silabo['estado'],
-                    // 'fecha' = aprobación (Validado) o último cambio de
-                    // estado; para los no Validados la subida comparte
-                    // fecha. created_at/updated_at alimentan el
-                    // indicador de la portada y el detalle de fechas.
+                    // 'fecha' = subida del sílabo visado: created_at y
+                    // updated_at alimentan el indicador de la portada y
+                    // el detalle de fechas.
                     'created_at' => $silabo['fecha'],
                     'updated_at' => $silabo['fecha'],
                 ],
             );
-        }
-    }
 
-    /**
-     * Lista de cotejo de sílabos y sus 10 ítems: es lo que permite crear
-     * registros en cotecu.revisiones_silabo (la FK lista_cotejo_silabo_id
-     * es NOT NULL) y lo que el director de escuela marca al revisar.
-     *
-     * Idempotente: re-ejecutar no duplica filas (clave lógica de la
-     * lista por nombre y de cada ítem por lista+orden).
-     */
-    private function sembrarListaCotejoSilabos(): void
-    {
-        DB::table('cotecu.listas_cotejo_silabos')->updateOrInsert(
-            ['nombre' => self::LISTA_COTEJO_SILABO['nombre']],
-            [
-                'version' => self::LISTA_COTEJO_SILABO['version'],
-                'estado' => self::LISTA_COTEJO_SILABO['estado'],
-            ],
-        );
-
-        $idLista = DB::table('cotecu.listas_cotejo_silabos')
-            ->where('nombre', self::LISTA_COTEJO_SILABO['nombre'])
-            ->value('id');
-
-        foreach (self::LISTA_COTEJO_SILABO['items'] as $indice => $descripcion) {
-            DB::table('cotecu.lista_cotejo_silabos_items')->updateOrInsert(
-                ['lista_cotejo_silabo_id' => $idLista, 'orden' => $indice + 1],
-                ['descripcion' => $descripcion],
+            $this->pdfDemo(
+                $silabo['archivo_url'],
+                'Silabo de demostracion '.$silabo['curso'].' '.$silabo['periodo'],
             );
-        }
-    }
-
-    /**
-     * Lista de cotejo de planes y sus 17 ítems agrupados en 7 secciones:
-     * es lo que permite crear registros en cotecu.revisiones_plan_
-     * curricular (la FK lista_cotejo_id es NOT NULL) y lo que el
-     * director de escuela marca al revisar un plan curricular.
-     *
-     * Reescribe los ítems de la lista (borra los previos y vuelve a
-     * insertarlos con su sección y su orden), de modo que cambiar el
-     * contenido del piloto no deje órdenes huérfanos. Ojo: la FK
-     * resultados_items.item_id es restrict, así que antes de borrar los
-     * ítems se borran sus marcados; re-ejecutar el seeder deja las
-     * revisiones de prueba sin marcar.
-     */
-    private function sembrarListaCotejoPlanes(): void
-    {
-        DB::table('cotecu.listas_cotejo')->updateOrInsert(
-            ['nombre' => self::LISTA_COTEJO_PLAN['nombre']],
-            [
-                'version' => self::LISTA_COTEJO_PLAN['version'],
-                'estado' => self::LISTA_COTEJO_PLAN['estado'],
-            ],
-        );
-
-        $idLista = DB::table('cotecu.listas_cotejo')
-            ->where('nombre', self::LISTA_COTEJO_PLAN['nombre'])
-            ->value('id');
-
-        $itemsPrevios = DB::table('cotecu.lista_cotejo_items')
-            ->where('lista_cotejo_id', $idLista)
-            ->pluck('id');
-
-        if ($itemsPrevios->isNotEmpty()) {
-            DB::table('cotecu.resultados_items')->whereIn('item_id', $itemsPrevios)->delete();
-            DB::table('cotecu.lista_cotejo_items')->where('lista_cotejo_id', $idLista)->delete();
-        }
-
-        $orden = 0;
-
-        foreach (self::LISTA_COTEJO_PLAN['secciones'] as $seccion) {
-            foreach ($seccion['items'] as $descripcion) {
-                DB::table('cotecu.lista_cotejo_items')->insert([
-                    'lista_cotejo_id' => $idLista,
-                    'seccion' => $seccion['titulo'],
-                    'descripcion' => $descripcion,
-                    'orden' => ++$orden,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
-            }
         }
     }
 
@@ -788,6 +548,44 @@ class CotecuDemoSeeder extends Seeder
     {
         foreach (self::DOCUMENTOS_OFICIALES as $documento) {
             DocumentoOficial::updateOrCreate(['permiso' => $documento['permiso']], $documento);
+        }
+    }
+
+    /**
+     * Escribe el PDF demo en disco si la ruta todavía no existe: los
+     * archivos no viajan en la imagen, así que los crea este seed.
+     * Al sembrar como root se reajusta el owner de cada carpeta para
+     * que el servidor web pueda escribir ahí después (subidas nuevas).
+     */
+    private function pdfDemo(string $archivoUrl, string $texto): void
+    {
+        $ruta = str_starts_with($archivoUrl, 'storage/app/private/')
+            ? substr($archivoUrl, strlen('storage/app/private/'))
+            : $archivoUrl;
+
+        $disco = Storage::disk('local');
+
+        if (! $disco->exists($ruta)) {
+            $stream = 'BT /F1 18 Tf 60 760 Td ('.$texto.') Tj ET'."\n";
+            $pdf = "%PDF-1.4\n"
+                .'1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj'."\n"
+                .'2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj'."\n"
+                .'3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj'."\n"
+                .'4 0 obj<</Length '.strlen($stream).">>>stream\n".$stream.'endstream endobj'."\n"
+                .'5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj'."\n"
+                .'trailer<</Root 1 0 R>>'."\n"
+                .'%%EOF';
+
+            $disco->put($ruta, $pdf);
+        }
+
+        $raiz = $disco->path('');
+
+        if (function_exists('posix_geteuid') && posix_geteuid() === 0) {
+            for ($p = $disco->path($ruta); strlen($p) > strlen($raiz); $p = dirname($p)) {
+                chown($p, fileowner($raiz));
+                chgrp($p, filegroup($raiz));
+            }
         }
     }
 }

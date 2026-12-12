@@ -4,9 +4,9 @@
 @section('page-label', 'Sílabos')
 
 @section('content')
-    <div class="quality-page" x-data="{ avisoArchivo: false }">
+    <div class="quality-page" x-data="{ verUrl: null, verTitulo: '' }">
         <x-page-header title="Sílabos">
-            <p>Sílabos ya validados por la dirección de escuela, filtrados por semestre académico.</p>
+            <p>Sílabos visados por la universidad, filtrados por semestre académico.</p>
             <x-slot:actions>
                 @if ($periodos->isNotEmpty())
                     <form class="quality-period-form" method="GET" action="{{ route('cotecu.silabos.index') }}">
@@ -67,15 +67,6 @@
             </div>
         @endif
 
-        @if ($porRevisar)
-            <div class="quality-alert" role="status">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 17h.01"/></svg>
-                <div>
-                    <strong>Tienes {{ $porRevisar }} {{ $porRevisar === 1 ? 'sílabo' : 'sílabos' }} por revisar · Entra a Revisar sílabos en el menú lateral</strong>
-                </div>
-            </div>
-        @endif
-
         @if ($silabos->isNotEmpty())
             <ul class="quality-document-list">
                 @foreach ($silabos as $silabo)
@@ -92,8 +83,8 @@
                         </div>
                         <div class="quality-file-meta">
                             <span class="quality-a11y-actions">
-                                <button class="institutional-primary" type="button" @click="avisoArchivo = true">Ver</button>
-                                <button class="institutional-secondary" type="button" @click="avisoArchivo = true">Descargar</button>
+                                <button class="institutional-primary" type="button" @click="verUrl = {{ json_encode(route('cotecu.silabos.archivo', $silabo)) }}; verTitulo = {{ json_encode($silabo->curso_nombre) }}">Ver</button>
+                                <a class="institutional-secondary" href="{{ route('cotecu.silabos.archivo', $silabo) }}?descarga=1">Descargar</a>
                             </span>
                         </div>
                     </li>
@@ -102,30 +93,27 @@
         @else
             <section class="quality-empty">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>
-                <h2>Aún no hay sílabos validados en {{ $periodoSeleccionado?->codigo ?? 'este semestre' }}@if ($cicloSeleccionado !== '') ({{ $ciclos[$cicloSeleccionado] ?? '' }})@endif</h2>
-                <p>Esta lista muestra únicamente los sílabos aprobados por la dirección de escuela. Cuando un sílabo supere la revisión quedará aquí, junto con su archivo.</p>
+                <h2>Aún no hay sílabos visados en {{ $periodoSeleccionado?->codigo ?? 'este semestre' }}@if ($cicloSeleccionado !== '') ({{ $ciclos[$cicloSeleccionado] ?? '' }})@endif</h2>
+                <p>Esta lista muestra únicamente los sílabos visados por la universidad. Cuando el profesor suba su sílabo visado quedará aquí, junto con su archivo.</p>
             </section>
         @endif
 
-        <div class="quality-modal" x-cloak x-show="avisoArchivo" x-transition.opacity @keydown.escape.window="avisoArchivo = false">
-            <div class="quality-modal-backdrop" @click="avisoArchivo = false"></div>
-            <section class="quality-dialog" role="dialog" aria-modal="true" aria-labelledby="aviso-archivo-title">
+        {{-- Ver: modal con el lector de PDF del archivo. El iframe se
+             monta con template x-if: solo carga cuando se pide ver el
+             documento y se descarga al cerrar el modal. --}}
+        <div class="quality-modal" x-cloak x-show="verUrl !== null" x-transition.opacity @keydown.escape.window="verUrl = null">
+            <div class="quality-modal-backdrop" @click="verUrl = null"></div>
+            <section class="quality-dialog" role="dialog" aria-modal="true" aria-labelledby="lector-title">
                 <header>
-                    <div><span class="quality-eyebrow">COTECU</span><h2 id="aviso-archivo-title">Archivo no disponible</h2></div>
-                    <button class="quality-icon-button" type="button" @click="avisoArchivo = false" aria-label="Cerrar">
+                    <div><span class="quality-eyebrow">COTECU</span><h2 id="lector-title" x-text="verTitulo || 'Lector de PDF'">Lector de PDF</h2></div>
+                    <button class="quality-icon-button" type="button" @click="verUrl = null" aria-label="Cerrar">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
                     </button>
                 </header>
                 <div class="quality-a11y-body">
-                    <div class="quality-a11y-row">
-                        <div>
-                            <strong>Por ahora no se puede ver ni descargar el archivo</strong>
-                            <small>La subida de archivos está simulada en esta versión de COTECU: los PDF aún no están cargados en el servidor. La función se habilitará en una siguiente entrega.</small>
-                        </div>
-                    </div>
-                    <div class="quality-a11y-actions">
-                        <button class="institutional-primary" type="button" @click="avisoArchivo = false">Entendido</button>
-                    </div>
+                    <template x-if="verUrl !== null">
+                        <iframe :src="verUrl" width="100%" height="700" frameborder="0" loading="lazy" title="Lector de solo lectura: PDF"></iframe>
+                    </template>
                 </div>
             </section>
         </div>

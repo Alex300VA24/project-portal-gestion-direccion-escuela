@@ -84,8 +84,6 @@ final class PortalSummary
         ['BIE', 'bienestar.solicitud_apoyo', 'estado', ['enviada', 'recibida', 'remitida'], 'Solicitudes de apoyo en trámite'],
         ['SES', 'seguimiento_estudiante.alerta_sat', 'estado', ['Abierta'], 'Alertas académicas abiertas'],
         ['SES', 'seguimiento_estudiante.solicitud_estudiante', 'estado', ['Pendiente'], 'Solicitudes de estudiantes sin atender'],
-        ['COT', 'cotecu.silabos', 'estado', ['Pendiente', 'Observado'], 'Sílabos pendientes u observados'],
-        ['COT', 'cotecu.planes_curriculares', 'estado', ['Pendiente', 'Observado'], 'Planes curriculares por validar'],
         ['CAL', 'calidad.evidencia_acreditacion', 'estado_validacion', ['pendiente'], 'Evidencias de acreditación por validar'],
         ['CAL', 'calidad.pendiente_validacion', 'estado', ['abierto'], 'Validaciones de calidad abiertas'],
         ['HOR', 'gestion_horarios.declaracion_disponibilidad', 'estado', ['PENDIENTE'], 'Disponibilidades docentes por presentar'],
