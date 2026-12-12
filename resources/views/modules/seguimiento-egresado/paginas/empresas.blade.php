@@ -41,6 +41,7 @@
     .sg-emp-lote { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin: 10px 0 14px; }
     #dlg-enlaces-empresa { width: min(98vw, 1200px); max-width: 98vw; max-height: 92vh; text-align: left; overflow: auto; }
     #dlg-enlaces-empresa .sg-detalle-cuerpo { padding: 22px; }
+    #dlg-enlaces-titulo:focus { outline: none; }
     #dlg-enlaces-empresa input.sg-input { font-family: var(--sg-font-code); font-size: 12px; min-width: 280px; }
     .sg-emp-pie { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; margin-top: 14px; }
   </style>
@@ -292,7 +293,7 @@
     <div class="sg-detalle-cuerpo">
       <div class="sg-detalle-cabecera">
         <div>
-          <h2 class="sg-dialogo-titulo" id="dlg-enlaces-titulo" style="text-align: left; margin: 0 0 4px;">{{ session('enlaces_titulo', 'Enlaces generados') }}</h2>
+          <h2 class="sg-dialogo-titulo" id="dlg-enlaces-titulo" tabindex="-1" style="text-align: left; margin: 0 0 4px;">{{ session('enlaces_titulo', 'Enlaces generados') }}</h2>
           <p class="sg-help" style="margin: 0;">Se muestran una sola vez. Cópialos o descárgalos antes de cerrar y entrégalos a cada empresa. Si se pierde uno, genera un enlace nuevo.</p>
         </div>
         <button type="button" class="sg-dialogo-cerrar" aria-label="Cerrar" onclick="document.getElementById('dlg-enlaces-empresa').close()">✕</button>
@@ -368,6 +369,7 @@
       });
 
       dialogo.showModal();
+      document.getElementById('dlg-enlaces-titulo').focus();
     })();
   </script>
 @endpush

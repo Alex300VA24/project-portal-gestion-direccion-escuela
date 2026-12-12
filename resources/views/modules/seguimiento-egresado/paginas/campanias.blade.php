@@ -15,9 +15,7 @@
   /* Ventana de detalle */
   #dlg-detalle { width: min(98vw, 1400px); max-width: 98vw; max-height: 92vh; text-align: left; overflow: auto; }
   #dlg-detalle .sg-detalle-cuerpo { padding: 22px 22px 26px; }
-  .sg-detalle-cabecera { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; margin-bottom: 14px; }
   .sg-resumen-badges { display: flex; gap: 6px; flex-wrap: wrap; }
-  .sg-dialogo-cerrar { border: 0; background: transparent; font-size: 18px; cursor: pointer; color: var(--sg-muted); padding: 4px 8px; }
   .sg-cobertura { background: var(--sg-soft); border-radius: var(--sg-radius); padding: 12px 16px; margin-bottom: 14px; }
   .sg-acciones-detalle { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
   .sg-acciones-detalle form { margin: 0; }
