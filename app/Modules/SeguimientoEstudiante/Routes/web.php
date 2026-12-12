@@ -226,6 +226,8 @@ Route::prefix('seguimiento-estudiante')
                 ->whereNumber('estudiante')->name('derivaciones.remitir');
             Route::post('/estudiantes/{estudiante}/derivaciones/{derivacion}/contrarreferencia', [SeguimientoEstudianteController::class, 'registrarContrarreferencia'])
                 ->whereNumber(['estudiante', 'derivacion'])->name('derivaciones.contrarreferencia');
+            Route::post('/estudiantes/{estudiante}/derivaciones/{derivacion}/sincronizar-bienestar', [SeguimientoEstudianteController::class, 'sincronizarDerivacionBienestar'])
+                ->whereNumber(['estudiante', 'derivacion'])->name('derivaciones.sincronizar');
             Route::post('/estudiantes/{estudiante}/derivaciones/{derivacion}/cerrar', [SeguimientoEstudianteController::class, 'cerrarDerivacion'])
                 ->whereNumber(['estudiante', 'derivacion'])->name('derivaciones.cerrar');
         });

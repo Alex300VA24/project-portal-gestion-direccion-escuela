@@ -3,6 +3,7 @@
 namespace App\Shared\Services\Integraciones;
 
 use App\Modules\Bienestar\Models\CasoBienestar;
+use App\Modules\Bienestar\Models\HistorialEstadoCaso;
 use App\Modules\Bienestar\Services\CasoBienestarService;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -47,5 +48,43 @@ final class BienestarParaSeguimiento
     public function estadoCaso(int $idCaso): ?string
     {
         return CasoBienestar::query()->where('id_caso', $idCaso)->value('estado');
+    }
+
+    /**
+     * Lee el cierre administrativo/académico no clínico de un caso cerrado en Bienestar.
+     *
+     * @return ?array{id_caso:int,id_estudiante:int,fecha_respuesta:string,emisor_usuario_id:?int,recomendaciones:string}
+     */
+    public function respuestaCasoCerrado(int $idCaso, int $estudiante): ?array
+    {
+        $caso = CasoBienestar::query()
+            ->where('id_caso', $idCaso)
+            ->where('id_estudiante', $estudiante)
+            ->first(['id_caso', 'id_estudiante', 'estado', 'cerrado_en']);
+
+        if ($caso === null || $caso->estado !== 'Cerrado') {
+            return null;
+        }
+
+        $cierre = HistorialEstadoCaso::query()
+            ->where('id_caso', $idCaso)
+            ->where('estado_nuevo', 'Cerrado')
+            ->orderByDesc('cambiado_en')
+            ->orderByDesc('id_historial')
+            ->first(['cambiado_por', 'cambiado_en', 'observacion']);
+
+        $observacion = trim((string) ($cierre?->observacion ?? ''));
+        $fecha = ($caso->cerrado_en ?? $cierre?->cambiado_en ?? now('America/Lima'))
+            ->copy()
+            ->setTimezone('America/Lima')
+            ->toIso8601String();
+
+        return [
+            'id_caso' => (int) $caso->id_caso,
+            'id_estudiante' => (int) $caso->id_estudiante,
+            'fecha_respuesta' => $fecha,
+            'emisor_usuario_id' => $cierre?->cambiado_por !== null ? (int) $cierre->cambiado_por : null,
+            'recomendaciones' => $observacion !== '' ? $observacion : 'Atención finalizada en Bienestar.',
+        ];
     }
 }

@@ -176,7 +176,15 @@
                 @if ($derivaciones->isNotEmpty())
                     <h2 class="font-semibold text-gray-900">Derivaciones F6-A / F6-B</h2>
                     @foreach ($derivaciones as $der)
-                        <p>{{ $der->area_destino }} · {{ $der->estado }} · Límite: {{ $der->fecha_limite }} @if ($der->recomendaciones) · {{ $der->recomendaciones }} @endif</p>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <p>{{ $der->area_destino }} · {{ $der->estado }} · Límite: {{ $der->fecha_limite }} @if ($der->recomendaciones) · {{ $der->recomendaciones }} @endif</p>
+                            @if ($puedeProgramar && $der->id_caso_bienestar && in_array($der->estado, ['Remitida', 'Vencida'], true))
+                                <form method="POST" action="{{ route('seguimiento-estudiante.derivaciones.sincronizar', [$perfil->id_estudiante, $der->id]) }}">
+                                    @csrf
+                                    <x-secondary-button type="submit">Sincronizar F6-B desde Bienestar</x-secondary-button>
+                                </form>
+                            @endif
+                        </div>
                     @endforeach
                 @endif
             </div>

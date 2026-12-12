@@ -3,6 +3,7 @@
 namespace App\Modules\SeguimientoEstudiante\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Modules\SeguimientoEstudiante\Policies\ExpedientePolicy;
 use App\Modules\SeguimientoEstudiante\Requests\CambioCitaTutoriaRequest;
 use App\Modules\SeguimientoEstudiante\Requests\ResolverCitaTutoriaRequest;
@@ -15,6 +16,7 @@ use App\Modules\SeguimientoEstudiante\Services\SolicitudTutoriaService;
 use App\Modules\SeguimientoEstudiante\Services\Tutoria\CambioTutorService;
 use App\Modules\SeguimientoEstudiante\Services\Tutoria\DerivacionBienestarService;
 use App\Modules\SeguimientoEstudiante\Services\Tutoria\SeguimientoIndividualService;
+use App\Shared\Models\Core\Estudiante;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -50,7 +52,11 @@ final class SeguimientoEstudianteController extends Controller
             ->orderByDesc('solicitud.id_solicitud')
             ->paginate(15)->withQueryString();
         $historicas = $this->solicitudes->historicas($persona, $perfil);
-        $puedeProgramar = (int) $perfil->id_persona !== $persona
+        $esTutorVigente = $this->policy->asignacionesVigentes($persona)
+            ->where('asignacion.id_estudiante', $id)
+            ->exists();
+        $puedeProgramar = $esTutorVigente
+            && (int) $perfil->id_persona !== $persona
             && $perfil->estado === 'Activo'
             && $request->user()->can('seguimiento-estudiante.tutoria.programar');
         $claveEnvio = (string) Str::uuid();
@@ -139,8 +145,7 @@ final class SeguimientoEstudianteController extends Controller
     public function abrirSeguimiento(Request $request, SeguimientoIndividualService $seg, string $estudiante): RedirectResponse
     {
         $persona = $this->service->personaVinculada($request->user());
-        $perfil = $this->policy->visibles($request->user(), $persona)->findOrFail((int) $estudiante, ['id_estudiante', 'id_persona']);
-        abort_if((int) $perfil->id_persona === $persona, 403);
+        $perfil = $this->expedienteTercero($request->user(), $persona, $estudiante);
         $datos = $request->validate([
             'id_periodo' => ['required', 'integer', 'min:1'],
             'objetivo' => ['required', 'string', 'min:5', 'max:1000'],
@@ -148,7 +153,15 @@ final class SeguimientoEstudianteController extends Controller
             'id_atencion' => ['nullable', 'integer', 'min:1'],
         ]);
 
-        $seg->abrir($request->user(), $perfil->id_estudiante, (int) $datos['id_periodo'], $datos['objetivo'], $datos['proxima_revision'] ?? null, $datos['id_atencion'] ?? null);
+        $seg->abrir(
+            $request->user(),
+            $persona,
+            (int) $perfil->id_estudiante,
+            (int) $datos['id_periodo'],
+            $datos['objetivo'],
+            $datos['proxima_revision'] ?? null,
+            isset($datos['id_atencion']) ? (int) $datos['id_atencion'] : null,
+        );
 
         return redirect()->route('seguimiento-estudiante.expediente', $perfil->id_estudiante)->with('status', 'Seguimiento individual abierto.');
     }
@@ -156,15 +169,22 @@ final class SeguimientoEstudianteController extends Controller
     public function registrarRevisionSeguimiento(Request $request, SeguimientoIndividualService $seg, string $estudiante, int $seguimiento): RedirectResponse
     {
         $persona = $this->service->personaVinculada($request->user());
-        $perfil = $this->policy->visibles($request->user(), $persona)->findOrFail((int) $estudiante, ['id_estudiante', 'id_persona']);
-        abort_if((int) $perfil->id_persona === $persona, 403);
+        $perfil = $this->expedienteTercero($request->user(), $persona, $estudiante);
         $datos = $request->validate([
             'objetivo' => ['required', 'string', 'min:5', 'max:1000'],
             'observacion' => ['required', 'string', 'min:5', 'max:1000'],
             'proxima_revision' => ['nullable', 'date'],
         ]);
 
-        $seg->agregarRevision($request->user(), $seguimiento, $datos['objetivo'], $datos['observacion'], $datos['proxima_revision'] ?? null);
+        $seg->agregarRevision(
+            $request->user(),
+            $persona,
+            (int) $perfil->id_estudiante,
+            $seguimiento,
+            $datos['objetivo'],
+            $datos['observacion'],
+            $datos['proxima_revision'] ?? null,
+        );
 
         return redirect()->route('seguimiento-estudiante.expediente', $perfil->id_estudiante)->with('status', 'Revisión registrada.');
     }
@@ -172,11 +192,10 @@ final class SeguimientoEstudianteController extends Controller
     public function cerrarSeguimiento(Request $request, SeguimientoIndividualService $seg, string $estudiante, int $seguimiento): RedirectResponse
     {
         $persona = $this->service->personaVinculada($request->user());
-        $perfil = $this->policy->visibles($request->user(), $persona)->findOrFail((int) $estudiante, ['id_estudiante', 'id_persona']);
-        abort_if((int) $perfil->id_persona === $persona, 403);
+        $perfil = $this->expedienteTercero($request->user(), $persona, $estudiante);
         $datos = $request->validate(['motivo' => ['required', 'string', 'min:5', 'max:1000']]);
 
-        $seg->cerrar($request->user(), $seguimiento, $datos['motivo']);
+        $seg->cerrar($request->user(), $persona, (int) $perfil->id_estudiante, $seguimiento, $datos['motivo']);
 
         return redirect()->route('seguimiento-estudiante.expediente', $perfil->id_estudiante)->with('status', 'Seguimiento individual cerrado.');
     }
@@ -184,8 +203,7 @@ final class SeguimientoEstudianteController extends Controller
     public function derivarBienestar(Request $request, DerivacionBienestarService $derivaciones, string $estudiante): RedirectResponse
     {
         $persona = $this->service->personaVinculada($request->user());
-        $perfil = $this->policy->visibles($request->user(), $persona)->findOrFail((int) $estudiante, ['id_estudiante', 'id_persona']);
-        abort_if((int) $perfil->id_persona === $persona, 403);
+        $perfil = $this->expedienteTercero($request->user(), $persona, $estudiante);
         $datos = $request->validate([
             'id_atencion' => ['required', 'integer', 'min:1'],
             'clave_envio' => ['required', 'string', 'max:80'],
@@ -194,7 +212,16 @@ final class SeguimientoEstudianteController extends Controller
             'resumen_academico' => ['required', 'string', 'min:5', 'max:1000'],
         ]);
 
-        $derivaciones->remitir($request->user(), $persona, (int) $datos['id_atencion'], $datos['clave_envio'], $datos['area_destino'], $datos['motivo'], $datos['resumen_academico']);
+        $derivaciones->remitir(
+            $request->user(),
+            $persona,
+            (int) $perfil->id_estudiante,
+            (int) $datos['id_atencion'],
+            $datos['clave_envio'],
+            $datos['area_destino'],
+            $datos['motivo'],
+            $datos['resumen_academico'],
+        );
 
         return redirect()->route('seguimiento-estudiante.expediente', $perfil->id_estudiante)->with('status', 'Derivación F6-A procesada.');
     }
@@ -202,28 +229,60 @@ final class SeguimientoEstudianteController extends Controller
     public function registrarContrarreferencia(Request $request, DerivacionBienestarService $derivaciones, string $estudiante, int $derivacion): RedirectResponse
     {
         $persona = $this->service->personaVinculada($request->user());
-        $perfil = $this->policy->visibles($request->user(), $persona)->findOrFail((int) $estudiante, ['id_estudiante', 'id_persona']);
-        abort_if((int) $perfil->id_persona === $persona, 403);
+        $perfil = $this->expedienteTercero($request->user(), $persona, $estudiante);
         $datos = $request->validate([
             'fecha_contrarreferencia' => ['required', 'date'],
             'recomendaciones' => ['required', 'string', 'min:5', 'max:1500'],
         ]);
 
-        $derivaciones->registrarContrarreferencia($derivacion, $datos['fecha_contrarreferencia'], $datos['recomendaciones']);
+        $derivaciones->registrarContrarreferencia(
+            $request->user(),
+            $persona,
+            (int) $perfil->id_estudiante,
+            $derivacion,
+            $datos['fecha_contrarreferencia'],
+            $datos['recomendaciones'],
+        );
 
         return redirect()->route('seguimiento-estudiante.expediente', $perfil->id_estudiante)->with('status', 'Contrarreferencia F6-B registrada.');
+    }
+
+    public function sincronizarDerivacionBienestar(Request $request, DerivacionBienestarService $derivaciones, string $estudiante, int $derivacion): RedirectResponse
+    {
+        $persona = $this->service->personaVinculada($request->user());
+        $perfil = $this->expedienteTercero($request->user(), $persona, $estudiante);
+
+        $sincronizada = $derivaciones->sincronizarDesdeBienestar(
+            $request->user(),
+            $persona,
+            (int) $perfil->id_estudiante,
+            $derivacion,
+        );
+
+        return redirect()->route('seguimiento-estudiante.expediente', $perfil->id_estudiante)
+            ->with('status', $sincronizada ? 'Contrarreferencia F6-B sincronizada desde Bienestar.' : 'Bienestar aún no registra el cierre del caso.');
     }
 
     public function cerrarDerivacion(Request $request, DerivacionBienestarService $derivaciones, string $estudiante, int $derivacion): RedirectResponse
     {
         $persona = $this->service->personaVinculada($request->user());
-        $perfil = $this->policy->visibles($request->user(), $persona)->findOrFail((int) $estudiante, ['id_estudiante', 'id_persona']);
-        abort_if((int) $perfil->id_persona === $persona, 403);
+        $perfil = $this->expedienteTercero($request->user(), $persona, $estudiante);
         $datos = $request->validate(['motivo_cierre' => ['required', 'string', 'min:5', 'max:1000']]);
 
-        $derivaciones->cerrarSinRespuesta($derivacion, $datos['motivo_cierre']);
+        $derivaciones->cerrarSinRespuesta($request->user(), $persona, (int) $perfil->id_estudiante, $derivacion, $datos['motivo_cierre']);
 
         return redirect()->route('seguimiento-estudiante.expediente', $perfil->id_estudiante)->with('status', 'Derivación cerrada sin respuesta.');
+    }
+
+    private function expedienteTercero(User $user, int $persona, string $estudiante): Estudiante
+    {
+        $id = filter_var($estudiante, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        abort_if($id === false, 404);
+
+        $perfil = $this->policy->visibles($user, $persona)->findOrFail($id, ['id_estudiante', 'id_persona']);
+        abort_if((int) $perfil->id_persona === $persona, 403);
+
+        return $perfil;
     }
 
     public function constanciaTutoria(Request $request, DescargaPdf $pdf, string $solicitud): Response

@@ -3,6 +3,7 @@
 namespace App\Modules\SeguimientoEstudiante\Services\Tutoria;
 
 use App\Models\User;
+use App\Modules\SeguimientoEstudiante\Policies\ExpedientePolicy;
 use App\Modules\SeguimientoEstudiante\Services\Sat\ExpedienteLongitudinalService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
@@ -14,11 +15,37 @@ final class SeguimientoIndividualService
 
     public const REVISIONES = 'seguimiento_estudiante.seguimiento_revision';
 
-    public function __construct(private readonly AvisoTutoriaService $avisos) {}
+    public function __construct(
+        private readonly ExpedientePolicy $policy,
+        private readonly ExpedienteLongitudinalService $longitudinal,
+    ) {}
 
-    public function abrir(User $actor, int $estudiante, int $periodo, string $objetivo, ?string $proximaRevision = null, ?int $atencionId = null): int
-    {
-        return DB::transaction(function () use ($actor, $estudiante, $periodo, $objetivo, $proximaRevision, $atencionId): int {
+    public function abrir(
+        User $actor,
+        int $personaActor,
+        int $estudiante,
+        int $periodo,
+        string $objetivo,
+        ?string $proximaRevision = null,
+        ?int $atencionId = null,
+    ): int {
+        return DB::transaction(function () use ($actor, $personaActor, $estudiante, $periodo, $objetivo, $proximaRevision, $atencionId): int {
+            $contexto = $this->policy->exigirTutorVigente($personaActor, $estudiante, $periodo);
+            $this->longitudinal->exigirAbierto($estudiante);
+
+            if ($atencionId !== null) {
+                $atencionValida = DB::table('seguimiento_estudiante.atencion as a')
+                    ->join('seguimiento_estudiante.tutor_asignacion as ta', 'ta.id_asignacion', '=', 'a.id_asignacion')
+                    ->leftJoin('seguimiento_estudiante.solicitud_estudiante as s', 's.id_solicitud', '=', 'a.id_solicitud')
+                    ->where('a.id_atencion', $atencionId)
+                    ->where('ta.id_estudiante', $estudiante)
+                    ->where('ta.id_periodo', $periodo)
+                    ->where('ta.id_docente', $contexto->id_docente)
+                    ->where(fn ($q) => $q->whereNull('s.id_estudiante')->orWhere('s.id_estudiante', $estudiante))
+                    ->exists();
+                throw_unless($atencionValida, ModelNotFoundException::class);
+            }
+
             $id = (int) DB::table(self::TABLA)->insertGetId([
                 'id_estudiante' => $estudiante,
                 'id_periodo' => $periodo,
@@ -27,6 +54,7 @@ final class SeguimientoIndividualService
                 'proxima_revision' => $proximaRevision,
                 'estado' => 'Abierto',
                 'creado_por' => $actor->id,
+                'creado_en' => now('America/Lima')->toIso8601String(),
             ]);
 
             DB::table(self::REVISIONES)->insert([
@@ -35,17 +63,32 @@ final class SeguimientoIndividualService
                 'observacion' => 'Apertura de seguimiento individual.',
                 'proxima_revision' => $proximaRevision,
                 'registrado_por' => $actor->id,
+                'registrado_en' => now('America/Lima')->toIso8601String(),
             ]);
 
             return $id;
         });
     }
 
-    public function agregarRevision(User $actor, int $seguimientoId, string $objetivo, string $observacion, ?string $proximaRevision = null): int
-    {
-        return DB::transaction(function () use ($actor, $seguimientoId, $objetivo, $observacion, $proximaRevision): int {
-            $seg = DB::table(self::TABLA)->where('id', $seguimientoId)->lockForUpdate()->first();
+    public function agregarRevision(
+        User $actor,
+        int $personaActor,
+        int $estudiante,
+        int $seguimientoId,
+        string $objetivo,
+        string $observacion,
+        ?string $proximaRevision = null,
+    ): int {
+        return DB::transaction(function () use ($actor, $personaActor, $estudiante, $seguimientoId, $objetivo, $observacion, $proximaRevision): int {
+            $seg = DB::table(self::TABLA)
+                ->where('id', $seguimientoId)
+                ->where('id_estudiante', $estudiante)
+                ->lockForUpdate()
+                ->first();
             throw_if($seg === null, ModelNotFoundException::class);
+
+            $this->policy->exigirTutorVigente($personaActor, $estudiante, (int) $seg->id_periodo);
+            $this->longitudinal->exigirAbierto($estudiante);
 
             if ($seg->estado !== 'Abierto') {
                 throw ValidationException::withMessages(['estado' => 'El seguimiento individual ya está cerrado.']);
@@ -57,6 +100,7 @@ final class SeguimientoIndividualService
                 'observacion' => $observacion,
                 'proxima_revision' => $proximaRevision,
                 'registrado_por' => $actor->id,
+                'registrado_en' => now('America/Lima')->toIso8601String(),
             ]);
 
             DB::table(self::TABLA)->where('id', $seguimientoId)->update([
@@ -68,11 +112,18 @@ final class SeguimientoIndividualService
         });
     }
 
-    public function cerrar(User $actor, int $seguimientoId, string $motivo): void
+    public function cerrar(User $actor, int $personaActor, int $estudiante, int $seguimientoId, string $motivo): void
     {
-        DB::transaction(function () use ($actor, $seguimientoId, $motivo): void {
-            $seg = DB::table(self::TABLA)->where('id', $seguimientoId)->lockForUpdate()->first();
+        DB::transaction(function () use ($actor, $personaActor, $estudiante, $seguimientoId, $motivo): void {
+            $seg = DB::table(self::TABLA)
+                ->where('id', $seguimientoId)
+                ->where('id_estudiante', $estudiante)
+                ->lockForUpdate()
+                ->first();
             throw_if($seg === null, ModelNotFoundException::class);
+
+            $this->policy->exigirTutorVigente($personaActor, $estudiante, (int) $seg->id_periodo);
+            $this->longitudinal->exigirAbierto($estudiante);
 
             if ($seg->estado === 'Cerrado' && $seg->motivo_cierre === $motivo) {
                 return;
@@ -86,7 +137,7 @@ final class SeguimientoIndividualService
                 'proxima_revision' => null,
                 'motivo_cierre' => $motivo,
                 'cerrado_por' => $actor->id,
-                'cerrado_en' => now(),
+                'cerrado_en' => now('America/Lima')->toIso8601String(),
             ]);
 
             $otrosAbiertos = DB::table(self::TABLA)
@@ -97,7 +148,7 @@ final class SeguimientoIndividualService
                 DB::table(ExpedienteLongitudinalService::CASOS)
                     ->where(['id_estudiante' => $seg->id_estudiante, 'id_periodo' => $seg->id_periodo])
                     ->where('estado', 'Canalizado')
-                    ->update(['estado' => 'Monitoreado', 'actualizado_en' => now()]);
+                    ->update(['estado' => 'Monitoreado', 'actualizado_en' => now('America/Lima')->toIso8601String()]);
             }
         });
     }

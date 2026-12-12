@@ -5,7 +5,9 @@ namespace App\Modules\SeguimientoEstudiante\Policies;
 use App\Models\User;
 use App\Services\Portal\PortalAccessService;
 use App\Shared\Models\Core\Estudiante;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\DB;
 
@@ -95,5 +97,42 @@ final class ExpedientePolicy
         return $user->can('seguimiento-estudiante.solicitud.create')
             && (int) $estudiante->id_persona === $persona
             && $estudiante->estado === 'Activo';
+    }
+
+    /**
+     * Exige relación tutorial activa y vigente del docente sobre el estudiante en el período exacto.
+     */
+    public function exigirTutorVigente(int $personaTutor, int $estudianteId, int $periodoId): object
+    {
+        $est = DB::table('core.estudiante')
+            ->where('id_estudiante', $estudianteId)
+            ->first(['id_estudiante', 'id_persona', 'id_escuela', 'estado']);
+
+        if ($est === null || $est->estado !== 'Activo') {
+            throw new ModelNotFoundException('El estudiante no se encuentra activo.');
+        }
+
+        if ((int) $est->id_persona === $personaTutor) {
+            throw new AuthorizationException('No puedes actuar como tutor sobre tu propio expediente.');
+        }
+
+        $asignacion = $this->tutoriasVigentes()
+            ->where('asignacion.id_estudiante', $estudianteId)
+            ->where('asignacion.id_periodo', $periodoId)
+            ->where('docente.id_persona', $personaTutor)
+            ->select('asignacion.id_asignacion', 'asignacion.id_docente', 'alumno_tutoria.id_escuela')
+            ->sharedLock()
+            ->first();
+
+        if ($asignacion === null) {
+            throw new AuthorizationException('Solo el tutor vigente asignado en este período y escuela puede modificar este registro.');
+        }
+
+        return (object) [
+            'id_asignacion' => (int) $asignacion->id_asignacion,
+            'id_docente' => (int) $asignacion->id_docente,
+            'id_escuela' => (int) $asignacion->id_escuela,
+            'id_persona_estudiante' => (int) $est->id_persona,
+        ];
     }
 }
