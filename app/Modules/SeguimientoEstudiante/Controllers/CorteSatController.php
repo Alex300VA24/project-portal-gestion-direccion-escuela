@@ -7,6 +7,7 @@ use App\Modules\SeguimientoEstudiante\Services\Sat\ContinuidadService;
 use App\Modules\SeguimientoEstudiante\Services\Sat\CorteSat;
 use App\Modules\SeguimientoEstudiante\Services\Sat\ExpedienteLongitudinalService;
 use App\Modules\SeguimientoEstudiante\Services\Sat\TrayectoriaService;
+use App\Modules\SeguimientoEstudiante\Services\Secretaria\ColaRecepcion;
 use App\Modules\SeguimientoEstudiante\Services\SeguimientoEstudianteService;
 use App\Modules\SeguimientoEstudiante\Services\Tutoria\AsignacionTutoriaService;
 use Carbon\CarbonImmutable;
@@ -34,7 +35,7 @@ final class CorteSatController extends Controller
             ->firstOrFail(['escuela.nombre as escuela', 'periodo.codigo as periodo', 'periodo.fecha_inicio', 'periodo.fecha_fin']);
     }
 
-    public function mostrar(Request $request, int $escuela, int $periodo): View
+    public function mostrar(Request $request, int $escuela, int $periodo, ColaRecepcion $cola): View
     {
         $ambito = $this->ambito($request, $escuela, $periodo);
         $criterios = DB::table(CorteSat::CRITERIOS)
@@ -73,8 +74,32 @@ final class CorteSatController extends Controller
             ], 'estudiantes')
             ->withQueryString();
 
+        $ultimaTandaCont = DB::table('seguimiento_estudiante.recepcion_lote as l')
+            ->join('seguimiento_estudiante.recepcion_revision as r', 'r.id_lote', '=', 'l.id_lote')
+            ->where(['l.id_escuela' => $escuela, 'l.id_periodo' => $periodo, 'l.tipo' => 'continuidad'])
+            ->orderByDesc('r.revisado_en')
+            ->orderByDesc('r.version')
+            ->first(['l.id_lote', 'r.version', 'r.fecha_corte', 'r.resultado']);
+
+        $tandaContinuidad = null;
+        if ($ultimaTandaCont !== null) {
+            $estadoCola = $cola->estado((int) $ultimaTandaCont->id_lote, (int) $ultimaTandaCont->version);
+            $resultadoTanda = json_decode((string) $ultimaTandaCont->resultado, true, 512, JSON_THROW_ON_ERROR);
+            $padronTanda = $resultadoTanda['padron'] ?? [];
+            $tandaContinuidad = [
+                'corte' => $ultimaTandaCont->fecha_corte,
+                'estado' => $estadoCola['estado'] ?? 'Pendiente',
+                'pendientes' => $estadoCola['pendientes'] ?? 0,
+                'procesados' => $estadoCola['procesados'] ?? 0,
+                'errores' => $estadoCola['errores'] ?? 0,
+                'cobertura' => $padronTanda['cobertura'] ?? [],
+                'fuente_completa' => $padronTanda['fuente_completa'] ?? false,
+                'motivo_incompleto' => $padronTanda['motivo_incompleto'] ?? null,
+            ];
+        }
+
         return view('modules.seguimiento-estudiante.sat', compact(
-            'ambito', 'escuela', 'periodo', 'vigente', 'historial', 'alertas', 'estudiantes',
+            'ambito', 'escuela', 'periodo', 'vigente', 'historial', 'alertas', 'estudiantes', 'tandaContinuidad',
         ));
     }
 
@@ -158,12 +183,24 @@ final class CorteSatController extends Controller
             'causa_oficial' => ['nullable', 'string', 'max:255'],
             'observado_en' => ['required', 'date'],
             'fuente' => ['required', 'string', 'max:255'],
+            'motivo_rectificacion' => ['nullable', 'string', 'min:5', 'max:1000'],
+            'referencia_documento' => ['nullable', 'string', 'min:3', 'max:250'],
         ]);
 
         DB::table('core.estudiante')
             ->where('id_estudiante', (int) $datos['id_estudiante'])
             ->where('id_escuela', $escuela)
             ->firstOrFail(['id_estudiante']);
+
+        $previo = DB::table(ContinuidadService::REGISTROS)
+            ->where(['id_estudiante' => (int) $datos['id_estudiante'], 'id_periodo' => $periodo])
+            ->first(['revision_fuente']);
+
+        if ($previo !== null && (empty($datos['motivo_rectificacion']) || empty($datos['referencia_documento']))) {
+            throw ValidationException::withMessages([
+                'motivo_rectificacion' => 'Toda rectificación manual requiere motivo y referencia documental.',
+            ]);
+        }
 
         $continuidad->registrar(
             escuela: $escuela,
@@ -175,9 +212,28 @@ final class CorteSatController extends Controller
             observadoEn: $datos['observado_en'],
             fuente: $datos['fuente'],
             actor: $request->user(),
+            meta: [
+                'modo_registro' => 'MANUAL',
+                'motivo_rectificacion' => $datos['motivo_rectificacion'] ?? null,
+                'referencia_documento' => $datos['referencia_documento'] ?? null,
+                'revision_fuente' => $previo?->revision_fuente,
+            ],
         );
 
         return back()->with('status', 'Continuidad evaluada y registrada.');
+    }
+
+    public function ejecutarContinuidadAutomatica(Request $request, int $escuela, int $periodo, ContinuidadService $continuidad): RedirectResponse
+    {
+        $ambito = $this->ambito($request, $escuela, $periodo);
+        $hasta = min($ambito->fecha_fin, now('America/Lima')->toDateString());
+        $datos = $request->validate([
+            'corte' => "required|date_format:Y-m-d|after_or_equal:{$ambito->fecha_inicio}|before_or_equal:{$hasta}",
+        ]);
+
+        $res = $continuidad->despacharTanda($escuela, $periodo, (string) $datos['corte'], $request->user());
+
+        return back()->with('status', "Detección automática de continuidad encolada para {$res['estudiantes']} estudiante(s).");
     }
 
     public function gestionarExpediente(Request $request, int $escuela, int $periodo, int $estudiante, ExpedienteLongitudinalService $longitudinal): RedirectResponse

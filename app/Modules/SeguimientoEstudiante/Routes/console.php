@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Modules\SeguimientoEstudiante\Jobs\GenerarRecordatoriosTutoria;
 use App\Modules\SeguimientoEstudiante\Services\Nivelacion\NivelacionAutomatizacionService;
+use App\Modules\SeguimientoEstudiante\Services\Sat\ContinuidadService;
 use App\Modules\SeguimientoEstudiante\Services\Sat\CorteSat;
 use App\Modules\SeguimientoEstudiante\Services\Secretaria\ColaRecepcion;
 use App\Modules\SeguimientoEstudiante\Services\SeguimientoEstudianteService;
@@ -141,3 +142,29 @@ Schedule::command('seguimiento-estudiante:conciliar-nivelacion')
     ->hourly()
     ->timezone('America/Lima')
     ->withoutOverlapping(15);
+
+Artisan::command('seguimiento-estudiante:evaluar-continuidad {--corte= : Fecha de corte YYYY-MM-DD}', function (ContinuidadService $continuidad) {
+    $hoy = now('America/Lima')->toDateString();
+    $corte = $this->option('corte') ?: $hoy;
+    $ambitos = DB::table('seguimiento_estudiante.coordinacion_ambito as ca')
+        ->join('core.periodo_academico as p', 'p.id_periodo', '=', 'ca.id_periodo')
+        ->where('p.estado', 'Activo')
+        ->where('p.fecha_inicio', '<=', $hoy)
+        ->where('p.fecha_fin', '>=', $hoy)
+        ->distinct()
+        ->get(['ca.id_escuela', 'ca.id_periodo']);
+
+    $encolados = 0;
+    foreach ($ambitos as $ambito) {
+        $res = $continuidad->despacharTanda((int) $ambito->id_escuela, (int) $ambito->id_periodo, (string) $corte);
+        $encolados += $res['estudiantes'];
+    }
+    $this->info("Tandas de continuidad despachadas para {$encolados} registro(s).");
+
+    return 0;
+})->purpose('Detectar automáticamente continuidad y causas oficiales al corte por escuela y período');
+
+Schedule::command('seguimiento-estudiante:evaluar-continuidad')
+    ->dailyAt('06:30')
+    ->timezone('America/Lima')
+    ->withoutOverlapping(30);

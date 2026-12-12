@@ -38,7 +38,7 @@ final class CanalizacionService
 
     public function canalizar(int $personaCoordinador, int $escuela, int $periodo, int $idCaso): int
     {
-        return DB::transaction(function () use ($personaCoordinador, $escuela, $periodo, $idCaso): int {
+        [$idSolicitud, $personaTutor, $claveCaso] = DB::transaction(function () use ($personaCoordinador, $escuela, $periodo, $idCaso): array {
             SolicitudTutoriaService::bloquearAgenda();
             $ambito = $this->asignaciones->ambitos($personaCoordinador)
                 ->where('ambito.id_escuela', $escuela)->where('ambito.id_periodo', $periodo)
@@ -50,15 +50,16 @@ final class CanalizacionService
                 ->lockForUpdate()->first();
             throw_if($caso === null, ModelNotFoundException::class);
 
+            $ahora = now('America/Lima')->toIso8601String();
             $yaCreada = DB::table('seguimiento_estudiante.solicitud_estudiante')
                 ->where('id_caso', $caso->id)
                 ->value('id_solicitud');
             if ($yaCreada !== null) {
                 DB::table(ExpedienteLongitudinalService::CASOS)->where('id', $caso->id)->update([
-                    'estado' => 'Canalizado', 'actualizado_en' => now(),
+                    'estado' => 'Canalizado', 'actualizado_en' => $ahora,
                 ]);
 
-                return (int) $yaCreada;
+                return [(int) $yaCreada, null, null];
             }
 
             $tutor = $this->policy->tutoriasVigentes()
@@ -84,12 +85,16 @@ final class CanalizacionService
             ], 'id_solicitud');
 
             DB::table(ExpedienteLongitudinalService::CASOS)->where('id', $caso->id)->update([
-                'estado' => 'Canalizado', 'actualizado_en' => now(),
+                'estado' => 'Canalizado', 'actualizado_en' => $ahora,
             ]);
 
-            $this->avisos->avisar((int) $tutor->id_persona, 'Tienes un caso canalizado para atención de tutoría ('.$caso->clave.').');
-
-            return $idSolicitud;
+            return [$idSolicitud, (int) $tutor->id_persona, (string) $caso->clave];
         });
+
+        if ($personaTutor !== null && $claveCaso !== null) {
+            $this->avisos->avisar($personaTutor, 'Tienes un caso canalizado para atención de tutoría ('.$claveCaso.').');
+        }
+
+        return $idSolicitud;
     }
 }

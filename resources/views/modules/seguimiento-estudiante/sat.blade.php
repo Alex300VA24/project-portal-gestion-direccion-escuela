@@ -64,6 +64,23 @@
 
         <div class="space-y-3 rounded-lg bg-white p-5">
             <h2 class="font-semibold">Trayectoria, continuidad y expediente longitudinal</h2>
+            <form action="{{ route('seguimiento-estudiante.sat.continuidad.automatica', [$escuela, $periodo]) }}" method="POST" class="flex flex-wrap items-end gap-3 rounded border bg-gray-50 p-3">
+                @csrf
+                <label class="text-sm">Corte oficial de continuidad
+                    <input type="date" name="corte" value="{{ old('corte', $vigente->corte ?? now('America/Lima')->toDateString()) }}" required class="mt-1 block rounded border-gray-300">
+                </label>
+                <x-primary-button>Detectar continuidad automática</x-primary-button>
+                @if (!empty($tandaContinuidad))
+                    <span class="text-xs text-gray-700">
+                        Última tanda ({{ $tandaContinuidad['corte'] }}): {{ $tandaContinuidad['estado'] }} ·
+                        procesados {{ $tandaContinuidad['procesados'] }}, pendientes {{ $tandaContinuidad['pendientes'] }}, errores {{ $tandaContinuidad['errores'] }} ·
+                        cobertura activos {{ $tandaContinuidad['cobertura']['estudiantes_activos'] ?? 0 }}
+                        @if (! ($tandaContinuidad['fuente_completa'] ?? false))
+                            ({{ $tandaContinuidad['motivo_incompleto'] ?? 'fuente incompleta' }})
+                        @endif
+                    </span>
+                @endif
+            </form>
             @forelse ($estudiantes as $est)
                 <article class="rounded border p-4 space-y-2">
                     <p class="font-medium">{{ $est->codigo_universitario }} · {{ $est->nombres }} {{ $est->apellido_paterno }} {{ $est->apellido_materno }}</p>
@@ -90,6 +107,8 @@
                                 </select>
                             </label>
                             <label class="text-sm">Detalle causa oficial <input name="causa_oficial" maxlength="255" class="rounded border-gray-300"></label>
+                            <label class="text-sm">Motivo rectificación <input name="motivo_rectificacion" maxlength="1000" placeholder="Obligatorio si rectifica" class="rounded border-gray-300"></label>
+                            <label class="text-sm">Referencia documental <input name="referencia_documento" maxlength="250" placeholder="Ej. RES-015-2026" class="rounded border-gray-300"></label>
                             <label class="text-sm">Fecha de observación <input type="datetime-local" name="observado_en" value="{{ now('America/Lima')->format('Y-m-d\TH:i') }}" required class="rounded border-gray-300"></label>
                             <label class="text-sm sm:col-span-2">Fuente / referencia <input name="fuente" value="GestionMatriculas" required maxlength="255" class="rounded border-gray-300"></label>
                             <div class="sm:col-span-2"><x-secondary-button type="submit">Registrar continuidad</x-secondary-button></div>

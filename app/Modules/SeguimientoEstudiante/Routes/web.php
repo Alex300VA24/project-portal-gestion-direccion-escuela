@@ -35,6 +35,7 @@ Route::prefix('seguimiento-estudiante')
             Route::post('/sat/{escuela}/{periodo}', [CorteSatController::class, 'aprobar'])->whereNumber(['escuela', 'periodo'])->name('sat.aprobar');
             Route::post('/sat/{escuela}/{periodo}/alertas/{alerta}', [CorteSatController::class, 'resolver'])->whereNumber(['escuela', 'periodo', 'alerta'])->name('sat.resolver');
             Route::post('/sat/{escuela}/{periodo}/continuidad', [CorteSatController::class, 'evaluarContinuidad'])->whereNumber(['escuela', 'periodo'])->name('sat.continuidad');
+            Route::post('/sat/{escuela}/{periodo}/continuidad/automatica', [CorteSatController::class, 'ejecutarContinuidadAutomatica'])->whereNumber(['escuela', 'periodo'])->name('sat.continuidad.automatica');
             Route::post('/sat/{escuela}/{periodo}/expediente/{estudiante}', [CorteSatController::class, 'gestionarExpediente'])->whereNumber(['escuela', 'periodo', 'estudiante'])->name('sat.expediente');
         });
         Route::middleware('can:seguimiento-estudiante.tutoria.asignar')->group(function () {

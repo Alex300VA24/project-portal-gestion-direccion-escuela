@@ -3,6 +3,7 @@
 namespace App\Modules\SeguimientoEstudiante\Jobs;
 
 use App\Modules\SeguimientoEstudiante\Services\RecalculoEstudianteService;
+use App\Modules\SeguimientoEstudiante\Services\Sat\ContinuidadService;
 use App\Modules\SeguimientoEstudiante\Services\Secretaria\ColaRecepcion;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -25,9 +26,11 @@ final class ProcesarRecepcionLoteJob implements ShouldQueue
         public readonly string $trabajoUuid,
     ) {}
 
-    public function handle(RecalculoEstudianteService $recalculo): void
+    public function handle(RecalculoEstudianteService $recalculo, ContinuidadService $continuidad): void
     {
-        $lote = DB::table('seguimiento_estudiante.recepcion_lote')->where('id_lote', $this->idLote)->first(['id_lote', 'id_escuela', 'id_periodo']);
+        $lote = DB::table('seguimiento_estudiante.recepcion_lote')
+            ->where('id_lote', $this->idLote)
+            ->first(['id_lote', 'id_escuela', 'id_periodo', 'tipo']);
         if ($lote === null) {
             return;
         }
@@ -49,7 +52,7 @@ final class ProcesarRecepcionLoteJob implements ShouldQueue
             ->pluck('id_estudiante');
 
         foreach ($pendientes as $idEstudiante) {
-            DB::transaction(function () use ($lote, $idEstudiante, $recalculo): void {
+            DB::transaction(function () use ($lote, $idEstudiante, $recalculo, $continuidad): void {
                 DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ["ses-rec-{$this->idLote}-{$idEstudiante}"]);
                 $item = DB::table(ColaRecepcion::ITEMS)
                     ->where(['id_lote' => $this->idLote, 'version' => $this->version, 'id_estudiante' => $idEstudiante])
@@ -60,13 +63,27 @@ final class ProcesarRecepcionLoteJob implements ShouldQueue
                 }
 
                 try {
-                    DB::transaction(fn () => $recalculo->recalcular(
-                        (int) $lote->id_escuela,
-                        (int) $lote->id_periodo,
-                        (int) $idEstudiante,
-                        $this->idLote,
-                        $this->version,
-                    ));
+                    DB::transaction(function () use ($lote, $idEstudiante, $recalculo, $continuidad): void {
+                        if ($lote->tipo === 'continuidad') {
+                            $continuidad->procesarDeTanda(
+                                (int) $lote->id_escuela,
+                                (int) $lote->id_periodo,
+                                (int) $idEstudiante,
+                                $this->idLote,
+                                $this->version,
+                            );
+
+                            return;
+                        }
+
+                        $recalculo->recalcular(
+                            (int) $lote->id_escuela,
+                            (int) $lote->id_periodo,
+                            (int) $idEstudiante,
+                            $this->idLote,
+                            $this->version,
+                        );
+                    });
 
                     DB::table(ColaRecepcion::ITEMS)
                         ->where(['id_lote' => $this->idLote, 'version' => $this->version, 'id_estudiante' => $idEstudiante])

@@ -37,7 +37,7 @@ final class LotesSecretaria
         return DB::table(self::LOTES.' as lote')
             ->join('core.escuela_profesional as escuela', 'escuela.id_escuela', '=', 'lote.id_escuela')
             ->join('core.periodo_academico as periodo', 'periodo.id_periodo', '=', 'lote.id_periodo')
-            ->where('lote.tipo', '<>', 'matriculas_directo')
+            ->whereNotIn('lote.tipo', ['matriculas_directo', 'continuidad'])
             ->whereExists(DB::table('seguimiento_estudiante.secretaria_ambito as ambito')
                 ->where('ambito.id_persona', $persona)
                 ->whereColumn('ambito.id_escuela', 'lote.id_escuela')

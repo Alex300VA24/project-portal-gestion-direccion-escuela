@@ -115,6 +115,65 @@ final class ColaRecepcion
         }, 3);
     }
 
+    /**
+     * Registra una tanda recuperable de evaluación automática de continuidad por escuela, período y corte.
+     *
+     * @param  list<int>  $estudiantes
+     * @param  array<string, mixed>  $padron
+     * @return ?array{id_lote:int,version:int}
+     */
+    public function encolarContinuidad(int $escuela, int $periodo, string $corte, array $estudiantes, array $padron, ?int $actorId = null): ?array
+    {
+        $unicos = collect($estudiantes)->map(fn ($id) => (int) $id)->filter(fn ($id) => $id > 0)->unique()->sort()->values()->all();
+        if ($unicos === []) {
+            return null;
+        }
+
+        return DB::transaction(function () use ($escuela, $periodo, $corte, $unicos, $padron, $actorId): array {
+            DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ["ses-cont-{$escuela}-{$periodo}"]);
+
+            $clave = [
+                'id_escuela' => $escuela,
+                'id_periodo' => $periodo,
+                'tipo' => 'continuidad',
+                'referencia' => 'CONTINUIDAD-'.$corte,
+            ];
+            DB::table('seguimiento_estudiante.recepcion_lote')->insertOrIgnore($clave);
+            $idLote = (int) DB::table('seguimiento_estudiante.recepcion_lote')->where($clave)->lockForUpdate()->value('id_lote');
+
+            $ultima = (int) (DB::table('seguimiento_estudiante.recepcion_revision')
+                ->where('id_lote', $idLote)
+                ->orderByDesc('version')
+                ->value('version') ?? 0);
+            $version = $ultima + 1;
+
+            $payload = json_encode([
+                'corte' => $corte,
+                'padron' => $padron,
+                'estudiantes' => $unicos,
+            ], JSON_THROW_ON_ERROR);
+            $sha = hash('sha256', $payload);
+            $ahora = now('America/Lima');
+
+            DB::table('seguimiento_estudiante.recepcion_revision')->insert([
+                'id_lote' => $idLote,
+                'version' => $version,
+                'id_usuario' => $actorId,
+                'fecha_corte' => $corte,
+                'sha256' => $sha,
+                'sha256_validacion' => $sha,
+                'confirmado_por' => $actorId,
+                'confirmado_en' => $ahora->toIso8601String(),
+                'aplicado_en' => $ahora->toIso8601String(),
+                'resultado' => $payload,
+            ]);
+
+            $this->encolar($idLote, $version, $unicos);
+
+            return ['id_lote' => $idLote, 'version' => $version];
+        }, 3);
+    }
+
     public function reintentarPendientes(int $lote, int $version): int
     {
         return DB::transaction(function () use ($lote, $version): int {
