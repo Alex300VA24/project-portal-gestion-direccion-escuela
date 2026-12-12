@@ -248,11 +248,35 @@ final class SeguimientoEstudianteController extends Controller
 
     public function apiIndex(Request $request): JsonResponse
     {
-        $this->service->personaVinculada($request->user());
+        $persona = $this->service->personaVinculada($request->user());
+        $visibles = $this->policy->visibles($request->user(), $persona);
+        $idsVisibles = (clone $visibles)->pluck('core.estudiante.id_estudiante');
+
+        $solicitudesPendientes = $idsVisibles->isEmpty()
+            ? 0
+            : DB::table('seguimiento_estudiante.solicitud_estudiante')
+                ->whereIn('id_estudiante', $idsVisibles)
+                ->whereIn('estado', ['Pendiente', 'Programada'])
+                ->count();
+
+        $avisosSinLeer = DB::table('seguimiento_estudiante.tutoria_aviso')
+            ->where('id_usuario', $request->user()->getKey())
+            ->where('id_persona', $persona)
+            ->whereNull('leido_en')
+            ->count();
+
+        $periodosActivos = $this->solicitudes->periodosActivos()
+            ->orderBy('fecha_inicio')
+            ->get(['id_periodo', 'codigo']);
 
         return response()->json([
             'module' => 'Seguimiento al Estudiante',
             'schema' => 'seguimiento_estudiante',
-        ]);
+            'persona_id' => $persona,
+            'periodos_activos' => $periodosActivos,
+            'expedientes_visibles' => $idsVisibles->count(),
+            'solicitudes_pendientes' => $solicitudesPendientes,
+            'avisos_sin_leer' => $avisosSinLeer,
+        ])->header('Cache-Control', 'private, no-store');
     }
 }
