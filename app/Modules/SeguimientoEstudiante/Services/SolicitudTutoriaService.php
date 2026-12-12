@@ -5,6 +5,7 @@ namespace App\Modules\SeguimientoEstudiante\Services;
 use App\Models\User;
 use App\Modules\SeguimientoEstudiante\Models\SolicitudEstudiante;
 use App\Modules\SeguimientoEstudiante\Policies\ExpedientePolicy;
+use App\Modules\SeguimientoEstudiante\Services\Consejeria\AgendaConsejeriaService;
 use App\Modules\SeguimientoEstudiante\Services\Sat\ExpedienteLongitudinalService;
 use App\Modules\SeguimientoEstudiante\Services\Tutoria\AvisoTutoriaService;
 use App\Shared\Models\Core\Estudiante;
@@ -30,6 +31,7 @@ final class SolicitudTutoriaService
     public function __construct(
         private readonly ExpedientePolicy $policy,
         private readonly AvisoTutoriaService $avisos,
+        private readonly AgendaConsejeriaService $agenda,
     ) {}
 
     public static function bloquearAgenda(): void
@@ -442,29 +444,22 @@ final class SolicitudTutoriaService
             throw ValidationException::withMessages(['fecha_hora' => 'Elige una fecha futura acordada.']);
         }
 
-        $fecha = $inicio->toIso8601String();
-        $fin = $inicio->copy()->addMinutes((int) $datos['duracion_minutos'])->toIso8601String();
-        $ocupado = DB::table(self::ATENCIONES.' as atencion')
-            ->join('seguimiento_estudiante.tutor_asignacion as responsable', 'responsable.id_asignacion', '=', 'atencion.id_asignacion')
-            ->leftJoin(self::TABLE.' as solicitud', 'solicitud.id_solicitud', '=', 'atencion.id_solicitud')
-            ->where(function (Builder $agenda) use ($solicitud, $asignacion): void {
-                $agenda->where('responsable.id_estudiante', $solicitud->id_estudiante)
-                    ->orWhere('responsable.id_docente', $asignacion->id_docente);
-            })
-            ->where(function (Builder $vigentes): void {
-                $vigentes->whereNull('solicitud.estado')
-                    ->orWhereNotIn('solicitud.estado', ['Cancelada', 'Rechazada']);
-            })
-            ->whereNotExists(DB::table('seguimiento_estudiante.atencion_evento as evento')
-                ->whereColumn('evento.id_atencion', 'atencion.id_atencion')->where('evento.tipo', 'cancelacion'))
-            ->when($cita !== null, fn (Builder $agenda) => $agenda->where('atencion.id_atencion', '<>', $cita->id_atencion))
-            ->where('atencion.fecha_hora', '<', $fin)
-            ->whereRaw("atencion.fecha_hora + COALESCE(atencion.duracion_minutos, 30) * INTERVAL '1 minute' > ?", [$fecha])
-            ->exists();
+        $duracion = (int) $datos['duracion_minutos'];
+        $this->agenda->validarIntervaloPeriodoYHorarios(
+            (int) $asignacion->id_docente,
+            (int) $solicitud->id_periodo,
+            $inicio,
+            $duracion,
+        );
+        $this->agenda->verificarSinCruceAgenda(
+            (int) $asignacion->id_docente,
+            $inicio,
+            $duracion,
+            [(int) $solicitud->id_estudiante],
+            $cita !== null ? (int) $cita->id_atencion : null,
+        );
 
-        if ($ocupado) {
-            throw ValidationException::withMessages(['fecha_hora' => 'La fecha coincide con otra cita del docente o del estudiante.']);
-        }
+        $fecha = $inicio->toIso8601String();
 
         $detalle = [
             'modalidad' => $datos['modalidad'],

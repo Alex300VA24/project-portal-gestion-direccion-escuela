@@ -29,7 +29,14 @@ final class ConsejeriaController extends Controller
         $bloques = collect();
         $turnos = ['disponible' => true, 'motivo' => null, 'turnos' => []];
         $solicitudesDocente = collect();
-        if ($docente !== null && $secciones !== null && $secciones->isNotEmpty()) {
+        $grupales = collect();
+        if ($docente !== null && $secciones === null) {
+            $turnos = [
+                'disponible' => false,
+                'motivo' => 'No es posible acreditar disponibilidad horaria porque Horarios no está disponible.',
+                'turnos' => [],
+            ];
+        } elseif ($docente !== null && $secciones->isNotEmpty()) {
             $periodo = (int) $secciones->first()->id_periodo;
             $bloques = DB::table(AgendaConsejeriaService::DISPONIBILIDAD)
                 ->where(['id_docente' => $docente->id_docente, 'id_periodo' => $periodo, 'activa' => true])
@@ -42,6 +49,11 @@ final class ConsejeriaController extends Controller
                 ->orderByDesc('s.id_solicitud')
                 ->limit(30)
                 ->get(['s.*', 'e.codigo_universitario']);
+            $grupales = DB::table('seguimiento_estudiante.consejeria_grupal')
+                ->where(['id_docente' => $docente->id_docente, 'id_periodo' => $periodo])
+                ->orderByDesc('id')
+                ->limit(20)
+                ->get();
         }
 
         $solicitudesEstudiante = $estudiante !== null
@@ -50,7 +62,7 @@ final class ConsejeriaController extends Controller
             : collect();
 
         return view('modules.seguimiento-estudiante.consejeria.index', compact(
-            'secciones', 'docente', 'estudiante', 'bloques', 'turnos', 'solicitudesDocente', 'solicitudesEstudiante',
+            'secciones', 'docente', 'estudiante', 'bloques', 'turnos', 'solicitudesDocente', 'solicitudesEstudiante', 'grupales',
         ));
     }
 
@@ -145,5 +157,23 @@ final class ConsejeriaController extends Controller
         $consejeria->registrarResultado($request->user(), $persona, $atencion, $datos);
 
         return back()->with('status', 'Resultado F5 de consejería registrado.');
+    }
+
+    public function cancelar(Request $request, ConsejeriaService $consejeria, int $solicitud): RedirectResponse
+    {
+        $persona = $this->identidad->personaVinculada($request->user());
+        $datos = $request->validate(['motivo' => ['required', 'string', 'min:5', 'max:500']]);
+        $consejeria->cancelarTurno($persona, $request->user()->getKey(), $solicitud, $datos['motivo']);
+
+        return back()->with('status', 'Atención de consejería cancelada y turno liberado.');
+    }
+
+    public function cancelarGrupal(Request $request, ConsejeriaService $consejeria, int $grupal): RedirectResponse
+    {
+        $persona = $this->identidad->personaVinculada($request->user());
+        $datos = $request->validate(['motivo' => ['required', 'string', 'min:5', 'max:500']]);
+        $consejeria->cancelarGrupal($persona, $grupal, $datos['motivo']);
+
+        return back()->with('status', 'Sesión de consejería grupal cancelada.');
     }
 }

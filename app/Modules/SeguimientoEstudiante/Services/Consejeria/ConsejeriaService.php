@@ -98,6 +98,21 @@ final class ConsejeriaService
                 throw ValidationException::withMessages(['fecha_hora' => 'El turno seleccionado ya no está disponible o se cruza con otra reserva o clase.']);
             }
 
+            $this->agenda->validarIntervaloPeriodoYHorarios(
+                (int) $docente->id_docente,
+                (int) $solicitud->id_periodo,
+                $inicio,
+                (int) $turno['duracion'],
+                true,
+                $personaDocente,
+            );
+            $this->agenda->verificarSinCruceAgenda(
+                (int) $docente->id_docente,
+                $inicio,
+                (int) $turno['duracion'],
+                [(int) $solicitud->id_estudiante],
+            );
+
             $tipoAtencion = $this->tipoConsejeriaId();
             $atencionId = (int) DB::table(self::ATENCIONES)->insertGetId([
                 'id_asignacion' => null,
@@ -156,12 +171,22 @@ final class ConsejeriaService
 
                 continue;
             }
-            $turno = array_shift($turnos);
-            if ($turno === null) {
-                $pendientes[] = ['id_solicitud' => $solicitudId, 'motivo' => $agenda['motivo'] ?? 'Sin turnos disponibles en la ventana.'];
+            $elegidoIdx = null;
+            foreach ($turnos as $idx => $candidato) {
+                $iniCand = CarbonImmutable::parse($candidato['fecha_hora'], 'America/Lima');
+                if (! $this->agenda->estudianteTieneCruce((int) $solicitud->id_estudiante, $iniCand, (int) $candidato['duracion'])) {
+                    $elegidoIdx = $idx;
+
+                    break;
+                }
+            }
+            if ($elegidoIdx === null) {
+                $pendientes[] = ['id_solicitud' => $solicitudId, 'motivo' => $agenda['motivo'] ?? 'Sin turnos disponibles compatibles con la agenda del estudiante.'];
 
                 continue;
             }
+            $turno = $turnos[$elegidoIdx];
+            array_splice($turnos, $elegidoIdx, 1);
             $propuestas[] = ['id_solicitud' => (int) $solicitudId, 'fecha_hora' => $turno['fecha_hora']];
         }
 
@@ -187,7 +212,9 @@ final class ConsejeriaService
     /** @param list<int> $participantes */
     public function programarGrupal(int $personaDocente, int $escuela, int $periodo, int $seccionId, array $participantes, array $datos): int
     {
-        return DB::transaction(function () use ($personaDocente, $escuela, $periodo, $seccionId, $participantes, $datos): int {
+        $unicos = collect($participantes)->map(fn ($id) => (int) $id)->filter()->unique()->values()->all();
+
+        $id = DB::transaction(function () use ($personaDocente, $escuela, $periodo, $seccionId, $unicos, $datos): int {
             SolicitudTutoriaService::bloquearAgenda();
             $docente = DB::table('core.docente')->where('id_persona', $personaDocente)->where('estado', 'Activo')->first(['id_docente']);
             throw_if($docente === null, ModelNotFoundException::class);
@@ -206,36 +233,142 @@ final class ConsejeriaService
                 throw ValidationException::withMessages(['fecha_hora' => 'El horario seleccionado no está disponible o se cruza con otra reserva o clase.']);
             }
 
-            $unicos = collect($participantes)->map(fn ($id) => (int) $id)->filter()->unique()->values()->all();
+            $duracion = (int) ($datos['duracion_minutos'] ?? $turno['duracion']);
+            if (! $this->agenda->cubreBloqueDisponibilidad((int) $docente->id_docente, $periodo, $inicio, $duracion)) {
+                throw ValidationException::withMessages(['duracion_minutos' => 'La duración excede la franja de disponibilidad de consejería.']);
+            }
+
+            $this->agenda->validarIntervaloPeriodoYHorarios(
+                (int) $docente->id_docente,
+                $periodo,
+                $inicio,
+                $duracion,
+                true,
+                $personaDocente,
+            );
+
             foreach ($unicos as $estId) {
                 if (! $this->matriculas->estaMatriculadoEnSeccion($escuela, $periodo, $estId, $seccionId)) {
                     throw ValidationException::withMessages(['participantes' => 'Todos los participantes deben pertenecer a la sección.']);
                 }
             }
 
-            $id = (int) DB::table(self::GRUPALES)->insertGetId([
+            $this->agenda->verificarSinCruceAgenda((int) $docente->id_docente, $inicio, $duracion, $unicos);
+
+            return (int) DB::table(self::GRUPALES)->insertGetId([
                 'id_escuela' => $escuela,
                 'id_periodo' => $periodo,
                 'id_seccion' => $seccionId,
                 'id_docente' => $docente->id_docente,
                 'tema' => $datos['tema'],
                 'fecha_hora' => $turno['inicio_iso'],
-                'duracion_minutos' => (int) ($datos['duracion_minutos'] ?? $turno['duracion']),
+                'duracion_minutos' => $duracion,
                 'modalidad' => $datos['modalidad'] ?? $turno['modalidad'],
                 'lugar' => $datos['lugar'] ?? $turno['lugar'],
                 'participantes' => json_encode($unicos, JSON_THROW_ON_ERROR),
                 'estado' => 'Programada',
             ]);
+        });
 
-            if ($unicos !== []) {
-                $personas = DB::table('core.estudiante')->whereIn('id_estudiante', $unicos)->pluck('id_persona');
-                foreach ($personas as $personaEst) {
-                    $this->avisos->avisar((int) $personaEst, 'Se programó una sesión grupal de Consejería académica: '.$datos['tema'].'.');
-                }
+        if ($unicos !== []) {
+            $personas = DB::table('core.estudiante')->whereIn('id_estudiante', $unicos)->pluck('id_persona');
+            foreach ($personas as $personaEst) {
+                $this->avisos->avisar((int) $personaEst, 'Se programó una sesión grupal de Consejería académica: '.$datos['tema'].'.');
+            }
+        }
+
+        return $id;
+    }
+
+    public function cancelarTurno(int $personaDocente, int $cuentaDocente, int $solicitudId, string $motivo): void
+    {
+        $personaEst = DB::transaction(function () use ($personaDocente, $cuentaDocente, $solicitudId, $motivo): ?int {
+            SolicitudTutoriaService::bloquearAgenda();
+            $docente = DB::table('core.docente')->where('id_persona', $personaDocente)->where('estado', 'Activo')->first(['id_docente']);
+            throw_if($docente === null, ModelNotFoundException::class);
+
+            $solicitud = DB::table(self::SOLICITUDES)->where('id_solicitud', $solicitudId)
+                ->where('tipo', 'Consejeria')->lockForUpdate()->first();
+            throw_if($solicitud === null, ModelNotFoundException::class);
+
+            if (! in_array($solicitud->estado, ['Pendiente', 'Programada'], true)) {
+                throw ValidationException::withMessages(['solicitud' => 'Solo se pueden cancelar solicitudes pendientes o programadas.']);
             }
 
-            return $id;
+            $atencion = null;
+            if ($solicitud->estado === 'Programada') {
+                $atencion = DB::table(self::ATENCIONES)
+                    ->where('id_solicitud', $solicitud->id_solicitud)
+                    ->where('id_docente_consejero', $docente->id_docente)
+                    ->whereNotExists(DB::table('seguimiento_estudiante.atencion_evento as ev')
+                        ->whereColumn('ev.id_atencion', 'id_atencion')->where('ev.tipo', 'cancelacion'))
+                    ->orderByDesc('id_atencion')
+                    ->lockForUpdate()
+                    ->first();
+                throw_if($atencion === null, ModelNotFoundException::class);
+            } elseif ($solicitud->id_seccion === null
+                || ! $this->horarios->esConsejeroDeSeccion((int) $docente->id_docente, (int) $solicitud->id_seccion, (int) $solicitud->id_periodo)) {
+                throw ValidationException::withMessages(['solicitud' => 'No tienes docencia teórica vigente para cancelar esta solicitud.']);
+            }
+
+            DB::table('seguimiento_estudiante.atencion_evento')->insert([
+                'id_atencion' => $atencion?->id_atencion,
+                'id_solicitud' => $atencion === null ? $solicitud->id_solicitud : null,
+                'id_usuario' => $cuentaDocente,
+                'tipo' => 'cancelacion',
+                'fecha_programada' => $atencion?->fecha_hora,
+                'modalidad' => $atencion?->modalidad,
+                'duracion_minutos' => $atencion?->duracion_minutos,
+                'lugar' => $atencion?->lugar,
+                'motivo' => $motivo,
+            ]);
+
+            DB::table(self::SOLICITUDES)->where('id_solicitud', $solicitud->id_solicitud)->update([
+                'estado' => 'Cancelada',
+                'version' => DB::raw('version + 1'),
+            ]);
+
+            return DB::table('core.estudiante')->where('id_estudiante', $solicitud->id_estudiante)->value('id_persona');
         });
+
+        if ($personaEst !== null) {
+            $this->avisos->avisar((int) $personaEst, 'Se canceló tu atención de Consejería académica.');
+        }
+    }
+
+    public function cancelarGrupal(int $personaDocente, int $grupalId, string $motivo): void
+    {
+        $aviso = DB::transaction(function () use ($personaDocente, $grupalId): array {
+            SolicitudTutoriaService::bloquearAgenda();
+            $docente = DB::table('core.docente')->where('id_persona', $personaDocente)->where('estado', 'Activo')->first(['id_docente']);
+            throw_if($docente === null, ModelNotFoundException::class);
+
+            $grupal = DB::table(self::GRUPALES)
+                ->where('id', $grupalId)
+                ->where('id_docente', $docente->id_docente)
+                ->lockForUpdate()
+                ->first();
+            throw_if($grupal === null, ModelNotFoundException::class);
+
+            if ($grupal->estado !== 'Programada') {
+                throw ValidationException::withMessages(['grupal' => 'Solo se pueden cancelar sesiones grupales programadas.']);
+            }
+
+            DB::table(self::GRUPALES)->where('id', $grupalId)->update(['estado' => 'Cancelada']);
+            $participantes = json_decode((string) $grupal->participantes, true);
+
+            return [
+                'tema' => $grupal->tema,
+                'ids' => is_array($participantes) ? array_values(array_filter(array_map('intval', $participantes))) : [],
+            ];
+        });
+
+        if ($aviso['ids'] !== []) {
+            $personas = DB::table('core.estudiante')->whereIn('id_estudiante', $aviso['ids'])->pluck('id_persona');
+            foreach ($personas as $personaEst) {
+                $this->avisos->avisar((int) $personaEst, 'Se canceló la sesión grupal de Consejería académica: '.$aviso['tema'].'.');
+            }
+        }
     }
 
     public function registrarResultado(User $actor, int $personaDocente, int $atencionId, array $datos): array

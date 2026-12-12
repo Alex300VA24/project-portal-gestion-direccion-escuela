@@ -207,7 +207,9 @@ Route::prefix('seguimiento-estudiante')
             Route::post('/disponibilidad/{bloque}/desactivar', [ConsejeriaController::class, 'desactivarDisponibilidad'])->whereNumber('bloque')->name('disponibilidad.desactivar');
             Route::post('/solicitar', [ConsejeriaController::class, 'solicitar'])->name('solicitar');
             Route::post('/solicitudes/{solicitud}/reservar', [ConsejeriaController::class, 'reservar'])->whereNumber('solicitud')->name('reservar');
+            Route::post('/solicitudes/{solicitud}/cancelar', [ConsejeriaController::class, 'cancelar'])->whereNumber('solicitud')->name('cancelar');
             Route::post('/grupal', [ConsejeriaController::class, 'programarGrupal'])->name('grupal.programar');
+            Route::post('/grupal/{grupal}/cancelar', [ConsejeriaController::class, 'cancelarGrupal'])->whereNumber('grupal')->name('grupal.cancelar');
             Route::post('/atenciones/{atencion}/resultado', [ConsejeriaController::class, 'resultado'])->whereNumber('atencion')->name('resultado');
         });
         Route::post('/estudiantes/{estudiante}/cambio-tutor', [SeguimientoEstudianteController::class, 'solicitarCambioTutor'])

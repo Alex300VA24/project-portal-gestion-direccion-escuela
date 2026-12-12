@@ -5,12 +5,14 @@
         <x-input-error :messages="$errors->all()" />
         @if (session('status'))<p role="status" class="rounded bg-green-50 p-3 text-green-900">{{ session('status') }}</p>@endif
 
+        @if ($docente && ! $turnos['disponible'])
+            <p role="alert" class="rounded bg-amber-50 p-3 text-sm text-amber-900">{{ $turnos['motivo'] }}</p>
+        @endif
+
         @if ($docente && $secciones && $secciones->isNotEmpty())
             <div class="rounded-lg bg-white p-5 space-y-3">
                 <h2 class="font-semibold">Mi disponibilidad de consejería</h2>
-                @if (! $turnos['disponible'])
-                    <p role="alert" class="text-sm text-amber-800">{{ $turnos['motivo'] }}</p>
-                @endif
+                <p class="text-xs text-gray-600">Las franjas declaradas aquí son propias de consejería y no se cruzan con tus clases confirmadas de Horarios ni tus citas de Tutoría.</p>
                 <form method="POST" action="{{ route('seguimiento-estudiante.consejeria.disponibilidad.guardar') }}" class="grid gap-3 sm:grid-cols-3">
                     @csrf
                     <input type="hidden" name="id_periodo" value="{{ $secciones->first()->id_periodo }}">
@@ -33,7 +35,13 @@
                     <div class="sm:col-span-3"><x-primary-button>Agregar franja</x-primary-button></div>
                 </form>
                 @foreach ($bloques as $b)
-                    <p class="text-sm">{{ $b->dia_semana }} · {{ substr($b->hora_inicio, 0, 5) }}–{{ substr($b->hora_fin, 0, 5) }} ({{ $b->duracion_minutos }} min)</p>
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+                        <p>{{ $b->dia_semana }} · {{ substr($b->hora_inicio, 0, 5) }}–{{ substr($b->hora_fin, 0, 5) }} ({{ $b->duracion_minutos }} min)</p>
+                        <form method="POST" action="{{ route('seguimiento-estudiante.consejeria.disponibilidad.desactivar', $b->id) }}">
+                            @csrf
+                            <x-secondary-button type="submit">Retirar franja</x-secondary-button>
+                        </form>
+                    </div>
                 @endforeach
             </div>
 
@@ -53,11 +61,36 @@
                                 <x-secondary-button type="submit">Reservar turno</x-secondary-button>
                             </form>
                         @endif
+                        @if (in_array($sol->estado, ['Pendiente', 'Programada'], true))
+                            <form method="POST" action="{{ route('seguimiento-estudiante.consejeria.cancelar', $sol->id_solicitud) }}" class="mt-2 flex flex-wrap gap-2">
+                                @csrf
+                                <input name="motivo" required minlength="5" maxlength="500" placeholder="Motivo de cancelación" class="rounded border-gray-300 text-sm">
+                                <x-secondary-button type="submit">Cancelar consejería</x-secondary-button>
+                            </form>
+                        @endif
                     </div>
                 @empty
                     <p class="text-sm text-gray-600">Sin solicitudes registradas.</p>
                 @endforelse
             </div>
+
+            @if (isset($grupales) && $grupales->isNotEmpty())
+                <div class="rounded-lg bg-white p-5 space-y-3">
+                    <h2 class="font-semibold">Sesiones grupales de consejería</h2>
+                    @foreach ($grupales as $g)
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-t pt-2 text-sm">
+                            <p>{{ $g->tema }} · {{ $g->estado }} · {{ \Illuminate\Support\Carbon::parse($g->fecha_hora)->setTimezone('America/Lima')->format('d/m/Y H:i') }} ({{ $g->duracion_minutos }} min)</p>
+                            @if ($g->estado === 'Programada')
+                                <form method="POST" action="{{ route('seguimiento-estudiante.consejeria.grupal.cancelar', $g->id) }}" class="flex gap-2">
+                                    @csrf
+                                    <input name="motivo" required minlength="5" maxlength="500" placeholder="Motivo de cancelación" class="rounded border-gray-300 text-sm">
+                                    <x-secondary-button type="submit">Cancelar grupal</x-secondary-button>
+                                </form>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            @endif
         @endif
 
         @if ($estudiante)
