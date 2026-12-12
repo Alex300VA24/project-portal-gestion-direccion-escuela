@@ -34,6 +34,8 @@ Módulo **Tesis y Proyecto de Tesis** (`/tesis-proyecto-tesis`). Cada flujo est�
   - [F-19 · Mensajes en español y «Dar conformidad»](#f-19--mensajes-en-español-y-dar-conformidad)
   - [F-20 · Recorrido completo con clics reales](#f-20--recorrido-completo-con-clics-reales)
   - [F-21 · Documento corregido en las pantallas del revisor](#f-21--documento-corregido-en-las-pantallas-del-revisor)
+- Rúbrica gestionada por el Director (28/11)
+  - [F-22 · Nueva versión de la rúbrica: borrador, publicación y verificaciones en curso](#f-22--nueva-versión-de-la-rúbrica-borrador-publicación-y-verificaciones-en-curso)
 - [Pruebas automáticas](#pruebas-automáticas)
 
 ---
@@ -66,8 +68,8 @@ Módulo **Tesis y Proyecto de Tesis** (`/tesis-proyecto-tesis`). Cada flujo est�
 **Reglas para repetir los casos**
 
 - El seeder es **idempotente**. Cada vez que se ejecuta:
-  - borra los proyectos `PT-DEMO-*` y los proyectos de ensayo de las cuentas de los escenarios (`nuevo@`, `coautor@`, `est01…11@`), con sus PDF y avisos; por ejemplo, el `PT-2026-002` que registró `nuevo@` durante un ensayo;
-  - vuelve a crear los `PT-DEMO-*`, así `nuevo@` y `coautor@` quedan otra vez sin proyecto;
+  - borra los proyectos `PT-DEMO-*` y los proyectos de ensayo de las cuentas de los escenarios (`nuevo@`, `nuevo2…4@`, `coautor@`, `coautor2…4@`, `est01…11@`), con sus PDF y avisos; por ejemplo, el `PT-2026-002` que registró `nuevo@` durante un ensayo;
+  - vuelve a crear los `PT-DEMO-*`, así `nuevo@`, `nuevo2…4@`, `coautor@` y `coautor2…4@` quedan otra vez sin proyecto;
   - no toca los proyectos de las demás cuentas, como el `PT-2026-001` de `alumno@`.
 - Vuelve a sembrar **antes de cada caso** que cambie el estado de un escenario. Por ejemplo, después de F-04 el escenario PT-DEMO-05 ya no sirve para F-05.
 - Las fechas de las sustentaciones son relativas al día de la siembra: PT-DEMO-10 está programada **hoy** a las 09:00 y PT-DEMO-11 fue **ayer**. Si cambias de día, vuelve a sembrar.
@@ -87,6 +89,12 @@ Módulo **Tesis y Proyecto de Tesis** (`/tesis-proyecto-tesis`). Cada flujo est�
 | `profesor@portal.local` | profesor | Docente sin asignaciones |
 | `nuevo@portal.local` | alumno | Estudiante sin proyecto |
 | `coautor@portal.local` | alumno | Paula Ríos Castro, código `1027005002`: coautor libre para la demo (sin proyecto; cada reinicio lo deja libre) |
+| `nuevo2@portal.local` | alumno | Gabriel Torres Alva, código `1027005003`: estudiante sin proyecto (pruebas en paralelo; coautor: `coautor2@`) |
+| `nuevo3@portal.local` | alumno | Daniela Paredes Chávez, código `1027005004`: estudiante sin proyecto (pruebas en paralelo; coautor: `coautor3@`) |
+| `nuevo4@portal.local` | alumno | Sebastián Morales Ibáñez, código `1027005005`: estudiante sin proyecto (pruebas en paralelo; coautor: `coautor4@`) |
+| `coautor2@portal.local` | alumno | Fernanda Linares Soto, código `1027005006`: coautor libre para `nuevo2@` |
+| `coautor3@portal.local` | alumno | Mateo Villanueva Cueva, código `1027005007`: coautor libre para `nuevo3@` |
+| `coautor4@portal.local` | alumno | Valentina Herrera Zavaleta, código `1027005008`: coautor libre para `nuevo4@` |
 | `est01@` … `est11@portal.local` | alumno | Autor del escenario PT-DEMO-01 … PT-DEMO-11 |
 | `alumno3@portal.local` | alumno | Coautor de PT-DEMO-03 |
 
@@ -753,10 +761,45 @@ Las listas de asesor (resolución de Secretaría) y de jurado (Director) muestra
 
 ---
 
+## F-22 · Nueva versión de la rúbrica: borrador, publicación y verificaciones en curso
+
+| | |
+|---|---|
+| **Objetivo** | El Director cambia la rúbrica desde el sistema (agregar, editar, reordenar, quitar, restaurar, descartar, publicar) sin tocar la base de datos. Las verificaciones nuevas usan la versión publicada; las que estaban en curso se completan con la suya; las revisiones registradas se siguen mostrando con su versión. Nadie más ve el borrador. |
+| **Cuentas** | director@, asesor@, jurado2@ |
+| **Escenario** | PT-DEMO-05 (asesor sin verificación: verificación nueva) y PT-DEMO-07 (jurado con la etapa ya verificada con la v1: en curso). |
+| **Datos** | Siembra los escenarios (la rúbrica queda en la versión 1). |
+
+**Pasos**
+
+1. **director@** → **Rúbrica**: revisa la versión 1 por sección, «18 Aplican a Proyecto», «25 Aplican a Tesis» y el historial («Carga inicial del sistema»).
+2. **Crear borrador** → en **Agregar criterio**: sección «Ética», «Solo Tesis», descripción «Declara el uso de herramientas de inteligencia artificial en la investigación.» → **Agregar criterio**.
+3. **Editar** el criterio 3 → «Expone la relevancia, la justificación y los beneficiarios de la investigación.» → **Guardar cambios**.
+4. **↑** en el criterio nuevo. **Quitar** el criterio 20 (aspectos administrativos) → aparece en «Criterios quitados» → **Restaurar** → vuelve al final → **Quitar** de nuevo.
+5. **Publicar versión 2…**: revisa la confirmación → escribe un resumen de cambios → marca **Confirmo…** → **Sí, publicar versión 2**.
+6. **asesor@**: campana → aviso «Nueva rúbrica vigente · versión 2». **Mis proyectos** → PT-DEMO-05 → **Verificar con rúbrica** → **Marcar los pendientes como «cumple»** → **Dar conformidad**.
+7. **jurado2@** → **Proyectos asignados** → PT-DEMO-07 → **Revisar con la rúbrica** → todo «cumple» → **Dar conformidad**.
+8. **jurado2@** abre `/tesis-proyecto-tesis/director/rubrica/borrador`.
+9. **director@** → **Rúbrica** → **Crear borrador** → **Descartar borrador…** → **Sí, descartar**.
+
+**Resultado esperado**
+
+- Paso 2–4: cada acción muestra su mensaje; los conteos del borrador se actualizan; la versión 1 no cambia.
+- Paso 5: la confirmación dice «17 criterios para Proyecto y 26 para Tesis», «**Hay 2 verificaciones en curso** (PT-DEMO-06 · Proyecto · v1, PT-DEMO-07 · Proyecto · v1). Se completarán con la versión con la que empezaron» y que se avisará a asesores y jurados activos. «Sí, publicar» está deshabilitado hasta marcar la casilla. Después: «Versión 2 publicada…»; historial con la versión 2 **Vigente** (Manuel Reyes Ortiz) y la 1 **Historial**; el resumen de cambios aparece arriba.
+- Paso 6: «Rúbrica única · versión 2», **17 criterios (Proyecto)** y el criterio 3 con la redacción nueva. La revisión queda ligada a la versión 2.
+- Paso 7: «Rúbrica única · versión 1», **18 criterios (Proyecto)** y el aviso «Esta etapa empezó a verificarse con la versión 1… La vigente para las verificaciones nuevas es la versión 2». La revisión queda ligada a la versión 1.
+- Paso 8: **403**. Tampoco lo ven el asesor, la Secretaría ni los estudiantes.
+- Paso 9: «Borrador de la versión 3 descartado. La rúbrica vigente no cambió.»
+- Se ejecutó con clics reales en Chrome el 28/11: todos los pasos correctos, comprobando en la base la versión de cada revisión (PT-DEMO-05 → v2 con 17 marcas; PT-DEMO-07 → v1 con 18).
+
+**Pruebas automáticas:** `RubricaGestionTest` (permisos, borrador, validaciones, publicación y avisos, revisión antigua con su versión, verificación en curso y nueva, formulario desactualizado, `RubricaSeeder` que no pisa lo publicado, reinicio de los escenarios).
+
+---
+
 ## Pruebas automáticas
 
 ```bash
-vendor/bin/phpunit --filter=TesisProyectoTesis           # 108 pruebas del módulo
+vendor/bin/phpunit --filter=TesisProyectoTesis           # 128 pruebas del módulo
 vendor/bin/phpunit tests/Unit/ModuleStructureTest.php    # aislamiento entre módulos
 ```
 
@@ -784,4 +827,5 @@ vendor/bin/phpunit tests/Unit/ModuleStructureTest.php    # aislamiento entre mó
 | `DocumentoCorregidoRevisorTest` | Enlace al documento corregido en las pantallas de verificación del asesor y del jurado; descarga 200/403 |
 | `FormatoF1Test` | Formulario F1, duración, fichas con totales, seeder de líneas |
 | `OficioDecanatoTest` | Oficio al Decanato y su constancia en PDF |
+| `RubricaGestionTest` | Rúbrica por versiones: solo el Director, borrador (crear, editar, reordenar, quitar, restaurar, descartar), validaciones, publicación y avisos, versión de las revisiones, seeders |
 | `Unit/ParametrosEstadosTest` | Parámetros del proceso y etiquetas de estado |

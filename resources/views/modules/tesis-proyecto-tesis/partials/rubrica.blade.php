@@ -1,5 +1,6 @@
 {{--
-    Formulario de la rúbrica única. Requiere: $criterios (por orden), $accionUrl, $modo ('verificacion' | 'intermedia').
+    Formulario de la rúbrica única. Requiere: $criterios (por orden), $accionUrl, $modo ('verificacion' | 'intermedia');
+    opcionales $rubrica (versión con la que se verifica: viaja oculta) y $vigente.
     Los criterios viajan por su número de orden (no por id).
 --}}
 @php
@@ -28,6 +29,10 @@
 <form method="POST" action="{{ $accionUrl }}" class="tz-form" x-data="tzRubrica(@js($tzInicial))" @submit="setTimeout(() => enviando = true)">
     <input type="hidden" name="accion" x-ref="accion" value="{{ old('accion', $modo === 'intermedia' ? 'referencial' : '') }}">
     @csrf
+    @isset($rubrica)<input type="hidden" name="rubrica" value="{{ $rubrica->uuid }}">@endisset
+    @if (isset($rubrica, $vigente) && $rubrica->id_rubrica !== $vigente->id_rubrica)
+        <div class="tz-alert is-info">Esta etapa empezó a verificarse con la <strong>versión {{ $rubrica->version }}</strong> de la rúbrica y se completa con ella. La vigente para las verificaciones nuevas es la versión {{ $vigente->version }}.</div>
+    @endif
     <section class="tz-panel tz-panel-body">
         <dl class="tz-facts" style="margin: 0; align-items: center">
             <div><dt>Rúbrica</dt><dd><strong>Rúbrica única · versión {{ $rubricaVersion ?? 1 }}</strong></dd></div>
@@ -79,7 +84,7 @@
     </section>
 
     <div class="tz-sticky">
-        <div class="tz-alert" :class="noCumple > 0 || !completos ? 'is-warning' : 'is-success'" style="justify-content: space-between; flex-wrap: wrap; box-shadow: var(--portal-shadow)">
+        <div class="tz-alert" :class="noCumple > 0 || !completos ? 'is-warning' : 'is-success'" style="justify-content: space-between; flex-wrap: wrap; box-shadow: var(--tz-shadow)">
             <div>
                 @if ($modo === 'intermedia')
                     <strong>Revisión intermedia (referencial).</strong> El estudiante verá qué criterios le faltan; no bloquea su avance.

@@ -9,6 +9,7 @@ $icons = [
     'sustentaciones' => 'M3 5h18v16h-18zM16 3v4M8 3v4M3 10h18m9 15 2 2 4-4',
     'panel' => 'M3 3h7v9h-7zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5h-7z',
     'resoluciones' => 'M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5m9 15 2 2 4-4',
+    'rubrica' => 'M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 8l1.5 1.5L12 7M14 8.5h3M8 14l1.5 1.5L12 13M14 14.5h3',
     'actas' => 'M5 4h14v17h-14zM9 4V3h6v1M9 10h6M9 14h6M9 18h3',
 ];
 

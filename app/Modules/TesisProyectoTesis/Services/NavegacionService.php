@@ -104,6 +104,7 @@ final class NavegacionService
             'director' => [
                 ['panel', 'Panel general', $p.'director.panel'],
                 ['proyectos', 'Todos los proyectos', $p.'director.proyectos'],
+                ['rubrica', 'Rúbrica', $p.'director.rubrica'],
             ],
             'secretaria' => [
                 ['resoluciones', 'Resoluciones', $p.'secretaria.resoluciones'],

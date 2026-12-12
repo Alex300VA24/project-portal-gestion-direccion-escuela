@@ -142,7 +142,7 @@ final class JuradoService
      */
     public function avanceMiembros(Proyecto $proyecto): array
     {
-        $total = $this->rubrica->criterios($proyecto->etapa)->count();
+        $total = $this->rubrica->criteriosDe($proyecto)->count();
         $ficha = $this->seguimiento->ficha($proyecto);
 
         return array_map(function ($j) use ($proyecto, $total) {
@@ -184,7 +184,7 @@ final class JuradoService
 
         return DB::transaction(function () use ($proyecto, $jurado, $datos, $modo, $entrega) {
             $revision = $this->rubrica->verificar($proyecto, $entrega, $jurado, 'Jurado', $modo, $datos['marcas'], $datos['obs'] ?? [],
-                $modo === 'Verificacion' && $datos['accion'] === 'conformidad', $datos['comentario'] ?? null);
+                $modo === 'Verificacion' && $datos['accion'] === 'conformidad', $datos['comentario'] ?? null, $datos['rubrica'] ?? null);
 
             if ($modo === 'Verificacion' && $revision->conforme) {
                 $this->consolidar($proyecto, $jurado);

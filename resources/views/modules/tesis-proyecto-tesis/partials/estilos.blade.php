@@ -173,7 +173,7 @@
     .tz-seg label:has(input:focus-visible) { outline: 3px solid var(--tz-focus); outline-offset: -3px; }
     .tz-obsbox { border: 1px solid var(--tz-obs-border); background: var(--tz-obs-bg); border-radius: 10px; padding: 12px; display: grid; gap: 6px; }
     .tz-obsbox label { color: var(--tz-ko-fg); font-size: 13px; }
-    @media (max-width: 760px) { .tz-rubric-line { grid-template-columns: 26px 1fr; } .tz-rubric-line .tz-seg { grid-column: 2; } }
+    @media (max-width: 760px) { .tz-rubric-line { grid-template-columns: 26px 1fr; } .tz-rubric-line .tz-seg, .tz-rubric-line > :nth-child(3) { grid-column: 2; } }
     .tz-progress { height: 10px; border-radius: 999px; background: var(--tz-ko-bg); overflow: hidden; }
     .tz-progress span { display: block; height: 100%; background: var(--tz-action); border-radius: 999px; }
     .tz-bar { height: 10px; border-radius: 999px; background: var(--tz-alt); overflow: hidden; }

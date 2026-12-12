@@ -179,6 +179,42 @@ final class EscenariosNotificacionesTest extends TesisTestCase
         $buscar()->assertOk()->assertJson(['disponible' => true]);
     }
 
+    public function test_pares_demo_para_pruebas_en_paralelo_quedan_libres_tras_cada_reinicio(): void
+    {
+        $pares = [
+            ['nuevo2@portal.local', 'coautor2@portal.local', '1027005006', 'Fernanda Linares Soto'],
+            ['nuevo3@portal.local', 'coautor3@portal.local', '1027005007', 'Mateo Villanueva Cueva'],
+            ['nuevo4@portal.local', 'coautor4@portal.local', '1027005008', 'Valentina Herrera Zavaleta'],
+        ];
+        $this->seed(EscenariosTesisSeeder::class);
+
+        $codigos = DB::table('core.estudiante')->whereIn('codigo_universitario', ['1027005003', '1027005004', '1027005005', '1027005006', '1027005007', '1027005008'])->count();
+        $this->assertSame(6, $codigos, 'Seis códigos nuevos, uno por cuenta.');
+
+        $ensayos = [];
+        foreach ($pares as [$autor, $coautor, $codigo, $nombre]) {
+            $this->assertTrue($this->user($autor)->hasRole('alumno'));
+            $this->assertTrue($this->user($coautor)->hasRole('alumno'));
+            $this->como($autor)->get(route('tesis-proyecto-tesis.alumno.panel'))->assertSee('Aún no registras tu proyecto de tesis');
+            $this->como($autor)->getJson(route('tesis-proyecto-tesis.alumno.coautor', ['codigo' => $codigo]))
+                ->assertOk()->assertExactJson(['encontrado' => true, 'nombre' => $nombre, 'codigo' => $codigo, 'disponible' => true, 'mensaje' => 'Disponible para integrar el proyecto.']);
+            $ensayos[] = $this->proyecto([$autor, $coautor]);
+        }
+
+        $this->seed(EscenariosTesisSeeder::class);
+
+        foreach ($ensayos as $ensayo) {
+            $this->assertNull(Proyecto::query()->find($ensayo->id_proyecto), 'El proyecto de ensayo del par se borra.');
+        }
+        foreach ($pares as [$autor, $coautor, $codigo]) {
+            foreach ([$autor, $coautor] as $correo) {
+                $this->assertSame(0, DB::table('tesis.proyecto_estudiante')->where('id_estudiante', $this->idEstudiante($correo))->count(), "{$correo} no integra ningún proyecto.");
+            }
+            $this->como($autor)->getJson(route('tesis-proyecto-tesis.alumno.coautor', ['codigo' => $codigo]))->assertOk()->assertJson(['disponible' => true]);
+        }
+        $this->assertSame(11, Proyecto::query()->where('codigo', 'like', 'PT-DEMO-%')->count());
+    }
+
     public function test_reiniciar_borra_tambien_el_oficio_de_la_solicitud(): void
     {
         $this->seed(EscenariosTesisSeeder::class);

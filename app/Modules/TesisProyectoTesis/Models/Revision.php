@@ -46,6 +46,12 @@ final class Revision extends ModuleModel
         return $this->belongsTo(Entrega::class, 'id_entrega', 'id_entrega');
     }
 
+    /** Versión de la rúbrica con la que se registró (las revisiones de avance no usan rúbrica). */
+    public function rubrica(): BelongsTo
+    {
+        return $this->belongsTo(Rubrica::class, 'id_rubrica', 'id_rubrica');
+    }
+
     public function observaciones(): HasMany
     {
         return $this->hasMany(Observacion::class, 'id_revision', 'id_revision');
