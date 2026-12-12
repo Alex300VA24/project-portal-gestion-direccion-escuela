@@ -5,6 +5,8 @@ namespace App\Modules\SeguimientoEstudiante\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\SeguimientoEstudiante\Policies\ExpedientePolicy;
 use App\Modules\SeguimientoEstudiante\Requests\DirectorioRequest;
+use App\Modules\SeguimientoEstudiante\Services\FuncionesDocentes;
+use App\Services\Portal\PortalAccessService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -31,11 +33,14 @@ final class DirectorioController extends Controller
         return $consulta;
     }
 
-    public function index(DirectorioRequest $request): Response
+    public function index(DirectorioRequest $request, FuncionesDocentes $funciones, PortalAccessService $portal): Response
     {
         $estudiantes = $this->estudiantes($request)->paginate(25)->withQueryString();
 
-        return response()->view('modules.seguimiento-estudiante.index', compact('estudiantes'))
+        $funcionesDocentes = $portal->activeRole($request->user(), $request->session()->get('portal.active_role')) === 'profesor'
+            ? $funciones->consultar($request->persona()) : null;
+
+        return response()->view('modules.seguimiento-estudiante.index', compact('estudiantes', 'funcionesDocentes'))
             ->header('Cache-Control', 'private, no-store');
     }
 

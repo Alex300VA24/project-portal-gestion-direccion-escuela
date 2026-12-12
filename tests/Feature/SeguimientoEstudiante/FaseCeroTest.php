@@ -135,6 +135,26 @@ final class FaseCeroTest extends TestCase
         $this->get(route('seguimiento-estudiante.index'))->assertForbidden();
     }
 
+    public function test_la_carga_teorica_y_la_habilitacion_docente_se_resuelven_independientemente(): void
+    {
+        $this->destino->assignRole('profesor');
+        $this->cambio('identidad', 'alta', 0)->assertSessionHasNoErrors();
+        DB::table('core.docente')->insert(['id_docente' => 101, 'id_persona' => 1002, 'id_departamento' => 30,
+            'codigo_docente' => 'D101', 'estado' => 'Activo']);
+        $actividades = DB::table('gestion_horarios.actividad_academica');
+        $id = $actividades->insertGetId(['id_seccion' => 901, 'tipo_actividad' => 'PRACTICA', 'dia_semana' => 'LUNES',
+            'hora_inicio' => '08:00', 'hora_fin' => '09:00'], 'id_actividad');
+        DB::table('gestion_horarios.asignacion_docente')->insert(['id_actividad' => $id, 'id_docente' => 101, 'estado' => 'CONFIRMADA']);
+        $url = route('seguimiento-estudiante.index');
+        $this->actingAs($this->destino)->get($url)->assertOk()->assertDontSee('Sección de consejería')->assertDontSee('Habilitación de tutoría');
+        $actividades->where('id_actividad', $id)->update(['tipo_actividad' => 'TEORIA']);
+        $this->get($url)->assertOk()->assertSee('Sección de consejería')->assertDontSee('Habilitación de tutoría');
+        $this->cambio('tutoria', 'alta', 1)->assertSessionHasNoErrors();
+        $this->actingAs($this->destino)->get($url)->assertOk()->assertSee('Sección de consejería')->assertSee('Habilitación de tutoría');
+        $actividades->where('id_actividad', $id)->update(['tipo_actividad' => 'PRACTICA']);
+        $this->get($url)->assertOk()->assertDontSee('Sección de consejería')->assertSee('Habilitación de tutoría');
+    }
+
     public function test_alumno_consulta_su_resumen_sin_observaciones_ni_criterios_internos(): void
     {
         $this->admin->assignRole('alumno');
