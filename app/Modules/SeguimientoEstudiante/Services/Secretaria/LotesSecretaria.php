@@ -2,6 +2,7 @@
 
 namespace App\Modules\SeguimientoEstudiante\Services\Secretaria;
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -16,6 +17,7 @@ final class LotesSecretaria
     public function __construct(
         private readonly PrevalidarRecepcion $lector,
         private readonly ReferenciasRecepcion $referencias,
+        private readonly AplicarNotasRecibidas $notas,
     ) {}
 
     public function ambitos(int $persona): Builder
@@ -58,7 +60,7 @@ final class LotesSecretaria
             $revisiones = DB::table(self::REVISIONES)->where('id_lote', $id);
             $versiones = (clone $revisiones)->orderByDesc('version')->paginate(20, ['version', 'fecha_corte'], 'historial');
             $revision = (clone $revisiones)->when($version !== null, fn (Builder $consulta) => $consulta->where('version', $version))
-                ->orderByDesc('version')->first(['version', 'resultado', 'fecha_corte', 'confirmado_en', 'aplicado_en', 'motivo_rectificacion']);
+                ->orderByDesc('version')->first(['version', 'resultado', 'fecha_corte', 'confirmado_en', 'cancelado_en', 'aplicado_en', 'motivo_rectificacion']);
             throw_if($revision === null, ModelNotFoundException::class);
 
             $guardado = json_decode($revision->resultado, true, flags: JSON_THROW_ON_ERROR);
@@ -66,7 +68,7 @@ final class LotesSecretaria
                 'filas' => $guardado['filas'],
                 'aceptadas' => count($guardado['registros']),
                 'errores' => $guardado['errores'],
-                'puedeConfirmar' => $revision->confirmado_en === null && $guardado['errores'] === []
+                'puedeConfirmar' => $revision->cancelado_en === null && $revision->confirmado_en === null && $guardado['errores'] === []
                     && $guardado['registros'] !== [] && (int) (clone $revisiones)->max('version') === (int) $revision->version,
             ];
             $resultado['tieneOriginal'] = (clone $revisiones)->where('version', $revision->version)->whereNotNull('original_base64')->exists();
@@ -100,8 +102,8 @@ final class LotesSecretaria
             $resultado = $this->referencias->comprobar($datos['tipo'], $escuela, $periodo, $corte, $resultado);
             $json = json_encode($resultado, JSON_THROW_ON_ERROR);
             $huellaValidacion = hash('sha256', $json);
-            $vigente = (clone $revisiones)->orderByDesc('version')->first(['version', 'sha256', 'fecha_corte', 'sha256_validacion']);
-            if ($vigente && $vigente->sha256 === $sha && $vigente->fecha_corte === $corte && $vigente->sha256_validacion === $huellaValidacion) {
+            $vigente = (clone $revisiones)->orderByDesc('version')->first(['version', 'sha256', 'fecha_corte', 'sha256_validacion', 'cancelado_en']);
+            if ($vigente && ! $vigente->cancelado_en && $vigente->sha256 === $sha && $vigente->fecha_corte === $corte && $vigente->sha256_validacion === $huellaValidacion) {
                 DB::table(self::REVISIONES)->where('id_lote', $lote)->where('version', $vigente->version)
                     ->whereNull('original_base64')->update(['original_base64' => base64_encode($bytes)]);
 
@@ -135,9 +137,17 @@ final class LotesSecretaria
         return $bytes;
     }
 
-    public function confirmar(int $persona, int $cuenta, int $id, int $version): void
+    public function historialNotas(int $persona, int $cuenta): LengthAwarePaginator
     {
-        DB::transaction(function () use ($persona, $cuenta, $id, $version): void {
+        return $this->accesibles($persona)->join('seguimiento_estudiante.auditoria_notas as a', 'a.id_lote', '=', 'lote.id_lote')
+            ->where('a.id_cuenta', $cuenta)->where('a.id_persona', $persona)
+            ->orderByDesc('a.registrado_en')->orderByDesc('a.id_lote')->orderByDesc('a.version')
+            ->paginate(10, ['a.*', 'lote.referencia'], 'auditoria')->withQueryString();
+    }
+
+    public function confirmar(int $persona, int $cuenta, int $id, int $version, string $decision = 'confirmar'): void
+    {
+        DB::transaction(function () use ($persona, $cuenta, $id, $version, $decision): void {
             $lote = $this->accesibles($persona)->where('lote.id_lote', $id)
                 ->lock('for update of lote')->first(['lote.*']);
             throw_if($lote === null, ModelNotFoundException::class);
@@ -149,16 +159,32 @@ final class LotesSecretaria
             if ($revision === null || (int) $revision->version !== $version) {
                 throw ValidationException::withMessages(['revision' => 'La revisión cambió. Abre la revisión más reciente.']);
             }
+            if ($decision === 'cancelar' && $lote->tipo === 'notas' && $revision->confirmado_en === null) {
+                $revisiones->where('version', $version)->whereNull('cancelado_en')->update(['cancelado_en' => now()]);
+
+                return;
+            }
+            if ($revision->cancelado_en !== null || ($decision !== 'confirmar' && ($lote->tipo !== 'notas' || $decision !== 'reemplazar'))) {
+                throw ValidationException::withMessages(['revision' => 'Esta acción no está disponible para la revisión.']);
+            }
             if ($revision->confirmado_en !== null) {
                 return;
             }
 
             $guardado = json_decode($revision->resultado, true, flags: JSON_THROW_ON_ERROR);
+            if ($lote->tipo === 'notas') {
+                // También protege las notas aún inexistentes y el cierre concurrente del acta.
+                DB::statement('LOCK TABLE gestion_matriculas.nota, gestion_matriculas.acta_notas IN SHARE ROW EXCLUSIVE MODE');
+            }
             $actual = $this->referencias->comprobar($lote->tipo, $lote->id_escuela, $lote->id_periodo, $revision->fecha_corte, $guardado);
             if ($actual['errores'] !== [] || $actual['registros'] === [] || $actual['registros'] != $guardado['registros']) {
                 throw ValidationException::withMessages(['revision' => 'Hay errores o cambiaron las referencias. Corrige o vuelve a validar el CSV.']);
             }
             $aplicado = null;
+            if ($lote->tipo === 'notas') {
+                $this->notas->aplicar($revision, $actual['registros'], $persona, $cuenta, $decision === 'reemplazar');
+                $aplicado = now();
+            }
             if ($lote->tipo === 'asistencia') {
                 foreach (array_chunk($actual['registros'], 200) as $grupo) {
                     $filas = [];
@@ -175,6 +201,6 @@ final class LotesSecretaria
                 'aplicado_en' => $aplicado,
                 'confirmado_por' => $cuenta, 'confirmado_en' => now('America/Lima')->toIso8601String(),
             ]);
-        });
+        }, 3);
     }
 }

@@ -50,7 +50,9 @@ final class RecepcionSecretariaController extends Controller
         $version = $this->id($revision);
         abort_if($version !== null && $version > 2147483647, 404);
 
-        return view('modules.seguimiento-estudiante.lotes-secretaria', $lotes->consultar($persona, $id, $version));
+        return view('modules.seguimiento-estudiante.lotes-secretaria', $lotes->consultar($persona, $id, $version) + [
+            'historialNotas' => $lotes->historialNotas($persona, $request->user()->getKey()),
+        ]);
     }
 
     public function guardarLote(RecepcionSecretariaRequest $request, LotesSecretaria $lotes): RedirectResponse
@@ -82,7 +84,8 @@ final class RecepcionSecretariaController extends Controller
         $id = $this->id($lote);
         $version = $this->id($revision);
         abort_if($version > 2147483647, 404);
-        $lotes->confirmar($persona, $request->user()->getKey(), $id, $version);
+        $datos = $request->validate(['decision' => ['sometimes', 'required', 'in:confirmar,reemplazar,cancelar']]);
+        $lotes->confirmar($persona, $request->user()->getKey(), $id, $version, $datos['decision'] ?? 'confirmar');
 
         return redirect()->route('seguimiento-estudiante.secretaria.lotes.mostrar', [$id, $version]);
     }

@@ -9,6 +9,7 @@
                   class="space-y-4 rounded-lg bg-white p-5">
                 @csrf
                 <h2 class="font-semibold text-gray-900">Validar y guardar una revisión</h2>
+                <p>Las notas se consultan en Matrículas. Utiliza el CSV de notas para completar o corregir registros.</p>
                 <p>Usa la misma referencia de fuente, tipo, escuela y período para añadir una revisión al mismo lote.</p>
                 <x-input-error :messages="$errors->all()" />
                 <div>
@@ -61,10 +62,10 @@
                 @if ($resultado['notas']->isNotEmpty())
                     <h3>Conciliación con Matrículas al validar esta revisión</h3>
                     <table>
-                        <thead><tr><th>Fila CSV</th><th>Evaluación</th><th>Nota recibida</th><th>Nota oficial</th><th>Resultado</th></tr></thead>
+                        <thead><tr><th>Fila CSV</th><th>Estudiante (ID)</th><th>Sección (ID)</th><th>Evaluación</th><th>Nota recibida</th><th>Nota oficial</th><th>Resultado</th></tr></thead>
                         <tbody>
                             @foreach ($resultado['notas'] as $linea => $nota)
-                                <tr><td>{{ $linea }}</td><td>{{ $nota['unit'] }}</td><td>{{ $nota['value'] }}</td><td>{{ $nota['nota_oficial'] ?? 'Sin registrar' }}</td><td>{{ $nota['conciliacion'] }}</td></tr>
+                                <tr><td>{{ $linea }}</td><td>{{ $nota['id_estudiante'] }}</td><td>{{ $nota['id_seccion'] }}</td><td>{{ $nota['unit'] }}</td><td>{{ $nota['value'] }}</td><td>{{ $nota['nota_oficial'] ?? 'Sin registrar' }}</td><td>{{ $nota['conciliacion'] }}</td></tr>
                             @endforeach
                         </tbody>
                     </table>
@@ -77,7 +78,11 @@
                 @if ($revision->motivo_rectificacion)
                     <p>Motivo de rectificación: {{ $revision->motivo_rectificacion }}</p>
                 @endif
-                @if ($revision->aplicado_en)
+                @if ($revision->cancelado_en)
+                    <p>Carga cancelada. Puedes revisar el archivo y presentar otra revisión.</p>
+                @elseif ($revision->aplicado_en && $lote->tipo === 'notas')
+                    <p>Notas confirmadas en Matrículas.</p>
+                @elseif ($revision->aplicado_en)
                     <p>Consolidado de asistencia aplicado al corte.</p>
                 @elseif ($revision->confirmado_en)
                     <p>Validación confirmada para entrega. Aplicación institucional pendiente.</p>
@@ -87,7 +92,17 @@
                 @if ($resultado['puedeConfirmar'])
                     <form method="POST" action="{{ route('seguimiento-estudiante.secretaria.lotes.confirmar', [$lote->id_lote, $revision->version]) }}">
                         @csrf
-                        <x-primary-button>Confirmar validación</x-primary-button>
+                        @if ($lote->tipo === 'notas')
+                            @if ($resultado['notas']->contains('conciliacion', 'Diferencia'))
+                                <p role="alert">Hay notas distintas a las de Matrículas. Si continúas, las notas del CSV reemplazarán las oficiales que aparecen en la tabla.</p>
+                                <x-primary-button name="decision" value="reemplazar">Continuar de todas formas</x-primary-button>
+                            @else
+                                <x-primary-button name="decision" value="confirmar">Confirmar notas</x-primary-button>
+                            @endif
+                            <button type="submit" name="decision" value="cancelar">Cancelar carga</button>
+                        @else
+                            <x-primary-button>Confirmar validación</x-primary-button>
+                        @endif
                     </form>
                 @endif
                 @if ($resultado['errores'])
@@ -114,6 +129,23 @@
             </article>
         @endif
 
+        <section class="space-y-3 rounded-lg bg-white p-5">
+            <h2 class="font-semibold">Mi historial de cambios de notas</h2>
+            @forelse ($historialNotas as $registro)
+                <details>
+                    <summary>{{ $registro->responsable }} · {{ \Illuminate\Support\Carbon::parse($registro->registrado_en)->timezone('America/Lima')->format('d/m/Y H:i:s') }} (Lima) · {{ $registro->referencia }} · revisión {{ $registro->version }}</summary>
+                    <ul>
+                        @foreach (json_decode($registro->cambios, true) as $cambio)
+                            <li>Fila {{ $cambio['fila'] }} · Estudiante {{ $cambio['estudiante'] }} · Sección {{ $cambio['seccion'] }} · {{ $cambio['evaluacion'] }} · Anterior: {{ $cambio['anterior'] ?? 'Sin registrar' }} · Nueva: {{ $cambio['nueva'] }}</li>
+                        @endforeach
+                    </ul>
+                    <a class="underline" href="{{ route('seguimiento-estudiante.secretaria.lotes.original', [$registro->id_lote, $registro->version]) }}">Descargar CSV de este cambio</a>
+                </details>
+            @empty
+                <p>Aún no tienes cambios en tus ámbitos actuales.</p>
+            @endforelse
+            {{ $historialNotas->links() }}
+        </section>
         <div class="space-y-3 rounded-lg bg-white p-5">
             <h2 class="font-semibold text-gray-900">Borradores disponibles</h2>
             <ul class="divide-y">

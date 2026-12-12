@@ -32,7 +32,7 @@ final class PrevalidarRecepcion
         ],
         'notas' => [
             'unit' => 'required|string|max:50',
-            'value' => 'required|numeric|min:0|max:20',
+            'value' => 'required|numeric|decimal:0,2|min:0|max:20',
         ],
         'asistencia' => [
             'total' => 'required|integer|min:1|max:500',
