@@ -3,6 +3,7 @@
 namespace Tests\Feature\SeguimientoEstudiante;
 
 use App\Models\User;
+use App\Modules\SeguimientoEstudiante\Database\Seeders\PermisosSeguimientoSeeder;
 use App\Modules\SeguimientoEstudiante\Services\Nivelacion\DocumentosNivelacionService;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -156,7 +157,9 @@ final class DocumentosNivelacionTest extends TestCase
             ['id_grupo' => $grupo, 'fecha' => '2026-11-17', 'tema' => 'Sesión pasada'],
         ]);
         $url = route('seguimiento-estudiante.nivelacion.agenda-docente');
-        $docente = $this->crearCuenta(1002, 'nivelacion.agenda-docente');
+        $this->seed(PermisosSeguimientoSeeder::class);
+        $docente = $this->crearCuenta(1002);
+        $docente->assignRole('profesor');
         $this->actingAs($docente)->get($url)->assertOk()->assertDontSee('Práctica de sistemas');
         DB::table('seguimiento_estudiante.programa_nivelacion')->where('id_programa', $programa)->update([
             'publicado_en' => '2026-11-15T08:00:00-05:00', 'fecha_fin' => '2026-11-22',

@@ -51,9 +51,10 @@ final class SeguimientoEstudianteController extends Controller
             && $request->user()->can('seguimiento-estudiante.tutoria.programar');
         $claveEnvio = (string) Str::uuid();
 
+        $resumenPropio = (int) $perfil->id_persona === $persona ? $evidencia->resumenPropio($perfil) : null;
         $registros = $evidencia->consultar($request->user(), $persona, $perfil);
 
-        return view('modules.seguimiento-estudiante.expediente', $registros + compact('perfil', 'puedeSolicitar', 'periodos', 'solicitudes', 'historicas', 'claveEnvio', 'puedeProgramar', 'persona'));
+        return view('modules.seguimiento-estudiante.expediente', $registros + compact('resumenPropio', 'perfil', 'puedeSolicitar', 'periodos', 'solicitudes', 'historicas', 'claveEnvio', 'puedeProgramar', 'persona'));
     }
 
     public function solicitarTutoria(SolicitudTutoriaRequest $request, string $estudiante): RedirectResponse

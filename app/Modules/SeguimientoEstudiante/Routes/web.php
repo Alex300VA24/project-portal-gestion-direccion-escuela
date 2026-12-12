@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\SeguimientoEstudiante\Controllers\AccesosController;
 use App\Modules\SeguimientoEstudiante\Controllers\AgendaDocenteController;
 use App\Modules\SeguimientoEstudiante\Controllers\AsignacionTutoriaController;
 use App\Modules\SeguimientoEstudiante\Controllers\AvisoTutoriaController;
@@ -15,9 +16,13 @@ Route::prefix('seguimiento-estudiante')
     ->name('seguimiento-estudiante.')
     ->middleware(['auth', 'can:seguimiento-estudiante.view'])
     ->group(function () {
+        Route::middleware('can:seguimiento-estudiante.accesos.gestionar')->group(function () {
+            Route::get('/accesos', [AccesosController::class, 'index'])->name('accesos.index');
+            Route::post('/accesos', [AccesosController::class, 'guardar'])->name('accesos.guardar');
+        });
         Route::get('/', [DirectorioController::class, 'index'])->name('index');
         Route::get('/expedientes/exportar', [DirectorioController::class, 'exportar'])
-            ->middleware('can:seguimiento-estudiante.tutoria.view')->name('directorio.exportar');
+            ->name('directorio.exportar');
         Route::get('/avisos-de-tutoria', [AvisoTutoriaController::class, 'index'])->name('avisos.index');
         Route::post('/avisos-de-tutoria/{aviso}/leer', [AvisoTutoriaController::class, 'leer'])
             ->whereNumber('aviso')->name('avisos.leer');

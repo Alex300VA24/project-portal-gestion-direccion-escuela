@@ -3,6 +3,8 @@
 namespace App\Services\Portal;
 
 use App\Models\User;
+use App\Modules\SeguimientoEstudiante\Policies\ExpedientePolicy;
+use App\Modules\SeguimientoEstudiante\Services\SeguimientoEstudianteService;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -103,11 +105,7 @@ final class PortalSummary
         $modules = array_column($modules, null, 'code');
 
         return match (true) {
-            $role === 'profesor' => [
-                'title' => 'Mis cursos del período',
-                'empty' => 'No tienes secciones a tu cargo en el período actual.',
-                'items' => $this->taughtSections($user, $modules['HOR'] ?? null, $period),
-            ],
+            $role === 'profesor' => $this->agendaDocente($user, $modules, $period),
             $role === 'alumno' => [
                 'title' => 'Mis cursos del período',
                 'empty' => 'No tienes cursos matriculados en el período actual.',
@@ -116,13 +114,24 @@ final class PortalSummary
             in_array($role, self::ROLES_CON_BANDEJA, true) => [
                 'title' => 'Pendientes por atender',
                 'empty' => 'No hay nada pendiente en tus módulos.',
-                'items' => $this->pending($modules),
+                'items' => $this->pending($modules, $user, $role),
             ],
             default => null,
         };
     }
 
-    private function pending(array $modules): array
+    private function agendaDocente(User $user, array $modules, ?array $period): array
+    {
+        $pendientes = $this->pending(array_intersect_key($modules, ['SES' => true]), $user, 'profesor');
+
+        return [
+            'title' => $pendientes ? 'Cursos y pendientes de Coordinación' : 'Mis cursos del período',
+            'empty' => 'No tienes secciones a tu cargo en el período actual.',
+            'items' => [...$this->taughtSections($user, $modules['HOR'] ?? null, $period), ...$pendientes],
+        ];
+    }
+
+    private function pending(array $modules, User $user, string $role): array
     {
         $items = [];
 
@@ -131,7 +140,22 @@ final class PortalSummary
                 continue;
             }
 
-            if ($count = DB::table($table)->whereIn($column, $states)->count()) {
+            $query = DB::table($table.' as registro')->whereIn('registro.'.$column, $states);
+            if ($code === 'SES') {
+                if (! in_array($role, ['director_escuela', 'profesor'], true) || ($table === 'seguimiento_estudiante.alerta_sat' && ! $user->can('seguimiento-estudiante.alerta.view'))) {
+                    continue;
+                }
+                $persona = app(SeguimientoEstudianteService::class)->personaActual($user);
+                if ($persona === null || ! $user->can('seguimiento-estudiante.view')
+                    || ! $user->can('seguimiento-estudiante.directorio.coordinacion')) {
+                    continue;
+                }
+                $query->join('core.estudiante', 'core.estudiante.id_estudiante', '=', 'registro.id_estudiante')
+                    ->whereExists(app(ExpedientePolicy::class)->coordinacion($user, $persona)
+                        ->whereColumn('ambito.id_periodo', 'registro.id_periodo'));
+            }
+
+            if ($count = $query->count()) {
                 $items[] = [
                     'title' => $title, 'detail' => $modules[$code]['name'], 'value' => $count, 'unit' => null,
                     'icon' => $modules[$code]['icon'], 'url' => $modules[$code]['url'],

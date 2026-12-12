@@ -104,7 +104,9 @@ final class SolicitudTutoriaService
             ->selectRaw('EXISTS ('.$responsableVigente->toSql().') AS responsable_vigente', $responsableVigente->getBindings());
 
         if ((int) $estudiante->id_persona !== $persona) {
-            throw_unless($user->can('seguimiento-estudiante.tutoria.view'), ModelNotFoundException::class);
+            if (! $user->can('seguimiento-estudiante.tutoria.view')) {
+                return $solicitudes->whereRaw('1 = 0');
+            }
             $solicitudes->whereExists($this->policy->asignacionesVigentes($persona)
                 ->whereColumn('asignacion.id_estudiante', 'solicitud.id_estudiante')
                 ->whereColumn('asignacion.id_periodo', 'solicitud.id_periodo'));

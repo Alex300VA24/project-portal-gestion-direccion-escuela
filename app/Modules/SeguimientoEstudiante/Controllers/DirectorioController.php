@@ -41,6 +41,7 @@ final class DirectorioController extends Controller
 
     public function exportar(DirectorioRequest $request): StreamedResponse
     {
+        abort_unless($request->user()->canAny(['seguimiento-estudiante.tutoria.view', 'seguimiento-estudiante.directorio.coordinacion']), 403);
         $consulta = $this->estudiantes($request);
 
         return response()->streamDownload(static function () use ($consulta): void {

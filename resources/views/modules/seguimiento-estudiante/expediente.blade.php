@@ -30,6 +30,18 @@
             </a>
         @endif
 
+        @if ($resumenPropio)
+            <section class="rounded-lg bg-white p-5">
+                <h2 class="font-semibold">Mi situación académica</h2>
+                @if ($situacion = $resumenPropio['situacion'])
+                    <p>{{ $situacion->codigo }} · {{ $situacion->condicion }} · Promedio {{ $situacion->promedio_ponderado ?? 'sin dato' }}</p>
+                @else
+                    <p>Aún no hay una situación académica registrada.</p>
+                @endif
+                <p>Alertas abiertas: {{ $resumenPropio['alertas'] }}</p>
+            </section>
+        @endif
+
         @if ($puedeSolicitar)
             <div class="rounded-lg bg-white p-5">
                 <h2 class="font-semibold text-gray-900">Solicitar tutoría</h2>

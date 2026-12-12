@@ -3,10 +3,10 @@
 
     <section class="student-directory mx-auto max-w-5xl px-4 py-8 sm:px-6" aria-labelledby="expedientes">
         <div class="student-directory-heading">
-            <div><h2 id="expedientes">Expedientes disponibles</h2><p>Consulta estudiantes por nombre o código universitario.</p></div>
-            @can('seguimiento-estudiante.tutoria.view')
+            <div><h2 id="expedientes">Expedientes disponibles</h2><p>Expedientes en esta consulta: {{ $estudiantes->total() }}.</p></div>
+            @canany(['seguimiento-estudiante.tutoria.view', 'seguimiento-estudiante.directorio.coordinacion'])
                 <a class="student-secondary-action" href="{{ route('seguimiento-estudiante.directorio.exportar', ['q' => request('q')]) }}">Exportar CSV</a>
-            @endcan
+            @endcanany
         </div>
         <form method="GET" action="{{ route('seguimiento-estudiante.index') }}" class="student-search">
             <label for="student-query">Nombre o código universitario</label>
