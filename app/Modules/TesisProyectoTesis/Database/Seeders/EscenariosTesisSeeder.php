@@ -38,7 +38,7 @@ use Illuminate\Support\Facades\DB;
  * SOLO DESARROLLO Y PRUEBAS. Deja once proyectos PT-DEMO-NN en distintos puntos del flujo,
  * cada uno con sus PDF de ejemplo reales y el aviso de la acción pendiente.
  * Idempotente: al volver a ejecutarlo borra los PT-DEMO-* y los proyectos que las cuentas de los
- * escenarios (nuevo@, coautor@, est01…11@) crearon o integraron durante un ensayo, con sus archivos y avisos, y recrea los PT-DEMO-*.
+ * escenarios (nuevo@, nuevo2…4@, coautor@, coautor2…4@, est01…11@) crearon o integraron durante un ensayo, con sus archivos y avisos, y recrea los PT-DEMO-*.
  * No toca los proyectos de las demás cuentas (p. ej. PT-2026-001 de alumno@portal.local).
  *
  * php artisan db:seed --class="App\Modules\TesisProyectoTesis\Database\Seeders\EscenariosTesisSeeder"
@@ -52,6 +52,13 @@ final class EscenariosTesisSeeder extends Seeder
         'nuevo@portal.local' => ['Valeria', 'Campos', 'Rojas', '1027005001', '7100000'],
         // Sin proyecto: coautor libre para la demo (el reinicio borra cualquier proyecto de ensayo donde figure).
         'coautor@portal.local' => ['Paula', 'Ríos', 'Castro', '1027005002', '7100012'],
+        // Pares autor/coautor sin proyecto para ensayos en paralelo (nuevoN@ con coautorN@); el reinicio los deja libres.
+        'nuevo2@portal.local' => ['Gabriel', 'Torres', 'Alva', '1027005003', '7100013'],
+        'nuevo3@portal.local' => ['Daniela', 'Paredes', 'Chávez', '1027005004', '7100014'],
+        'nuevo4@portal.local' => ['Sebastián', 'Morales', 'Ibáñez', '1027005005', '7100015'],
+        'coautor2@portal.local' => ['Fernanda', 'Linares', 'Soto', '1027005006', '7100016'],
+        'coautor3@portal.local' => ['Mateo', 'Villanueva', 'Cueva', '1027005007', '7100017'],
+        'coautor4@portal.local' => ['Valentina', 'Herrera', 'Zavaleta', '1027005008', '7100018'],
         'est01@portal.local' => ['Kevin', 'Aguilar', 'Ríos', '1027005011', '7100001'],
         'est02@portal.local' => ['Sofía', 'Benites', 'León', '1027005012', '7100002'],
         'est03@portal.local' => ['Marco', 'Gutiérrez', 'Paz', '1027005013', '7100003'],
@@ -92,6 +99,7 @@ final class EscenariosTesisSeeder extends Seeder
 
         DB::transaction(function () {
             $this->limpiar();
+            $this->reiniciarRubrica();
             $this->e01();
             $this->e02();
             $this->e03();
@@ -154,6 +162,35 @@ final class EscenariosTesisSeeder extends Seeder
             ->whereNotExists(fn ($q) => $q->select(DB::raw(1))->from('tesis.solicitud as s')->whereColumn('s.id_archivo', 'a.id_archivo'))
             ->pluck('a.id_archivo')->map(fn ($v) => (int) $v)->all();
         $this->archivos->eliminar($huerfanos);
+    }
+
+    /**
+     * SOLO local/testing (lo garantiza run()). Deja la rúbrica como recién instalada: versión 1 vigente con los
+     * criterios de RubricaSeeder. Borra el borrador y las versiones que ninguna revisión usa; las que aún usa
+     * alguna revisión fuera de la demo quedan como historial. Las versiones publicadas no cambian sus criterios,
+     * así que la versión 1 sigue siendo la original.
+     */
+    public function reiniciarRubrica(): void
+    {
+        Rubrica::query()->where('estado', Rubrica::BORRADOR)->delete();
+
+        $v1 = Rubrica::query()->where('nombre', RubricaSeeder::NOMBRE)->where('version', 1)->first();
+        if ($v1 === null) {
+            $this->call(RubricaSeeder::class);
+            $v1 = Rubrica::query()->where('nombre', RubricaSeeder::NOMBRE)->where('version', 1)->first();
+        }
+        if ($v1 === null) {
+            return; // hay otras rúbricas y ninguna es la v1: no se inventa una
+        }
+
+        $usadas = Revision::query()->whereNotNull('id_rubrica')->distinct()->pluck('id_rubrica')->map(fn ($v) => (int) $v)->all();
+        $otras = Rubrica::query()->whereKeyNot($v1->id_rubrica);
+        (clone $otras)->whereNotIn('id_rubrica', $usadas)->delete(); // criterios en cascada
+        (clone $otras)->update(['estado' => Rubrica::HISTORICA]);
+        $v1->update(['estado' => Rubrica::VIGENTE, 'publicada_en' => $v1->publicada_en ?? Carbon::now()]);
+
+        DB::table('comun.notificacion')->where('id_modulo', app(CatalogoService::class)->idModulo())
+            ->where('tipo_evento', 'rubrica.publicada')->delete();
     }
 
     // ----- Escenarios -----
@@ -427,12 +464,12 @@ final class EscenariosTesisSeeder extends Seeder
     /** Verificación conforme con la rúbrica (todos los criterios de la etapa en «cumple»). */
     private function verificacion(Entrega $e, string $codigo, string $rol, string $etapa): Revision
     {
-        $rubrica = Rubrica::query()->where('estado', 'Vigente')->firstOrFail();
+        $rubrica = Rubrica::query()->where('estado', Rubrica::VIGENTE)->firstOrFail();
         $r = Revision::create(['id_entrega' => $e->id_entrega, 'id_docente' => $this->docente($codigo), 'id_rubrica' => $rubrica->id_rubrica,
             'tipo' => 'Verificacion', 'rol_revisor' => $rol, 'dictamen' => 'Conforme', 'cumple_todo' => true, 'conforme' => true,
             'revisado_en' => Carbon::parse($e->entregado_en)->addDays(2)]);
 
-        CriterioRubrica::query()->where('id_rubrica', $rubrica->id_rubrica)->whereIn('aplica_a', ['Ambas', $etapa])
+        CriterioRubrica::query()->where('id_rubrica', $rubrica->id_rubrica)->where('estado', CriterioRubrica::ACTIVO)->whereIn('aplica_a', ['Ambas', $etapa])
             ->pluck('id_criterio')->each(fn ($id) => DetalleEvaluacion::create(['id_revision' => $r->id_revision, 'id_criterio' => $id, 'cumple' => true, 'no_aplica' => false]));
 
         return $r;

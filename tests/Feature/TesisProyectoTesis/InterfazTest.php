@@ -19,7 +19,7 @@ final class InterfazTest extends TesisTestCase
         ['alumno@portal.local', 'alumno.panel', 'Inicio', 4],
         ['asesor@portal.local', 'asesor.proyectos', 'Mis proyectos', 1],
         ['jurado1@portal.local', 'jurado.sustentaciones', 'Sustentaciones', 2],
-        ['director@portal.local', 'director.panel', 'Panel general', 2],
+        ['director@portal.local', 'director.panel', 'Panel general', 3], // Panel general, Todos los proyectos, Rúbrica
         ['secretaria@portal.local', 'secretaria.actas', 'Actas y dictámenes', 3],
     ];
 

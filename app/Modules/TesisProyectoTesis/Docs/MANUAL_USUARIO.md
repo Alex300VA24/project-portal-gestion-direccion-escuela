@@ -203,7 +203,9 @@ Al final del detalle del proyecto están los datos del F1: datos de la investiga
 
 ### Verificar con la rúbrica
 
-1. Pulsa **Verificar con rúbrica**. Verás 18 criterios en la etapa de proyecto y 25 en la etapa de tesis.
+1. Pulsa **Verificar con rúbrica**. Verás los criterios de la versión vigente que aplican a la etapa (con la versión 1: 18 en la etapa de proyecto y 25 en la de tesis). Arriba se indica la versión de la rúbrica.
+   - Si la etapa ya empezó a verificarse con una versión anterior, un aviso lo indica: la verificación **se completa con la versión con la que empezó**, aunque el Director haya publicado otra.
+   - Si el Director publica una versión mientras tienes el formulario abierto, al guardar verás «La Dirección publicó la versión N… Recarga la página». Tus marcas no se guardan: recarga y vuelve a marcar.
 2. Marca cada criterio:
    - **✓ Cumple**;
    - **✗ No cumple**: escribe la observación;
@@ -234,7 +236,7 @@ Después de dar la conformidad con la rúbrica:
 
 ## Director de Escuela
 
-Menú: **Panel general**, **Todos los proyectos**.
+Menú: **Panel general**, **Todos los proyectos**, **Rúbrica**.
 
 ### Panel general
 
@@ -283,6 +285,41 @@ No se puede reemplazar cuando la sustentación ya está programada o concluida.
 ### Todos los proyectos
 
 Lista todos los proyectos con búsqueda y filtro por estado. Según el estado, cada fila ofrece **Solicitar asesor**, **Asignar jurado** o **Ver jurado**. Al pulsar el **título** se abre la **ficha del proyecto**: integrantes, asesor, jurado, datos del F1, cronograma, recursos con sus totales e historial.
+
+### Gestionar la rúbrica
+
+La rúbrica se maneja **por versiones**: siempre hay una sola versión vigente y, como máximo, un borrador que solo ve el Director.
+
+**Ver la rúbrica.** En **Rúbrica** verás:
+
+- la versión vigente, con la fecha y quién la publicó, agrupada por sección;
+- cuántos criterios aplican a Proyecto y cuántos a Tesis;
+- el **Historial de versiones**: número, estado, fecha de publicación, quién la publicó, criterios por etapa y cuántas revisiones se registraron con cada una. **Ver** abre cualquier versión en modo lectura.
+
+**Preparar cambios.**
+
+1. Pulsa **Crear borrador**. Se copia la versión vigente en un borrador (versión siguiente). Si ya hay uno, el botón es **Continuar borrador**.
+2. En el borrador puedes:
+   - **Agregar criterio** (al final de la página): sección (elige una existente o escribe una nueva), a qué etapa aplica (Proyecto y Tesis, solo Proyecto o solo Tesis), descripción y si permite «no aplica».
+   - **Editar** un criterio: se abre su formulario en la misma fila; pulsa **Guardar cambios**.
+   - **↑ / ↓**: cambia el orden.
+   - **Quitar**: lo excluye de la versión nueva. No se borra; aparece en **Criterios quitados**, desde donde puedes **Restaurarlo** (vuelve al final).
+3. Nadie más ve el borrador: asesores y jurados siguen usando la versión vigente.
+
+![Borrador de la rúbrica del Director](img/director-rubrica.png)
+
+**Publicar.**
+
+1. Si falta algo, el borrador lo dice en «Antes de publicar, corrige» y el botón de publicar queda deshabilitado. Se exige al menos un criterio para Proyecto y uno para Tesis, y que ninguna descripción esté vacía o repetida.
+2. Pulsa **Publicar versión N…**. Se abre la confirmación con:
+   - cuántos criterios aplican a cada etapa;
+   - las **verificaciones en curso** (proyecto, etapa y versión con la que empezaron): se completarán con esa versión;
+   - el aviso que recibirán los asesores y jurados activos.
+3. Escribe, si quieres, un **resumen de cambios** (va en el aviso), marca **Confirmo…** y pulsa **Sí, publicar versión N**.
+
+La versión publicada pasa a vigente y la anterior queda en el historial. Las revisiones ya registradas conservan su versión y se siguen mostrando con sus criterios originales.
+
+**Descartar.** Pulsa **Descartar borrador…** y luego **Sí, descartar**. La versión vigente no cambia.
 
 ---
 
@@ -417,6 +454,7 @@ Los votos de cada uno se muestran recién cuando están los tres.
 | «Solo se levantan observaciones que el estudiante ya respondió.» | Espera la respuesta del estudiante. |
 | «El resultado se registra el día de la sustentación.» | Vuelve el día programado. |
 | «Ya registraste tu resultado.» | No puedes cambiarlo; si hubo un error, comunícalo a la Secretaría. |
+| «La Dirección publicó la versión N de la rúbrica mientras verificabas…» | Recarga la página y vuelve a marcar los criterios. |
 
 ### Director
 
@@ -427,6 +465,10 @@ Los votos de cada uno se muestran recién cuando están los tres.
 | «El proyecto aún no tiene la conformidad del asesor…» | Espera la conformidad y el reporte de Turnitin del asesor. |
 | «Ese docente ya integra (o integró) este jurado.» | Elige otro docente para el reemplazo. |
 | «No se puede cambiar el jurado con la sustentación programada o concluida.» | El jurado ya no se puede cambiar. |
+| «Ya hay un borrador en edición…» | Pulsa **Continuar borrador** o descártalo antes de crear otro. |
+| «Ya existe un criterio con esa descripción (criterio N).» | Cambia la redacción o edita el criterio N. |
+| «Debe haber al menos un criterio que aplique a Proyecto / Tesis…» | Agrega o restaura un criterio para esa etapa (o para ambas). |
+| «Marca la casilla de confirmación para publicar la nueva versión.» | Marca **Confirmo…** antes de **Sí, publicar**. |
 
 ### Secretaría
 
@@ -450,7 +492,7 @@ Los votos de cada uno se muestran recién cuando están los tres.
 | **F2** | Documento de la tesis que se desarrolla en el 10.º ciclo (etapa 2). |
 | **Avance** | Entrega parcial del documento que el asesor revisa, normalmente cada semana. |
 | **Observación** | Indicación de algo que se debe corregir. Pasa por tres momentos: pendiente, respondida y levantada. |
-| **Rúbrica** | Lista única de criterios para revisar el documento. Cada criterio se marca como «cumple» o «no cumple». |
+| **Rúbrica** | Lista única de criterios para revisar el documento. Cada criterio se marca como «cumple» o «no cumple». La mantiene el Director por versiones: una vigente, las anteriores en el historial. |
 | **Conformidad** | Aprobación del asesor o de un jurado: todos los criterios cumplen. |
 | **Turnitin** | Herramienta que mide el porcentaje de similitud del documento con otras fuentes. El máximo permitido es 21 %. |
 | **Jurado** | Tres docentes (presidente, secretario y vocal) que revisan el proyecto y la tesis y evalúan la sustentación. |

@@ -6,7 +6,9 @@ use App\Modules\TesisProyectoTesis\Controllers\AsesorController;
 use App\Modules\TesisProyectoTesis\Controllers\DirectorController;
 use App\Modules\TesisProyectoTesis\Controllers\InicioController;
 use App\Modules\TesisProyectoTesis\Controllers\JuradoController;
+use App\Modules\TesisProyectoTesis\Controllers\RubricaController;
 use App\Modules\TesisProyectoTesis\Controllers\SecretariaController;
+use App\Modules\TesisProyectoTesis\Models\Rubrica;
 use App\Modules\TesisProyectoTesis\Services\ExpedienteService;
 use Illuminate\Support\Facades\Route;
 
@@ -77,6 +79,21 @@ Route::prefix('tesis-proyecto-tesis')
                     ->middleware('can:gestionarComoDirector,proyecto')->whereUuid('proyecto')->name('jurado');
                 Route::post('/proyectos/{proyecto}/jurado', [DirectorController::class, 'asignarJurado'])->whereUuid('proyecto')->name('jurado.asignar');
                 Route::post('/proyectos/{proyecto}/jurado/reemplazar', [DirectorController::class, 'reemplazarJurado'])->whereUuid('proyecto')->name('jurado.reemplazar');
+
+                // Rúbrica por versiones: vigente, historial y un único borrador que solo ve el Director.
+                Route::prefix('rubrica')->name('rubrica')->middleware('can:gestionar,'.Rubrica::class)->group(function () {
+                    Route::get('/', [RubricaController::class, 'index'])->name('');
+                    Route::get('/versiones/{rubrica}', [RubricaController::class, 'version'])->whereUuid('rubrica')->name('.version');
+                    Route::post('/borrador', [RubricaController::class, 'crearBorrador'])->name('.borrador.crear');
+                    Route::get('/borrador', [RubricaController::class, 'borrador'])->name('.borrador');
+                    Route::post('/borrador/descartar', [RubricaController::class, 'descartar'])->name('.borrador.descartar');
+                    Route::post('/borrador/publicar', [RubricaController::class, 'publicar'])->name('.borrador.publicar');
+                    Route::post('/borrador/criterios', [RubricaController::class, 'agregar'])->name('.criterios.agregar');
+                    Route::post('/criterios/{criterio}', [RubricaController::class, 'actualizar'])->whereUuid('criterio')->name('.criterios.actualizar');
+                    Route::post('/criterios/{criterio}/mover', [RubricaController::class, 'mover'])->whereUuid('criterio')->name('.criterios.mover');
+                    Route::post('/criterios/{criterio}/quitar', [RubricaController::class, 'quitar'])->whereUuid('criterio')->name('.criterios.quitar');
+                    Route::post('/criterios/{criterio}/restaurar', [RubricaController::class, 'restaurar'])->whereUuid('criterio')->name('.criterios.restaurar');
+                });
             });
 
             // Jurado (profesor con asignación activa en el proyecto)

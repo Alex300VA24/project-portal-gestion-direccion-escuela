@@ -5,9 +5,12 @@ namespace App\Modules\TesisProyectoTesis\Database\Seeders;
 use App\Modules\TesisProyectoTesis\Models\CriterioRubrica;
 use App\Modules\TesisProyectoTesis\Models\Rubrica;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
- * Rúbrica única de verificación v1 (borrador v0.1 de .tesis-kit/04_rubrica.md). Idempotente.
+ * Rúbrica única de verificación v1 (borrador v0.1 de .tesis-kit/04_rubrica.md). Después la gestiona el Director
+ * desde «Rúbrica» (versiones); este seeder nunca pisa lo que él publicó.
  */
 final class RubricaSeeder extends Seeder
 {
@@ -46,27 +49,51 @@ final class RubricaSeeder extends Seeder
     /** Criterio que puede marcarse «no aplica» (hipótesis en investigaciones no cuantitativas). */
     public const CRITERIO_NO_APLICA = 6;
 
+    /**
+     * Solo crea la versión 1 si no existe NINGUNA rúbrica. Si el Director ya publicó versiones (o hay un borrador),
+     * no toca nada: jamás sobrescribe criterios ni reactiva versiones anteriores. Seguro de correr en el servidor.
+     */
     public function run(): void
     {
-        $rubrica = Rubrica::query()->firstOrCreate(
-            ['nombre' => self::NOMBRE, 'version' => 1],
-            ['etapa' => 'Ambas', 'estado' => 'Vigente'],
-        );
+        if (Rubrica::query()->exists()) {
+            return;
+        }
 
+        DB::transaction(function () {
+            $rubrica = Rubrica::create([
+                'nombre' => self::NOMBRE,
+                'etapa' => 'Ambas',
+                'version' => 1,
+                'estado' => Rubrica::VIGENTE,
+                'publicada_en' => Carbon::now(),
+                'nota_publicacion' => 'Versión inicial (carga del sistema).',
+            ])->refresh();
+
+            self::crearCriterios($rubrica);
+        });
+    }
+
+    /** Inserta los 26 criterios de la versión 1 en una rúbrica sin criterios. */
+    public static function crearCriterios(Rubrica $rubrica): void
+    {
         $aplica = ['A' => 'Ambas', 'P' => 'Proyecto', 'T' => 'Tesis'];
 
         foreach (self::CRITERIOS as $i => [$seccion, $descripcion, $a]) {
-            CriterioRubrica::query()->updateOrCreate(
-                ['id_rubrica' => $rubrica->id_rubrica, 'orden' => $i + 1],
-                [
-                    'seccion' => $seccion,
-                    'descripcion' => $descripcion,
-                    'aplica_a' => $aplica[$a],
-                    'estado' => 'Activo',
-                    'permite_no_aplica' => $i + 1 === self::CRITERIO_NO_APLICA,
-                    'puntaje_maximo' => null,
-                ],
-            );
+            CriterioRubrica::create([
+                'id_rubrica' => $rubrica->id_rubrica,
+                'orden' => $i + 1,
+                'seccion' => $seccion,
+                'descripcion' => $descripcion,
+                'aplica_a' => $aplica[$a],
+                'estado' => CriterioRubrica::ACTIVO,
+                'permite_no_aplica' => $i + 1 === self::CRITERIO_NO_APLICA,
+                'puntaje_maximo' => null,
+            ]);
         }
+    }
+
+    public static function totalCriterios(): int
+    {
+        return count(self::CRITERIOS);
     }
 }

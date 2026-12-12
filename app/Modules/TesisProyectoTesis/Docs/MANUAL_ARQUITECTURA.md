@@ -149,6 +149,12 @@ Prefijo `/tesis-proyecto-tesis`, nombre `tesis-proyecto-tesis.`. Todo, salvo la 
 | GET | `/director/solicitudes/{solicitud}/oficio` | `director.oficio` | `Gate::authorize('gestionarComoDirector')` en el controlador (oficio imprimible) |
 | GET / POST | `/director/proyectos/{proyecto}/jurado` | `director.jurado` / `director.jurado.asignar` | `can:gestionarComoDirector` / `AsignarJuradoRequest` |
 | POST | `/director/proyectos/{proyecto}/jurado/reemplazar` | `director.jurado.reemplazar` | `ReemplazarJuradoRequest` |
+| GET | `/director/rubrica` | `director.rubrica` | `can:gestionar,Rubrica` (vigente, conteos e historial) |
+| GET | `/director/rubrica/versiones/{rubrica}` | `director.rubrica.version` | `can:gestionar` + `Gate::authorize('ver')` (solo versiones publicadas) |
+| POST / GET | `/director/rubrica/borrador` | `director.rubrica.borrador.crear` / `director.rubrica.borrador` | `can:gestionar` + `AccionRubricaRequest` / `editar` del borrador |
+| POST | `/director/rubrica/borrador/criterios` · `/director/rubrica/criterios/{criterio}` | `director.rubrica.criterios.agregar` · `.actualizar` | `GuardarCriterioRequest` → `editar` del borrador |
+| POST | `/director/rubrica/criterios/{criterio}/mover` · `/quitar` · `/restaurar` | `director.rubrica.criterios.mover` · `.quitar` · `.restaurar` | `MoverCriterioRequest` / `AccionRubricaRequest` (editar del borrador) |
+| POST | `/director/rubrica/borrador/descartar` · `/publicar` | `director.rubrica.borrador.descartar` · `.publicar` | `AccionRubricaRequest` / `PublicarRubricaRequest` (confirmación obligatoria) |
 
 ### Jurado (`role:profesor` con asignación activa)
 
@@ -197,7 +203,8 @@ La Policy se registra con el atributo `#[UsePolicy]` en el modelo `Proyecto`, si
 | `DesignacionService` | Solicitud al Decanato (solo en Registrado, sin otra pendiente, docente sugerido especialista de la línea). Resolución con número único, fecha no futura y PDF: asesor activo y pase a ConAsesor. |
 | `AvanceService` | Entregas con versión correlativa por etapa, solo en estados que reciben entregas. La primera pasa ConAsesor → EnDesarrollo. Respuesta a observaciones con una versión posterior. |
 | `RevisionService` | Una revisión de avance por entrega: Con observaciones / Sin observaciones / Proyecto culminado. Levantamiento solo por el autor y solo si la observación está Respondida. |
-| `RubricaService` | Rúbrica vigente y criterios por etapa (18 Proyecto / 25 Tesis). La versión objetivo es la última Final o Culminada. Marcas completas, «no aplica» solo donde se permite, «no cumple» con observación, conformidad solo con todo cumple, una verificación por versión y docente. |
+| `RubricaService` | Versión con la que se verifica la etapa del proyecto (`rubricaDe`: la de su primera verificación en la etapa o, si no empezó, la vigente) y sus criterios activos por etapa (con la v1: 18 Proyecto / 25 Tesis). La versión del documento objetivo es la última Final o Culminada. Marcas completas, «no aplica» solo donde se permite, «no cumple» con observación, conformidad solo con todo cumple, una verificación por versión del documento y docente. Si el formulario se armó con otra versión de la rúbrica, pide recargar. |
+| `RubricaGestionService` | Borrador único (copia de la vigente): agregar, editar, reordenar, quitar (Inactivo, nunca se borra) y restaurar criterios; descartar. Publicar: al menos un criterio para Proyecto y otro para Tesis, sin descripciones ni secciones vacías o repetidas; la anterior pasa a Historica, se guardan `publicada_por/en` y la nota, y se avisa a asesores y jurados activos. |
 | `SimilitudService` | Turnitin: requiere la rúbrica del asesor conforme y ninguna observación suya abierta. Con ≤ 21 % y conformidad declarada: VerificadoAsesor (Proyecto) o EnRevisionJurado (Tesis). Con > 21 %: No apto y vuelve a los estudiantes. |
 | `JuradoService` | Asignación: 3 docentes distintos, ninguno el asesor, cargos únicos, solo en VerificadoAsesor. Reemplazo con motivo. Consolidación: 3 conformes → dictamen + Aprobado + EnTesis, o ListoSustentar. Revisión intermedia desde la semana 8. |
 | `SustentacionService` | Programación (ListoSustentar o Desaprobado; fecha desde hoy; 07:00–21:00; choques de aula, jurados y asesor; intento N+1). Resultado por jurado desde el día programado. Consolidación: unanimidad / mayoría / desaprobado, y mención si los 3 la proponen. |
@@ -219,6 +226,7 @@ Los parámetros del proceso viven en `Support/Parametros.php`:
 | Duración de la sustentación | 120 min |
 | Tamaño máximo de archivo | 10 MB |
 | Palabras máximas del título | 20 |
+| Criterios activos por versión de la rúbrica | 40 |
 
 ## Modelos y tablas del esquema tesis
 
@@ -234,7 +242,7 @@ Todos los modelos extienden `App\Shared\Models\ModuleModel` y declaran la tabla 
 | `AsesorProyecto` · `JuradoProyecto` | `tesis.asesor_proyecto` · `tesis.jurado_proyecto` | |
 | `Entrega` | `tesis.entrega` | ✔ |
 | `ReporteSimilitud` | `tesis.reporte_similitud` | ✔ |
-| `Rubrica` · `CriterioRubrica` | `tesis.rubrica` · `tesis.criterio_rubrica` | |
+| `Rubrica` · `CriterioRubrica` | `tesis.rubrica` · `tesis.criterio_rubrica` | ✔ (ambos) |
 | `Revision` · `DetalleEvaluacion` · `Observacion` | `tesis.revision` · `detalle_evaluacion` · `observacion` | Revision ✔, Observacion ✔ |
 | `Sustentacion` · `ResultadoJurado` | `tesis.sustentacion` · `tesis.resultado_jurado` | Sustentacion ✔ |
 | `Acta` | `tesis.acta` | ✔ |
@@ -274,6 +282,8 @@ La seguridad pidió además **identificadores públicos no numéricos**. Ninguna
 | 17 | `sustentacion` | uuid, hora fin, número de intento, aprobatorios, resultado, modo, mención, programada por | Sustentación sin nota e intentos ilimitados |
 | 18 | `resultado_jurado` | resultado Aprobatorio/Desaprobatorio, `propone_mencion`; nota nullable | Voto sin nota |
 | 19 | `acta` | uuid, tipo Dictamen/Sustentacion, proyecto, resultado, condición, PDF firmado, fechas de firma e informe; columnas de nota nullable | Dictamen y acta sin nota |
+| 20 | `rubrica` (28/11) | uuid, `creada_por/en`, `publicada_por/en`, `nota_publicacion`; estado Borrador/Vigente/Historica; índices únicos parciales: una sola Vigente y un solo Borrador | Rúbrica por versiones gestionada por el Director |
+| 21 | `criterio_rubrica` (28/11) | uuid, estado Activo/Inactivo, descripción no vacía y única entre los activos de una versión | «Quitar» sin borrar y criterios editables por uuid |
 
 ## IdentidadService: el contrato con core y seguridad
 
@@ -290,11 +300,11 @@ public.users.email → seguridad.usuario → core.persona → core.docente | cor
 
 ## uuid públicos
 
-Nueve tablas tienen `uuid UUID NOT NULL DEFAULT gen_random_uuid()` con UNIQUE: proyecto, solicitud, resolución, entrega, revisión, observación, sustentación, acta y reporte de similitud.
+Once tablas tienen `uuid UUID NOT NULL DEFAULT gen_random_uuid()` con UNIQUE: proyecto, solicitud, resolución, entrega, revisión, observación, sustentación, acta, reporte de similitud, rúbrica y criterio de rúbrica.
 
 - Los modelos usan `uuid` como route key y las rutas lo restringen con `whereUuid`. Un id numérico responde 404.
 - Los bindings anidados usan `scopeBindings`: una entrega de otro proyecto en la URL responde 404.
-- Los criterios de la rúbrica viajan por su número de orden (1–26).
+- En la verificación, los criterios viajan por su número de orden dentro de su versión, y el formulario envía el uuid de esa versión. En la pantalla del Director, cada criterio del borrador se identifica por su uuid.
 - Las notificaciones viajan con un token cifrado (`Crypt`).
 - `comun.archivo` no tiene uuid: la descarga usa el uuid del registro dueño (`/archivos/entrega/{uuid}`).
 
@@ -306,11 +316,11 @@ Resumen de la revisión hecha con los requisitos de seguridad del módulo:
 |---|---|---|
 | `auth` + `verified` en todas las rutas | Grupo de rutas. Única excepción: la portada sin datos (la exige `ModularRouteTest`) | `SeguridadRutasTest` |
 | Rol Spatie por carril | `role:alumno`, `profesor`, `director_escuela`, `secretaria` | `SeguridadRutasTest` |
-| Policy por proyecto | `ProyectoPolicy` en ruta, FormRequest o controlador; acceso cruzado probado en cada fase | Pruebas de cada carril |
+| Policy por proyecto | `ProyectoPolicy` en ruta, FormRequest o controlador; acceso cruzado probado en cada fase. `RubricaPolicy` (solo `director_escuela` con identidad; el borrador solo se edita, nunca se consulta como versión publicada) | Pruebas de cada carril, `RubricaGestionTest` |
 | Identidad solo por contrato | `IdentidadService`; sin vínculo → mensaje claro | `BaseModuloTest` |
 | Solo uuid en URLs y formularios | `whereUuid`, códigos de catálogo, token de avisos | `SeguridadRutasTest`, `BaseModuloTest` |
 | Exposición mínima | Columnas explícitas. La API solo devuelve `{module, schema}`. Sin DNI ni teléfono en pantallas. La búsqueda de coautor solo devuelve nombre, código y disponibilidad | `BaseModuloTest`, `RegistroProyectoTest` |
-| FormRequest en cada escritura | 13 FormRequest de escritura (y 5 de filtros) con `authorize()`, `messages()` y `attributes()` en español; las reglas de negocio se repiten en el Service | `MensajesValidacionTest`, `RubricaFormularioTest` |
+| FormRequest en cada escritura | 17 FormRequest de escritura (y 5 de filtros) con `authorize()`, `messages()` y `attributes()` en español; las reglas de negocio se repiten en el Service | `MensajesValidacionTest`, `RubricaFormularioTest` |
 | `$fillable` explícito | Todos los modelos | `SeguridadRutasTest` |
 | Doble envío y concurrencia | `DB::transaction` + `lockForUpdate` y `pg_advisory_xact_lock` (registro, numeraciones, agenda). El estado se verifica dentro de la transacción | Pruebas de doble envío |
 | SQL seguro | Solo estático o con bindings | Revisión manual |
@@ -396,11 +406,11 @@ Con Turnitin > 21 % el proyecto **no cambia de estado**: la entrega queda Observ
 | Seeder | Entorno | Qué hace |
 |---|---|---|
 | `TesisDatabaseSeeder` | Todos | Llama a `RubricaSeeder` y `TipoSolicitudSeeder`; en `local`/`testing` también a `DemoTesisSeeder` |
-| `RubricaSeeder` | Todos | Rúbrica única v1 con 26 criterios (18 aplican a Proyecto y 25 a Tesis). Idempotente |
+| `RubricaSeeder` | Todos | Crea la rúbrica única v1 con 26 criterios (18 aplican a Proyecto y 25 a Tesis) **solo si no existe ninguna rúbrica**. Nunca sobrescribe, reactiva ni toca un borrador: después la gestiona el Director. Seguro en el servidor |
 | `TipoSolicitudSeeder` | Todos | Designación de asesor, Designación de jurado, Programación de sustentación |
 | `DemoTesisSeeder` | Solo `local`/`testing` | Facultad, escuela, periodo, líneas, ambientes y cuentas `*@portal.local` (inserta en `core`, `seguridad` y `public`) |
 | `LineasInvestigacionSeeder` | Solo `local`/`testing` | Preparado para la lista oficial de líneas (`LINEAS`, vacía por ahora). En producción las carga gestión en `core` |
-| `EscenariosTesisSeeder` | Solo `local`/`testing` | 11 proyectos `PT-DEMO-01…11` en cada punto del flujo, con PDF reales y avisos. Idempotente: además borra los proyectos de ensayo de las cuentas `nuevo@`, `coautor@` y `est01…11@` y conserva los de otras cuentas (ver [Manual de flujos](MANUAL_FLUJOS.md#escenarios-pt-demo)) |
+| `EscenariosTesisSeeder` | Solo `local`/`testing` | 11 proyectos `PT-DEMO-01…11` en cada punto del flujo, con PDF reales y avisos. Idempotente: además borra los proyectos de ensayo de las cuentas `nuevo@`, `nuevo2…4@`, `coautor@`, `coautor2…4@` y `est01…11@` y conserva los de otras cuentas (ver [Manual de flujos](MANUAL_FLUJOS.md#escenarios-pt-demo)). **Reinicia la rúbrica**: v1 vigente, sin borrador; borra las versiones sin revisiones y deja como historial las que usa una revisión ajena a la demo |
 
 ```bash
 # Rúbrica, tipos y demo
@@ -418,7 +428,7 @@ Siembra **dentro** del contenedor `app` y como `www-data`, para que los PDF qued
 
 | Suite | Cantidad |
 |---|---|
-| `tests/Feature/TesisProyectoTesis/` | 18 archivos de prueba (más el ayudante `EnviaFormularios`), 106 pruebas |
+| `tests/Feature/TesisProyectoTesis/` | 19 archivos de prueba (más el ayudante `EnviaFormularios`), 126 pruebas |
 | `tests/Unit/TesisProyectoTesis/` | 1 archivo, 2 pruebas |
 | `tests/Unit/ModuleStructureTest.php`, `ModuleSchemaIsolationTest.php` | Aislamiento entre módulos (globales) |
 
@@ -509,6 +519,14 @@ Resumen de las decisiones tomadas durante la implementación. Ante una duda se e
 - La respuesta a una observación puede adjuntar el PDF corregido: se registra con `AvanceService::subir` como avance de la semana actual y la observación queda «corregida en» esa versión.
 - F1 según el formato de la Escuela: duración calculada (`DuracionCronograma`, el servidor no acepta la del formulario), catálogo del clasificador de gastos en `Parametros::CLASIFICADOR_GASTOS`, una fila = `recurso` + `partida_presupuesto`, sin migraciones.
 - El Decanato no usa el sistema: la solicitud genera un oficio imprimible y su constancia en PDF; el número `NNN-AAAA-EPII-D` es el correlativo del año y se recalcula.
+
+**Rúbrica por versiones (28/11)**
+
+- Una versión publicada no cambia nunca: se edita solo el borrador, que es una copia. Por eso una revisión registrada se muestra siempre con su versión y sus criterios originales, y «quitar» deja el criterio Inactivo en el borrador (ningún criterio usado en `detalle_evaluacion` se borra; el borrador descartado solo tiene copias sin uso, y se comprueba igual).
+- «Verificación en curso» = un proyecto en EnDesarrollo, EnTesis, VerificadoAsesor o EnRevisionJurado con al menos una verificación con rúbrica (asesor o jurado, incluida la intermedia) en su etapa actual. Esa etapa se completa con la versión de su primera verificación; la etapa siguiente empieza con la vigente. Así el asesor y los tres jurados de una etapa usan la misma versión.
+- La publicación se registra en la propia versión (`publicada_por`, `publicada_en`, `nota_publicacion`); `historial_estado` es por proyecto y no aplica. El aviso `rubrica.publicada` no lleva proyecto: abre la portada del módulo.
+- El formulario de verificación envía el uuid de la versión. Si el Director publica mientras el docente marca, el guardado se rechaza con «recarga la página» y no se graba nada.
+- Límite de 40 criterios activos por versión (lo que admite el formulario de verificación).
 
 **Contenedor y tema**
 

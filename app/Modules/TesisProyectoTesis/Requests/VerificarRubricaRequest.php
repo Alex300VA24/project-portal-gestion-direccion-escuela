@@ -2,6 +2,7 @@
 
 namespace App\Modules\TesisProyectoTesis\Requests;
 
+use App\Modules\TesisProyectoTesis\Support\Parametros;
 use Illuminate\Validation\Rule;
 
 /**
@@ -22,12 +23,13 @@ final class VerificarRubricaRequest extends TesisFormRequest
     public function rules(): array
     {
         return [
-            'marcas' => ['required', 'array', 'max:40'],
+            'marcas' => ['required', 'array', 'max:'.Parametros::RUBRICA_CRITERIOS_MAXIMOS],
             'marcas.*' => ['required', Rule::in(['cumple', 'no_cumple', 'no_aplica'])],
-            'obs' => ['array', 'max:40'],
+            'obs' => ['array', 'max:'.Parametros::RUBRICA_CRITERIOS_MAXIMOS],
             'obs.*' => ['nullable', 'string', 'max:2000'],
             'accion' => ['required', Rule::in(['observaciones', 'conformidad', 'referencial'])],
             'comentario' => ['nullable', 'string', 'max:3000'],
+            'rubrica' => ['nullable', 'uuid'],
         ];
     }
 
@@ -40,6 +42,7 @@ final class VerificarRubricaRequest extends TesisFormRequest
             'marcas.required' => 'Marca cada criterio de la rúbrica antes de enviar.',
             'marcas.*.required' => 'Marca cada criterio: cumple, no cumple o no aplica.',
             'marcas.*.in' => 'Marca cada criterio: cumple, no cumple o no aplica.',
+            'rubrica.uuid' => 'No se reconoce la versión de la rúbrica del formulario. Recarga la página e inténtalo de nuevo.',
         ]);
     }
 
@@ -53,6 +56,7 @@ final class VerificarRubricaRequest extends TesisFormRequest
             'obs.*' => 'observación del criterio',
             'accion' => 'acción',
             'comentario' => 'comentario general',
+            'rubrica' => 'versión de la rúbrica',
         ];
     }
 }
