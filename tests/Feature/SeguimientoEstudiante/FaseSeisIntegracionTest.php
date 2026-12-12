@@ -191,8 +191,16 @@ final class FaseSeisIntegracionTest extends TestCase
         ]);
         $this->assertNotNull($consolidado->id_plan_mejora);
 
+        DB::table('gestion_matriculas.matricula_detalle')->where('id_detalle', $det1)->update(['nota_final' => 14]);
+        DB::table('gestion_matriculas.acta_notas')->updateOrInsert(['id_seccion' => 901], ['estado' => 'Cerrada', 'cerrada_en' => now()]);
         $meds = collect(app(IndicadoresSeguimientoService::class)->sincronizarACalidad($this->director20, 20, 202602, '2026'))->keyBy('codigo');
         $this->assertSame(IndicatorEngine::CALCULATED, $meds['M01.04/PG-I5']['state']);
+
+        $this->assertSame(0.0, $meds['M01.04/PG-I5']['value']);
+        DB::table('seguimiento_estudiante.solicitud_estudiante')->insert([
+            ['id_estudiante' => 1001, 'id_periodo' => 202601, 'tipo' => 'Tutoria', 'asunto' => 'Anterior', 'estado' => 'Pendiente'],
+            ['id_estudiante' => 1001, 'id_periodo' => 202602, 'tipo' => 'Tutoria', 'asunto' => 'Actual', 'estado' => 'Pendiente'],
+        ]);
 
         // Aislamiento entre escuelas: Director 20 NO accede al expediente 1006 (Escuela 21) ni Director 21 al 1001
         $this->actingAs($this->director20)->get(route('seguimiento-estudiante.expediente', 1006))->assertNotFound();
@@ -202,7 +210,8 @@ final class FaseSeisIntegracionTest extends TestCase
         $this->actingAs($this->director20)->getJson('/api/seguimiento-estudiante')
             ->assertOk()
             ->assertJsonPath('expedientes_visibles', 1)
-            ->assertJsonPath('persona_id', 1003);
+            ->assertJsonPath('persona_id', 1003)
+            ->assertJsonPath('solicitudes_pendientes', 1);
 
         DB::table('seguimiento_estudiante.coordinacion_ambito')->where(['id_persona' => 1003, 'id_escuela' => 20])->delete();
         $this->actingAs($this->director20)->getJson('/api/seguimiento-estudiante')

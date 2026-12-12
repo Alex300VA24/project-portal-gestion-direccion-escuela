@@ -309,14 +309,21 @@ final class SeguimientoEstudianteController extends Controller
     {
         $persona = $this->service->personaVinculada($request->user());
         $visibles = $this->policy->visibles($request->user(), $persona);
-        $idsVisibles = (clone $visibles)->pluck('core.estudiante.id_estudiante');
-
-        $solicitudesPendientes = $idsVisibles->isEmpty()
-            ? 0
-            : DB::table('seguimiento_estudiante.solicitud_estudiante')
-                ->whereIn('id_estudiante', $idsVisibles)
-                ->whereIn('estado', ['Pendiente', 'Programada'])
-                ->count();
+        $solicitudesPendientes = DB::table('seguimiento_estudiante.solicitud_estudiante as solicitud')
+            ->join('core.estudiante', 'core.estudiante.id_estudiante', '=', 'solicitud.id_estudiante')
+            ->whereIn('solicitud.estado', ['Pendiente', 'Programada'])
+            ->where(function ($consulta) use ($request, $persona) {
+                $consulta->where('core.estudiante.id_persona', $persona);
+                if ($request->user()->can('seguimiento-estudiante.directorio.coordinacion')) {
+                    $consulta->orWhereExists($this->policy->coordinacion($request->user(), $persona)
+                        ->whereColumn('ambito.id_periodo', 'solicitud.id_periodo'));
+                }
+                if ($request->user()->can('seguimiento-estudiante.tutoria.view')) {
+                    $consulta->orWhereExists($this->policy->asignacionesVigentes($persona)
+                        ->whereColumn('asignacion.id_estudiante', 'solicitud.id_estudiante')
+                        ->whereColumn('asignacion.id_periodo', 'solicitud.id_periodo'));
+                }
+            })->count();
 
         $avisosSinLeer = DB::table('seguimiento_estudiante.tutoria_aviso')
             ->where('id_usuario', $request->user()->getKey())
@@ -333,7 +340,7 @@ final class SeguimientoEstudianteController extends Controller
             'schema' => 'seguimiento_estudiante',
             'persona_id' => $persona,
             'periodos_activos' => $periodosActivos,
-            'expedientes_visibles' => $idsVisibles->count(),
+            'expedientes_visibles' => $visibles->count(),
             'solicitudes_pendientes' => $solicitudesPendientes,
             'avisos_sin_leer' => $avisosSinLeer,
         ])->header('Cache-Control', 'private, no-store');
