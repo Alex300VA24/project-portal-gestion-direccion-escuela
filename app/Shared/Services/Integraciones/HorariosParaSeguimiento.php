@@ -28,7 +28,7 @@ final class HorariosParaSeguimiento
                 ->where('periodo.estado', 'Activo')->where('periodo.fecha_inicio', '<=', $hoy)
                 ->where('periodo.fecha_fin', '>=', $hoy)
                 ->where('docente.id_persona', $persona)->where('docente.estado', 'Activo')
-                ->whereRaw("upper(s.estado) = 'ACTIVA'")
+                ->whereRaw("upper(s.estado) IN ('ACTIVA', 'ACTIVO')")
                 ->where('ad.estado', 'CONFIRMADA')->where('a.tipo_actividad', 'TEORIA')->distinct()
                 ->orderBy('periodo.codigo')->orderBy('escuela.nombre')->orderBy('curso.codigo')->orderBy('s.codigo')
                 ->get(['periodo.codigo as periodo', 'periodo.id_periodo', 'escuela.id_escuela', 'escuela.nombre as escuela', 'curso.codigo as curso', 's.codigo as seccion', 's.id_seccion', 'docente.id_docente']);
@@ -51,7 +51,7 @@ final class HorariosParaSeguimiento
                 ->join('gestion_horarios.asignacion_docente as ad', 'ad.id_actividad', '=', 'a.id_actividad')
                 ->where('s.id_seccion', $seccion)
                 ->where('s.id_periodo', $periodo)
-                ->whereRaw("upper(s.estado) = 'ACTIVA'")
+                ->whereRaw("upper(s.estado) IN ('ACTIVA', 'ACTIVO')")
                 ->where('ad.id_docente', $docente)
                 ->where('ad.estado', 'CONFIRMADA')
                 ->where('a.tipo_actividad', 'TEORIA')
@@ -76,7 +76,7 @@ final class HorariosParaSeguimiento
                 ->where('ad.id_docente', $docente)
                 ->where('ad.estado', 'CONFIRMADA')
                 ->where('s.id_periodo', $periodo)
-                ->whereRaw("upper(s.estado) = 'ACTIVA'")
+                ->whereRaw("upper(s.estado) IN ('ACTIVA', 'ACTIVO')")
                 ->get(['a.id_seccion', 'a.tipo_actividad', 'a.dia_semana', 'a.hora_inicio', 'a.hora_fin']);
         } catch (QueryException $error) {
             if (! in_array($error->getCode(), ['42P01', '42501'], true)) {
