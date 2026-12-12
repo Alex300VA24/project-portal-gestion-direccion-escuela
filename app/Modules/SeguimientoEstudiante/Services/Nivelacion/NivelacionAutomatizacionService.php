@@ -127,11 +127,16 @@ final class NivelacionAutomatizacionService
         });
     }
 
-    public function publicarPrograma(int $persona, int $programaId): array
+    public function publicarPrograma(int $persona, int $programaId, ?int $escuelaEsperada = null, ?int $periodoEsperado = null): array
     {
-        return DB::transaction(function () use ($persona, $programaId): array {
+        return DB::transaction(function () use ($persona, $programaId, $escuelaEsperada, $periodoEsperado): array {
             $programa = DB::table(self::PROGRAMAS)->where('id_programa', $programaId)->lockForUpdate()->first();
-            throw_if($programa === null, ModelNotFoundException::class);
+            throw_if(
+                $programa === null
+                || ($escuelaEsperada !== null && (int) $programa->id_escuela !== $escuelaEsperada)
+                || ($periodoEsperado !== null && (int) $programa->id_periodo !== $periodoEsperado),
+                ModelNotFoundException::class,
+            );
             $this->exigirAmbito($persona, (int) $programa->id_escuela, (int) $programa->id_periodo);
 
             $grupos = DB::table(self::GRUPOS)->where('id_programa', $programaId)->get();
@@ -155,10 +160,11 @@ final class NivelacionAutomatizacionService
                 throw ValidationException::withMessages(['publicar' => 'Define criterios de evaluación que sumen 100% antes de publicar.']);
             }
 
-            DB::table(self::PROGRAMAS)->where('id_programa', $programaId)->update([
-                'estado' => 'Publicado',
-                'publicado_en' => $programa->publicado_en ?? now(),
-            ]);
+            $actualizacion = ['estado' => 'Publicado'];
+            if ($programa->publicado_en === null) {
+                $actualizacion['publicado_en'] = $this->ahora();
+            }
+            DB::table(self::PROGRAMAS)->where('id_programa', $programaId)->update($actualizacion);
 
             return $this->conciliarAmbito((int) $programa->id_escuela, (int) $programa->id_periodo);
         });
@@ -209,7 +215,7 @@ final class NivelacionAutomatizacionService
                         DB::table(self::DIAGNOSTICOS)->where('id', $diag->id)->update([
                             'id_participante' => $yaInscrito,
                             'estado_ubicacion' => 'INSCRITO',
-                            'actualizado_en' => now(),
+                            'actualizado_en' => $this->ahora(),
                         ]);
                     }
 
@@ -220,24 +226,26 @@ final class NivelacionAutomatizacionService
                 if ($grupo === null) {
                     DB::table(self::DIAGNOSTICOS)->where('id', $diag->id)->update([
                         'estado_ubicacion' => 'PENDIENTE_OFERTA',
-                        'actualizado_en' => now(),
+                        'actualizado_en' => $this->ahora(),
                     ]);
                     $sinCupo++;
 
                     continue;
                 }
 
+                $ahora = $this->ahora();
                 $partId = (int) DB::table(self::PARTICIPANTES)->insertGetId([
                     'id_grupo' => $grupo->id_grupo,
                     'id_estudiante' => $diag->id_estudiante,
                     'estado' => 'Inscrito',
                     'origen' => 'AUTOMATICA',
+                    'asignado_en' => $ahora,
                 ], 'id_participante');
 
                 DB::table(self::DIAGNOSTICOS)->where('id', $diag->id)->update([
                     'id_participante' => $partId,
                     'estado_ubicacion' => 'INSCRITO',
-                    'actualizado_en' => now(),
+                    'actualizado_en' => $ahora,
                 ]);
 
                 if ($diag->id_persona !== null) {
@@ -257,10 +265,13 @@ final class NivelacionAutomatizacionService
     public function inscribirVoluntario(int $persona, int $estudianteId, int $grupoId): int
     {
         return DB::transaction(function () use ($persona, $estudianteId, $grupoId): int {
+            $ahora = $this->ahora();
             $grupo = DB::table(self::GRUPOS.' as g')
                 ->join(self::PROGRAMAS.' as p', 'p.id_programa', '=', 'g.id_programa')
                 ->where('g.id_grupo', $grupoId)
                 ->whereNotNull('p.publicado_en')
+                ->where('p.publicado_en', '<=', $ahora)
+                ->whereIn('p.estado', ['Publicado', 'En ejecución', 'PUBLICADO', 'EN_EJECUCION'])
                 ->lock('for update of g')
                 ->first(['g.*', 'p.id_escuela', 'p.id_periodo', 'p.id_dimension']);
             throw_if($grupo === null, ModelNotFoundException::class);
@@ -298,6 +309,19 @@ final class NivelacionAutomatizacionService
                 return (int) $existente;
             }
 
+            $yaEnDimension = DB::table(self::PARTICIPANTES.' as p')
+                ->join(self::GRUPOS.' as g', 'g.id_grupo', '=', 'p.id_grupo')
+                ->join(self::PROGRAMAS.' as pr', 'pr.id_programa', '=', 'g.id_programa')
+                ->where('p.id_estudiante', $estudianteId)
+                ->where('pr.id_escuela', $grupo->id_escuela)
+                ->where('pr.id_periodo', $grupo->id_periodo)
+                ->where('pr.id_dimension', $grupo->id_dimension)
+                ->whereIn('p.estado', ['Inscrito', 'En curso', 'Finalizado', 'Aprobado'])
+                ->exists();
+            if ($yaEnDimension) {
+                throw ValidationException::withMessages(['grupo' => 'El estudiante ya cuenta con inscripción vigente en esta dimensión de nivelación.']);
+            }
+
             if ($grupo->capacidad !== null) {
                 $ocupados = DB::table(self::PARTICIPANTES)->where('id_grupo', $grupoId)->count();
                 if ($ocupados >= (int) $grupo->capacidad) {
@@ -310,12 +334,13 @@ final class NivelacionAutomatizacionService
                 'id_estudiante' => $estudianteId,
                 'estado' => 'Inscrito',
                 'origen' => 'VOLUNTARIA',
+                'asignado_en' => $ahora,
             ], 'id_participante');
 
             DB::table(self::DIAGNOSTICOS)->where('id', $diag->id)->update([
                 'id_participante' => $partId,
                 'estado_ubicacion' => 'INSCRITO',
-                'actualizado_en' => now(),
+                'actualizado_en' => $ahora,
             ]);
 
             return $partId;
@@ -344,7 +369,7 @@ final class NivelacionAutomatizacionService
 
     private function grupoCompatibleDisponible(int $escuela, int $periodo, int $dimension): ?object
     {
-        $ahora = now('America/Lima')->toIso8601String();
+        $ahora = $this->ahora();
         $grupos = DB::table(self::GRUPOS.' as g')
             ->join(self::PROGRAMAS.' as p', 'p.id_programa', '=', 'g.id_programa')
             ->where('p.id_escuela', $escuela)
@@ -369,6 +394,11 @@ final class NivelacionAutomatizacionService
         }
 
         return null;
+    }
+
+    private function ahora(): string
+    {
+        return now('America/Lima')->toIso8601String();
     }
 
     private function exigirAmbito(int $persona, int $escuela, int $periodo): void

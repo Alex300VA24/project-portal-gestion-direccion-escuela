@@ -239,13 +239,18 @@ final class PerfilIngresoF1Service
         return compact('procesados', 'incompletos');
     }
 
-    public function confirmar(User $actor, int $personaCoordinador, int $estudianteId, int $periodo, int $version): void
+    public function confirmar(User $actor, int $personaCoordinador, int $estudianteId, int $periodo, int $version, ?int $escuelaEsperada = null): void
     {
         $conciliar = null;
 
-        DB::transaction(function () use ($actor, $personaCoordinador, $estudianteId, $periodo, $version, &$conciliar): void {
+        DB::transaction(function () use ($actor, $personaCoordinador, $estudianteId, $periodo, $version, $escuelaEsperada, &$conciliar): void {
             $perfil = DB::table(self::PERFILES)->where('id_estudiante', $estudianteId)->lockForUpdate()->first();
-            throw_if($perfil === null, ModelNotFoundException::class);
+            throw_if(
+                $perfil === null
+                || (int) $perfil->id_periodo !== $periodo
+                || ($escuelaEsperada !== null && (int) $perfil->id_escuela !== $escuelaEsperada),
+                ModelNotFoundException::class,
+            );
 
             $escuela = (int) $perfil->id_escuela;
             $ambito = $this->asignaciones->ambitos($personaCoordinador)
@@ -278,7 +283,7 @@ final class PerfilIngresoF1Service
                 throw ValidationException::withMessages(['criterios' => 'Los criterios cambiaron después del cálculo. Reevalúa el F1 antes de confirmar.']);
             }
 
-            $ahora = now();
+            $ahora = $this->ahora();
             DB::table(self::PERFILES)->where('id_perfil', $perfil->id_perfil)->update([
                 'estado' => 'Confirmado',
                 'confirmado_por' => $actor->getKey(),
@@ -299,11 +304,16 @@ final class PerfilIngresoF1Service
     }
 
     /** Reevalúa el F1 contra criterios vigentes; si cambia el diagnóstico, conserva historial e invalida confirmación previa. */
-    public function reevaluar(User $actor, int $personaCoordinador, int $estudianteId, int $periodo): object
+    public function reevaluar(User $actor, int $personaCoordinador, int $estudianteId, int $periodo, ?int $escuelaEsperada = null): object
     {
-        return DB::transaction(function () use ($actor, $personaCoordinador, $estudianteId, $periodo): object {
+        return DB::transaction(function () use ($actor, $personaCoordinador, $estudianteId, $periodo, $escuelaEsperada): object {
             $perfil = DB::table(self::PERFILES)->where('id_estudiante', $estudianteId)->lockForUpdate()->first();
-            throw_if($perfil === null, ModelNotFoundException::class);
+            throw_if(
+                $perfil === null
+                || (int) $perfil->id_periodo !== $periodo
+                || ($escuelaEsperada !== null && (int) $perfil->id_escuela !== $escuelaEsperada),
+                ModelNotFoundException::class,
+            );
 
             $escuela = (int) $perfil->id_escuela;
             $ambito = $this->asignaciones->ambitos($personaCoordinador)
@@ -352,10 +362,11 @@ final class PerfilIngresoF1Service
                 'nivel' => $item['nivel'],
             ]);
 
+            $ahora = $this->ahora();
             if ($alcance === 'ANTECEDENTE_NO_RETROACTIVO') {
                 DB::table(self::INCIDENCIAS)
                     ->where(['tipo' => 'F1_DATOS', 'id_estudiante' => $estudianteId, 'id_dimension' => $crit->id_dimension, 'estado' => 'Abierta'])
-                    ->update(['estado' => 'Fuera de alcance', 'resuelta_en' => now(), 'actualizado_en' => now()]);
+                    ->update(['estado' => 'Fuera de alcance', 'resuelta_en' => $ahora, 'actualizado_en' => $ahora]);
             } elseif ($item['codigo_error'] !== null) {
                 $abierta = DB::table(self::INCIDENCIAS)
                     ->where(['tipo' => 'F1_DATOS', 'id_estudiante' => $estudianteId, 'id_escuela' => $escuela, 'id_periodo' => $periodo, 'id_dimension' => $crit->id_dimension, 'estado' => 'Abierta'])
@@ -378,13 +389,13 @@ final class PerfilIngresoF1Service
                         'codigo_error' => $item['codigo_error'],
                         'fuente' => $procedencia['fuente'],
                         'referencia' => $procedencia['referencia'],
-                        'actualizado_en' => now(),
+                        'actualizado_en' => $ahora,
                     ]);
                 }
             } else {
                 DB::table(self::INCIDENCIAS)
                     ->where(['tipo' => 'F1_DATOS', 'id_estudiante' => $estudianteId, 'id_escuela' => $escuela, 'id_periodo' => $periodo, 'id_dimension' => $crit->id_dimension, 'estado' => 'Abierta'])
-                    ->update(['estado' => 'Resuelta', 'resuelta_en' => now(), 'actualizado_en' => now()]);
+                    ->update(['estado' => 'Resuelta', 'resuelta_en' => $ahora, 'actualizado_en' => $ahora]);
             }
 
             $huellaDiag = hash('sha256', json_encode([
@@ -429,9 +440,14 @@ final class PerfilIngresoF1Service
                     'huella' => $huellaDiag,
                     'version' => (int) $prev->version + 1,
                     'historial_json' => json_encode($hist, JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION),
-                    'actualizado_en' => now(),
+                    'actualizado_en' => $ahora,
                 ]);
             }
         }
+    }
+
+    private function ahora(): string
+    {
+        return now('America/Lima')->toIso8601String();
     }
 }

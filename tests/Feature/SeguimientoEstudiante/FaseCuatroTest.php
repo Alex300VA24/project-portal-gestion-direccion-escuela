@@ -81,6 +81,9 @@ final class FaseCuatroTest extends TestCase
         DB::table('seguimiento_estudiante.coordinacion_ambito')->insert([
             'id_persona' => 1003, 'id_escuela' => 20, 'id_periodo' => 202602,
         ]);
+        DB::table('seguimiento_estudiante.secretaria_ambito')->insert([
+            'id_persona' => 1004, 'id_escuela' => 20, 'id_periodo' => 202602,
+        ]);
 
         $this->dimMat = (int) DB::table(CriteriosNivelacionService::DIMENSIONES)->insertGetId([
             'codigo' => 'MAT', 'nombre' => 'Matemática',

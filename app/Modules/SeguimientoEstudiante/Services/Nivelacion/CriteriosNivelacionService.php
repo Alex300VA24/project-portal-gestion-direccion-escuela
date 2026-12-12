@@ -3,6 +3,9 @@
 namespace App\Modules\SeguimientoEstudiante\Services\Nivelacion;
 
 use App\Models\User;
+use App\Modules\SeguimientoEstudiante\Services\SeguimientoEstudianteService;
+use App\Modules\SeguimientoEstudiante\Services\Tutoria\AsignacionTutoriaService;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -15,6 +18,11 @@ final class CriteriosNivelacionService
     public const CRITERIOS = 'seguimiento_estudiante.nivelacion_criterio_diagnostico';
 
     public const DIMENSIONES = 'seguimiento_estudiante.dimension_brecha';
+
+    public function __construct(
+        private readonly SeguimientoEstudianteService $identidad,
+        private readonly AsignacionTutoriaService $asignaciones,
+    ) {}
 
     public function configuracion(int $escuela): object
     {
@@ -30,8 +38,10 @@ final class CriteriosNivelacionService
         ?int $periodoInicio,
         float $metaEficacia,
         int $revision,
+        ?int $periodoAmbito = null,
     ): void {
-        DB::transaction(function () use ($actor, $escuela, $anioInicio, $periodoInicio, $metaEficacia, $revision): void {
+        DB::transaction(function () use ($actor, $escuela, $anioInicio, $periodoInicio, $metaEficacia, $revision, $periodoAmbito): void {
+            $this->exigirAmbitoDirector($actor, $escuela, $periodoAmbito);
             DB::table(self::CONFIG)->insertOrIgnore(['id_escuela' => $escuela]);
             $actual = DB::table(self::CONFIG)->where('id_escuela', $escuela)->lockForUpdate()->first();
             throw_if($actual === null, ModelNotFoundException::class);
@@ -46,7 +56,7 @@ final class CriteriosNivelacionService
                 'meta_eficacia_defecto' => $metaEficacia,
                 'revision' => (int) $actual->revision + 1,
                 'actualizado_por' => $actor->getKey(),
-                'actualizado_en' => now(),
+                'actualizado_en' => $this->ahora(),
             ]);
         });
     }
@@ -55,6 +65,7 @@ final class CriteriosNivelacionService
     public function registrarCriterio(User $actor, int $escuela, int $periodo, array $datos): int
     {
         return DB::transaction(function () use ($actor, $escuela, $periodo, $datos): int {
+            $this->exigirAmbitoDirector($actor, $escuela, $periodo);
             $dimension = DB::table(self::DIMENSIONES)->where('id_dimension', (int) $datos['id_dimension'])->first();
             throw_if($dimension === null, ModelNotFoundException::class);
 
@@ -123,7 +134,7 @@ final class CriteriosNivelacionService
                 'huella' => $huella,
                 'creado_por' => $actor->getKey(),
                 'aprobado_por' => $estado === 'Vigente' ? $actor->getKey() : null,
-                'aprobado_en' => $estado === 'Vigente' ? now() : null,
+                'aprobado_en' => $estado === 'Vigente' ? $this->ahora() : null,
             ]);
         });
     }
@@ -150,5 +161,24 @@ final class CriteriosNivelacionService
         }
 
         return 'ADECUADO';
+    }
+
+    private function exigirAmbitoDirector(User $actor, int $escuela, ?int $periodo): void
+    {
+        if (! $actor->can('seguimiento-estudiante.nivelacion.criterios')) {
+            throw new AuthorizationException('Solo Dirección de Escuela puede aprobar configuración y criterios F1.');
+        }
+
+        $persona = $this->identidad->personaVinculada($actor);
+        $existe = $this->asignaciones->ambitos($persona)
+            ->where('ambito.id_escuela', $escuela)
+            ->when($periodo !== null, fn ($q) => $q->where('ambito.id_periodo', $periodo))
+            ->exists();
+        throw_if(! $existe, ModelNotFoundException::class);
+    }
+
+    private function ahora(): string
+    {
+        return now('America/Lima')->toIso8601String();
     }
 }

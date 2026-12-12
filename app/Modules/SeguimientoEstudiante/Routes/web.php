@@ -131,11 +131,9 @@ Route::prefix('seguimiento-estudiante')
                 ->name('nivelacion.visibilidad-material');
         });
         Route::prefix('nivelacion/gestion')->name('nivelacion.gestion.')->group(function () {
-            Route::get('/', [NivelacionGestionController::class, 'index'])
-                ->middleware('can:seguimiento-estudiante.nivelacion.gestionar')->name('index');
+            Route::get('/', [NivelacionGestionController::class, 'index'])->name('index');
             Route::get('/{escuela}/{periodo}', [NivelacionGestionController::class, 'mostrar'])
-                ->whereNumber(['escuela', 'periodo'])
-                ->middleware('can:seguimiento-estudiante.nivelacion.gestionar')->name('mostrar');
+                ->whereNumber(['escuela', 'periodo'])->name('mostrar');
             Route::post('/{escuela}/{periodo}/configuracion', [NivelacionGestionController::class, 'guardarConfiguracion'])
                 ->whereNumber(['escuela', 'periodo'])
                 ->middleware('can:seguimiento-estudiante.nivelacion.criterios')->name('configuracion');

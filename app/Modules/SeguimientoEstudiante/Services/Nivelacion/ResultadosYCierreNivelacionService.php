@@ -29,16 +29,21 @@ final class ResultadosYCierreNivelacionService
     ) {}
 
     /** @param array<string, mixed> $datos */
-    public function recibirEvaluacion(User $actor, int $programaId, array $datos): object
+    public function recibirEvaluacion(User $actor, int $programaId, array $datos, ?int $escuelaEsperada = null, ?int $periodoEsperado = null): object
     {
         $procedencia = $this->integracion->validarProcedencia($datos, 'F3');
 
-        return DB::transaction(function () use ($actor, $programaId, $datos, $procedencia): object {
+        return DB::transaction(function () use ($actor, $programaId, $datos, $procedencia, $escuelaEsperada, $periodoEsperado): object {
             $programa = DB::table(NivelacionAutomatizacionService::PROGRAMAS)->where('id_programa', $programaId)->lockForUpdate()->first();
-            throw_if($programa === null, ModelNotFoundException::class);
+            throw_if(
+                $programa === null
+                || ($escuelaEsperada !== null && (int) $programa->id_escuela !== $escuelaEsperada)
+                || ($periodoEsperado !== null && (int) $programa->id_periodo !== $periodoEsperado),
+                ModelNotFoundException::class,
+            );
 
-            if ($programa->publicado_en === null || ! in_array($programa->estado, ['Publicado', 'En ejecución', 'PUBLICADO', 'EN_EJECUCION'], true)) {
-                throw ValidationException::withMessages(['programa' => 'Solo se reciben resultados oficiales en programas publicados en ejecución.']);
+            if ($programa->publicado_en === null || ! in_array($programa->estado, ['Publicado', 'En ejecución', 'Finalizado', 'PUBLICADO', 'EN_EJECUCION', 'FINALIZADO'], true)) {
+                throw ValidationException::withMessages(['programa' => 'Solo se reciben resultados oficiales en programas publicados.']);
             }
 
             $participante = DB::table(NivelacionAutomatizacionService::PARTICIPANTES.' as p')
@@ -164,12 +169,13 @@ final class ResultadosYCierreNivelacionService
                 'registrado_por' => $actor->getKey(),
             ]);
 
+            $ahora = $this->ahora();
             DB::table(self::CALIFICACIONES)->upsert(
                 [[
                     'id_participante' => $participante->id_participante,
                     'id_criterio' => $criterio->id_criterio,
                     'nota' => $notaFin,
-                    'publicada_en' => now(),
+                    'publicada_en' => $ahora,
                 ]],
                 ['id_participante', 'id_criterio'],
                 ['nota', 'publicada_en'],
@@ -182,20 +188,20 @@ final class ResultadosYCierreNivelacionService
                     'id_programa' => $programaId,
                     'estado' => 'Abierta',
                 ])
-                ->update(['estado' => 'Resuelta', 'resuelta_en' => now(), 'actualizado_en' => now()]);
+                ->update(['estado' => 'Resuelta', 'resuelta_en' => $ahora, 'actualizado_en' => $ahora]);
 
             return DB::table(self::ENTREGAS)->where('id', $entregaId)->first();
         });
     }
 
     /** @return array{procesadas:int,incompletas:int} */
-    public function importarCsv(User $actor, int $programaId, string $csv, array $procedenciaInput): array
+    public function importarCsv(User $actor, int $programaId, string $csv, array $procedenciaInput, ?int $escuelaEsperada = null, ?int $periodoEsperado = null): array
     {
         $filas = $this->integracion->parsearCsvResultados($csv);
         $procesadas = 0;
         $incompletas = 0;
         foreach ($filas as $fila) {
-            $ent = $this->recibirEvaluacion($actor, $programaId, $procedenciaInput + $fila);
+            $ent = $this->recibirEvaluacion($actor, $programaId, $procedenciaInput + $fila, $escuelaEsperada, $periodoEsperado);
             if ($ent->estado === 'Incompleta') {
                 $incompletas++;
             } else {
@@ -266,11 +272,16 @@ final class ResultadosYCierreNivelacionService
     }
 
     /** @param array<string, string> $narrativa */
-    public function publicarCierreF3(User $actor, int $personaCoordinador, int $programaId, array $narrativa = []): array
+    public function publicarCierreF3(User $actor, int $personaCoordinador, int $programaId, array $narrativa = [], ?int $escuelaEsperada = null, ?int $periodoEsperado = null): array
     {
-        return DB::transaction(function () use ($personaCoordinador, $programaId, $narrativa): array {
+        return DB::transaction(function () use ($actor, $personaCoordinador, $programaId, $narrativa, $escuelaEsperada, $periodoEsperado): array {
             $programa = DB::table(NivelacionAutomatizacionService::PROGRAMAS)->where('id_programa', $programaId)->lockForUpdate()->first();
-            throw_if($programa === null, ModelNotFoundException::class);
+            throw_if(
+                $programa === null
+                || ($escuelaEsperada !== null && (int) $programa->id_escuela !== $escuelaEsperada)
+                || ($periodoEsperado !== null && (int) $programa->id_periodo !== $periodoEsperado),
+                ModelNotFoundException::class,
+            );
 
             $ambito = $this->asignaciones->ambitos($personaCoordinador)
                 ->where(['ambito.id_escuela' => $programa->id_escuela, 'ambito.id_periodo' => $programa->id_periodo])->exists();
@@ -285,6 +296,17 @@ final class ResultadosYCierreNivelacionService
                 throw ValidationException::withMessages(['cierre' => "No es posible emitir F3: faltan evaluaciones oficiales de {$eficacia['pendientes']} participante(s)."]);
             }
 
+            $historial = json_decode((string) ($programa->cierres_historial_json ?? '[]'), true, 512, JSON_THROW_ON_ERROR);
+            if ($programa->cierre_publicado_en !== null && (int) $programa->version_cierre > 0) {
+                $historial[] = [
+                    'version' => (int) $programa->version_cierre,
+                    'cierre_publicado_en' => $programa->cierre_publicado_en,
+                    'cierre_publicado_por' => $programa->cierre_publicado_por,
+                    'eficacia' => $programa->eficacia_json !== null ? json_decode((string) $programa->eficacia_json, true, 512, JSON_THROW_ON_ERROR) : null,
+                    'documento_cierre' => $programa->documento_cierre !== null ? json_decode((string) $programa->documento_cierre, true, 512, JSON_THROW_ON_ERROR) : null,
+                ];
+            }
+
             $docCierre = [
                 'contexto' => $narrativa['contexto'] ?? "Cierre de nivelación {$programa->nombre}.",
                 'metodologia' => $narrativa['metodologia'] ?? 'Evaluación oficial consolidada por criterios ponderados sin asistencia manual.',
@@ -296,11 +318,14 @@ final class ResultadosYCierreNivelacionService
                 'referencia' => $narrativa['referencia'] ?? 'F3-NIV-'.$programaId.'-V'.((int) $programa->version_cierre + 1),
             ];
 
+            $ahora = $this->ahora();
             DB::table(NivelacionAutomatizacionService::PROGRAMAS)->where('id_programa', $programaId)->update([
                 'documento_cierre' => json_encode($docCierre, JSON_THROW_ON_ERROR),
                 'eficacia_json' => json_encode($eficacia, JSON_THROW_ON_ERROR),
+                'cierres_historial_json' => json_encode($historial, JSON_THROW_ON_ERROR),
                 'version_cierre' => (int) $programa->version_cierre + 1,
-                'cierre_publicado_en' => now(),
+                'cierre_publicado_en' => $ahora,
+                'cierre_publicado_por' => $actor->getKey(),
                 'estado' => 'Finalizado',
             ]);
 
@@ -312,7 +337,7 @@ final class ResultadosYCierreNivelacionService
             if ($partIds->isNotEmpty()) {
                 DB::table(NivelacionAutomatizacionService::PARTICIPANTES)
                     ->whereIn('id_participante', $partIds)
-                    ->update(['estado' => 'Finalizado', 'finalizado_en' => now()]);
+                    ->update(['estado' => 'Finalizado', 'finalizado_en' => $ahora]);
             }
 
             $personasEst = DB::table(NivelacionAutomatizacionService::PARTICIPANTES.' as p')
@@ -326,5 +351,10 @@ final class ResultadosYCierreNivelacionService
 
             return ['eficacia' => $eficacia, 'documento_cierre' => $docCierre];
         });
+    }
+
+    private function ahora(): string
+    {
+        return now('America/Lima')->toIso8601String();
     }
 }
