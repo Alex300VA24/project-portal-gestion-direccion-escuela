@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use App\Modules\SeguimientoEstudiante\Jobs\GenerarRecordatoriosTutoria;
+use App\Modules\SeguimientoEstudiante\Services\Secretaria\ColaRecepcion;
 use App\Modules\SeguimientoEstudiante\Services\SeguimientoEstudianteService;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -64,4 +65,15 @@ Artisan::command('seguimiento-estudiante:recordatorios {--days=1 : Días adicion
 Schedule::command('seguimiento-estudiante:recordatorios')
     ->dailyAt('08:00')
     ->timezone('America/Lima')
+    ->withoutOverlapping(15);
+
+Artisan::command('seguimiento-estudiante:recuperar-recepciones', function (ColaRecepcion $cola) {
+    $recuperados = $cola->recuperarVencidos();
+    $this->info("Lotes reencolados: {$recuperados}");
+
+    return 0;
+})->purpose('Recuperar trabajos de recepción cuyo lease venció en cola');
+
+Schedule::command('seguimiento-estudiante:recuperar-recepciones')
+    ->everyFiveMinutes()
     ->withoutOverlapping(15);

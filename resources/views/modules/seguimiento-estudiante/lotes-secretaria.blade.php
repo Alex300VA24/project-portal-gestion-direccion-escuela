@@ -59,6 +59,20 @@
                 <h2 class="font-semibold text-gray-900">{{ $lote->referencia }} · Revisión {{ $revision->version }}</h2>
                 <p>{{ $lote->escuela }} · {{ $lote->periodo }} · Corte {{ $revision->fecha_corte }}</p>
                 <p>{{ $resultado['aceptadas'] }} de {{ $resultado['filas'] }} filas con referencias verificadas.</p>
+                @if (session('status'))
+                    <p role="status" class="rounded bg-green-50 p-3 text-green-900">{{ session('status') }}</p>
+                @endif
+                @if ($resultado['matriculas']->isNotEmpty())
+                    <h3>Conciliación de matrículas al validar esta revisión</h3>
+                    <table>
+                        <thead><tr><th>Fila CSV</th><th>Estudiante (ID)</th><th>Sección (ID)</th><th>Veces</th><th>Conciliación</th></tr></thead>
+                        <tbody>
+                            @foreach ($resultado['matriculas'] as $linea => $matricula)
+                                <tr><td>{{ $linea }}</td><td>{{ $matricula['id_estudiante'] }}</td><td>{{ $matricula['id_seccion'] }}</td><td>{{ $matricula['times'] }}</td><td>{{ $matricula['conciliacion_matricula'] }}</td></tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                @endif
                 @if ($resultado['notas']->isNotEmpty())
                     <h3>Conciliación con Matrículas al validar esta revisión</h3>
                     <table>
@@ -82,6 +96,8 @@
                     <p>Carga cancelada. Puedes revisar el archivo y presentar otra revisión.</p>
                 @elseif ($revision->aplicado_en && $lote->tipo === 'notas')
                     <p>Notas confirmadas en Matrículas.</p>
+                @elseif ($revision->aplicado_en && $lote->tipo === 'matriculas')
+                    <p>Consolidado de matrículas aplicado al corte.</p>
                 @elseif ($revision->aplicado_en)
                     <p>Consolidado de asistencia aplicado al corte.</p>
                 @elseif ($revision->confirmado_en)
@@ -104,6 +120,29 @@
                             <x-primary-button>Confirmar validación</x-primary-button>
                         @endif
                     </form>
+                @endif
+                @if ($resultado['cola'])
+                    <div class="rounded border p-3 text-sm">
+                        <p>
+                            Cola de recálculo: <strong>{{ $resultado['cola']['estado'] }}</strong> ·
+                            Procesados: {{ $resultado['cola']['procesados'] }} ·
+                            Pendientes: {{ $resultado['cola']['pendientes'] }} ·
+                            Con errores: {{ $resultado['cola']['errores'] }}
+                        </p>
+                        @if ($resultado['cola']['fallidos']->isNotEmpty())
+                            <ul class="mt-2 list-disc pl-5 text-red-800">
+                                @foreach ($resultado['cola']['fallidos'] as $fallido)
+                                    <li>{{ $fallido->codigo_universitario }} ({{ $fallido->intentos }} intentos): {{ $fallido->ultimo_error }}</li>
+                                @endforeach
+                            </ul>
+                        @endif
+                        @if ($resultado['cola']['pendientes'] > 0 || $resultado['cola']['errores'] > 0)
+                            <form method="POST" action="{{ route('seguimiento-estudiante.secretaria.lotes.reintentar', [$lote->id_lote, $revision->version]) }}" class="mt-2">
+                                @csrf
+                                <x-secondary-button type="submit">Reintentar pendientes o errores</x-secondary-button>
+                            </form>
+                        @endif
+                    </div>
                 @endif
                 @if ($resultado['errores'])
                     <ul class="list-disc space-y-1 pl-5">

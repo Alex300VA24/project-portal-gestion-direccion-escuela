@@ -2,14 +2,14 @@
 
 namespace App\Modules\SeguimientoEstudiante\Services\Secretaria;
 
-use App\Modules\GestionMatriculas\Services\NotasSeccion;
+use App\Shared\Services\Integraciones\MatriculasParaRecepcion;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 final class AplicarNotasRecibidas
 {
-    public function __construct(private readonly NotasSeccion $notas) {}
+    public function __construct(private readonly MatriculasParaRecepcion $matriculas) {}
 
     /** Se ejecuta en la transacción que revalida y confirma el lote. */
     public function aplicar(object $revision, array $filas, int $persona, int $cuenta, bool $autorizaReemplazo): void
@@ -44,7 +44,7 @@ final class AplicarNotasRecibidas
         }
         try {
             foreach ($porSeccion as $seccion => $notas) {
-                $this->notas->guardar($seccion, $notas, $usuario);
+                $this->matriculas->guardarNotas($seccion, $notas, $usuario);
             }
         } catch (DomainException $error) {
             throw ValidationException::withMessages(['revision' => $error->getMessage()]);

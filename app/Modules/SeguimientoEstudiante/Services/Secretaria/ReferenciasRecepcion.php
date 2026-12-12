@@ -2,12 +2,15 @@
 
 namespace App\Modules\SeguimientoEstudiante\Services\Secretaria;
 
+use App\Shared\Services\Integraciones\MatriculasParaRecepcion;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use stdClass;
 
 final class ReferenciasRecepcion
 {
+    public function __construct(private readonly MatriculasParaRecepcion $matriculas) {}
+
     public function comprobar(string $tipo, int $escuela, int $periodo, string $corte, array $resultado): array
     {
         $filas = $resultado['registros'];
@@ -26,7 +29,7 @@ final class ReferenciasRecepcion
             ->get(['seccion.id_seccion', 'seccion.codigo as seccion', 'plan.id_plan', 'curso.codigo as curso'])
             ->groupBy(fn (stdClass $s) => serialize([$s->id_plan, $s->curso, $s->seccion]));
 
-        $detalles = $tipo === 'matriculas' ? collect() : $this->detalles($escuela, $periodo)
+        $detalles = $this->matriculas->detallesDeCorte($escuela, $periodo)
             ->where(function (Builder $q) use ($filas, $estudiantes, $secciones): void {
                 $ids = collect($filas)->map(fn (array $fila) => $this->idDetalle($fila['registration'] ?? null))->filter()->unique()->all();
                 $q->whereIn('detalle.id_detalle', $ids)->orWhere(function (Builder $tuplas) use ($estudiantes, $secciones): void {
@@ -40,16 +43,16 @@ final class ReferenciasRecepcion
             ->get();
         $porDetalle = $detalles->keyBy('id_detalle');
         $porTupla = $detalles->groupBy(fn (stdClass $d) => serialize([$d->id_estudiante, $d->id_seccion]));
-        $componentes = $tipo === 'notas' ? DB::table('gestion_matriculas.v_componente_evaluacion_seccion')
-            ->where('id_periodo', $periodo)
-            ->whereIn('id_seccion', $detalles->pluck('id_seccion')->unique()->all())
-            ->whereIn('nombre', array_column($filas, 'unit'))->get(['id_componente', 'id_seccion', 'nombre'])
-            ->keyBy(fn (stdClass $c) => serialize([$c->id_seccion, $c->nombre])) : collect();
+        $componentes = $tipo === 'notas' ? $this->matriculas->componentesDePeriodo(
+            $periodo,
+            $detalles->pluck('id_seccion')->unique()->all(),
+            array_column($filas, 'unit'),
+        ) : collect();
 
-        $notas = $tipo === 'notas' ? DB::table('gestion_matriculas.v_nota_para_recepcion')
-            ->whereIn('id_detalle', $detalles->pluck('id_detalle'))
-            ->whereIn('id_componente', $componentes->pluck('id_componente'))
-            ->get()->keyBy(fn (stdClass $nota) => $nota->id_detalle.'-'.$nota->id_componente) : collect();
+        $notas = $tipo === 'notas' ? $this->matriculas->notasOficiales(
+            $detalles->pluck('id_detalle')->all(),
+            $componentes->pluck('id_componente')->all(),
+        ) : collect();
 
         $registros = [];
         $vistos = [];
@@ -68,9 +71,13 @@ final class ReferenciasRecepcion
             if ($tipo === 'matriculas') {
                 if ($estudiante->count() !== 1 || $seccion->count() !== 1) {
                     $error = 'El estudiante, el curso o la sección no se identifican de forma única en el ámbito seleccionado.';
+                } elseif ($detalle !== null && (($detalle->estado_detalle === 'Retirado' && $detalle->fecha_retiro === null)
+                    || ($detalle->fecha_retiro !== null && $corte >= $detalle->fecha_retiro))) {
+                    $error = 'El retiro impide validar el corte. Usa un corte anterior al retiro acreditado o solicita una revisión a Matrículas.';
                 } else {
                     $fila['id_estudiante'] = $estudiante->first()->id_estudiante;
                     $fila['id_seccion'] = $seccion->first()->id_seccion;
+                    $fila['conciliacion_matricula'] = $detalle === null ? 'Solo en CSV de corte' : 'Coincide con Matrículas';
                 }
             } elseif ($detalle === null || ! $this->coincide($detalle, $fila)) {
                 $error = 'La matrícula de la sección no coincide o no está disponible en este ámbito. Usa los tres códigos académicos o DETALLE:<id>.';
@@ -135,17 +142,5 @@ final class ReferenciasRecepcion
         $id = filter_var(substr($referencia, 8), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 
         return $id === false ? null : $id;
-    }
-
-    private function detalles(int $escuela, int $periodo): Builder
-    {
-        return DB::table('gestion_matriculas.v_detalle_matricula_no_anulada as detalle')
-            ->join('core.estudiante as estudiante', 'estudiante.id_estudiante', '=', 'detalle.id_estudiante')
-            ->join('core.seccion as seccion', 'seccion.id_seccion', '=', 'detalle.id_seccion')
-            ->join('core.curso_plan as plan', 'plan.id_curso_plan', '=', 'seccion.id_curso_plan')
-            ->join('core.plan_estudios as plan_escuela', 'plan_escuela.id_plan', '=', 'plan.id_plan')
-            ->join('core.curso as curso', 'curso.id_curso', '=', 'plan.id_curso')
-            ->where('estudiante.id_escuela', $escuela)->where('plan_escuela.id_escuela', $escuela)
-            ->where('detalle.id_periodo', $periodo)->where('seccion.id_periodo', $periodo);
     }
 }

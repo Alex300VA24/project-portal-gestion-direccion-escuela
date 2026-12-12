@@ -2,6 +2,7 @@
 
 namespace App\Modules\SeguimientoEstudiante\Services\Secretaria;
 
+use App\Shared\Services\Integraciones\MatriculasParaRecepcion;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Query\Builder;
@@ -18,6 +19,9 @@ final class LotesSecretaria
         private readonly PrevalidarRecepcion $lector,
         private readonly ReferenciasRecepcion $referencias,
         private readonly AplicarNotasRecibidas $notas,
+        private readonly MatriculasParaRecepcion $matriculas,
+        private readonly ColaRecepcion $cola,
+        private readonly SincronizacionFuentes $fuentes,
     ) {}
 
     public function ambitos(int $persona): Builder
@@ -73,6 +77,8 @@ final class LotesSecretaria
             ];
             $resultado['tieneOriginal'] = (clone $revisiones)->where('version', $revision->version)->whereNotNull('original_base64')->exists();
             $resultado['notas'] = collect($guardado['registros'])->filter(fn ($fila) => isset($fila['conciliacion']));
+            $resultado['matriculas'] = collect($guardado['registros'])->filter(fn ($fila) => isset($fila['conciliacion_matricula']));
+            $resultado['cola'] = $this->cola->estado($id, (int) $revision->version);
             unset($revision->resultado);
         }
 
@@ -145,6 +151,14 @@ final class LotesSecretaria
             ->paginate(10, ['a.*', 'lote.referencia'], 'auditoria')->withQueryString();
     }
 
+    public function reintentarCola(int $persona, int $id, int $version): int
+    {
+        $lote = $this->accesibles($persona)->where('lote.id_lote', $id)->first(['lote.id_lote']);
+        throw_if($lote === null, ModelNotFoundException::class);
+
+        return $this->cola->reintentarPendientes($id, $version);
+    }
+
     public function confirmar(int $persona, int $cuenta, int $id, int $version, string $decision = 'confirmar'): void
     {
         DB::transaction(function () use ($persona, $cuenta, $id, $version, $decision): void {
@@ -174,13 +188,29 @@ final class LotesSecretaria
             $guardado = json_decode($revision->resultado, true, flags: JSON_THROW_ON_ERROR);
             if ($lote->tipo === 'notas') {
                 // También protege las notas aún inexistentes y el cierre concurrente del acta.
-                DB::statement('LOCK TABLE gestion_matriculas.nota, gestion_matriculas.acta_notas IN SHARE ROW EXCLUSIVE MODE');
+                $this->matriculas->bloquearNotasYActas();
             }
             $actual = $this->referencias->comprobar($lote->tipo, $lote->id_escuela, $lote->id_periodo, $revision->fecha_corte, $guardado);
             if ($actual['errores'] !== [] || $actual['registros'] === [] || $actual['registros'] != $guardado['registros']) {
                 throw ValidationException::withMessages(['revision' => 'Hay errores o cambiaron las referencias. Corrige o vuelve a validar el CSV.']);
             }
             $aplicado = null;
+            if ($lote->tipo === 'matriculas') {
+                foreach (array_chunk($actual['registros'], 200) as $grupo) {
+                    $filas = [];
+                    foreach ($grupo as $fila) {
+                        $filas[] = [
+                            'id_lote' => $id,
+                            'version' => $version,
+                            'id_estudiante' => $fila['id_estudiante'],
+                            'id_seccion' => $fila['id_seccion'],
+                            'veces' => (int) $fila['times'],
+                        ];
+                    }
+                    DB::table('seguimiento_estudiante.matricula_corte')->insert($filas);
+                }
+                $aplicado = now();
+            }
             if ($lote->tipo === 'notas') {
                 $this->notas->aplicar($revision, $actual['registros'], $persona, $cuenta, $decision === 'reemplazar');
                 $aplicado = now();
@@ -201,6 +231,18 @@ final class LotesSecretaria
                 'aplicado_en' => $aplicado,
                 'confirmado_por' => $cuenta, 'confirmado_en' => now('America/Lima')->toIso8601String(),
             ]);
+            if ($aplicado !== null) {
+                $this->fuentes->registrarExito(
+                    fuente: 'csv_'.$lote->tipo,
+                    escuela: (int) $lote->id_escuela,
+                    periodo: (int) $lote->id_periodo,
+                    origen: (string) $lote->referencia,
+                    version: (string) $version,
+                    fechaCorte: (string) $revision->fecha_corte,
+                    detalle: 'Lote confirmado y proyectado para recálculo.',
+                );
+                $this->cola->encolar($id, $version, array_column($actual['registros'], 'id_estudiante'));
+            }
         }, 3);
     }
 }

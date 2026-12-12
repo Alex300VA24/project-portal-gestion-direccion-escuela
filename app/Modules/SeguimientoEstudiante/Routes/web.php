@@ -54,6 +54,8 @@ Route::prefix('seguimiento-estudiante')
             Route::post('/secretaria/lotes', [RecepcionSecretariaController::class, 'guardarLote'])->name('secretaria.lotes.guardar');
             Route::post('/secretaria/lotes/{lote}/{revision}/confirmar', [RecepcionSecretariaController::class, 'confirmarLote'])
                 ->whereNumber(['lote', 'revision'])->name('secretaria.lotes.confirmar');
+            Route::post('/secretaria/lotes/{lote}/{revision}/reintentar', [RecepcionSecretariaController::class, 'reintentarLote'])
+                ->whereNumber(['lote', 'revision'])->name('secretaria.lotes.reintentar');
         });
         Route::middleware('can:seguimiento-estudiante.secretaria.prevalidar')->group(function () {
             Route::get('/secretaria/plantillas/{tipo}', [RecepcionSecretariaController::class, 'plantilla'])

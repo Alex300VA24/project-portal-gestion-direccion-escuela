@@ -3,6 +3,8 @@
 namespace Tests\Feature\SeguimientoEstudiante;
 
 use App\Models\User;
+use App\Modules\SeguimientoEstudiante\Services\RecalculoEstudianteService;
+use App\Modules\SeguimientoEstudiante\Services\Secretaria\ColaRecepcion;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
@@ -57,9 +59,15 @@ final class LotesSecretariaTest extends TestCase
         $this->postJson($confirmar(1))->assertUnprocessable()->assertJsonValidationErrors('revision');
         $this->post($confirmar(2))->assertRedirect($mostrar(2));
         $this->post($confirmar(2))->assertRedirect($mostrar(2));
-        $this->get($mostrar(2))->assertOk()->assertSee('Validación confirmada para entrega.');
+        $this->get($mostrar(2))->assertOk()->assertSee('Consolidado de matrículas aplicado al corte.');
         $this->assertDatabaseHas('seguimiento_estudiante.recepcion_revision', [
             'id_lote' => $lote, 'version' => 2, 'confirmado_por' => $cuenta->getKey(),
+        ]);
+        $this->assertDatabaseHas('seguimiento_estudiante.v_matricula_corte', [
+            'id_lote' => $lote, 'version' => 2, 'id_estudiante' => 1001, 'id_seccion' => 901, 'veces' => 1,
+        ]);
+        $this->assertDatabaseHas(ColaRecepcion::TRABAJOS, [
+            'id_lote' => $lote, 'version' => 2, 'estado' => 'Completado',
         ]);
         $this->assertDatabaseCount('gestion_matriculas.matricula', 0);
         $this->assertDatabaseCount('seguimiento_estudiante.recepcion_revision', 2);
@@ -195,6 +203,86 @@ final class LotesSecretariaTest extends TestCase
         $this->assertDatabaseHas('seguimiento_estudiante.recepcion_revision', [
             'id_lote' => $loteAsistencia, 'version' => 3, 'confirmado_en' => null,
         ]);
+    }
+
+    public function test_queue_recovers_interrupted_batch_isolates_failing_students_and_allows_retry(): void
+    {
+        config(['queue.default' => 'database', 'queue.connections.database.retry_after' => 90]);
+        $cuenta = $this->cuenta(1002);
+        DB::table('seguimiento_estudiante.secretaria_ambito')->insert([
+            'id_persona' => 1002, 'id_escuela' => 20, 'id_periodo' => 202602,
+        ]);
+
+        $personaBase = (array) DB::table('core.persona')->where('id_persona', 1001)->first();
+        DB::table('core.persona')->insert(array_replace($personaBase, ['id_persona' => 1003, 'numero_documento' => '70001003']));
+        $estBase = (array) DB::table('core.estudiante')->where('id_estudiante', 1001)->first();
+        DB::table('core.estudiante')->insert(array_replace($estBase, [
+            'id_estudiante' => 1003, 'id_persona' => 1003, 'codigo_universitario' => 'E2026003',
+        ]));
+
+        $this->actingAs($cuenta);
+        $csv = "codigo_estudiante,curso,seccion,vez\nE2026001,CP-501,A,1\nE2026003,CP-501,A,3";
+        $this->post(route('seguimiento-estudiante.secretaria.lotes.guardar'), $this->formulario('matriculas', $csv))
+            ->assertRedirect();
+        $lote = DB::table('seguimiento_estudiante.recepcion_lote')->value('id_lote');
+        $this->post(route('seguimiento-estudiante.secretaria.lotes.confirmar', [$lote, 1]))
+            ->assertRedirect(route('seguimiento-estudiante.secretaria.lotes.mostrar', [$lote, 1]));
+
+        $this->assertDatabaseCount('jobs', 1);
+        $this->assertDatabaseHas(ColaRecepcion::TRABAJOS, ['id_lote' => $lote, 'version' => 1, 'estado' => 'Pendiente']);
+        $this->assertDatabaseCount(ColaRecepcion::ITEMS, 2);
+
+        // Simular reserva vencida tras interrupción de un worker
+        DB::table('jobs')->where('queue', ColaRecepcion::COLA)->update(['attempts' => 1, 'reserved_at' => now()->timestamp - 95]);
+        DB::table(ColaRecepcion::TRABAJOS)->where(['id_lote' => $lote, 'version' => 1])->update(['reservado_hasta' => now()->subMinutes(10)]);
+        $this->artisan('seguimiento-estudiante:recuperar-recepciones')->assertExitCode(0);
+        $this->assertDatabaseCount('jobs', 1);
+
+        $conteo1001 = 0;
+        $fallar1003 = true;
+        $baseRecalculo = app(RecalculoEstudianteService::class);
+        app()->instance(RecalculoEstudianteService::class, new class($baseRecalculo, $conteo1001, $fallar1003) extends RecalculoEstudianteService
+        {
+            public function __construct(
+                private readonly RecalculoEstudianteService $base,
+                private int &$conteo1001,
+                private bool &$fallar1003,
+            ) {}
+
+            public function recalcular(int $escuela, int $periodo, int $estudiante, int $idLote, int $version): array
+            {
+                if ($estudiante === 1003 && $this->fallar1003) {
+                    throw new \RuntimeException('Falla simulada de fuente para 1003');
+                }
+                if ($estudiante === 1001) {
+                    $this->conteo1001++;
+                }
+
+                return $this->base->recalcular($escuela, $periodo, $estudiante, $idLote, $version);
+            }
+        });
+
+        $worker = ['connection' => 'database', '--queue' => ColaRecepcion::COLA, '--once' => true];
+        for ($i = 0; $i < 3; $i++) {
+            DB::table('jobs')->where('queue', ColaRecepcion::COLA)->update(['available_at' => now()->timestamp - 1]);
+            $this->artisan('queue:work', $worker)->assertExitCode(0);
+        }
+
+        $this->assertSame(1, $conteo1001);
+        $this->assertDatabaseHas(ColaRecepcion::ITEMS, ['id_lote' => $lote, 'version' => 1, 'id_estudiante' => 1001, 'estado' => 'Procesado', 'intentos' => 1]);
+        $this->assertDatabaseHas(ColaRecepcion::ITEMS, ['id_lote' => $lote, 'version' => 1, 'id_estudiante' => 1003, 'estado' => 'Error', 'intentos' => 3]);
+        $this->assertDatabaseHas(ColaRecepcion::TRABAJOS, ['id_lote' => $lote, 'version' => 1, 'estado' => 'Con errores']);
+
+        $mostrar = route('seguimiento-estudiante.secretaria.lotes.mostrar', [$lote, 1]);
+        $this->get($mostrar)->assertOk()->assertSee('Con errores')->assertSee('E2026003')->assertSee('Falla simulada de fuente para 1003');
+
+        $fallar1003 = false;
+        $this->post(route('seguimiento-estudiante.secretaria.lotes.reintentar', [$lote, 1]))->assertRedirect($mostrar);
+        $this->artisan('queue:work', $worker)->assertExitCode(0);
+
+        $this->assertSame(1, $conteo1001);
+        $this->assertDatabaseHas(ColaRecepcion::ITEMS, ['id_lote' => $lote, 'version' => 1, 'id_estudiante' => 1003, 'estado' => 'Procesado', 'intentos' => 1]);
+        $this->assertDatabaseHas(ColaRecepcion::TRABAJOS, ['id_lote' => $lote, 'version' => 1, 'estado' => 'Completado']);
     }
 
     private function cuenta(int $persona): User

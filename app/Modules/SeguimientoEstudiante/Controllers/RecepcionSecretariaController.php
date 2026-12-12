@@ -90,6 +90,18 @@ final class RecepcionSecretariaController extends Controller
         return redirect()->route('seguimiento-estudiante.secretaria.lotes.mostrar', [$id, $version]);
     }
 
+    public function reintentarLote(Request $request, SeguimientoEstudianteService $seguimiento, LotesSecretaria $lotes, string $lote, string $revision): RedirectResponse
+    {
+        $persona = $seguimiento->personaVinculada($request->user());
+        $id = $this->id($lote);
+        $version = $this->id($revision);
+        abort_if($version > 2147483647, 404);
+        $cantidad = $lotes->reintentarCola($persona, $id, $version);
+
+        return redirect()->route('seguimiento-estudiante.secretaria.lotes.mostrar', [$id, $version])
+            ->with('status', $cantidad > 0 ? "Se reencolaron {$cantidad} estudiante(s) para recálculo." : 'No hay elementos pendientes por reintentar.');
+    }
+
     private function id(?string $valor): ?int
     {
         if ($valor === null) {
