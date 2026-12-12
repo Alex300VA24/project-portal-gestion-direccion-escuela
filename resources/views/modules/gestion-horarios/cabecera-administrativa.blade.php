@@ -1,5 +1,5 @@
 @unless ($ocultarRuta ?? false)
-<nav class="gh-admin-breadcrumb" aria-label="Ruta actual"><a href="{{ route('dashboard') }}">Portal</a> / <a href="{{ route('gestion-horarios.administracion') }}">Gestión de Horarios Académicos</a> / <span aria-current="page">{{ $subtitulo ?? $titulo }}</span></nav>
+@include('modules.gestion-horarios.ruta-interfaz',['actual'=>$subtitulo ?? $titulo])
 @endunless
 <x-page-header :title="($titulo)" class="gh-admin-heading">
     <x-slot:beforeTitle>

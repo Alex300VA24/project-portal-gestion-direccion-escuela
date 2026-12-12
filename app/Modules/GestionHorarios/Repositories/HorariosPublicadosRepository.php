@@ -2,6 +2,7 @@
 
 namespace App\Modules\GestionHorarios\Repositories;
 
+use App\Modules\GestionHorarios\Services\PresentacionPropuesta;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
@@ -25,6 +26,10 @@ final class HorariosPublicadosRepository
             'cp.ciclo', 's.codigo as seccion', 'am.id_ambiente', 'am.codigo as ambiente_codigo', 'am.nombre as ambiente_nombre',
             'doc.id_docente', 'p.nombres', 'p.apellido_paterno', 'p.apellido_materno',
         ]);
+        if ($this->db->getSchemaBuilder()->hasTable('gestion_horarios.propuesta_sedes')) {
+            $otras = (new PresentacionPropuesta($this->db))->publicadas($periodo);
+            $filas = $filas->concat($otras)->values();
+        }
         $ciclos = $filas->pluck('ciclo')->filter(fn ($v) => $v !== null)->unique()->sort()->values();
         $secciones = $filas->filter(fn ($v) => $v->ciclo !== null && $v->seccion !== null)
             ->map(fn ($v) => ['ciclo' => (int) $v->ciclo, 'codigo' => $v->seccion])->unique(fn ($v) => $v['ciclo'].'|'.$v['codigo'])->sortBy('codigo')->values();
@@ -71,13 +76,25 @@ final class HorariosPublicadosRepository
             $query->where('s.codigo', $seccion);
         }
 
-        return $query->orderBy('a.dia_semana')->orderBy('a.hora_inicio')->orderBy('a.id_actividad')
-            ->get($this->columnasSesiones());
+        $filas = $query->orderBy('a.dia_semana')->orderBy('a.hora_inicio')->orderBy('a.id_actividad')->get($this->columnasSesiones());
+        if ($this->db->getSchemaBuilder()->hasTable('gestion_horarios.propuesta_sedes')) {
+            $conjuntas = (new PresentacionPropuesta($this->db))->publicadas($periodo)->filter(fn ($s) => match ($modalidad) {
+                'ciclo' => (int) $s->ciclo === $valor && (! $seccion || $s->seccion === $seccion),'docente' => (int) $s->id_docente === $valor,'ambiente' => (int) $s->id_ambiente === $valor
+            });
+            $filas = $filas->concat($conjuntas)->values();
+        }
+
+        return $filas;
     }
+
     public function sesionesDeAmbientes(int $periodo, string $dia): Collection
     {
-        return $this->base($periodo)->where('a.dia_semana', $dia)->whereNotNull('d.id_ambiente')
-            ->orderBy('a.hora_inicio')->orderBy('a.id_actividad')->get($this->columnasSesiones());
+        $filas = $this->base($periodo)->where('a.dia_semana', $dia)->whereNotNull('d.id_ambiente')->orderBy('a.hora_inicio')->orderBy('a.id_actividad')->get($this->columnasSesiones());
+        if ($this->db->getSchemaBuilder()->hasTable('gestion_horarios.propuesta_sedes')) {
+            $filas = $filas->concat((new PresentacionPropuesta($this->db))->publicadas($periodo)->where('dia_semana', $dia))->values();
+        }
+
+        return $filas;
     }
 
     public function periodosConVigencia(): Collection
@@ -86,7 +103,7 @@ final class HorariosPublicadosRepository
             ->join('core.periodo_academico as p', 'p.id_periodo', '=', 'h.id_periodo')
             ->where('h.estado', 'PUBLICADO')->whereNotNull('h.publicado_en')
             ->distinct()->orderByDesc('p.fecha_inicio')->orderByDesc('p.id_periodo')
-            ->get(['p.id_periodo','p.codigo','p.fecha_inicio','p.fecha_fin']);
+            ->get(['p.id_periodo', 'p.codigo', 'p.fecha_inicio', 'p.fecha_fin']);
     }
 
     private function columnasSesiones(): array

@@ -46,6 +46,9 @@ def build(i, scenario='B', *, diagnostic_window_expansion=False, optional_groups
                 raise InputError('Actividad opcional desconocida o repetida: '+str(aid))
             activity_presence[aid] = optional_presence[gid]
     cons = hard.Constraints(m)
+    for teacher in (getattr(i, 'campus_configuration', None) or {}).get('_teachers', {}).values():
+        if teacher['habilitado_valle'] and not teacher.get('dia_valle'):
+            cons.add(False, 'H24', 'Día de Valle pendiente: '+str(teacher['docente_id']))
     fixed_mode=bool(i.raw.get('politica_repeticion_fija'))
     choose = {pid:m.new_bool_var(f'pat_{k}') for k,pid in enumerate(i.patterns)
               if not(fixed_mode and i.activities[i.patterns[pid]['actividad_id']]['es_repeticion'])}
@@ -65,6 +68,11 @@ def build(i, scenario='B', *, diagnostic_window_expansion=False, optional_groups
     hard.activity_order(i,m,cons,x)
     from .fixed_repetitions import add_constraints,real_student_conflicts
     fixed,mixed=add_constraints(i,m,cons)
+    if getattr(i, 'campus_configuration', None):
+        from .campus import placement_errors
+        for event in i.raw.get('repeticiones_fijas_m0', []):
+            if any(placement_errors(i.campus_configuration, i.activities[aid], event['dia'], event['inicio'], event['fin'], i.rooms.get(event['ambiente_id'])) for aid in event['actividad_ids']):
+                cons.add(fixed[event['id']] == 0, 'H24', event['id'])
     hard.resource_conflicts(i,cons,x,fixed)
     pairs = hard.student_conflicts(i,cons,x)
     real_student_conflicts(i,cons,x,fixed)

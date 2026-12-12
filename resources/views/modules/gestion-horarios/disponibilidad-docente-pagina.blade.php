@@ -1,1 +1,1 @@
-@include('modules.gestion-horarios.pagina-administrativa', ['componente'=>\App\Modules\GestionHorarios\Livewire\DisponibilidadDocente::class])
+@include('modules.gestion-horarios.pagina-administrativa', ['componente'=>\App\Modules\GestionHorarios\Livewire\DocentesPorSede::class])

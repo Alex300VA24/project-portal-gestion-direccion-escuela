@@ -26,6 +26,8 @@ def asesoria_sin_poblacion(seccion):
 
 
 def unidad_academica(seccion):
+    if seccion.get('sede_id'):
+        return ('SECCION', seccion['sede_id'], seccion['ciclo'], seccion['etiqueta'])
     return ('ASESORIA', seccion['id']) if seccion.get('es_grupo_asesoria') else ('SECCION', seccion['ciclo'], seccion['etiqueta'])
 
 
@@ -95,6 +97,8 @@ def dia_permitido(e, a, sec, dia):
 def comprobar_preparacion(e):
     """Detecta impedimentos verificables sin construir ni ejecutar CP-SAT."""
     cal = e['configuracion']['calendario']
+    from cpsat_hard.campus import precheck as campus_precheck
+    campus_errors = campus_precheck(e, ventanas_actividad, dia_permitido, room_allowed, bloqueo_aplica)
     docentes = {str(d['id']): d for d in e.get('docentes', [])}
     acts = {a['id']: a for a in e['actividades']}
     seleccion = set(e.get('alcance', []))
@@ -107,7 +111,7 @@ def comprobar_preparacion(e):
         if sec['id'] not in objetivos:
             continue
         problemas, avisos = [], []
-        propias = [a for a in acts.values() if a['seccion_id'] == sec['id']]
+        propias = [a for a in acts.values() if sec['id'] in a.get('secciones_participantes', [a['seccion_id']])]
         def problema(texto, destino='Asignaciones docentes', actividad=None):
             problemas.append({'mensaje': texto, 'destino': destino, 'actividad_id': actividad, 'seccion_id': sec['id']})
         if sec.get('estado') not in ('PROPUESTA', 'AUTORIZADA', 'ACTIVA'):
@@ -136,6 +140,8 @@ def comprobar_preparacion(e):
             if incoherente:
                 problema(f"{sec['nombre']}: las horas semanales no coinciden con la oferta.", 'Secciones')
         for a in propias:
+            for message in campus_errors.get(a['id'], []):
+                problema(message, 'Disponibilidad docente', a['id'])
             if a.get('repeticion') and not (type(a.get('ciclo_asistente')) is int and 1 <= a['ciclo_asistente'] <= 10):
                 problema(f"{sec['nombre']}: indica el ciclo de los estudiantes de repetición antes de generar.", 'Secciones', a['id'])
             doc = docentes.get(str(a['docente_id']))
@@ -194,7 +200,7 @@ def comprobar_preparacion(e):
     conservadas = [s for s in e['sesiones'] if not reparable or s['fijada'] or seleccion and s['actividad_id'] not in seleccion]
     actuales = validar_operacion(e, conservadas, comprobar_orden=objetivo != 'comprobar')
     errores_fijas = errores_orden_actividades(e, [s for s in e['sesiones'] if s['fijada']])
-    errores_actuales = actuales['errores'] + errores_fijas
+    errores_actuales = actuales['errores'] + errores_fijas + campus_errors.get('__global__', [])
     if errores_actuales:
         for fila in filas:
             fila['estado'] = 'BLOQUEADA'
@@ -235,7 +241,8 @@ def errores_orden_actividades(e, sesiones):
 
 def validar_operacion(e, sesiones, completa=False, *, comprobar_orden=True):
     """Validador operativo independiente del constructor de variables y candidatas."""
-    errores = []
+    from cpsat_hard.validation_campus import validate_campus
+    errores = validate_campus(e, sesiones)
     actividades = {a['id']: a for a in e['actividades']}
     secciones = {s['id']: s for s in e['secciones']}
     ambientes = {r['id']: r for r in e['ambientes']}
@@ -327,6 +334,8 @@ def validar_operacion(e, sesiones, completa=False, *, comprobar_orden=True):
         if e['configuracion'].get('politica_conflictos') not in ('CICLO_COMPLETO_V3', 'SECCION_Y_COMPARTIDOS_V4') and (a.get('tipo_grupo') == 'TESIS' or b.get('tipo_grupo') == 'TESIS'):
             # El no cruce entre grupos de asesoría es preferencia, no cohorte inferida.
             cohorte = False
+        if e['configuracion'].get('politica_conflictos') in (None, 'PADRON_Y_COHORTE_ACREDITADA_V1'):
+            cohorte = any(secciones[x].get('cohorte_acreditada') and secciones[x].get('cohorte_acreditada') == secciones[y].get('cohorte_acreditada') and secciones[x]['curso_id'] != secciones[y]['curso_id'] for x in a.get('secciones_participantes', [a['seccion_id']]) for y in b.get('secciones_participantes', [b['seccion_id']])) if not a['repeticion'] and not b['repeticion'] else False
         misma_seccion_fisica = bool(set(a.get('secciones_participantes', [a['seccion_id']])) &
                                     set(b.get('secciones_participantes', [b['seccion_id']])))
         grupo_seccion = (misma_seccion_fisica and
@@ -367,6 +376,10 @@ def normalizar(e):
            'calidad': 'OPERACION_V1_DEMANDA_ESTIMADA', 'version': 'ADAPTADOR_V2', **(e.get('metadatos') or {})},
            'calendario': cal, 'cursos': [], 'secciones': [], 'actividades': [], 'patrones': [],
            'sesiones_alternativas': [], 'docentes': [], 'ambientes': [], 'ventanas_disponibilidad': [], 'bloqueos': []}
+    if 'distribucion_sedes' in e:
+        from cpsat_hard.campus import configuration
+        configuration(e)
+        raw['distribucion_sedes'] = e['distribucion_sedes']
     raw['politica_conflictos_operativa'] = 'PADRON_Y_COHORTE_ACREDITADA_V1'
     from cpsat_hard.calendar_policy import POLICY
     raw['politica_sabado_repeticion'] = POLICY
@@ -406,7 +419,7 @@ def normalizar(e):
         raw['secciones'].append({'id': s['id'], 'curso_id': c['id'], 'estudiantes': poblacion(s), 'etiqueta': s['etiqueta'],
                                 'es_repeticion': bool(s.get('repeticion')),
                                 'tipo_grupo': 'TESIS' if s.get('es_grupo_asesoria') else None, 'poblacion_no_declarada': asesoria_sin_poblacion(s),
-                                'capacidad_laboratorio':s.get('capacidad_laboratorio'), 'cantidad_grupos_laboratorio':s.get('cantidad_grupos_laboratorio')})
+                                'capacidad_laboratorio':s.get('capacidad_laboratorio'), 'cantidad_grupos_laboratorio':s.get('cantidad_grupos_laboratorio'), 'sede_id':s.get('sede_id'), 'cohorte_acreditada':s.get('cohorte_acreditada')})
     excepciones = config.get('excepciones_orden_actividades', [])
     if not isinstance(excepciones, list) or any(type(c) not in (str, int) for c in excepciones):
         raise InputError('Las excepciones de orden deben ser una lista de identificadores de curso')
@@ -418,7 +431,7 @@ def normalizar(e):
             raise InputError('La carga programable supera el máximo semanal del docente '+str(docente['id']))
         if docente.get('estado') == 'INACTIVO' and carga:
             raise InputError('Hay actividades asignadas a un docente inactivo: '+str(docente['id']))
-    raw['ambientes'] = [{'id': r['id'], 'nombre': r['codigo'], 'capacidad': r['capacidad'], 'tipo': r['tipo']}
+    raw['ambientes'] = [{'id': r['id'], 'nombre': r['codigo'], 'capacidad': r['capacidad'], 'tipo': r['tipo'], **({'sede_id': r.get('sede_id')} if 'distribucion_sedes' in e else {})}
                        for r in e['ambientes'] if r['activo']]
     disp = {str(d['docente_id']): d for d in e['disponibilidades']}
     candidatas = []
@@ -427,7 +440,13 @@ def normalizar(e):
         s = secciones[a['seccion_id']]
         participantes = a.get('secciones_participantes', [a['seccion_id']])
         compartida = 'sesion_fisica_id' in a
-        if compartida:
+        agregada = a.get('poblacion_compartida') == 'POBLACION_COMPARTIDA_AGREGADA_V1'
+        if compartida and agregada:
+            from cpsat_hard.shared import validate_aggregate
+            validate_aggregate(a, secciones, operational=True)
+            if a['sesion_fisica_id'] in ids_fisicos: raise InputError('Identidad f?sica duplicada')
+            ids_fisicos.add(a['sesion_fisica_id'])
+        elif compartida:
             fisica = a['sesion_fisica_id']
             padrones = a.get('estudiantes_por_seccion')
             if (not isinstance(fisica, str) or not fisica or fisica in ids_fisicos or
@@ -474,7 +493,7 @@ def normalizar(e):
         if a.get('poblacion_estimada') is None and not sin_poblacion and (not ids or len(set(ids)) != len(ids) or (not compartida and not set(ids) <= roster)):
             raise InputError('Padrón de actividad inválido')
         ambientes = [r['id'] for r in e['ambientes'] if r['activo'] and room_allowed(r,a) and r['tipo'] == ('LAB' if a['tipo'] == 'LAB' else 'AULA') and r['capacidad'] >= poblacion(a)] if a.get('requiere_ambiente', True) else ['']
-        if compartida:
+        if compartida and not agregada:
             if a['ambiente_asignado_id'] not in ambientes:
                 raise InputError('Ambiente físico incompatible con la población conjunta')
             ambientes = [a['ambiente_asignado_id']]
@@ -492,12 +511,18 @@ def normalizar(e):
         if compartida:
             act['sesion_fisica_id'] = a['sesion_fisica_id']
             act['secciones_participantes'] = participantes
-            act['estudiantes_por_seccion'] = a['estudiantes_por_seccion']
+            if agregada:
+                act['poblacion_compartida'] = a['poblacion_compartida']
+                act['poblacion_por_seccion'] = a['poblacion_por_seccion']
+            else:
+                act['estudiantes_por_seccion'] = a['estudiantes_por_seccion']
         if a.get('subgrupo'):
             act['subgrupo_id'] = a['subgrupo']
         elif a['tipo'] == 'LAB' and a.get('grupo_id'):
             act['subgrupo_id'] = a['grupo_id']
         raw['actividades'].append(act)
+        if 'distribucion_sedes' in e:
+            act['sede_id'] = a['sede_id']
         raw['disponibilidad_actividad_v2'] = True
         act['ventanas_operativas'] = ventanas_actividad(e, a)
         act['grupo_id'] = a.get('grupo_id')
@@ -584,6 +609,13 @@ def ejecutar(e, progreso=None):
     if op == 'VALIDAR_HORARIO':
         return {'contrato': 'HORARIOS_RESULTADO_V1', 'validacion_operativa': validar_operacion(e, e.get('sesiones_candidatas', e['sesiones']), e.get('completa', False))}
     inicio_motor = time.monotonic()
+    if 'distribucion_sedes' in e:
+        from cpsat_hard.campus import precheck as campus_precheck
+        campus_errors = campus_precheck(e, ventanas_actividad, dia_permitido, room_allowed, bloqueo_aplica)
+        if campus_errors and op in ('GENERAR_HORARIO', 'COMPLETAR_HORARIO', 'REORGANIZAR_HORARIO'):
+            return {'contrato': 'HORARIOS_RESULTADO_V1', 'estado': 'PREVALIDACION_FALLIDA', 'sesiones': [],
+                    'diagnosticos': [{'categoria': 'SEDES', 'actividad_id': aid, 'detalle': message}
+                                    for aid, messages in campus_errors.items() for message in messages]}
     entrada_modelo = e
     if op in ('GENERAR_HORARIO', 'COMPLETAR_HORARIO', 'REORGANIZAR_HORARIO') and e.get('alcance'):
         seleccionadas = set(e['alcance'])
@@ -835,10 +867,12 @@ def ejecutar(e, progreso=None):
               'prioridad_docente': priority_run,
               'objetivo': ('LEX_SOFT_OFICIAL_PREFERENCIAS_V2' if any(x.get('preferencia', 'SIN_PREFERENCIA') != 'SIN_PREFERENCIA' for x in e['actividades']) else 'LEX_SOFT_OFICIAL_PREFERENCIAS_V1') if ampliada else 'SOFT_OFICIAL_V1',
               'versiones': {'python': platform.python_version(), 'ortools': ortools.__version__},
-              'sha256_puente': hashlib.sha256(open(__file__, 'rb').read()).hexdigest(),
+              'sha256_puente': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
               'codigo_sha256': {str(p.relative_to(Path(__file__).resolve().parent.parent)): hashlib.sha256(p.read_bytes()).hexdigest()
                                for carpeta in ('cpsat_hard', 'cpsat_soft') for p in sorted((Path(__file__).resolve().parent.parent/carpeta).glob('*.py'))},
               'sesiones': [], 'diagnosticos': []}
+    if 'distribucion_sedes' in e:
+        salida['politica_sedes'] = {'version': 'SEDES_DOCENTES_V1', 'regla': 'H24', 'especificacion_soft': spec}
     if status not in (cp_model.FEASIBLE, cp_model.OPTIMAL):
         if status == cp_model.UNKNOWN:
             salida['diagnosticos'] = [{'categoria': 'BUSQUEDA', 'detalle': f'No se encontró una solución dentro del límite de {presupuesto:g} segundos. Este resultado no demuestra que el horario sea imposible.'}]

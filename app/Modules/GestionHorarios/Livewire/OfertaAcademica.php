@@ -2,16 +2,15 @@
 
 namespace App\Modules\GestionHorarios\Livewire;
 
-use App\Modules\GestionHorarios\Livewire\Concerns\SeleccionPlan;
-use App\Modules\GestionHorarios\Policies\RegistroPolicy;
 use App\Modules\GestionHorarios\Demand\AjustesDemanda;
-use App\Modules\GestionHorarios\Services\AmbitoConsultaAdministrativa;
+use App\Modules\GestionHorarios\Livewire\Concerns\SeleccionPlan;
 use App\Modules\GestionHorarios\Services\AmbitoEscrituraAcademica;
 use App\Modules\GestionHorarios\Services\AmbitoPlanes;
 use App\Modules\GestionHorarios\Services\AutorizacionGestionAcademica;
 use App\Modules\GestionHorarios\Services\ConsultaOfertaAcademica;
 use App\Modules\GestionHorarios\Services\FuentesAcademicasAutorizadas;
 use App\Modules\GestionHorarios\Services\GestionOfertaAcademica;
+use App\Modules\GestionHorarios\Services\PlanificacionSedes;
 use App\Modules\GestionHorarios\Services\ResumenPreparacionAcademica;
 use App\Shared\Pagination\CollectionPage;
 use Illuminate\Database\QueryException;
@@ -73,8 +72,8 @@ final class OfertaAcademica extends Component
 
     public function boot(): void
     {
-        abort_unless(auth()->user() && (new RegistroPolicy)->viewAny(auth()->user()), 403);
-        (new AmbitoConsultaAdministrativa)->exigirEscuela(auth()->user());
+        abort_unless(auth()->check(), 403);
+        PlanificacionSedes::administrar(auth()->user());
     }
 
     public function mount(): void

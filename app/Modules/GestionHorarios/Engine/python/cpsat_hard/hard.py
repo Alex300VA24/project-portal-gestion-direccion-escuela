@@ -107,7 +107,12 @@ def cycle_conflicts(i, model, constraints, x, cohorts, bounds, *, choose=None, a
     for j,c in enumerate(i.placements):
         if j not in x: continue
         for h in range(c.inicio,c.fin):
-            course_slots[(cohorts[c.actividad_id],i.activities[c.actividad_id]['curso_id'],c.dia,h)].append(x[j])
+            a = i.activities[c.actividad_id]
+            targets = {cohorts[c.actividad_id]}
+            if i.raw.get('politica_conflictos_operativa') == 'PADRON_Y_COHORTE_ACREDITADA_V1' and not a['es_repeticion']:
+                targets = {(a['ciclo_curricular'], i.sections[sid].get('cohorte_acreditada') or 'SECCION_CURSO_'+str(sid)) for sid in a.get('secciones_participantes', [a['seccion_id']])}
+            for target in targets:
+                course_slots[(target,a['curso_id'],c.dia,h)].append(x[j])
     cycle_slots=defaultdict(list)
     course_presence=defaultdict(list)
     for k,(key,variables) in enumerate(sorted(course_slots.items())):

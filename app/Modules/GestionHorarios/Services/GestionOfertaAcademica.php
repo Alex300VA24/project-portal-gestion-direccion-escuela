@@ -3,7 +3,6 @@
 namespace App\Modules\GestionHorarios\Services;
 
 use App\Models\User;
-use App\Modules\GestionHorarios\Contracts\ProveedorEscuelasAutorizadas;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Validator;
@@ -11,7 +10,7 @@ use Illuminate\Validation\ValidationException;
 
 final class GestionOfertaAcademica
 {
-    public function __construct(private readonly ConnectionInterface $db, private readonly ?ProveedorEscuelasAutorizadas $escuelas = null) {}
+    public function __construct(private readonly ConnectionInterface $db) {}
 
     public function crear(User $usuario, array $entrada): void
     {
@@ -22,7 +21,7 @@ final class GestionOfertaAcademica
         ])->validate();
         try {
             $this->db->transaction(function () use ($datos, $usuario) {
-                (new AmbitoEscrituraAcademica($this->db, $this->escuelas))->autorizarCurso($usuario, (int) $datos['curso']);
+                (new AmbitoEscrituraAcademica($this->db))->autorizarCurso($usuario, (int) $datos['curso']);
                 $this->db->statement('LOCK TABLE core.seccion IN SHARE MODE');
                 if (! $this->db->table('core.periodo_academico')->where('id_periodo', $datos['periodo'])->exists()) {
                     throw ValidationException::withMessages(['periodo' => 'Seleccione un periodo válido.']);
@@ -34,7 +33,7 @@ final class GestionOfertaAcademica
                     throw ValidationException::withMessages(['curso' => 'Este curso ya tiene secciones en el periodo; solicite una revisión antes de agregar otra oferta.']);
                 }
                 $this->autorizar($usuario);
-                (new AmbitoEscrituraAcademica($this->db, $this->escuelas))->autorizarCurso($usuario, (int) $datos['curso']);
+                (new AmbitoEscrituraAcademica($this->db))->autorizarCurso($usuario, (int) $datos['curso']);
                 $this->db->table('gestion_horarios.oferta_curso')->insert([
                     'id_periodo' => $datos['periodo'], 'id_curso_plan' => $datos['curso'], 'tipo_oferta' => $datos['tipo'],
                     'docentes_minimos' => $datos['docentes'], 'estado' => 'PLANIFICADA',
@@ -54,7 +53,7 @@ final class GestionOfertaAcademica
         $datos = Validator::make($entrada, ['docentes' => ['required', 'integer', 'min:1', 'max:32767'], 'estado' => ['required', 'in:PLANIFICADA,OFERTADA,CERRADA']])->validate();
         $rechazada = $this->db->transaction(function () use ($usuario, $id, $datos, $estadoAnterior, $docentesAnteriores) {
             $cursoPlan = $this->db->table('gestion_horarios.oferta_curso')->where('id_oferta', $id)->value('id_curso_plan');
-            (new AmbitoEscrituraAcademica($this->db, $this->escuelas))->autorizarCurso($usuario, (int) $cursoPlan);
+            (new AmbitoEscrituraAcademica($this->db))->autorizarCurso($usuario, (int) $cursoPlan);
             // Bloquea escrituras concurrentes incluso de módulos que no conocen nuestro bloqueo asesor.
             $this->db->statement('LOCK TABLE core.seccion, gestion_horarios.actividad_academica, gestion_horarios.detalle_horario, gestion_horarios.horario IN SHARE MODE');
             $oferta = $this->db->table('gestion_horarios.oferta_curso')->where('id_oferta', $id)->lockForUpdate()->first();
@@ -76,7 +75,7 @@ final class GestionOfertaAcademica
                 return false;
             }
             $this->autorizar($usuario);
-            (new AmbitoEscrituraAcademica($this->db, $this->escuelas))->autorizarCurso($usuario, (int) $cursoPlan);
+            (new AmbitoEscrituraAcademica($this->db))->autorizarCurso($usuario, (int) $cursoPlan);
             $tieneSecciones = $this->db->table('core.seccion')->where('id_periodo', $oferta->id_periodo)->where('id_curso_plan', $oferta->id_curso_plan)->exists();
             if ($tieneSecciones) {
                 if (! $this->db->getSchemaBuilder()->hasTable('gestion_horarios.revision_oferta_pendiente')) {

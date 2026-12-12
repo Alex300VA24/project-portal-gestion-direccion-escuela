@@ -1,100 +1,84 @@
-<div class="quality-page gh-ui gh-docente" style="padding:2rem 1rem;margin:0 auto;max-width:1180px">
+<div class="quality-page gh-ui gh-docente" style="padding:1.5rem 1rem;margin:0 auto;max-width:1180px">
     @include('modules.gestion-horarios.ui-estilos')
     <style>
-        .gh-docente__hero{padding:26px;border-radius:16px;background:#17224d;color:#fff;margin:20px 0}
-        .gh-docente__hero h1{color:#fff;margin:6px 0;font-size:clamp(1.7rem,3vw,2.3rem)}
-        .gh-docente__hero p{color:#e5eaf3;margin:0}
-        .gh-docente__nav{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
-        .gh-docente__nav a{padding:10px 14px;border:1px solid var(--gh-ui-border,#dfe3ea);background:var(--gh-ui-surface,#fff);border-radius:10px;color:#09613f;font-weight:700}
-        .gh-docente__panel{padding:22px;margin-top:18px;border:1px solid var(--gh-ui-border,#dfe3ea);border-radius:14px;background:var(--gh-ui-surface,#fff);scroll-margin-top:30px}
-        .gh-docente__panel h2{margin:0 0 8px;font-size:20px}
-        .gh-docente__panel p{line-height:1.6}
-        .gh-docente__courses{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:11px;margin-top:16px}
-        .gh-docente__course{padding:15px;border-radius:10px;background:#f1f5f4;border:1px solid #e2e8e7}
-        .gh-docente__course strong{display:block;margin-bottom:6px}
-        .gh-docente__course small{color:#4a5170}
-        .gh-docente__slots{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none}
-        .gh-docente__slots li{padding:9px 12px;background:#e7f4ec;border-radius:8px;color:#09613f;font-weight:600}
-        .gh-docente__status{padding:13px 15px;background:#fff4d6;border:1px solid #d6b276;border-radius:8px}
-        .gh-docente a:focus-visible,.gh-docente select:focus-visible{outline:3px solid #16a273;outline-offset:3px}
+        .gh-docente__cabecera{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1rem}
+        .gh-docente__periodo{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+        .gh-docente__periodo select{min-width:125px}
+        .gh-docente__panel{padding:1rem 1.2rem;margin-bottom:1rem}
+        .gh-docente__panel h2{margin:0 0 .75rem}
+        .gh-docente__vacio{text-align:center;padding:2.5rem 1rem}
+        .gh-docente__vacio svg{width:36px;height:36px;color:var(--gh-ui-muted);margin:0 auto .7rem;display:block}
+        .gh-docente__vacio p{color:var(--gh-ui-muted)}
+        .gh-docente__tabla{width:100%;min-width:480px}
+        .gh-docente__tabla-scroll{overflow-x:auto}
+        .gh-docente__tabla td:last-child,.gh-docente__tabla th:last-child{text-align:center}
+        .gh-docente__cursos-titulo{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;flex-wrap:wrap}
+        .gh-docente__cursos-titulo small{color:var(--gh-ui-muted)}
+        .gh-docente__cursos-titulo h2{margin-bottom:.5rem}
+        @@media(max-width:640px){.gh-docente__cabecera{align-items:flex-start}.gh-docente__periodo{width:100%}.gh-docente__panel{padding:.8rem}}
     </style>
-    <nav aria-label="Ruta actual"><a href="{{ route('gestion-horarios.index') }}">Gestión de Horarios Académicos</a> / Mi espacio docente</nav>
-    <x-page-header title="Mi disponibilidad">
-        <x-slot:beforeTitle>
-            <span class="quality-eyebrow">Gestión de Horarios</span>
-        </x-slot:beforeTitle>
-        <p>Sus cursos, declaración de disponibilidad y horario académico en un solo lugar.</p>
-    </x-page-header>
-    @include('modules.gestion-horarios.navegacion-lectura')
-    @if ($error_consulta)
-        <div class="quality-alert" role="alert">No se pudo consultar la información. Intente nuevamente o contacte con soporte.</div>
-    @elseif (! $acceso)
-        <div class="quality-alert" role="status">
-            <strong>Acceso docente confirmado.</strong>
-            <p>Ingresó con el rol de profesor. No se pudo verificar la vinculación docente de su cuenta, por lo que todavía no se pueden mostrar cursos ni disponibilidad personales.</p>
-            <p>La administración del portal debe vincular su cuenta con el registro docente institucional. Mientras tanto, puede consultar los horarios publicados desde la portada.</p>
-        </div>
-    @elseif ($periodos->isEmpty())
-        <div class="quality-empty"><h2>No hay asignaciones confirmadas</h2><p>Secretaría o Dirección debe revisar sus asignaciones y la oferta vigente.</p></div>
-    @else
-        <section class="gh-docente__panel">
-            <label for="periodo-propio"><strong>Periodo académico</strong></label>
-            <p>Seleccione un periodo. Sus asignaciones pueden pertenecer a distintos ciclos y secciones.</p>
-            <select id="periodo-propio" class="quality-select" wire:model.live="periodo">
-                <option value="">Seleccione un periodo</option>
-                @foreach ($periodos as $p)
-                    <option value="{{ $p->id_periodo }}">{{ $p->codigo }}</option>
-                @endforeach
-            </select>
-            <p wire:loading role="status">Actualizando información…</p>
-        </section>
-        @if ($periodo_valido)
-            <nav class="gh-docente__nav" aria-label="Secciones docentes">
-                <a href="#mis-cursos">Mis cursos asignados</a>
-                <a href="#mi-declaracion">Mi disponibilidad</a>
-                <a href="#mi-horario">Mi horario académico</a>
-            </nav>
-            <section class="gh-docente__panel" id="mis-cursos" aria-labelledby="mis-cursos-titulo">
-                <h2 id="mis-cursos-titulo">Mis cursos asignados</h2>
-                <p>Actividades confirmadas del periodo, incluso si corresponden a diferentes ciclos.</p>
-                @if ($asignaciones->isEmpty())
-                    <p>No hay asignaciones confirmadas para este periodo.</p>
-                @else
-                    <div class="gh-docente__courses">
-                        @foreach ($asignaciones as $a)
-                            <div class="gh-docente__course">
-                                <strong>{{ $a->curso }} · {{ $a->nombre }}</strong>
-                                <small>Ciclo {{ $a->ciclo }} · Sección {{ $a->seccion }} · {{ $a->tipo_actividad }}</small>
-                            </div>
-                        @endforeach
-                    </div>
-                @endif
-            </section>
-            <section class="gh-docente__panel" id="mi-declaracion" aria-labelledby="mi-declaracion-titulo">
-                <h2 id="mi-declaracion-titulo">Mi disponibilidad</h2>
-                @switch($estado)
-                    @case('SIN_DECLARACION') <p>No hay declaración registrada para el periodo.</p> @break
-                    @case('NO_PRESENTADA') <p>Hay una declaración pendiente o no presentada.</p> @break
-                    @case('PRESENTADA_SIN_FRANJAS') <p>La declaración fue presentada sin franjas. Esto no implica disponibilidad total.</p> @break
-                    @case('PRESENTADA_CON_FRANJAS') <p>La declaración fue presentada con franjas registradas.</p> @break
-                    @default <p role="alert">Los datos requieren revisión por Secretaría o Dirección.</p>
-                @endswitch
-                @if ($franjas->isNotEmpty())
-                    <ul class="gh-docente__slots">
-                        @foreach ($franjas as $franja)
-                            <li>{{ $franja->dia_semana }} · {{ $franja->hora_inicio }}–{{ $franja->hora_fin }}</li>
-                        @endforeach
-                    </ul>
-                @endif
-                <p class="gh-docente__status" role="note">Actualmente esta pantalla es de consulta. Registrar o modificar disponibilidades requiere habilitación institucional y validación de las reglas del periodo.</p>
-            </section>
-            <section class="gh-docente__panel" id="mi-horario" aria-labelledby="mi-horario-titulo">
-                <h2 id="mi-horario-titulo">Mi horario académico</h2>
-                <p>Esta vista reunirá las sesiones de todos sus cursos, ciclos y secciones, con día, hora, actividad y ambiente.</p>
-                <p class="gh-docente__status" role="status">La consulta personal de sesiones programadas aún no está integrada. Las asignaciones confirmadas no equivalen a un horario publicado.</p>
-            </section>
-        @else
-            <div class="quality-empty"><h2>Seleccione un periodo con asignaciones</h2><p>Podrá consultar sus cursos y declaración correspondiente.</p></div>
+    <div class="gh-docente__cabecera">
+        @include('modules.gestion-horarios.encabezado-interfaz', ['titulo' => 'Mi disponibilidad', 'icono' => 'availability'])
+        @if (! $error_consulta && $acceso && $periodos->isNotEmpty())
+            <div class="gh-docente__periodo">
+                <label for="periodo-propio">Periodo académico</label>
+                <select id="periodo-propio" class="quality-select" wire:model.live="periodo" wire:loading.attr="disabled" wire:target="periodo">
+                    <option value="">Seleccione un periodo</option>
+                    @foreach ($periodos as $p)
+                        <option value="{{ $p->id_periodo }}">{{ $p->codigo }}</option>
+                    @endforeach
+                </select>
+                <span wire:loading wire:target="periodo" role="status">Actualizando…</span>
+            </div>
         @endif
+    </div>
+    @if ($error_consulta)
+        <div class="quality-alert" role="alert">No se pudo consultar la información. Intente nuevamente.</div>
+    @elseif (! $acceso)
+        <div class="quality-alert" role="status">No se pudo verificar la vinculación docente. Comuníquese con la administración.</div>
+    @elseif ($periodos->isEmpty() || ($periodo_valido && $asignaciones->isEmpty()))
+        <section class="quality-panel gh-docente__vacio" aria-labelledby="sin-cursos-titulo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/><circle cx="14" cy="15" r="3"/><path d="M14 13v2l1 1"/></svg>
+            <h2 id="sin-cursos-titulo">Sin cursos asignados</h2>
+            <p>Podrá registrar su disponibilidad cuando se le asignen cursos.</p>
+        </section>
+    @elseif (! $periodo_valido)
+        <div class="quality-empty" role="status">Seleccione un periodo con asignaciones.</div>
+    @else
+        @php
+            $horasConocidas = $asignaciones->every(fn($a) => isset($a->horas));
+            $carga = $horasConocidas ? $asignaciones->unique(fn($a) => $a->compartida ?? $a->id_asignacion)->sum('horas') : null;
+        @endphp
+        <section class="quality-panel gh-docente__panel" aria-labelledby="mis-cursos-titulo">
+            <div class="gh-docente__cursos-titulo">
+                <h2 id="mis-cursos-titulo">Cursos asignados</h2>
+                @if ($carga !== null)
+                    <small>{{ $carga }} horas semanales</small>
+                @endif
+            </div>
+            <div class="gh-docente__tabla-scroll" tabindex="0" role="region" aria-label="Cursos asignados">
+                <table class="gh-docente__tabla">
+                    <thead><tr><th scope="col">Curso</th><th scope="col">Ciclo</th><th scope="col">Sección</th><th scope="col">Actividad</th><th scope="col">Horas</th></tr></thead>
+                    <tbody>
+                        @foreach ($asignaciones as $a)
+                            <tr>
+                                <td>{{ $a->nombre }} <small>({{ $a->curso }})</small>
+                                    @if (isset($a->sede) && $a->sede === 'VALLE_JEQUETEPEQUE')
+                                        <br><small>Valle Jequetepeque</small>
+                                    @endif</td>
+                                <td>{{ $a->ciclo }}</td>
+                                <td>{{ $a->seccion }}</td>
+                                <td>{{ ['T'=>'Teoría','P'=>'Práctica','LAB'=>'Laboratorio','TEORIA'=>'Teoría','PRACTICA'=>'Práctica','LABORATORIO'=>'Laboratorio','TALLER'=>'Taller'][$a->tipo_actividad] ?? $a->tipo_actividad }}{{ isset($a->grupo) ? ' · '.$a->grupo : '' }}</td>
+                                <td>{{ $a->horas ?? '—' }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        @if ($estado === 'REQUIERE_REVISION')
+            <p class="quality-alert" role="alert">Secretaría debe revisar su disponibilidad.</p>
+        @endif
+        @livewire(\App\Modules\GestionHorarios\Livewire\DisponibilidadSemanal::class, ['periodo' => (int) $periodo], key('mi-disponibilidad-'.$periodo))
     @endif
 </div>

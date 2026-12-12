@@ -1,14 +1,13 @@
 <x-app-layout module="gestion-horarios">
 <section class="quality-page gh-ui" style="max-width:96rem;width:100%;min-width:0;box-sizing:border-box;margin:auto;padding:1.5rem">
     @include('modules.gestion-horarios.ui-estilos')
-    <nav aria-label="Ruta actual"><a href="{{ route('gestion-horarios.index') }}">Gestión de Horarios</a> / Mi horario</nav>
-    <x-page-header title="Mi horario docente">
-        <p>Consulte sus clases programadas en el horario publicado.</p>@if($publicacionQa)<p class="gh-ui-note">Publicación de demostración local.</p>@endif
-    </x-page-header>
-    @include('modules.gestion-horarios.navegacion-lectura')
+
+    @include('modules.gestion-horarios.encabezado-interfaz', ['titulo' => 'Mi horario', 'icono' => 'published'])
+@if($publicacionQa)<p class="gh-ui-note">Publicación de demostración local.</p>@endif
+
     <section class="quality-panel" style="padding:1rem;margin:1rem 0">
         @if($errorConsulta)<p role="alert">No se pudo consultar su horario. Vuelva a intentarlo.</p>
-        @elseif(!$vinculado)<p role="status">Su cuenta aún no tiene una vinculación docente acreditada. Comuníquese con la administración.</p>
+        @elseif(!$vinculado)<p role="status">No se encontró su registro docente.</p>
         @elseif($periodos->isEmpty())<p role="status">No hay horarios publicados para su cuenta.</p>
         @else
         <form method="get" action="{{ route('gestion-horarios.mi-horario') }}" class="gh-ui-context">

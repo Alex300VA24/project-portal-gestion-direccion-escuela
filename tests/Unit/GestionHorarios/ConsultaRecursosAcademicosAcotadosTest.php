@@ -11,11 +11,17 @@ use Tests\TestCase;
 
 final class ConsultaRecursosAcademicosAcotadosTest extends TestCase
 {
-    public function test_sin_contratos_no_consulta_la_base_de_datos(): void
+    public function test_sin_rol_administrativo_no_consulta_recursos(): void
     {
         $db = Mockery::mock(ConnectionInterface::class);
         $db->shouldNotReceive('table');
-        $usuario = $this->usuario();
+        $usuario = new class extends User
+        {
+            public function hasAnyRole(...$roles): bool
+            {
+                return false;
+            }
+        };
 
         $this->expectException(AuthorizationException::class);
         (new ConsultaRecursosAcademicosAcotados($db))->consultar($usuario, 7, 1, 10);

@@ -58,11 +58,11 @@ final class ConsultaHorariosPostgresTest extends TestCase
                 INSERT INTO gestion_horarios.actividad_academica VALUES (1,1,'TEORIA','LUNES','08:00','10:00'),(2,2,'LABORATORIO','LUNES','08:00','10:00'),(3,3,'PRACTICA','MARTES','08:00','10:00');
                 INSERT INTO gestion_horarios.detalle_horario VALUES (1,1,1,1),(2,1,2,1),(3,2,3,1);
                 INSERT INTO gestion_horarios.asignacion_docente VALUES (1,1,1,'CONFIRMADA');");
-	    (require base_path(
-    'app/Modules/GestionHorarios/Database/Migrations/2026_10_29_000004_create_bloque_horario_table.php'
-))->up();
+            (require base_path(
+                'app/Modules/GestionHorarios/Database/Migrations/2026_10_29_000004_create_bloque_horario_table.php'
+            ))->up();
 
-$db->unprepared("
+            $db->unprepared("
     INSERT INTO gestion_horarios.bloque_horario
         (id_periodo, nombre, hora_inicio, hora_fin, orden)
     VALUES
@@ -82,7 +82,7 @@ $db->unprepared("
             self::assertCount(0, $servicio->consultar(99, 1, '', '')['sesiones']);
             $exportador = new ExportacionHorarios($db);
             $filtrado = $exportador->consultar(1, 1, '2', 'B');
-	    self::assertCount(2, $filtrado['bloquesPeriodo']);
+            self::assertCount(2, $filtrado['bloquesPeriodo']);
             self::assertStringStartsWith('%PDF-', $exportador->pdf($filtrado));
             self::assertStringStartsWith('PK', $exportador->xlsx($filtrado));
             $muestras = getenv('HORARIOS_MUESTRAS_SALIDA');
@@ -95,8 +95,8 @@ $db->unprepared("
                 Role::findOrCreate($rol, 'web')->givePermissionTo(Permission::findOrCreate('gestion-horarios.view', 'web'));
                 $usuario = User::factory()->create();
                 $usuario->assignRole($rol);
-                // Ni un permiso de lectura ni el rol acreditan el ámbito de una descarga global.
-                Livewire::actingAs($usuario)->test(HorariosRegistrados::class)->assertForbidden();
+                // El rol del portal permite consultar el horario existente.
+                Livewire::actingAs($usuario)->test(HorariosRegistrados::class)->set('periodo', '1')->set('horario', '1')->assertSee('Curso uno');
             }
         } finally {
             $db->rollBack();

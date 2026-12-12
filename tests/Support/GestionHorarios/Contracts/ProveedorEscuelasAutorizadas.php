@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\GestionHorarios\Contracts;
+namespace Tests\Support\GestionHorarios\Contracts;
 
 use App\Models\User;
 

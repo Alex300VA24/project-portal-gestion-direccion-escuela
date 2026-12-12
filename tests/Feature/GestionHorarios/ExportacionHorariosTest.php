@@ -27,31 +27,37 @@ final class ExportacionHorariosTest extends TestCase
             file_put_contents($archivo, $servicio->xlsx($datos));
             $libro = IOFactory::createReader('Xlsx')->load($archivo);
             self::assertSame(3, $libro->getSheetCount());
-            self::assertSame('LUNES', $libro->getSheet(0)->getCell('B7')->getValue());
             $contenido = [];
             foreach ($libro->getAllSheets() as $hoja) {
                 $celdas = [];
-                for ($fila = 8; $fila <= $hoja->getHighestRow(); $fila++) {
-                    $celda = $hoja->getCell('B'.$fila);
-                    if (is_string($celda->getValue()) && $celda->getValue() !== '') {
-                        $celdas[] = $celda->getValue();
-                        self::assertSame('s', $celda->getDataType());
+                foreach ($hoja->getRowIterator() as $fila) {
+                    $iterador = $fila->getCellIterator();
+                    $iterador->setIterateOnlyExistingCells(true);
+                    foreach ($iterador as $celda) {
+                        if (is_string($celda->getValue()) && $celda->getValue() !== '') {
+                            $celdas[] = $celda->getValue();
+                            self::assertSame('s', $celda->getDataType());
+                        }
                     }
                 }
                 $contenido[] = implode("\n", $celdas);
                 self::assertSame('landscape', $hoja->getPageSetup()->getOrientation());
-                self::assertStringStartsWith('A1:B', $hoja->getPageSetup()->getPrintArea());
+                self::assertStringStartsWith('A1:', $hoja->getPageSetup()->getPrintArea());
+                self::assertContains('LUNES', $celdas);
+                self::assertContains('SÁBADO', $celdas);
+                self::assertContains('Asignatura', $celdas);
+                self::assertContains('Docente', $celdas);
             }
-            self::assertStringContainsString('C1 · Curso uno', $contenido[0]);
-            self::assertStringContainsString('C3 · Curso tres', $contenido[0]);
-            self::assertStringContainsString('Teoría', $contenido[0]);
-            self::assertStringContainsString('Práctica', $contenido[0]);
-            self::assertStringContainsString('C5 · Superposición parcial', $contenido[0]);
-            self::assertStringContainsString('C6 · Sesión consecutiva', $contenido[0]);
-            self::assertStringContainsString('=C2 · Curso dos', $contenido[1]);
-            self::assertStringContainsString('Laboratorio', $contenido[1]);
-            self::assertStringNotContainsString('P2', $contenido[0]);
-            self::assertStringContainsString('P2 · Curso del otro plan', $contenido[2]);
+            self::assertStringContainsString('Curso uno', $contenido[0]);
+            self::assertSame(1, substr_count($contenido[0], 'C1 · T'));
+            self::assertSame(1, substr_count($contenido[0], 'C3 · P'));
+            self::assertSame(1, substr_count($contenido[0], 'C5 · LAB'));
+            self::assertSame(1, substr_count($contenido[0], 'C6 · T'));
+            self::assertStringContainsString('Superposición parcial', $contenido[0]);
+            self::assertStringContainsString('=C2 · LAB', $contenido[1]);
+            self::assertStringContainsString('Curso dos', $contenido[1]);
+            self::assertStringNotContainsString('P2 · T', $contenido[0]);
+            self::assertStringContainsString('P2 · T', $contenido[2]);
         } finally {
             unlink($archivo);
         }

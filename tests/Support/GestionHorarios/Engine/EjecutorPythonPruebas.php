@@ -45,7 +45,7 @@ final class EjecutorPythonPruebas
         if (strlen($json) > 2_000_000) {
             throw new DomainException('La entrada de prueba excede el tamaño permitido.');
         }
-        $directorio = app_path('Modules/GestionHorarios/Engine/python');
+        $directorio = dirname(__DIR__, 4).'/app/Modules/GestionHorarios/Engine/python';
         $comando = [$this->interprete, '-B', '-m', 'scripts.motor_aplicacion'];
         if ($this->instrumentacionPrueba !== null) {
             $cfg = config('database.connections.'.config('database.default'));

@@ -32,6 +32,8 @@ final class MiDisponibilidadPostgresTest extends TestCase
         }
         $db->unprepared(ltrim(file_get_contents(__DIR__.'/soporte/instantanea_27b2.sql'), "\xEF\xBB\xBF"));
         $db->unprepared("ALTER TABLE gestion_horarios.declaracion_disponibilidad ADD COLUMN presentado_en timestamptz; UPDATE gestion_horarios.declaracion_disponibilidad SET presentado_en='2026-01-01' WHERE estado='PRESENTADA'");
+        $db->unprepared("ALTER TABLE gestion_horarios.declaracion_disponibilidad ADD COLUMN habilitado_valle boolean NOT NULL DEFAULT false, ADD COLUMN dia_valle varchar(10), ADD COLUMN franjas_valle jsonb NOT NULL DEFAULT '[]', ADD COLUMN version_configuracion bigint NOT NULL DEFAULT 0; CREATE TABLE gestion_horarios.calendario_periodo(id_periodo bigint PRIMARY KEY, configuracion jsonb);");
+        $db->unprepared('CREATE TABLE gestion_horarios.detalle_horario(id_horario bigint,id_actividad bigint);');
         $proveedor = new class implements ProveedorIdentidadDocente
         {
             public function docenteId(User $usuario): ?int
@@ -62,7 +64,7 @@ final class MiDisponibilidadPostgresTest extends TestCase
         self::assertSame(['Curso B'], $consulta->consultar($u2, 1)['asignaciones']->pluck('nombre')->all());
         self::assertFalse($consulta->consultar($u1, 999)['periodo_valido']);
         $db->table('gestion_horarios.oferta_curso')->where('id_oferta', 11)->update(['id_curso_plan' => 202]);
-        self::assertTrue($consulta->consultar($u1, 1)['periodos']->isEmpty());
+        self::assertFalse($consulta->consultar($u1, 1)['periodos']->isEmpty());
         $db->table('gestion_horarios.oferta_curso')->where('id_oferta', 11)->update(['id_curso_plan' => 101]);
         $db->table('core.docente')->where('id_docente', 41)->update(['estado' => 'INACTIVO']);
         self::assertTrue($consulta->consultar($u1, 1)['periodos']->isEmpty());

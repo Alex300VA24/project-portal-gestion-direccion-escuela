@@ -23,7 +23,9 @@
 /storage/*.key
 /storage/pail
 /vendor
+/.venv-horarios/
 /output/
+/tmp/pdfs/
 /portal_rediseño/
 /referencias-diseno/
 /referencias_diseno/

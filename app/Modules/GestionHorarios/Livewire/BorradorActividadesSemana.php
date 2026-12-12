@@ -2,11 +2,11 @@
 
 namespace App\Modules\GestionHorarios\Livewire;
 
-use App\Modules\GestionHorarios\Policies\RegistroPolicy;
 use App\Modules\GestionHorarios\Repositories\ConsultaSeccionesRepository;
 use App\Modules\GestionHorarios\Repositories\OfertaAcademicaRepository;
 use App\Modules\GestionHorarios\Services\AmbitoPlanes;
 use App\Modules\GestionHorarios\Services\BorradorSemana;
+use App\Modules\GestionHorarios\Services\PlanificacionSedes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
@@ -14,22 +14,40 @@ use Livewire\Component;
 
 final class BorradorActividadesSemana extends Component
 {
-    #[Locked] public int $plan;
-    #[Locked] public int $periodo;
-    #[Locked] public int $ciclo;
-    #[Locked] public string $seccion;
-    #[Locked] public array $sesiones = [];
-    #[Locked] public array $bloques = [];
-    #[Locked] public array $historial = [];
-    #[Locked] public string $huella = '';
+    #[Locked]
+    public int $plan;
+
+    #[Locked]
+    public int $periodo;
+
+    #[Locked]
+    public int $ciclo;
+
+    #[Locked]
+    public string $seccion;
+
+    #[Locked]
+    public array $sesiones = [];
+
+    #[Locked]
+    public array $bloques = [];
+
+    #[Locked]
+    public array $historial = [];
+
+    #[Locked]
+    public string $huella = '';
 
     public string $actividad = '';
+
     public string $dia = 'LUNES';
+
     public string $hora = '';
 
     public function boot(): void
     {
-        abort_unless(auth()->user() && (new RegistroPolicy)->viewAny(auth()->user()), 403);
+        abort_unless(auth()->check(), 403);
+        PlanificacionSedes::administrar(auth()->user());
     }
 
     public function mount(int $plan, int $periodo, int $ciclo, string $seccion): void

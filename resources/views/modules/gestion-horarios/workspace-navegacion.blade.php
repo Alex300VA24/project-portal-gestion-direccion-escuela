@@ -9,48 +9,34 @@
     $ghParametros = array_filter(['plan' => $workspacePlan ?? '', 'periodo' => $workspacePeriodo ?? ''], fn ($valor) => (is_string($valor) || is_int($valor)) && ctype_digit((string) $valor) && strlen((string) $valor) < 19);
     $ghEtapa = $workspaceEtapa ?? 'inicio';
     $ghSub = $workspaceSub ?? '';
-    $ghQa = \App\Modules\GestionHorarios\Services\ConsultaLocalDemostracion::permitida(auth()->user());
-    // La autorización QA ya verificó que hay exactamente un plan y un periodo.
-    // Esto evita perder el contexto al abrir una URL directa o un catálogo global.
-    if ($ghQa) {
-        $ghParametros = [
-            'plan' => (string) \Illuminate\Support\Facades\DB::table('core.plan_estudios')->where('codigo','QA-HORARIOS')->value('id_plan'),
-            'periodo' => (string) \Illuminate\Support\Facades\DB::table('core.periodo_academico')->where('codigo','2026-II')->value('id_periodo'),
-        ];
-    }
-    $ghContexto = isset($ghParametros['plan'], $ghParametros['periodo']);
-    $ghPrincipal = [];
-    if ($ghQa) {
-        $ghPrincipal['recursos'] = route('gestion-horarios.catalogo-recursos-qa', ['recurso'=>'cursos'] + $ghParametros);
-        if ($ghContexto) {
-            $ghPrincipal['preparacion'] = route('gestion-horarios.oferta', $ghParametros);
-            $ghPrincipal['elaboracion'] = route('gestion-horarios.borradores-qa', $ghParametros);
-            $ghPrincipal['revision'] = route('gestion-horarios.revision-trabajo-qa', $ghParametros);
-        }
-    }
+    $ghPrincipal = [
+        'inicio' => route('gestion-horarios.administracion', $ghParametros),
+        'preparacion' => route('gestion-horarios.oferta', $ghParametros),
+        'recursos' => route('gestion-horarios.ambientes', $ghParametros),
+        'elaboracion' => route('gestion-horarios.horarios', $ghParametros),
+        'revision' => route('gestion-horarios.horarios', $ghParametros),
+    ];
     $ghTabs = match ($ghEtapa) {
         'preparacion' => [
-            ['oferta', 'Oferta académica', 'gestion-horarios.oferta', [], $ghContexto],
-            ['asignacion', 'Asignación docente', 'gestion-horarios.asignacion-docente', [], $ghQa && $ghContexto],
-            ['disponibilidad', 'Disponibilidad docente', 'gestion-horarios.disponibilidad-docente', [], $ghQa && $ghContexto],
-            ['secciones', 'Secciones', 'gestion-horarios.secciones', [], $ghContexto],
-            ['restricciones', 'Restricciones académicas', 'gestion-horarios.restricciones', [], $ghQa && $ghContexto],
+            ['oferta', 'Oferta académica', 'gestion-horarios.oferta', [], true],
+            ['asignacion', 'Asignación docente', 'gestion-horarios.asignacion-docente', [], true],
+            ['disponibilidad', 'Disponibilidad docente', 'gestion-horarios.disponibilidad-docente', [], true],
+            ['secciones', 'Secciones', 'gestion-horarios.secciones', [], true],
+            ['restricciones', 'Restricciones académicas', 'gestion-horarios.restricciones', [], true],
         ],
         'recursos' => [
-            ['cursos', 'Cursos', 'gestion-horarios.catalogo-recursos-qa', ['recurso'=>'cursos'], $ghQa],
-            ['docentes', 'Docentes', 'gestion-horarios.catalogo-recursos-qa', ['recurso'=>'docentes'], $ghQa],
-            ['prioridad', 'Prioridad de docentes', 'gestion-horarios.prioridad-docente', [], $ghQa],
-            ['aulas', 'Aulas', 'gestion-horarios.catalogo-recursos-qa', ['recurso'=>'aulas'], $ghQa],
-            ['laboratorios', 'Laboratorios', 'gestion-horarios.catalogo-recursos-qa', ['recurso'=>'laboratorios'], $ghQa],
+            ['cursos', 'Cursos', 'gestion-horarios.oferta', [], true],
+            ['docentes', 'Docentes', 'gestion-horarios.disponibilidad-docente', [], true],
+            ['aulas', 'Aulas y laboratorios', 'gestion-horarios.ambientes', [], true],
         ],
         'elaboracion' => [
-            ['horario', 'Horario de trabajo', 'gestion-horarios.borradores-qa', [], $ghQa && $ghContexto],
-            ['calendario', 'Calendario académico', 'gestion-horarios.periodos', [], $ghQa && $ghContexto],
-            ['comprobar', 'Revisar datos', 'gestion-horarios.preparacion', [], $ghQa && $ghContexto],
+            ['horario', 'Horario de trabajo', 'gestion-horarios.horarios', [], true],
+            ['calendario', 'Calendario académico', 'gestion-horarios.periodos', [], true],
+            ['comprobar', 'Revisar datos', 'gestion-horarios.preparacion', [], true],
         ],
         'revision' => [
-            ['trabajo', 'Revisión del horario', 'gestion-horarios.revision-trabajo-qa', [], $ghQa && $ghContexto],
-            ['registrados', 'Horarios registrados', 'gestion-horarios.horarios', [], $ghQa && $ghContexto],
+            ['trabajo', 'Revisión del horario', 'gestion-horarios.horarios', [], true],
+            ['registrados', 'Horarios registrados', 'gestion-horarios.horarios', [], true],
             ['oferta-revision', 'Revisiones de oferta', 'gestion-horarios.revisiones', [], true],
             ['publicados', 'Horarios publicados', 'gestion-horarios.consulta-publicados', [], true],
         ],

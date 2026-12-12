@@ -1,5 +1,7 @@
-﻿CREATE SCHEMA core;
+CREATE SCHEMA core;
 CREATE SCHEMA gestion_horarios;
+CREATE TABLE core.escuela_profesional(id_escuela bigint primary key,nombre text);
+INSERT INTO core.escuela_profesional VALUES(7,'Ingenieria Informatica'),(8,'Otra escuela');
 CREATE TABLE core.periodo_academico(id_periodo bigint primary key,codigo text,fecha_inicio date,fecha_fin date,estado text);
 CREATE TABLE core.plan_estudios(id_plan bigint primary key,id_escuela bigint);
 CREATE TABLE core.curso(id_curso bigint primary key,codigo text,nombre text,horas_teoria int,horas_practica int,horas_laboratorio int);

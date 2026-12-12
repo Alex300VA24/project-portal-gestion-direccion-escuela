@@ -3,10 +3,7 @@
 namespace App\Modules\GestionHorarios\Services;
 
 use App\Models\User;
-use App\Modules\GestionHorarios\Contracts\ProveedorAlcanceRecursosAcademicos;
-use App\Modules\GestionHorarios\Contracts\ProveedorEscuelasAutorizadas;
-use App\Modules\GestionHorarios\Policies\RegistroPolicy;
-use Throwable;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Resuelve únicamente IDs de recursos para una escuela y periodo comprobados.
@@ -14,48 +11,16 @@ use Throwable;
  */
 final class AmbitoRecursosCompartidos
 {
-    public function __construct(
-        private readonly ?ProveedorEscuelasAutorizadas $escuelas = null,
-        private readonly ?ProveedorAlcanceRecursosAcademicos $recursos = null,
-    ) {}
-
-    /**
-     * @return array{escuela_id: int, periodo_id: int, docentes: list<int>, ambientes: list<int>}|null
-     */
     public function consultar(User $usuario, int $escuela, int $periodo): ?array
     {
-        if ($escuela <= 0 || $periodo <= 0 || ! (new RegistroPolicy)->viewAny($usuario)) {
+        if ($escuela < 1 || $periodo < 1 || ! $usuario->hasAnyRole(['director_escuela', 'secretaria']) || ! in_array($escuela, ContextoAcademicoHorarios::escuelas(), true)) {
             return null;
         }
+        $db = DB::connection();
 
-        $escuelas = (new AmbitoConsultaAdministrativa($this->escuelas))->escuelas($usuario);
-        if (! in_array($escuela, $escuelas, true)) {
-            return null;
-        }
-
-        try {
-            $proveedor = $this->recursos ?? (app()->bound(ProveedorAlcanceRecursosAcademicos::class) ? app(ProveedorAlcanceRecursosAcademicos::class) : null);
-            if ($proveedor === null) {
-                return null;
-            }
-            $alcance = $proveedor->recursosVisibles($usuario, $escuela, $periodo);
-        } catch (Throwable $e) {
-            report($e);
-
-            return null;
-        }
-
-        // Nunca aceptar resultados de otro periodo/escuela ni listas permisivas o ambiguas.
-        if (($alcance['escuela_id'] ?? null) !== $escuela || ($alcance['periodo_id'] ?? null) !== $periodo) {
-            return null;
-        }
-        $docentes = $this->idsValidos($alcance['docentes'] ?? null);
-        $ambientes = $this->idsValidos($alcance['ambientes'] ?? null);
-        if ($docentes === null || $ambientes === null) {
-            return null;
-        }
-
-        return ['escuela_id' => $escuela, 'periodo_id' => $periodo, 'docentes' => $docentes, 'ambientes' => $ambientes];
+        return ['escuela_id' => $escuela, 'periodo_id' => $periodo,
+            'docentes' => $db->table('core.docente')->whereRaw('upper(estado)=?', ['ACTIVO'])->pluck('id_docente')->map(fn ($id) => (int) $id)->all(),
+            'ambientes' => $db->table('core.ambiente')->whereRaw('upper(estado)=?', ['ACTIVO'])->pluck('id_ambiente')->map(fn ($id) => (int) $id)->all()];
     }
 
     public function incluyeIdentificadorDocente(User $usuario, int $escuela, int $periodo, int $docente): bool

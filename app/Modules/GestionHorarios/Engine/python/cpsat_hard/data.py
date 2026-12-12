@@ -89,6 +89,8 @@ def from_records(raw, placements, hashes=None):
 
 
 def validate_references(i):
+    from .campus import configuration
+    i.campus_configuration = configuration(i.raw)
     if i.raw.get('politica_sabado_repeticion') not in (None, 'REPETICION_SABADO_DECLARADO_V1'):
         raise InputError('Política de sábado de repetición desconocida')
     exceptions = i.raw.get('excepciones_orden_actividades', [])
@@ -130,7 +132,10 @@ def validate_references(i):
             raise InputError(f'{aid}: ambiente candidato inexistente')
         if bool(a['ambientes_candidatos']) != a['requiere_ambiente']:
             raise InputError(f'{aid}: contradicción de recurso requerido')
-        if 'sesion_fisica_id' in a:
+        if 'sesion_fisica_id' in a and a.get('poblacion_compartida') == 'POBLACION_COMPARTIDA_AGREGADA_V1':
+            from .shared import validate_aggregate
+            validate_aggregate(a, i.sections)
+        elif 'sesion_fisica_id' in a:
             participantes = a.get('secciones_participantes')
             padrones = a.get('estudiantes_por_seccion')
             if (a['es_repeticion'] or a['tipo'] not in ('T', 'P') or not isinstance(participantes, list) or

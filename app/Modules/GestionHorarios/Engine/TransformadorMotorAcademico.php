@@ -21,6 +21,9 @@ final class TransformadorMotorAcademico
         }
         $m = (new MapeoAcademicoParcial)->convertir($preparacion);
         $d = $preparacion['datos'];
+        if (array_filter($d['declaraciones'], fn ($fila) => ($fila['habilitado_valle'] ?? false) === true)) {
+            throw new DomainException('El periodo contiene docentes habilitados para Valle Jequetepeque. Use la generación conjunta por sedes.');
+        }
         $campos = ['contrato', 'fuente', 'version', 'periodo', 'huella_instantanea', 'tiempo_limite', 'restricciones', 'sesiones_fisicas', 'particiones', 'poblacion', 'participantes_actividad', 'patrones', 'nombres_docentes', 'disponibilidad', 'configuracion', 'grupos_laboratorio'];
         if (array_diff(array_keys($complementos), $campos) || $d['demanda'] !== null || $d['horarios'] !== []) {
             throw new DomainException('Existen datos académicos no representados por este perfil.');

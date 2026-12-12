@@ -2,10 +2,9 @@
 
 namespace App\Modules\GestionHorarios\Livewire;
 
-use App\Modules\GestionHorarios\Policies\RegistroPolicy;
-use App\Modules\GestionHorarios\Services\ConsultaLocalDemostracion;
 use App\Modules\GestionHorarios\Services\ConsultaHorarios;
 use App\Modules\GestionHorarios\Services\ExportacionHorarios;
+use App\Modules\GestionHorarios\Services\PlanificacionSedes;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -26,8 +25,8 @@ final class HorariosRegistrados extends Component
 
     public function boot(): void
     {
-        abort_unless(auth()->user() && (new RegistroPolicy)->viewAny(auth()->user()), 403);
-        ConsultaLocalDemostracion::exigir(auth()->user());
+        abort_unless(auth()->check(), 403);
+        PlanificacionSedes::administrar(auth()->user());
     }
 
     public function mount(): void
@@ -45,8 +44,8 @@ final class HorariosRegistrados extends Component
 
     public function descargar(string $formato): ?StreamedResponse
     {
-        abort_unless(auth()->user() && (new RegistroPolicy)->viewAny(auth()->user()), 403);
-        ConsultaLocalDemostracion::exigir(auth()->user());
+        abort_unless(auth()->check(), 403);
+        PlanificacionSedes::administrar(auth()->user());
         abort_unless(in_array($formato, ['pdf', 'xlsx'], true), 404);
         $this->errorDescarga = '';
         if (! ctype_digit($this->periodo) || strlen($this->periodo) >= 19 || ! ctype_digit($this->horario) || strlen($this->horario) >= 19 || ($this->ciclo !== '' && (! ctype_digit($this->ciclo) || strlen($this->ciclo) > 2)) || mb_strlen($this->seccion) > 30) {

@@ -1,9 +1,8 @@
 @component('modules.gestion-horarios.layout-publico')
     <section class="quality-page gh-ui" style="max-width:60rem;padding:2rem 1rem">
     @include('modules.gestion-horarios.ui-estilos')
-        <nav aria-label="Ruta actual"><a href="{{ route('gestion-horarios.index') }}">Gestión de Horarios</a> / Publicaciones</nav>
         <header style="margin:1.25rem 0">
-            <x-page-header title-only style="font-size:clamp(1.8rem,4vw,2.75rem);font-weight:700" title="Horarios publicados" />
+            @include('modules.gestion-horarios.encabezado-interfaz', ['titulo' => 'Horarios publicados', 'icono' => 'published'])
             <p>Consulte las versiones publicadas por la Escuela. El detalle semanal está disponible con su cuenta del portal.</p>
         </header>
         @if ($horarios === null)

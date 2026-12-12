@@ -11,7 +11,7 @@ use Tests\TestCase;
 
 final class SeguridadTest extends TestCase
 {
-    use RefreshDatabase, AislaEsquemas;
+    use AislaEsquemas, RefreshDatabase;
 
     public function test_invitado_no_accede_a_administracion_ni_api(): void
     {
@@ -31,7 +31,7 @@ final class SeguridadTest extends TestCase
         $this->post('/gestion-horarios')->assertForbidden();
     }
 
-    public function test_roles_institucionales_consultan_pero_no_crean(): void
+    public function test_roles_institucionales_pueden_abrir_la_planificacion(): void
     {
         foreach (['director_escuela', 'secretaria'] as $rol) {
             Role::findOrCreate($rol, 'web');
@@ -39,8 +39,8 @@ final class SeguridadTest extends TestCase
             $usuario->assignRole($rol);
             $this->actingAs($usuario)->get('/gestion-horarios/administracion')->assertOk();
             $this->getJson('/api/gestion-horarios/administracion')->assertOk();
-            $this->get('/gestion-horarios/crear')->assertForbidden();
-            $this->post('/gestion-horarios')->assertForbidden();
+            $this->get('/gestion-horarios/crear')->assertOk();
+            $this->post('/gestion-horarios')->assertRedirect(route('gestion-horarios.horarios'));
         }
     }
 

@@ -1,3 +1,4 @@
+from .shared import section_population
 """Invariantes curriculares de secciones y subgrupos previos a CP-SAT."""
 from collections import defaultdict
 from math import ceil
@@ -46,8 +47,7 @@ def inspect_curriculum(i):
             for typ, key in (('T','ht'),('P','hp')):
                 whole = [a for a in aa if a['tipo'] == typ]
                 check(sum(a['horas_semanales'] for a in whole) == course[key], 'H09', f"{section['id']} {typ}")
-                check(all((len(a['estudiantes_por_seccion'][section['id']]) if 'sesion_fisica_id' in a
-                           else a['estudiantes']) == section['estudiantes'] for a in whole),
+                check(all(section_population(a, section['id']) == section['estudiantes'] for a in whole),
                       'H13', f"{section['id']} {typ} tamaño")
             lab = [a for a in aa if a['tipo'] == 'LAB']
             groups = defaultdict(list)

@@ -72,4 +72,15 @@
     .gh-home__step-link { transition: none; }
     .gh-home__button { transition: none; }
 }
+ .gh-admin { display:grid; gap:1rem; margin-top:1.25rem; }
+.gh-admin__grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr)); gap:1rem; }
+.gh-admin__tile { display:grid; grid-template-columns:1fr auto; align-content:center; gap:.4rem 1rem; min-height:90px; padding:1rem 1.2rem; border:1px solid var(--gh-border); border-radius:12px; background:var(--gh-surface); color:var(--gh-ink) !important; }
+.gh-admin__tile strong { font-size:1rem; }
+.gh-admin__tile small { grid-column:1/-1; color:var(--gh-muted); font-size:.85rem; }
+.gh-admin__tile span { color:var(--gh-green); }
+.gh-admin__tile:hover { border-color:var(--gh-green); }
+.gh-admin__primary { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1.2rem; border-radius:12px; background:var(--portal-navy,#17224d); color:#fff !important; }
+.gh-admin__primary strong { font-size:1.15rem; }
+.gh-admin__primary small { display:block; margin-top:.35rem; color:#e0e5f3; }
+.gh-admin__primary:hover { outline:2px solid var(--gh-green); }
 </style>

@@ -44,7 +44,7 @@
         @if (! $asociacionDisponible)<p class="quality-alert" role="status">La vinculación por tipo de oferta está pendiente. Puede consultar las secciones por curso y periodo.</p>@endif
         @if ($asociacionDisponible)<p role="status">Se muestran asociaciones compatibles con el plan y periodo seleccionados. La conciliación de referencias inconsistentes está pendiente de autorización por escuela.</p>@endif
         @if ($periodoProtegido)<p role="status">Este periodo tiene horarios aprobados o publicados. Solicite una revisión para modificarlo.</p>@endif
-        @if (! $escrituraDisponible)<p role="status">Para modificar asociaciones es necesario verificar la escuela autorizada y seleccionar un plan disponible.</p>@endif
+        @if (! $escrituraDisponible)<p role="status">Seleccione un plan académico disponible para modificar asociaciones.</p>@endif
         @if ($integridad && collect($integridad['asociaciones'])->contains(fn ($a) => $a['estado'] === 'VIGENTE' && $a['causas']))<p class="quality-alert" role="alert">Hay asociaciones vigentes con referencias inexistentes o datos incompatibles. Solicite una revisión; no se han corregido automáticamente.</p>@endif
         @if ($mensajeAsociacion)<p role="status" aria-live="polite">{{ $mensajeAsociacion }}</p>@endif
         @error('asociacion')<p class="quality-alert" role="alert">{{ $message }}</p>@enderror
