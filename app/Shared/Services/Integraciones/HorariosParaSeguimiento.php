@@ -31,7 +31,53 @@ final class HorariosParaSeguimiento
                 ->whereRaw("upper(s.estado) = 'ACTIVA'")
                 ->where('ad.estado', 'CONFIRMADA')->where('a.tipo_actividad', 'TEORIA')->distinct()
                 ->orderBy('periodo.codigo')->orderBy('escuela.nombre')->orderBy('curso.codigo')->orderBy('s.codigo')
-                ->get(['periodo.codigo as periodo', 'escuela.nombre as escuela', 'curso.codigo as curso', 's.codigo as seccion', 's.id_seccion']);
+                ->get(['periodo.codigo as periodo', 'periodo.id_periodo', 'escuela.id_escuela', 'escuela.nombre as escuela', 'curso.codigo as curso', 's.codigo as seccion', 's.id_seccion', 'docente.id_docente']);
+        } catch (QueryException $error) {
+            if (! in_array($error->getCode(), ['42P01', '42501'], true)) {
+                throw $error;
+            }
+            report($error);
+
+            return null;
+        }
+    }
+
+    /** Verifica si un docente dicta teoría confirmada en la sección del período. */
+    public function esConsejeroDeSeccion(int $docente, int $seccion, int $periodo): bool
+    {
+        try {
+            return DB::table('core.seccion as s')
+                ->join('gestion_horarios.actividad_academica as a', 'a.id_seccion', '=', 's.id_seccion')
+                ->join('gestion_horarios.asignacion_docente as ad', 'ad.id_actividad', '=', 'a.id_actividad')
+                ->where('s.id_seccion', $seccion)
+                ->where('s.id_periodo', $periodo)
+                ->whereRaw("upper(s.estado) = 'ACTIVA'")
+                ->where('ad.id_docente', $docente)
+                ->where('ad.estado', 'CONFIRMADA')
+                ->where('a.tipo_actividad', 'TEORIA')
+                ->exists();
+        } catch (QueryException $error) {
+            if (! in_array($error->getCode(), ['42P01', '42501'], true)) {
+                throw $error;
+            }
+            report($error);
+
+            return false;
+        }
+    }
+
+    /** Bloques semanales de clases confirmadas del docente en el período (null si Horarios no responde). */
+    public function bloquesClaseDocente(int $docente, int $periodo): ?Collection
+    {
+        try {
+            return DB::table('gestion_horarios.actividad_academica as a')
+                ->join('gestion_horarios.asignacion_docente as ad', 'ad.id_actividad', '=', 'a.id_actividad')
+                ->join('core.seccion as s', 's.id_seccion', '=', 'a.id_seccion')
+                ->where('ad.id_docente', $docente)
+                ->where('ad.estado', 'CONFIRMADA')
+                ->where('s.id_periodo', $periodo)
+                ->whereRaw("upper(s.estado) = 'ACTIVA'")
+                ->get(['a.id_seccion', 'a.tipo_actividad', 'a.dia_semana', 'a.hora_inicio', 'a.hora_fin']);
         } catch (QueryException $error) {
             if (! in_array($error->getCode(), ['42P01', '42501'], true)) {
                 throw $error;

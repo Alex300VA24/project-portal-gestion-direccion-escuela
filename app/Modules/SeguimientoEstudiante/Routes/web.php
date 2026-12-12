@@ -4,6 +4,7 @@ use App\Modules\SeguimientoEstudiante\Controllers\AccesosController;
 use App\Modules\SeguimientoEstudiante\Controllers\AgendaDocenteController;
 use App\Modules\SeguimientoEstudiante\Controllers\AsignacionTutoriaController;
 use App\Modules\SeguimientoEstudiante\Controllers\AvisoTutoriaController;
+use App\Modules\SeguimientoEstudiante\Controllers\ConsejeriaController;
 use App\Modules\SeguimientoEstudiante\Controllers\CorteSatController;
 use App\Modules\SeguimientoEstudiante\Controllers\DirectorioController;
 use App\Modules\SeguimientoEstudiante\Controllers\DocumentosNivelacionController;
@@ -46,6 +47,14 @@ Route::prefix('seguimiento-estudiante')
                 ->whereNumber(['escuela', 'periodo'])->name('asignaciones.tutores');
             Route::post('/asignaciones-de-tutoria/{escuela}/{periodo}/tutores', [AsignacionTutoriaController::class, 'habilitarTutor'])
                 ->whereNumber(['escuela', 'periodo'])->name('asignaciones.tutores.guardar');
+            Route::post('/asignaciones-de-tutoria/{escuela}/{periodo}/configuracion', [AsignacionTutoriaController::class, 'configuracion'])
+                ->whereNumber(['escuela', 'periodo'])->name('asignaciones.configuracion');
+            Route::post('/asignaciones-de-tutoria/{escuela}/{periodo}/automatica', [AsignacionTutoriaController::class, 'confirmarAutomatica'])
+                ->whereNumber(['escuela', 'periodo'])->name('asignaciones.automatica.confirmar');
+            Route::post('/asignaciones-de-tutoria/{escuela}/{periodo}/casos/{caso}/canalizar', [AsignacionTutoriaController::class, 'canalizarCaso'])
+                ->whereNumber(['escuela', 'periodo', 'caso'])->name('asignaciones.canalizar');
+            Route::post('/asignaciones-de-tutoria/{escuela}/{periodo}/cambios-tutor/{cambio}', [AsignacionTutoriaController::class, 'resolverCambioTutor'])
+                ->whereNumber(['escuela', 'periodo', 'cambio'])->name('asignaciones.cambio-tutor.resolver');
             Route::middleware('can:seguimiento-estudiante.tutoria.causas.gestionar')->group(function () {
                 Route::get('/asignaciones-de-tutoria/{escuela}/{periodo}/causas', [AsignacionTutoriaController::class, 'catalogo'])
                     ->whereNumber(['escuela', 'periodo'])->name('asignaciones.causas');
@@ -136,6 +145,33 @@ Route::prefix('seguimiento-estudiante')
             ->whereNumber(['estudiante', 'solicitud'])
             ->middleware(['can:seguimiento-estudiante.solicitud.create'])
             ->name('solicitudes.tutoria.cambio');
+        Route::middleware('can:seguimiento-estudiante.consejeria.view')->prefix('consejeria')->name('consejeria.')->group(function () {
+            Route::get('/', [ConsejeriaController::class, 'index'])->name('index');
+            Route::post('/disponibilidad', [ConsejeriaController::class, 'guardarDisponibilidad'])->name('disponibilidad.guardar');
+            Route::post('/disponibilidad/{bloque}/desactivar', [ConsejeriaController::class, 'desactivarDisponibilidad'])->whereNumber('bloque')->name('disponibilidad.desactivar');
+            Route::post('/solicitar', [ConsejeriaController::class, 'solicitar'])->name('solicitar');
+            Route::post('/solicitudes/{solicitud}/reservar', [ConsejeriaController::class, 'reservar'])->whereNumber('solicitud')->name('reservar');
+            Route::post('/grupal', [ConsejeriaController::class, 'programarGrupal'])->name('grupal.programar');
+            Route::post('/atenciones/{atencion}/resultado', [ConsejeriaController::class, 'resultado'])->whereNumber('atencion')->name('resultado');
+        });
+        Route::post('/estudiantes/{estudiante}/cambio-tutor', [SeguimientoEstudianteController::class, 'solicitarCambioTutor'])
+            ->whereNumber('estudiante')
+            ->middleware(['can:seguimiento-estudiante.solicitud.create'])
+            ->name('solicitudes.tutoria.cambio-tutor');
+        Route::middleware(['can:seguimiento-estudiante.tutoria.view', 'can:seguimiento-estudiante.tutoria.programar'])->group(function () {
+            Route::post('/estudiantes/{estudiante}/seguimientos', [SeguimientoEstudianteController::class, 'abrirSeguimiento'])
+                ->whereNumber('estudiante')->name('seguimientos.abrir');
+            Route::post('/estudiantes/{estudiante}/seguimientos/{seguimiento}/revision', [SeguimientoEstudianteController::class, 'registrarRevisionSeguimiento'])
+                ->whereNumber(['estudiante', 'seguimiento'])->name('seguimientos.revision');
+            Route::post('/estudiantes/{estudiante}/seguimientos/{seguimiento}/cerrar', [SeguimientoEstudianteController::class, 'cerrarSeguimiento'])
+                ->whereNumber(['estudiante', 'seguimiento'])->name('seguimientos.cerrar');
+            Route::post('/estudiantes/{estudiante}/derivaciones', [SeguimientoEstudianteController::class, 'derivarBienestar'])
+                ->whereNumber('estudiante')->name('derivaciones.remitir');
+            Route::post('/estudiantes/{estudiante}/derivaciones/{derivacion}/contrarreferencia', [SeguimientoEstudianteController::class, 'registrarContrarreferencia'])
+                ->whereNumber(['estudiante', 'derivacion'])->name('derivaciones.contrarreferencia');
+            Route::post('/estudiantes/{estudiante}/derivaciones/{derivacion}/cerrar', [SeguimientoEstudianteController::class, 'cerrarDerivacion'])
+                ->whereNumber(['estudiante', 'derivacion'])->name('derivaciones.cerrar');
+        });
         Route::post('/estudiantes/{estudiante}/solicitudes/tutoria/{solicitud}/{accion}', [SeguimientoEstudianteController::class, 'programarTutoria'])
             ->whereNumber(['estudiante', 'solicitud'])
             ->whereIn('accion', ['reprogramar', 'cancelar', 'mantener', 'registrar', 'corregir', 'cumplir'])

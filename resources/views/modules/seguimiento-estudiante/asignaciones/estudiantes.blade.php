@@ -15,6 +15,77 @@
             <p role="status" class="rounded-md bg-green-50 p-3 text-green-900">{{ session('status') }}</p>
         @endif
         <x-input-error :messages="$errors->all()" />
+        <details class="rounded-lg bg-white p-5">
+            <summary class="cursor-pointer font-semibold text-indigo-700">Asignación automática y configuración del ámbito</summary>
+            <div class="mt-3 space-y-4 text-sm">
+                <form method="POST" action="{{ route('seguimiento-estudiante.asignaciones.configuracion', [$idEscuela, $idPeriodo]) }}" class="flex flex-wrap items-end gap-3">
+                    @csrf
+                    <input type="hidden" name="revision" value="{{ $propuestaAuto['config']->revision }}">
+                    <label>Programada
+                        <select name="asignacion_automatica" class="rounded border-gray-300">
+                            <option value="0" @selected(! $propuestaAuto['config']->asignacion_automatica)>Desactivada</option>
+                            <option value="1" @selected($propuestaAuto['config']->asignacion_automatica)>Activa</option>
+                        </select>
+                    </label>
+                    <label>Capacidad tutor <input type="number" min="1" max="100" name="capacidad_tutor" value="{{ $propuestaAuto['config']->capacidad_tutor }}" class="w-20 rounded border-gray-300"></label>
+                    <label>Plazo F6-B (días) <input type="number" min="1" max="90" name="plazo_derivacion_dias" value="{{ $propuestaAuto['config']->plazo_derivacion_dias }}" class="w-20 rounded border-gray-300"></label>
+                    <x-secondary-button type="submit">Guardar configuración</x-secondary-button>
+                </form>
+
+                @if ($propuestaAuto['asignaciones'] !== [])
+                    <form method="POST" action="{{ route('seguimiento-estudiante.asignaciones.automatica.confirmar', [$idEscuela, $idPeriodo]) }}" class="space-y-2">
+                        @csrf
+                        <input type="hidden" name="firma" value="{{ $propuestaAuto['firma'] }}">
+                        <p class="font-medium">Propuesta ({{ count($propuestaAuto['asignaciones']) }} elegible(s)):</p>
+                        <ul class="list-disc pl-5">
+                            @foreach ($propuestaAuto['asignaciones'] as $prop)
+                                <li>{{ $prop['codigo_universitario'] }} ({{ $prop['etiqueta_prioridad'] }}) → {{ $prop['codigo_docente'] }}</li>
+                            @endforeach
+                        </ul>
+                        <x-primary-button>Confirmar asignación automática</x-primary-button>
+                    </form>
+                @else
+                    <p>Sin estudiantes elegibles pendientes de asignación automática.</p>
+                @endif
+                @if ($propuestaAuto['pendientes'] !== [])
+                    <p class="text-amber-800">Sin cupo disponible: {{ count($propuestaAuto['pendientes']) }} estudiante(s).</p>
+                @endif
+            </div>
+        </details>
+        @if ($pendientesCanalizacion->isNotEmpty())
+            <div class="rounded-lg bg-white p-5 space-y-2 text-sm">
+                <h3 class="font-semibold">Casos pendientes de canalización</h3>
+                @foreach ($pendientesCanalizacion as $caso)
+                    <div class="flex items-center justify-between border-t pt-2">
+                        <span>{{ $caso->clave }} · {{ $caso->codigo_universitario }} · {{ $caso->estado }}</span>
+                        <form method="POST" action="{{ route('seguimiento-estudiante.asignaciones.canalizar', [$idEscuela, $idPeriodo, $caso->id]) }}">
+                            @csrf
+                            <x-secondary-button type="submit">Canalizar a Tutoría</x-secondary-button>
+                        </form>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+        @if ($cambiosTutor->isNotEmpty())
+            <div class="rounded-lg bg-white p-5 space-y-2 text-sm">
+                <h3 class="font-semibold">Solicitudes de cambio de tutor</h3>
+                @foreach ($cambiosTutor as $cambio)
+                    <form method="POST" action="{{ route('seguimiento-estudiante.asignaciones.cambio-tutor.resolver', [$idEscuela, $idPeriodo, $cambio->id]) }}" class="space-y-2 border-t pt-2">
+                        @csrf
+                        <p>{{ $cambio->codigo_universitario }} · {{ $cambio->motivo }}</p>
+                        <div class="flex flex-wrap gap-2">
+                            <select name="decision" class="rounded border-gray-300"><option value="Aprobada">Aprobar</option><option value="Rechazada">Rechazar</option></select>
+                            <select name="id_docente" class="rounded border-gray-300">
+                                <option value="">Tutor reemplazo</option>
+                                @foreach ($tutores as $t)<option value="{{ $t->id_docente }}">{{ $t->codigo_docente }}</option>@endforeach
+                            </select>
+                            <input name="motivo" required minlength="5" placeholder="Motivo" class="rounded border-gray-300">
+                            <x-secondary-button type="submit">Resolver cambio</x-secondary-button>
+                        </div>
+                    </form>
+                @endforeach
+            </div>
+        @endif
         @if ($tutores->isEmpty())
             <p class="rounded-lg bg-white p-5">Todavía no hay docentes habilitados para esta escuela y período.</p>
         @endif

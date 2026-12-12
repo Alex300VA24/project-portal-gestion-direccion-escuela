@@ -5,6 +5,7 @@ namespace App\Modules\SeguimientoEstudiante\Services;
 use App\Models\User;
 use App\Modules\SeguimientoEstudiante\Models\SolicitudEstudiante;
 use App\Modules\SeguimientoEstudiante\Policies\ExpedientePolicy;
+use App\Modules\SeguimientoEstudiante\Services\Sat\ExpedienteLongitudinalService;
 use App\Modules\SeguimientoEstudiante\Services\Tutoria\AvisoTutoriaService;
 use App\Shared\Models\Core\Estudiante;
 use App\Shared\Models\Core\PeriodoAcademico;
@@ -288,6 +289,14 @@ final class SolicitudTutoriaService
             DB::table(self::TABLE)->where('id_solicitud', $solicitudId)
                 ->update(['estado' => $estado, 'version' => $solicitud->version + 1]);
 
+            if (in_array($accion, ['registrar', 'corregir'], true) && $cita !== null) {
+                $this->registrarFichaF5($user, (int) $cita->id_atencion, $estado, $datos);
+            }
+
+            if ($solicitud->id_caso !== null && in_array($accion, ['registrar', 'corregir', 'cancelar'], true)) {
+                $this->actualizarCasoPadre((int) $solicitud->id_caso, $estudiante);
+            }
+
             $mensaje = match ($accion) {
                 'programar' => 'Se programó tu cita de tutoría.',
                 'reprogramar' => 'Se reprogramó tu cita de tutoría.',
@@ -298,6 +307,61 @@ final class SolicitudTutoriaService
             };
             $this->avisos->avisar($perfil->id_persona, $mensaje);
         });
+    }
+
+    private function registrarFichaF5(User $user, int $atencionId, string $estado, array $datos): void
+    {
+        $resultado = match ($estado) {
+            'Atendida' => 'ATENDIDA',
+            'Inasistencia' => 'INASISTENCIA',
+            default => 'NO_REALIZADA',
+        };
+        $contenido = [
+            'resultado' => $resultado,
+            'actividad' => $datos['actividad'] ?? '',
+            'acuerdos' => $datos['acuerdos'] ?? '',
+        ];
+        $version = (int) DB::table('seguimiento_estudiante.ficha_f5')->where('id_atencion', $atencionId)->max('version');
+
+        DB::table('seguimiento_estudiante.ficha_f5')->insert([
+            'id_atencion' => $atencionId,
+            'version' => $version + 1,
+            'tipo' => 'Tutoria',
+            'resultado' => $resultado,
+            'contenido' => json_encode($contenido, JSON_THROW_ON_ERROR),
+            'huella' => hash('sha256', json_encode($contenido, JSON_THROW_ON_ERROR)),
+            'emitido_por' => $user->getKey(),
+        ]);
+    }
+
+    private function actualizarCasoPadre(int $idCaso, int $estudiante): void
+    {
+        $abiertas = DB::table(self::TABLE)
+            ->where('id_caso', $idCaso)
+            ->whereIn('estado', ['Pendiente', 'Programada'])
+            ->exists();
+        if ($abiertas) {
+            return;
+        }
+
+        $atendida = DB::table(self::TABLE)
+            ->where('id_caso', $idCaso)
+            ->where('estado', 'Atendida')
+            ->exists();
+
+        if (! $atendida) {
+            return;
+        }
+
+        $caso = DB::table('seguimiento_estudiante.seguimiento_caso')->where('id', $idCaso)->first(['estado']);
+        if ($caso && $caso->estado !== 'Cerrado') {
+            DB::table('seguimiento_estudiante.seguimiento_caso')->where('id', $idCaso)->update([
+                'estado' => 'Monitoreado',
+                'actualizado_en' => now(),
+            ]);
+            app(ExpedienteLongitudinalService::class)
+                ->registrarEvento($estudiante, 'retorno-monitoreo|'.$idCaso, ['caso' => $idCaso]);
+        }
     }
 
     private function contextoTutor(int $persona, int $estudiante, int $solicitudId): array

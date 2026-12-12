@@ -18,6 +18,7 @@ final class PermisosSeguimientoSeeder extends Seeder
             'seguimiento-estudiante.directorio.coordinacion', 'seguimiento-estudiante.plan-general.publicar', 'seguimiento-estudiante.plan-tutoria.revisar',
             'seguimiento-estudiante.nivelacion.documentos', 'seguimiento-estudiante.nivelacion.materiales.gestionar',
             'seguimiento-estudiante.alerta.view', 'seguimiento-estudiante.continuidad.view',
+            'seguimiento-estudiante.consejeria.view',
         ],
         'secretaria' => [
             'seguimiento-estudiante.view', 'seguimiento-estudiante.secretaria.lotes', 'seguimiento-estudiante.secretaria.prevalidar',
@@ -27,8 +28,9 @@ final class PermisosSeguimientoSeeder extends Seeder
             'seguimiento-estudiante.view', 'seguimiento-estudiante.tutoria.view', 'seguimiento-estudiante.tutoria.programar',
             'seguimiento-estudiante.nivelacion.agenda-docente', 'seguimiento-estudiante.plan-tutoria.editar', 'seguimiento-estudiante.nivelacion.documentos',
             'seguimiento-estudiante.nivelacion.materiales.gestionar', 'seguimiento-estudiante.alerta.view',
+            'seguimiento-estudiante.consejeria.view',
         ],
-        'alumno' => ['seguimiento-estudiante.view', 'seguimiento-estudiante.solicitud.create'],
+        'alumno' => ['seguimiento-estudiante.view', 'seguimiento-estudiante.solicitud.create', 'seguimiento-estudiante.consejeria.view'],
     ];
 
     public function run(): void

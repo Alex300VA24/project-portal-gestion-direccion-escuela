@@ -5,6 +5,9 @@ use App\Modules\SeguimientoEstudiante\Jobs\GenerarRecordatoriosTutoria;
 use App\Modules\SeguimientoEstudiante\Services\Sat\CorteSat;
 use App\Modules\SeguimientoEstudiante\Services\Secretaria\ColaRecepcion;
 use App\Modules\SeguimientoEstudiante\Services\SeguimientoEstudianteService;
+use App\Modules\SeguimientoEstudiante\Services\Tutoria\AsignacionAutomaticaService;
+use App\Modules\SeguimientoEstudiante\Services\Tutoria\DerivacionBienestarService;
+use App\Modules\SeguimientoEstudiante\Services\Tutoria\SeguimientoIndividualService;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
@@ -100,3 +103,28 @@ Artisan::command('seguimiento-estudiante:evaluar-cortes', function (CorteSat $sa
 })->purpose('Reevaluar la evidencia de los cortes SAT aprobados');
 
 Schedule::command('seguimiento-estudiante:evaluar-cortes')->everyFiveMinutes()->withoutOverlapping(30);
+
+Artisan::command('seguimiento-estudiante:asignar-tutores', function (AsignacionAutomaticaService $automatica) {
+    $asignadas = $automatica->ejecutarProgramada();
+    $this->info("Asignaciones automáticas aplicadas: {$asignadas}");
+
+    return 0;
+})->purpose('Ejecutar asignación automática de tutores en ámbitos habilitados');
+
+Schedule::command('seguimiento-estudiante:asignar-tutores')
+    ->dailyAt('07:30')
+    ->timezone('America/Lima')
+    ->withoutOverlapping(15);
+
+Artisan::command('seguimiento-estudiante:vigilar-seguimientos', function (SeguimientoIndividualService $seg, DerivacionBienestarService $derivaciones) {
+    $rev = $seg->notificarRevisionesVencidas();
+    $f6 = $derivaciones->marcarVencidas();
+    $this->info("Revisiones notificadas: {$rev}. Derivaciones F6 vencidas: {$f6}");
+
+    return 0;
+})->purpose('Notificar revisiones vencidas y derivaciones F6-A fuera de plazo');
+
+Schedule::command('seguimiento-estudiante:vigilar-seguimientos')
+    ->dailyAt('08:15')
+    ->timezone('America/Lima')
+    ->withoutOverlapping(15);

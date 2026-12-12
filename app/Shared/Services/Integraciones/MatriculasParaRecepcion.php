@@ -228,4 +228,14 @@ final class MatriculasParaRecepcion
             ->where('detalle.estado_detalle', 'Matriculado')
             ->exists();
     }
+
+    /** Verifica si el estudiante figura matriculado en la sección específica del período. */
+    public function estaMatriculadoEnSeccion(int $escuela, int $periodo, int $estudiante, int $seccion): bool
+    {
+        return $this->detallesDeCorte($escuela, $periodo)
+            ->where('detalle.id_estudiante', $estudiante)
+            ->where('detalle.id_seccion', $seccion)
+            ->where('detalle.estado_detalle', 'Matriculado')
+            ->exists();
+    }
 }

@@ -7,10 +7,14 @@ use App\Modules\SeguimientoEstudiante\Requests\AsignacionTutoriaRequest;
 use App\Modules\SeguimientoEstudiante\Requests\CatalogoCausasTutoriaRequest;
 use App\Modules\SeguimientoEstudiante\Services\GestionAccesos;
 use App\Modules\SeguimientoEstudiante\Services\SeguimientoEstudianteService;
+use App\Modules\SeguimientoEstudiante\Services\Tutoria\AsignacionAutomaticaService;
 use App\Modules\SeguimientoEstudiante\Services\Tutoria\AsignacionTutoriaService;
+use App\Modules\SeguimientoEstudiante\Services\Tutoria\CambioTutorService;
+use App\Modules\SeguimientoEstudiante\Services\Tutoria\CanalizacionService;
 use App\Modules\SeguimientoEstudiante\Services\Tutoria\CausasAsignacionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 final class AsignacionTutoriaController extends Controller
@@ -24,16 +28,35 @@ final class AsignacionTutoriaController extends Controller
         return view('modules.seguimiento-estudiante.asignaciones.ambitos', compact('ambitos'));
     }
 
-    public function mostrar(Request $request, SeguimientoEstudianteService $seguimiento, AsignacionTutoriaService $asignaciones, CausasAsignacionService $causas, string $escuela, string $periodo): View
-    {
+    public function mostrar(
+        Request $request,
+        SeguimientoEstudianteService $seguimiento,
+        AsignacionTutoriaService $asignaciones,
+        CausasAsignacionService $causas,
+        AsignacionAutomaticaService $automatica,
+        CanalizacionService $canalizacion,
+        string $escuela,
+        string $periodo,
+    ): View {
         [$idEscuela, $idPeriodo] = $this->ids($escuela, $periodo);
         $persona = $seguimiento->personaVinculada($request->user());
 
         $ambito = $asignaciones->consultar($persona, $idEscuela, $idPeriodo);
         $catalogo = $causas->consultar($idEscuela, $idPeriodo);
         $vigente = $catalogo['versiones'][$catalogo['activa']] ?? null;
+        $propuestaAuto = $automatica->propuesta($persona, $idEscuela, $idPeriodo);
+        $pendientesCanalizacion = $canalizacion->pendientesEnAmbito($persona, $idEscuela, $idPeriodo);
+        $cambiosTutor = DB::table(CambioTutorService::TABLA.' as c')
+            ->join('core.estudiante as e', 'e.id_estudiante', '=', 'c.id_estudiante')
+            ->where('e.id_escuela', $idEscuela)
+            ->where('c.id_periodo', $idPeriodo)
+            ->where('c.estado', 'Pendiente')
+            ->orderByDesc('c.id')
+            ->get(['c.*', 'e.codigo_universitario']);
 
-        return view('modules.seguimiento-estudiante.asignaciones.estudiantes', $ambito + compact('idEscuela', 'idPeriodo', 'vigente'));
+        return view('modules.seguimiento-estudiante.asignaciones.estudiantes', $ambito + compact(
+            'idEscuela', 'idPeriodo', 'vigente', 'propuestaAuto', 'pendientesCanalizacion', 'cambiosTutor',
+        ));
     }
 
     public function guardar(AsignacionTutoriaRequest $request, AsignacionTutoriaService $asignaciones, string $escuela, string $periodo): RedirectResponse
@@ -91,6 +114,78 @@ final class AsignacionTutoriaController extends Controller
 
         return redirect()->route('seguimiento-estudiante.asignaciones.tutores', [$idEscuela, $idPeriodo])
             ->with('status', $datos['accion'] === 'alta' ? 'Docente habilitado para tutoría en el período.' : 'Habilitación tutorial retirada en el período.');
+    }
+
+    public function configuracion(Request $request, SeguimientoEstudianteService $seguimiento, AsignacionAutomaticaService $automatica, string $escuela, string $periodo): RedirectResponse
+    {
+        [$idEscuela, $idPeriodo] = $this->ids($escuela, $periodo);
+        $persona = $seguimiento->personaVinculada($request->user());
+        $datos = $request->validate([
+            'asignacion_automatica' => ['required', 'boolean'],
+            'capacidad_tutor' => ['required', 'integer', 'between:1,100'],
+            'plazo_derivacion_dias' => ['required', 'integer', 'between:1,90'],
+            'revision' => ['required', 'integer', 'min:0'],
+        ]);
+
+        $automatica->actualizarConfiguracion(
+            $persona,
+            $request->user()->getKey(),
+            $idEscuela,
+            $idPeriodo,
+            (bool) $datos['asignacion_automatica'],
+            (int) $datos['capacidad_tutor'],
+            (int) $datos['plazo_derivacion_dias'],
+            (int) $datos['revision'],
+        );
+
+        return redirect()->route('seguimiento-estudiante.asignaciones.mostrar', [$idEscuela, $idPeriodo])
+            ->with('status', 'Configuración de asignación y derivación guardada.');
+    }
+
+    public function confirmarAutomatica(Request $request, SeguimientoEstudianteService $seguimiento, AsignacionAutomaticaService $automatica, string $escuela, string $periodo): RedirectResponse
+    {
+        [$idEscuela, $idPeriodo] = $this->ids($escuela, $periodo);
+        $persona = $seguimiento->personaVinculada($request->user());
+        $datos = $request->validate(['firma' => ['nullable', 'string', 'size:64']]);
+        $res = $automatica->ejecutarConfirmada($persona, $request->user()->getKey(), $idEscuela, $idPeriodo, $datos['firma'] ?? null);
+
+        return redirect()->route('seguimiento-estudiante.asignaciones.mostrar', [$idEscuela, $idPeriodo])
+            ->with('status', "Asignación automática aplicada: {$res['aplicadas']} estudiante(s).");
+    }
+
+    public function canalizarCaso(Request $request, SeguimientoEstudianteService $seguimiento, CanalizacionService $canalizacion, string $escuela, string $periodo, int $caso): RedirectResponse
+    {
+        [$idEscuela, $idPeriodo] = $this->ids($escuela, $periodo);
+        $persona = $seguimiento->personaVinculada($request->user());
+        $canalizacion->canalizar($persona, $idEscuela, $idPeriodo, $caso);
+
+        return redirect()->route('seguimiento-estudiante.asignaciones.mostrar', [$idEscuela, $idPeriodo])
+            ->with('status', 'Caso canalizado hacia Tutoría.');
+    }
+
+    public function resolverCambioTutor(Request $request, SeguimientoEstudianteService $seguimiento, CambioTutorService $cambios, string $escuela, string $periodo, int $cambio): RedirectResponse
+    {
+        [$idEscuela, $idPeriodo] = $this->ids($escuela, $periodo);
+        $persona = $seguimiento->personaVinculada($request->user());
+        $datos = $request->validate([
+            'decision' => ['required', 'in:Aprobada,Rechazada'],
+            'motivo' => ['required', 'string', 'min:5', 'max:1000'],
+            'id_docente' => ['nullable', 'integer', 'min:1'],
+        ]);
+
+        $cambios->resolver(
+            $request->user(),
+            $persona,
+            $idEscuela,
+            $idPeriodo,
+            $cambio,
+            $datos['decision'],
+            $datos['motivo'],
+            isset($datos['id_docente']) ? (int) $datos['id_docente'] : null,
+        );
+
+        return redirect()->route('seguimiento-estudiante.asignaciones.mostrar', [$idEscuela, $idPeriodo])
+            ->with('status', 'Solicitud de cambio de tutor resuelta.');
     }
 
     public function catalogo(Request $request, SeguimientoEstudianteService $seguimiento, AsignacionTutoriaService $asignaciones, CausasAsignacionService $causas, string $escuela, string $periodo): View
