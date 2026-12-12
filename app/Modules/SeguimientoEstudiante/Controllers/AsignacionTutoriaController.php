@@ -5,6 +5,7 @@ namespace App\Modules\SeguimientoEstudiante\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\SeguimientoEstudiante\Requests\AsignacionTutoriaRequest;
 use App\Modules\SeguimientoEstudiante\Requests\CatalogoCausasTutoriaRequest;
+use App\Modules\SeguimientoEstudiante\Services\GestionAccesos;
 use App\Modules\SeguimientoEstudiante\Services\SeguimientoEstudianteService;
 use App\Modules\SeguimientoEstudiante\Services\Tutoria\AsignacionTutoriaService;
 use App\Modules\SeguimientoEstudiante\Services\Tutoria\CausasAsignacionService;
@@ -55,6 +56,41 @@ final class AsignacionTutoriaController extends Controller
 
         return redirect()->route('seguimiento-estudiante.asignaciones.mostrar', [$idEscuela, $idPeriodo])
             ->with('status', 'Cierre de la asignación registrado. Las solicitudes abiertas siguen pendientes.');
+    }
+
+    public function tutores(Request $request, SeguimientoEstudianteService $seguimiento, AsignacionTutoriaService $asignaciones, string $escuela, string $periodo): View
+    {
+        [$idEscuela, $idPeriodo] = $this->ids($escuela, $periodo);
+        $persona = $seguimiento->personaVinculada($request->user());
+        $datos = $asignaciones->docentesParaHabilitacion($persona, $idEscuela, $idPeriodo);
+
+        return view('modules.seguimiento-estudiante.asignaciones.tutores', $datos + compact('idEscuela', 'idPeriodo'));
+    }
+
+    public function habilitarTutor(Request $request, SeguimientoEstudianteService $seguimiento, GestionAccesos $accesos, string $escuela, string $periodo): RedirectResponse
+    {
+        [$idEscuela, $idPeriodo] = $this->ids($escuela, $periodo);
+        $persona = $seguimiento->personaVinculada($request->user());
+        $datos = $request->validate([
+            'id_docente' => ['required', 'integer', 'min:1'],
+            'accion' => ['required', 'in:alta,baja'],
+            'motivo' => ['required', 'string', 'min:5', 'max:1000'],
+            'respaldo' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $accesos->habilitarTutorDesdeCoordinacion(
+            actor: $request->user(),
+            personaCoordinador: $persona,
+            escuela: $idEscuela,
+            periodo: $idPeriodo,
+            idDocente: (int) $datos['id_docente'],
+            habilitar: $datos['accion'] === 'alta',
+            motivo: $datos['motivo'],
+            respaldo: $datos['respaldo'] ?? null,
+        );
+
+        return redirect()->route('seguimiento-estudiante.asignaciones.tutores', [$idEscuela, $idPeriodo])
+            ->with('status', $datos['accion'] === 'alta' ? 'Docente habilitado para tutoría en el período.' : 'Habilitación tutorial retirada en el período.');
     }
 
     public function catalogo(Request $request, SeguimientoEstudianteService $seguimiento, AsignacionTutoriaService $asignaciones, CausasAsignacionService $causas, string $escuela, string $periodo): View

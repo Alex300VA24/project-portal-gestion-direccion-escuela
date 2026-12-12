@@ -2,6 +2,7 @@
 
 namespace App\Modules\SeguimientoEstudiante\Database\Seeders;
 
+use App\Models\User;
 use App\Modules\SeguimientoEstudiante\Services\GestionAccesos;
 use App\Shared\Database\Seeders\TrayectoriaDemo;
 use Illuminate\Database\Seeder;
@@ -110,6 +111,11 @@ final class SeguimientoEstudianteSeeder extends Seeder
             ->get(['users.id', 'u.id_persona']);
         foreach ($cuentas as $cuenta) {
             DB::table('seguimiento_estudiante.identidad_cuenta')->insertOrIgnore(['id_usuario' => $cuenta->id, 'id_persona' => $cuenta->id_persona]);
+        }
+
+        $titular = User::query()->where('email', 'director@portal.local')->first();
+        if ($titular && $titular->can('seguimiento-estudiante.view')) {
+            $titular->givePermissionTo('seguimiento-estudiante.accesos.gestionar');
         }
     }
 

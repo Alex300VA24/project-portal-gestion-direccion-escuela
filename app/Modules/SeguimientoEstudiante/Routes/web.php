@@ -34,6 +34,10 @@ Route::prefix('seguimiento-estudiante')
                 ->whereNumber(['escuela', 'periodo'])->name('asignaciones.guardar');
             Route::post('/asignaciones-de-tutoria/{escuela}/{periodo}/finalizar', [AsignacionTutoriaController::class, 'finalizar'])
                 ->whereNumber(['escuela', 'periodo'])->name('asignaciones.finalizar');
+            Route::get('/asignaciones-de-tutoria/{escuela}/{periodo}/tutores', [AsignacionTutoriaController::class, 'tutores'])
+                ->whereNumber(['escuela', 'periodo'])->name('asignaciones.tutores');
+            Route::post('/asignaciones-de-tutoria/{escuela}/{periodo}/tutores', [AsignacionTutoriaController::class, 'habilitarTutor'])
+                ->whereNumber(['escuela', 'periodo'])->name('asignaciones.tutores.guardar');
             Route::middleware('can:seguimiento-estudiante.tutoria.causas.gestionar')->group(function () {
                 Route::get('/asignaciones-de-tutoria/{escuela}/{periodo}/causas', [AsignacionTutoriaController::class, 'catalogo'])
                     ->whereNumber(['escuela', 'periodo'])->name('asignaciones.causas');

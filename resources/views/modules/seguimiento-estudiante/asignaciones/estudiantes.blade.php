@@ -3,6 +3,7 @@
     <section class="mx-auto max-w-5xl space-y-4 px-4 py-8 sm:px-6">
         <a class="text-indigo-700 underline" href="{{ route('seguimiento-estudiante.asignaciones.index') }}">Volver a escuelas y períodos</a>
         <h2 class="font-semibold">{{ $ambito->escuela }} · {{ $ambito->periodo }}</h2>
+        <a class="text-indigo-700 underline" href="{{ route('seguimiento-estudiante.asignaciones.tutores', [$idEscuela, $idPeriodo]) }}">Habilitar tutores</a>
         @can('seguimiento-estudiante.tutoria.causas.gestionar')
             <a class="text-indigo-700 underline" href="{{ route('seguimiento-estudiante.asignaciones.causas', [$idEscuela, $idPeriodo]) }}">Catálogo de causas</a>
         @endcan
