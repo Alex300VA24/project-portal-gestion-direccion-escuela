@@ -3,6 +3,7 @@
 namespace App\Modules\SeguimientoEstudiante\Services\Nivelacion;
 
 use App\Shared\Models\Core\Estudiante;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 final class IngresoNivelacionService
@@ -13,7 +14,7 @@ final class IngresoNivelacionService
     {
         $estudiante = Estudiante::query()->where('id_persona', $persona)
             ->when($perfilSeleccionado !== null, fn ($consulta) => $consulta->whereKey($perfilSeleccionado))
-            ->orderBy('id_estudiante')->firstOrFail(['id_estudiante']);
+            ->orderBy('id_estudiante')->firstOrFail(['id_estudiante', 'id_escuela']);
         $id = $estudiante->getKey();
         $ahora = now('America/Lima')->toIso8601String();
 
@@ -74,6 +75,61 @@ final class IngresoNivelacionService
             ->get(['participante.id_participante', 'material.id_archivo', 'material.titulo'])
             ->groupBy('id_participante');
 
-        return compact('perfil', 'brechas', 'inscripciones', 'calificaciones', 'sesiones', 'materiales');
+        $ofertasVoluntarias = $this->ofertasVoluntarias($id, (int) $estudiante->id_escuela, $ahora);
+        $estudianteId = $id;
+
+        return compact('perfil', 'brechas', 'inscripciones', 'calificaciones', 'sesiones', 'materiales', 'ofertasVoluntarias', 'estudianteId');
+    }
+
+    private function ofertasVoluntarias(int $estudianteId, int $escuelaId, string $ahora): Collection
+    {
+        $grupos = DB::table(NivelacionAutomatizacionService::DIAGNOSTICOS.' as diag')
+            ->join(CriteriosNivelacionService::CRITERIOS.' as crit', 'crit.id', '=', 'diag.id_criterio')
+            ->join(PerfilIngresoF1Service::PERFILES.' as perfil', 'perfil.id_estudiante', '=', 'diag.id_estudiante')
+            ->join(CriteriosNivelacionService::DIMENSIONES.' as dim', 'dim.id_dimension', '=', 'crit.id_dimension')
+            ->join(NivelacionAutomatizacionService::PROGRAMAS.' as prog', function ($join): void {
+                $join->on('prog.id_escuela', '=', 'crit.id_escuela')
+                    ->on('prog.id_periodo', '=', 'crit.id_periodo')
+                    ->on('prog.id_dimension', '=', 'crit.id_dimension');
+            })
+            ->join(NivelacionAutomatizacionService::GRUPOS.' as grupo', 'grupo.id_programa', '=', 'prog.id_programa')
+            ->where('diag.id_estudiante', $estudianteId)
+            ->where('diag.activo', true)
+            ->where('diag.nivel', 'INTERMEDIO')
+            ->where('diag.obligatoriedad', 'VOLUNTARIO')
+            ->where('perfil.id_escuela', $escuelaId)
+            ->where('perfil.estado', 'Confirmado')
+            ->whereNotNull('prog.publicado_en')
+            ->where('prog.publicado_en', '<=', $ahora)
+            ->whereIn('prog.estado', ['Publicado', 'En ejecución', 'PUBLICADO', 'EN_EJECUCION'])
+            ->whereNotExists(function ($q) use ($estudianteId): void {
+                $q->from(NivelacionAutomatizacionService::PARTICIPANTES.' as p')
+                    ->join(NivelacionAutomatizacionService::GRUPOS.' as g', 'g.id_grupo', '=', 'p.id_grupo')
+                    ->join(NivelacionAutomatizacionService::PROGRAMAS.' as pr', 'pr.id_programa', '=', 'g.id_programa')
+                    ->where('p.id_estudiante', $estudianteId)
+                    ->whereColumn('pr.id_escuela', 'prog.id_escuela')
+                    ->whereColumn('pr.id_periodo', 'prog.id_periodo')
+                    ->whereColumn('pr.id_dimension', 'prog.id_dimension')
+                    ->whereIn('p.estado', ['Inscrito', 'En curso', 'Finalizado', 'Aprobado']);
+            })
+            ->orderBy('dim.nombre')
+            ->orderBy('grupo.codigo')
+            ->get([
+                'grupo.id_grupo',
+                'grupo.codigo as grupo',
+                'grupo.capacidad',
+                'prog.nombre as programa',
+                'dim.nombre as dimension',
+            ]);
+
+        return $grupos->filter(function (object $g): bool {
+            if ($g->capacidad === null) {
+                return true;
+            }
+            $ocupados = DB::table(NivelacionAutomatizacionService::PARTICIPANTES)
+                ->where('id_grupo', $g->id_grupo)->count();
+
+            return $ocupados < (int) $g->capacidad;
+        })->values();
     }
 }

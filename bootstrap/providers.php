@@ -5,6 +5,7 @@ use App\Modules\InvestigacionFormativa\Providers\InvestigacionFormativaServicePr
 use App\Providers\AppServiceProvider;
 use App\Providers\IntegracionBienestarServiceProvider;
 use App\Providers\IntegracionHorariosServiceProvider;
+use App\Providers\IntegracionMatriculasServiceProvider;
 use App\Providers\ModulesServiceProvider;
 
 return [
@@ -14,4 +15,5 @@ return [
     IntegracionHorariosServiceProvider::class,
     BienestarServiceProvider::class,
     IntegracionBienestarServiceProvider::class,
+    IntegracionMatriculasServiceProvider::class,
 ];

@@ -27,6 +27,51 @@ services:
     command: >-
       sh -c "php artisan module:migrate all --force && apache2-foreground"
 
+  worker:
+    image: portal-gestion-direccion:latest
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: http://localhost:8000
+      DB_CONNECTION: pgsql
+      DB_HOST: postgresql
+      DB_PORT: 5432
+      DB_DATABASE: ${POSTGRES_DB:-portal_gestion_direccion}
+      DB_USERNAME: ${POSTGRES_USER:-postgres}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    depends_on:
+      app:
+        condition: service_started
+      postgresql:
+        condition: service_healthy
+    command: >-
+      php artisan queue:work --queue=seguimiento-estudiante,default --tries=3 --sleep=3 --max-time=3600
+
+  scheduler:
+    image: portal-gestion-direccion:latest
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: http://localhost:8000
+      DB_CONNECTION: pgsql
+      DB_HOST: postgresql
+      DB_PORT: 5432
+      DB_DATABASE: ${POSTGRES_DB:-portal_gestion_direccion}
+      DB_USERNAME: ${POSTGRES_USER:-postgres}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    depends_on:
+      app:
+        condition: service_started
+      postgresql:
+        condition: service_healthy
+    command: php artisan schedule:work
+
   postgresql:
     image: postgres:17-alpine
     restart: unless-stopped

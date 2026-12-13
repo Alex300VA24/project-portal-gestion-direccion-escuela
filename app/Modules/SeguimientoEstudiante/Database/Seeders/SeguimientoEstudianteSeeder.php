@@ -2,14 +2,13 @@
 
 namespace App\Modules\SeguimientoEstudiante\Database\Seeders;
 
+use App\Models\User;
+use App\Modules\SeguimientoEstudiante\Services\GestionAccesos;
 use App\Shared\Database\Seeders\TrayectoriaDemo;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Ramsey\Uuid\Uuid;
 use RuntimeException;
-use Spatie\Permission\Models\Permission;
-use Spatie\Permission\Models\Role;
-use Spatie\Permission\PermissionRegistrar;
 
 /**
  * Permisos, catálogos y datos de demostración de Seguimiento al Estudiante. Idempotente.
@@ -23,26 +22,6 @@ use Spatie\Permission\PermissionRegistrar;
  */
 final class SeguimientoEstudianteSeeder extends Seeder
 {
-    /** @var array<string, list<string>> rol => permisos */
-    private const PERMISOS = [
-        'director_escuela' => [
-            'seguimiento-estudiante.view', 'seguimiento-estudiante.tutoria.view', 'seguimiento-estudiante.tutoria.asignar',
-            'seguimiento-estudiante.tutoria.causas.gestionar', 'seguimiento-estudiante.tutoria.programar',
-            'seguimiento-estudiante.plan-general.publicar', 'seguimiento-estudiante.plan-tutoria.revisar',
-            'seguimiento-estudiante.nivelacion.documentos', 'seguimiento-estudiante.nivelacion.materiales.gestionar',
-            'seguimiento-estudiante.alerta.view', 'seguimiento-estudiante.continuidad.view',
-        ],
-        'secretaria' => [
-            'seguimiento-estudiante.view', 'seguimiento-estudiante.secretaria.lotes', 'seguimiento-estudiante.secretaria.prevalidar',
-        ],
-        'profesor' => [
-            'seguimiento-estudiante.view', 'seguimiento-estudiante.tutoria.view', 'seguimiento-estudiante.tutoria.programar',
-            'seguimiento-estudiante.plan-tutoria.editar', 'seguimiento-estudiante.nivelacion.documentos',
-            'seguimiento-estudiante.nivelacion.materiales.gestionar', 'seguimiento-estudiante.alerta.view',
-        ],
-        'alumno' => ['seguimiento-estudiante.view', 'seguimiento-estudiante.solicitud.create'],
-    ];
-
     private const TIPOS_ATENCION = ['Tutoría', 'Consejería académica', 'Atención grupal', 'Orientación psicopedagógica'];
 
     private const MOTIVOS = [
@@ -93,7 +72,7 @@ final class SeguimientoEstudianteSeeder extends Seeder
             throw new RuntimeException('Falta la base académica. Ejecuta antes PortalBaseSeeder (o PortalSeeder).');
         }
 
-        $this->permisos();
+        $this->call(PermisosSeguimientoSeeder::class);
         $this->catalogos();
         $this->identidades();
         $this->ambitos();
@@ -102,19 +81,6 @@ final class SeguimientoEstudianteSeeder extends Seeder
         $this->nivelacion();
 
         $this->command?->info('Seguimiento al Estudiante: permisos por rol, catálogos, identidades, ámbitos, 12 perfiles de ingreso, 12 asignaciones de tutor, 3 solicitudes de tutoría y un programa de nivelación.');
-    }
-
-    private function permisos(): void
-    {
-        app(PermissionRegistrar::class)->forgetCachedPermissions();
-        foreach (self::PERMISOS as $rol => $permisos) {
-            $role = Role::findOrCreate($rol, 'web');
-            foreach ($permisos as $permiso) {
-                Permission::findOrCreate($permiso, 'web');
-            }
-            $role->givePermissionTo($permisos);
-        }
-        app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 
     private function catalogos(): void
@@ -139,9 +105,17 @@ final class SeguimientoEstudianteSeeder extends Seeder
     private function identidades(): void
     {
         $cuentas = DB::table('users')->join('seguridad.usuario as u', DB::raw('lower(u.correo_institucional)'), '=', DB::raw('lower(users.email)'))
+            ->where('u.estado', 'Activo')
+            ->whereNotExists(DB::table(GestionAccesos::HISTORIAL)->whereColumn('cuenta', 'users.id')
+                ->whereIn('operacion', ['identidad.alta', 'identidad.baja']))
             ->get(['users.id', 'u.id_persona']);
         foreach ($cuentas as $cuenta) {
-            DB::table('seguimiento_estudiante.identidad_cuenta')->updateOrInsert(['id_usuario' => $cuenta->id], ['id_persona' => $cuenta->id_persona]);
+            DB::table('seguimiento_estudiante.identidad_cuenta')->insertOrIgnore(['id_usuario' => $cuenta->id, 'id_persona' => $cuenta->id_persona]);
+        }
+
+        $titular = User::query()->where('email', 'director@portal.local')->first();
+        if ($titular && $titular->can('seguimiento-estudiante.view')) {
+            $titular->givePermissionTo('seguimiento-estudiante.accesos.gestionar');
         }
     }
 
@@ -149,16 +123,28 @@ final class SeguimientoEstudianteSeeder extends Seeder
     {
         $director = $this->personaDe('director@portal.local');
         $secretaria = $this->personaDe('secretaria@portal.local');
-        DB::table('seguimiento_estudiante.coordinacion_ambito')->updateOrInsert(
-            ['id_persona' => $director, 'id_escuela' => $this->escuela, 'id_periodo' => $this->periodo],
-        );
-        DB::table('seguimiento_estudiante.secretaria_ambito')->updateOrInsert(
-            ['id_persona' => $secretaria, 'id_escuela' => $this->escuela, 'id_periodo' => $this->periodo],
-        );
+        $this->ambitoDemo('coordinacion', $director);
+        $this->ambitoDemo('secretaria', $secretaria);
         foreach (self::TUTORES as $codigo) {
-            DB::table('seguimiento_estudiante.tutor_habilitado')->updateOrInsert(
-                ['id_docente' => $this->docente($codigo), 'id_escuela' => $this->escuela, 'id_periodo' => $this->periodo],
-            );
+            $docente = $this->docente($codigo);
+            $persona = DB::table('core.docente')->where('id_docente', $docente)->value('id_persona');
+            $this->ambitoDemo('tutoria', $persona, $docente);
+        }
+    }
+
+    private function ambitoDemo(string $tipo, int $persona, ?int $docente = null): void
+    {
+        $gestionado = DB::table(GestionAccesos::HISTORIAL)
+            ->where('escuela', $this->escuela)->where('periodo', $this->periodo)
+            ->whereIn('operacion', [$tipo.'.alta', $tipo.'.baja']);
+        if ($tipo !== 'coordinacion') {
+            $gestionado->where('persona', $persona);
+        }
+        if (! $gestionado->exists()) {
+            $clave = $docente === null ? ['id_persona' => $persona] : ['id_docente' => $docente];
+            DB::table(GestionAccesos::AMBITOS[$tipo])->insertOrIgnore($clave + [
+                'id_escuela' => $this->escuela, 'id_periodo' => $this->periodo,
+            ]);
         }
     }
 

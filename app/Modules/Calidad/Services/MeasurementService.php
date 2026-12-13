@@ -29,7 +29,7 @@ final class MeasurementService
      * @param  array{id_indicador: int, id_periodo: int, cohorte?: ?string, numerador?: float|int|string|null, denominador?: float|int|string|null, observacion?: ?string, id_evidencia_acred?: ?int}  $data
      * @return array{id: int, value: ?float, state: string, message: string, created: bool}
      */
-    public function register(array $data, ?int $userId): array
+    public function register(array $data, ?int $userId, string $origen = 'manual'): array
     {
         $indicator = DB::table('calidad.indicador')->where('id_indicador', $data['id_indicador'])->first();
 
@@ -50,14 +50,15 @@ final class MeasurementService
         $numerator = $this->number($data['numerador'] ?? null);
         $denominator = $this->number($data['denominador'] ?? null);
 
-        if ($denominator !== null && $denominator <= 0.0 && $indicator->tipo_calculo !== 'conteo') {
+        if ($denominator !== null && $denominator <= 0.0 && $indicator->tipo_calculo !== 'conteo'
+            && ! ($origen === 'seguimiento_estudiante' && $denominator === 0.0)) {
             throw ValidationException::withMessages(['denominador' => 'El denominador debe ser mayor que 0. Si no hay datos, deje numerador y denominador vacíos.']);
         }
 
         $result = $this->engine->calculate($indicator->tipo_calculo, $numerator, $denominator);
         $versionId = DB::table('calidad.indicador_version')->where('id_indicador', $indicator->id_indicador)->orderByDesc('version')->value('id_indicador_version');
 
-        return DB::transaction(function () use ($data, $indicator, $cohort, $numerator, $denominator, $result, $versionId, $userId): array {
+        return DB::transaction(function () use ($data, $indicator, $cohort, $numerator, $denominator, $result, $versionId, $userId, $origen): array {
             $existing = DB::table('calidad.medicion_indicador')
                 ->where('id_indicador', $indicator->id_indicador)
                 ->where('id_periodo', $data['id_periodo'])
@@ -72,7 +73,7 @@ final class MeasurementService
                 'cohorte' => $cohort,
                 'id_indicador_version' => $versionId,
                 'estado_calidad' => self::STATE_MAP[$result['state']],
-                'origen_datos' => 'manual',
+                'origen_datos' => $origen,
                 'observacion' => $data['observacion'] ?? null,
                 'id_evidencia_acred' => $data['id_evidencia_acred'] ?? null,
                 'id_user_registro' => $userId,

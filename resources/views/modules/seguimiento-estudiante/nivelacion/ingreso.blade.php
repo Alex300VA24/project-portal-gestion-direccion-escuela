@@ -66,5 +66,21 @@
             @endforelse
             {{ $inscripciones->links() }}
         </div>
+
+        @if (!empty($ofertasVoluntarias) && $ofertasVoluntarias->isNotEmpty())
+            <div class="space-y-3 rounded-lg bg-white p-5">
+                <h2 class="font-semibold text-gray-900">Inscripción voluntaria disponible (Nivel Intermedio)</h2>
+                @foreach ($ofertasVoluntarias as $oferta)
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-sm">
+                        <span>{{ $oferta->dimension }} · {{ $oferta->programa }} · Grupo {{ $oferta->grupo }}</span>
+                        <form method="POST" action="{{ route('seguimiento-estudiante.nivelacion.voluntario', $oferta->id_grupo) }}">
+                            @csrf
+                            <input type="hidden" name="id_estudiante" value="{{ $estudianteId }}">
+                            <x-secondary-button type="submit">Inscribirme voluntariamente</x-secondary-button>
+                        </form>
+                    </div>
+                @endforeach
+            </div>
+        @endif
     </section>
 </x-app-layout>

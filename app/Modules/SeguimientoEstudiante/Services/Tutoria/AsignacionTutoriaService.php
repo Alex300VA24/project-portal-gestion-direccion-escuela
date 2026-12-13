@@ -93,6 +93,45 @@ final class AsignacionTutoriaService
         return compact('ambito', 'estudiantes', 'tutores');
     }
 
+    public function docentesParaHabilitacion(int $persona, int $escuela, int $periodo): array
+    {
+        $ambito = $this->ambitos($persona)->where('ambito.id_escuela', $escuela)->where('ambito.id_periodo', $periodo)
+            ->first(['escuela.nombre as escuela', 'periodo.codigo as periodo']);
+        throw_if($ambito === null, ModelNotFoundException::class);
+
+        $docentes = DB::table('core.docente as docente')
+            ->join('core.persona as persona', 'persona.id_persona', '=', 'docente.id_persona')
+            ->leftJoin('seguimiento_estudiante.identidad_cuenta as identidad', 'identidad.id_persona', '=', 'docente.id_persona')
+            ->leftJoin('seguimiento_estudiante.tutor_habilitado as habilitado', fn ($join) => $join
+                ->on('habilitado.id_docente', '=', 'docente.id_docente')
+                ->where('habilitado.id_escuela', $escuela)
+                ->where('habilitado.id_periodo', $periodo))
+            ->where('docente.estado', 'Activo')
+            ->orderBy('persona.apellido_paterno')->orderBy('persona.nombres')
+            ->select([
+                'docente.id_docente', 'docente.codigo_docente', 'persona.nombres',
+                'persona.apellido_paterno', 'persona.apellido_materno',
+                'identidad.id_usuario',
+            ])
+            ->selectRaw('habilitado.id_docente IS NOT NULL as habilitado')
+            ->selectSub(DB::table('seguimiento_estudiante.coordinacion_ambito as coord')
+                ->selectRaw('1')
+                ->whereColumn('coord.id_persona', 'docente.id_persona')
+                ->where('coord.id_escuela', $escuela)
+                ->where('coord.id_periodo', $periodo), 'es_coordinador')
+            ->selectSub(DB::table(self::ASIGNACIONES.' as asig')
+                ->join('core.estudiante as est', 'est.id_estudiante', '=', 'asig.id_estudiante')
+                ->selectRaw('count(*)')
+                ->whereColumn('asig.id_docente', 'docente.id_docente')
+                ->where('asig.id_periodo', $periodo)
+                ->where('est.id_escuela', $escuela)
+                ->where('asig.tipo', 'Tutoria')
+                ->where('asig.estado', 'Activa'), 'tutorados_activos')
+            ->get();
+
+        return compact('ambito', 'docentes');
+    }
+
     public function asignar(int $persona, int $cuenta, int $escuela, int $periodo, array $datos): void
     {
         DB::transaction(function () use ($persona, $cuenta, $escuela, $periodo, $datos): void {

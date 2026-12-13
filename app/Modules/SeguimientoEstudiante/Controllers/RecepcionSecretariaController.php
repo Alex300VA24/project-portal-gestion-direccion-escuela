@@ -50,7 +50,9 @@ final class RecepcionSecretariaController extends Controller
         $version = $this->id($revision);
         abort_if($version !== null && $version > 2147483647, 404);
 
-        return view('modules.seguimiento-estudiante.lotes-secretaria', $lotes->consultar($persona, $id, $version));
+        return view('modules.seguimiento-estudiante.lotes-secretaria', $lotes->consultar($persona, $id, $version) + [
+            'historialNotas' => $lotes->historialNotas($persona, $request->user()->getKey()),
+        ]);
     }
 
     public function guardarLote(RecepcionSecretariaRequest $request, LotesSecretaria $lotes): RedirectResponse
@@ -65,15 +67,39 @@ final class RecepcionSecretariaController extends Controller
         return redirect()->route('seguimiento-estudiante.secretaria.lotes.mostrar', [$lote, $revision]);
     }
 
+    public function original(Request $request, SeguimientoEstudianteService $seguimiento, LotesSecretaria $lotes, string $lote, string $revision): StreamedResponse
+    {
+        $bytes = $lotes->original($seguimiento->personaVinculada($request->user()), $this->id($lote), $this->id($revision));
+
+        return response()->streamDownload(static function () use ($bytes) {
+            echo $bytes;
+        }, 'lote-'.$lote.'-revision-'.$revision.'.csv', [
+            'Content-Type' => 'application/octet-stream', 'Cache-Control' => 'private, no-store',
+        ]);
+    }
+
     public function confirmarLote(Request $request, SeguimientoEstudianteService $seguimiento, LotesSecretaria $lotes, string $lote, string $revision): RedirectResponse
     {
         $persona = $seguimiento->personaVinculada($request->user());
         $id = $this->id($lote);
         $version = $this->id($revision);
         abort_if($version > 2147483647, 404);
-        $lotes->confirmar($persona, $request->user()->getKey(), $id, $version);
+        $datos = $request->validate(['decision' => ['sometimes', 'required', 'in:confirmar,reemplazar,cancelar']]);
+        $lotes->confirmar($persona, $request->user()->getKey(), $id, $version, $datos['decision'] ?? 'confirmar');
 
         return redirect()->route('seguimiento-estudiante.secretaria.lotes.mostrar', [$id, $version]);
+    }
+
+    public function reintentarLote(Request $request, SeguimientoEstudianteService $seguimiento, LotesSecretaria $lotes, string $lote, string $revision): RedirectResponse
+    {
+        $persona = $seguimiento->personaVinculada($request->user());
+        $id = $this->id($lote);
+        $version = $this->id($revision);
+        abort_if($version > 2147483647, 404);
+        $cantidad = $lotes->reintentarCola($persona, $id, $version);
+
+        return redirect()->route('seguimiento-estudiante.secretaria.lotes.mostrar', [$id, $version])
+            ->with('status', $cantidad > 0 ? "Se reencolaron {$cantidad} estudiante(s) para recálculo." : 'No hay elementos pendientes por reintentar.');
     }
 
     private function id(?string $valor): ?int

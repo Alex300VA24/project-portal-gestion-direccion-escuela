@@ -5,9 +5,13 @@
             @forelse ($alertas as $alerta)
                 <li>
                     <span class="font-medium">{{ $alerta->codigo }}</span> · {{ $alerta->estado }} · {{ $alerta->periodo }}
+                    @if (! empty($alerta->requiere_revision))
+                        · <span class="text-amber-800">Requiere nueva revisión</span>
+                    @endif
                     <p class="text-sm text-gray-700">
                         {{ \Illuminate\Support\Carbon::parse($alerta->generada_en)->setTimezone('America/Lima')->format('d/m/Y H:i') }}
                         · Valor detectado {{ $alerta->valor_detectado ?? 'sin dato' }}
+                        @if (! empty($alerta->motivo)) · {{ $alerta->motivo }} @endif
                     </p>
                 </li>
             @empty

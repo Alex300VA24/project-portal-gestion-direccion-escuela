@@ -45,6 +45,9 @@ RUN apt-get update \
         libzip-dev \
         libfreetype6-dev \
         libjpeg62-turbo-dev \
+        python3 \
+        python3-numpy \
+        python3-sklearn \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j"$(nproc)" \
         bcmath \

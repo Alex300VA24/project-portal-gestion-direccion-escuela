@@ -30,6 +30,18 @@
             </a>
         @endif
 
+        @if ($resumenPropio)
+            <section class="rounded-lg bg-white p-5">
+                <h2 class="font-semibold">Mi situación académica</h2>
+                @if ($situacion = $resumenPropio['situacion'])
+                    <p>{{ $situacion->codigo }} · {{ $situacion->condicion }} · Promedio {{ $situacion->promedio_ponderado ?? 'sin dato' }}</p>
+                @else
+                    <p>Aún no hay una situación académica registrada.</p>
+                @endif
+                <p>Alertas abiertas: {{ $resumenPropio['alertas'] }}</p>
+            </section>
+        @endif
+
         @if ($puedeSolicitar)
             <div class="rounded-lg bg-white p-5">
                 <h2 class="font-semibold text-gray-900">Solicitar tutoría</h2>
@@ -60,6 +72,19 @@
                         </div>
                         <x-primary-button>Enviar solicitud</x-primary-button>
                     </form>
+                    <details class="mt-4">
+                        <summary class="cursor-pointer text-sm text-indigo-700 underline">Solicitar cambio de tutor</summary>
+                        <form method="POST" action="{{ route('seguimiento-estudiante.solicitudes.tutoria.cambio-tutor', $perfil->id_estudiante) }}" class="mt-2 space-y-2">
+                            @csrf
+                            <select name="id_periodo" required class="rounded-md border-gray-300">
+                                @foreach ($periodos as $periodo)
+                                    <option value="{{ $periodo->id_periodo }}">{{ $periodo->codigo }}</option>
+                                @endforeach
+                            </select>
+                            <input name="motivo" required minlength="10" maxlength="1000" placeholder="Motivo del cambio de tutor" class="block w-full rounded-md border-gray-300">
+                            <x-secondary-button type="submit">Solicitar cambio de tutor</x-secondary-button>
+                        </form>
+                    </details>
                 @endif
             </div>
         @endif
@@ -140,5 +165,29 @@
             </div>
         @endif
         @include('modules.seguimiento-estudiante.evidencia-expediente')
+        @if ((int) $perfil->id_persona !== $persona && ($seguimientos->isNotEmpty() || $derivaciones->isNotEmpty()))
+            <div class="rounded-lg bg-white p-5 space-y-3 text-sm">
+                @if ($seguimientos->isNotEmpty())
+                    <h2 class="font-semibold text-gray-900">Seguimientos individuales</h2>
+                    @foreach ($seguimientos as $seg)
+                        <p>{{ $seg->estado }} · {{ $seg->objetivo }} @if ($seg->proxima_revision) · Próxima revisión: {{ $seg->proxima_revision }} @endif</p>
+                    @endforeach
+                @endif
+                @if ($derivaciones->isNotEmpty())
+                    <h2 class="font-semibold text-gray-900">Derivaciones F6-A / F6-B</h2>
+                    @foreach ($derivaciones as $der)
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <p>{{ $der->area_destino }} · {{ $der->estado }} · Límite: {{ $der->fecha_limite }} @if ($der->recomendaciones) · {{ $der->recomendaciones }} @endif</p>
+                            @if ($puedeProgramar && $der->id_caso_bienestar && in_array($der->estado, ['Remitida', 'Vencida'], true))
+                                <form method="POST" action="{{ route('seguimiento-estudiante.derivaciones.sincronizar', [$perfil->id_estudiante, $der->id]) }}">
+                                    @csrf
+                                    <x-secondary-button type="submit">Sincronizar F6-B desde Bienestar</x-secondary-button>
+                                </form>
+                            @endif
+                        </div>
+                    @endforeach
+                @endif
+            </div>
+        @endif
     </section>
 </x-app-layout>

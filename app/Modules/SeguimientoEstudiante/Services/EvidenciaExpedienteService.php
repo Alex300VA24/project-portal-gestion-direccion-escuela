@@ -12,6 +12,19 @@ final class EvidenciaExpedienteService
 {
     public function __construct(private readonly ExpedientePolicy $policy) {}
 
+    public function resumenPropio(Estudiante $estudiante): array
+    {
+        $situacion = DB::table('seguimiento_estudiante.situacion_academica as registro')
+            ->join('core.periodo_academico as periodo', 'periodo.id_periodo', '=', 'registro.id_periodo')
+            ->where('registro.id_estudiante', $estudiante->getKey())
+            ->orderByDesc('periodo.fecha_inicio')->orderByDesc('registro.calculado_en')
+            ->first(['periodo.codigo', 'registro.condicion', 'registro.promedio_ponderado']);
+        $alertas = DB::table('seguimiento_estudiante.alerta_sat')
+            ->where('id_estudiante', $estudiante->getKey())->where('estado', 'Abierta')->count();
+
+        return compact('situacion', 'alertas');
+    }
+
     public function consultar(User $cuenta, int $persona, Estudiante $estudiante): array
     {
         $alertas = null;
@@ -27,7 +40,7 @@ final class EvidenciaExpedienteService
                 ->orderByDesc('registro.id_alerta')
                 ->paginate(15, [
                     'criterio.codigo', 'registro.valor_detectado', 'registro.estado', 'registro.generada_en',
-                    'periodo.codigo as periodo',
+                    'registro.requiere_revision', 'registro.motivo', 'periodo.codigo as periodo',
                 ], 'alertas')->withQueryString();
         }
 

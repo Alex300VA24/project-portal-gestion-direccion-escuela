@@ -5,6 +5,8 @@ namespace App\Modules\SeguimientoEstudiante\Services;
 use App\Models\User;
 use App\Modules\SeguimientoEstudiante\Models\SolicitudEstudiante;
 use App\Modules\SeguimientoEstudiante\Policies\ExpedientePolicy;
+use App\Modules\SeguimientoEstudiante\Services\Consejeria\AgendaConsejeriaService;
+use App\Modules\SeguimientoEstudiante\Services\Sat\ExpedienteLongitudinalService;
 use App\Modules\SeguimientoEstudiante\Services\Tutoria\AvisoTutoriaService;
 use App\Shared\Models\Core\Estudiante;
 use App\Shared\Models\Core\PeriodoAcademico;
@@ -29,6 +31,7 @@ final class SolicitudTutoriaService
     public function __construct(
         private readonly ExpedientePolicy $policy,
         private readonly AvisoTutoriaService $avisos,
+        private readonly AgendaConsejeriaService $agenda,
     ) {}
 
     public static function bloquearAgenda(): void
@@ -104,7 +107,9 @@ final class SolicitudTutoriaService
             ->selectRaw('EXISTS ('.$responsableVigente->toSql().') AS responsable_vigente', $responsableVigente->getBindings());
 
         if ((int) $estudiante->id_persona !== $persona) {
-            throw_unless($user->can('seguimiento-estudiante.tutoria.view'), ModelNotFoundException::class);
+            if (! $user->can('seguimiento-estudiante.tutoria.view')) {
+                return $solicitudes->whereRaw('1 = 0');
+            }
             $solicitudes->whereExists($this->policy->asignacionesVigentes($persona)
                 ->whereColumn('asignacion.id_estudiante', 'solicitud.id_estudiante')
                 ->whereColumn('asignacion.id_periodo', 'solicitud.id_periodo'));
@@ -286,6 +291,14 @@ final class SolicitudTutoriaService
             DB::table(self::TABLE)->where('id_solicitud', $solicitudId)
                 ->update(['estado' => $estado, 'version' => $solicitud->version + 1]);
 
+            if (in_array($accion, ['registrar', 'corregir'], true) && $cita !== null) {
+                $this->registrarFichaF5($user, (int) $cita->id_atencion, $estado, $datos);
+            }
+
+            if ($solicitud->id_caso !== null && in_array($accion, ['registrar', 'corregir', 'cancelar'], true)) {
+                $this->actualizarCasoPadre((int) $solicitud->id_caso, $estudiante);
+            }
+
             $mensaje = match ($accion) {
                 'programar' => 'Se programó tu cita de tutoría.',
                 'reprogramar' => 'Se reprogramó tu cita de tutoría.',
@@ -296,6 +309,61 @@ final class SolicitudTutoriaService
             };
             $this->avisos->avisar($perfil->id_persona, $mensaje);
         });
+    }
+
+    private function registrarFichaF5(User $user, int $atencionId, string $estado, array $datos): void
+    {
+        $resultado = match ($estado) {
+            'Atendida' => 'ATENDIDA',
+            'Inasistencia' => 'INASISTENCIA',
+            default => 'NO_REALIZADA',
+        };
+        $contenido = [
+            'resultado' => $resultado,
+            'actividad' => $datos['actividad'] ?? '',
+            'acuerdos' => $datos['acuerdos'] ?? '',
+        ];
+        $version = (int) DB::table('seguimiento_estudiante.ficha_f5')->where('id_atencion', $atencionId)->max('version');
+
+        DB::table('seguimiento_estudiante.ficha_f5')->insert([
+            'id_atencion' => $atencionId,
+            'version' => $version + 1,
+            'tipo' => 'Tutoria',
+            'resultado' => $resultado,
+            'contenido' => json_encode($contenido, JSON_THROW_ON_ERROR),
+            'huella' => hash('sha256', json_encode($contenido, JSON_THROW_ON_ERROR)),
+            'emitido_por' => $user->getKey(),
+        ]);
+    }
+
+    private function actualizarCasoPadre(int $idCaso, int $estudiante): void
+    {
+        $abiertas = DB::table(self::TABLE)
+            ->where('id_caso', $idCaso)
+            ->whereIn('estado', ['Pendiente', 'Programada'])
+            ->exists();
+        if ($abiertas) {
+            return;
+        }
+
+        $atendida = DB::table(self::TABLE)
+            ->where('id_caso', $idCaso)
+            ->where('estado', 'Atendida')
+            ->exists();
+
+        if (! $atendida) {
+            return;
+        }
+
+        $caso = DB::table('seguimiento_estudiante.seguimiento_caso')->where('id', $idCaso)->first(['estado']);
+        if ($caso && $caso->estado !== 'Cerrado') {
+            DB::table('seguimiento_estudiante.seguimiento_caso')->where('id', $idCaso)->update([
+                'estado' => 'Monitoreado',
+                'actualizado_en' => now(),
+            ]);
+            app(ExpedienteLongitudinalService::class)
+                ->registrarEvento($estudiante, 'retorno-monitoreo|'.$idCaso, ['caso' => $idCaso]);
+        }
     }
 
     private function contextoTutor(int $persona, int $estudiante, int $solicitudId): array
@@ -376,29 +444,22 @@ final class SolicitudTutoriaService
             throw ValidationException::withMessages(['fecha_hora' => 'Elige una fecha futura acordada.']);
         }
 
-        $fecha = $inicio->toIso8601String();
-        $fin = $inicio->copy()->addMinutes((int) $datos['duracion_minutos'])->toIso8601String();
-        $ocupado = DB::table(self::ATENCIONES.' as atencion')
-            ->join('seguimiento_estudiante.tutor_asignacion as responsable', 'responsable.id_asignacion', '=', 'atencion.id_asignacion')
-            ->leftJoin(self::TABLE.' as solicitud', 'solicitud.id_solicitud', '=', 'atencion.id_solicitud')
-            ->where(function (Builder $agenda) use ($solicitud, $asignacion): void {
-                $agenda->where('responsable.id_estudiante', $solicitud->id_estudiante)
-                    ->orWhere('responsable.id_docente', $asignacion->id_docente);
-            })
-            ->where(function (Builder $vigentes): void {
-                $vigentes->whereNull('solicitud.estado')
-                    ->orWhereNotIn('solicitud.estado', ['Cancelada', 'Rechazada']);
-            })
-            ->whereNotExists(DB::table('seguimiento_estudiante.atencion_evento as evento')
-                ->whereColumn('evento.id_atencion', 'atencion.id_atencion')->where('evento.tipo', 'cancelacion'))
-            ->when($cita !== null, fn (Builder $agenda) => $agenda->where('atencion.id_atencion', '<>', $cita->id_atencion))
-            ->where('atencion.fecha_hora', '<', $fin)
-            ->whereRaw("atencion.fecha_hora + COALESCE(atencion.duracion_minutos, 30) * INTERVAL '1 minute' > ?", [$fecha])
-            ->exists();
+        $duracion = (int) $datos['duracion_minutos'];
+        $this->agenda->validarIntervaloPeriodoYHorarios(
+            (int) $asignacion->id_docente,
+            (int) $solicitud->id_periodo,
+            $inicio,
+            $duracion,
+        );
+        $this->agenda->verificarSinCruceAgenda(
+            (int) $asignacion->id_docente,
+            $inicio,
+            $duracion,
+            [(int) $solicitud->id_estudiante],
+            $cita !== null ? (int) $cita->id_atencion : null,
+        );
 
-        if ($ocupado) {
-            throw ValidationException::withMessages(['fecha_hora' => 'La fecha coincide con otra cita del docente o del estudiante.']);
-        }
+        $fecha = $inicio->toIso8601String();
 
         $detalle = [
             'modalidad' => $datos['modalidad'],
